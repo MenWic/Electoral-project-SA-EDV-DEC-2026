@@ -1,0 +1,9 @@
+target/
+.git/
+.idea/
+.vscode/
+.env
+.env.*
+*.log
+s3.json
+http/http-client.private.env.json

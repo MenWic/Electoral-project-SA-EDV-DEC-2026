@@ -1,0 +1,97 @@
+package gt.edu.cunoc.electoral.shared.errors;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.ServletWebRequest;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+@RestControllerAdvice
+@Slf4j
+class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+    private record Violation(String field, String message) {}
+
+    @ExceptionHandler
+    ProblemDetail application(ApplicationException ex, HttpServletRequest request) {
+        int status = switch (ex) {
+            case InvalidInputException ignored -> 400;
+            case NotFoundException ignored -> 404;
+            case ConflictException ignored -> 409;
+            case BusinessRuleException ignored -> 422;
+            case ExternalServiceException ignored -> 503;
+            default -> 500;
+        };
+        if (status == 500) {
+            return unexpected(ex, request);
+        }
+        return Problems.create(status, ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail conflict(HttpServletRequest request) {
+        return Problems.create(409, "Los datos entran en conflicto con el estado actual.", request.getRequestURI());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ProblemDetail denied(HttpServletRequest request) {
+        return Problems.create(403, "No tiene permiso para esta operación.", request.getRequestURI());
+    }
+
+    @ExceptionHandler
+    ProblemDetail validation(ConstraintViolationException ex, HttpServletRequest request) {
+        var problem = Problems.create(400, "Revise los campos enviados.", request.getRequestURI());
+        problem.setProperty("errors", ex.getConstraintViolations().stream()
+                .map(v -> new Violation(v.getPropertyPath().toString(), v.getMessage())).toList());
+        return problem;
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        var servlet = ((ServletWebRequest) request).getRequest();
+        String detail = ex instanceof MaxUploadSizeExceededException
+                ? "La carga supera el tamaño permitido." : null;
+        var problem = Problems.create(status.value(), detail, servlet.getRequestURI());
+        if (status.value() == 400) {
+            problem.setProperty("errors", violations(ex));
+        }
+        if (status.value() == 500) {
+            problem = unexpected(ex, servlet);
+        }
+        return super.handleExceptionInternal(ex, problem, headers, status, request);
+    }
+
+    private List<Violation> violations(Exception ex) {
+        if (ex instanceof MethodArgumentNotValidException invalid) {
+            return invalid.getBindingResult().getAllErrors().stream()
+                    .map(e -> new Violation(e instanceof FieldError f ? f.getField() : e.getObjectName(),
+                            e.getDefaultMessage())).toList();
+        }
+        if (ex instanceof HandlerMethodValidationException invalid) {
+            return invalid.getParameterValidationResults().stream().flatMap(result ->
+                    result.getResolvableErrors().stream().map(e -> new Violation(
+                            result.getMethodParameter().getParameterName(), e.getDefaultMessage()))).toList();
+        }
+        return List.of();
+    }
+
+    @ExceptionHandler
+    ProblemDetail unexpected(Exception ex, HttpServletRequest request) {
+        log.error("Fallo inesperado de tipo {}", ex.getClass().getName());
+        return Problems.create(500, "No se pudo procesar la solicitud.", request.getRequestURI());
+    }
+}

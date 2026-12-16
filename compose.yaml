@@ -1,0 +1,67 @@
+services:
+  api:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,demo
+      DB_URL: jdbc:postgresql://postgres:5432/electoral
+      MAIL_HOST: mailpit
+      S3_ENDPOINT: http://seaweedfs:8333
+      DB_USER: ${DB_USER:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_ISSUER: ${JWT_ISSUER:?}
+      RENAP_BASE_URL: ${RENAP_BASE_URL:?}
+      RENAP_CLIENT_ID: ${RENAP_CLIENT_ID:?}
+      RENAP_CLIENT_SECRET: ${RENAP_CLIENT_SECRET:?}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_BUCKET: ${S3_BUCKET:?}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      REVIEWERS: ${REVIEWERS:?}
+      MAIL_FROM: ${MAIL_FROM:?}
+      RENAP_READ_TIMEOUT: ${RENAP_READ_TIMEOUT:-5s}
+      RENAP_CONNECT_TIMEOUT: ${RENAP_CONNECT_TIMEOUT:-2s}
+      RENAP_SCOPE: "${RENAP_SCOPE:-territories:read citizens:read}"
+      JWT_TTL: ${JWT_TTL:-60m}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_PATH_STYLE: "${S3_PATH_STYLE:-true}"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: electoral
+      POSTGRES_USER: ${DB_USER:?}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d electoral"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
+  seaweedfs:
+    image: chrislusf/seaweedfs
+    command: server -s3 -dir=/data -s3.config=/etc/seaweedfs/s3.json
+    volumes:
+      - seaweed-data:/data
+      - ./s3.json:/etc/seaweedfs/s3.json:ro
+    ports:
+      - "127.0.0.1:8333:8333"
+      - "127.0.0.1:8888:8888"
+volumes:
+  postgres-data:
+  seaweed-data:
+networks:
+  default:
+    name: electoral-net

@@ -1,0 +1,19 @@
+### actuator/health
+GET {{baseUrl}}/actuator/health
+
+> {% client.test("Estado esperado", function () { client.assert(response.status === 200); }); %}
+
+### actuator/health/liveness
+GET {{baseUrl}}/actuator/health/liveness
+
+> {% client.test("Estado esperado", function () { client.assert(response.status === 200); }); %}
+
+### actuator/health/readiness
+GET {{baseUrl}}/actuator/health/readiness
+
+> {% client.test("Estado esperado", function () { client.assert(response.status === 200); }); %}
+
+### Sin token
+GET {{baseUrl}}/api/v1/protected
+
+> {% client.test("Estado esperado", function () { client.assert(response.status === 401); }); %}

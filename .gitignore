@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+s3.json
+target/
+http/http-client.private.env.json
+.idea/
+.vscode/
+.DS_Store
+*.log
