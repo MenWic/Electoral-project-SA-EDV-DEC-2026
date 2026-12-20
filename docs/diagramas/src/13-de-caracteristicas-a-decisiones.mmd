@@ -1,0 +1,47 @@
+---
+title: De lo que exige el enunciado a las decisiones de arquitectura
+---
+flowchart LR
+    %% Izquierda: característica con su evidencia en el enunciado. Centro: decisión. Derecha: dónde se verifica
+    classDef need fill:#fff7ed,stroke:#c2410c,color:#0f172a
+    classDef decision fill:#eef2ff,stroke:#4338ca,color:#0f172a
+    classDef proof fill:#ecfdf5,stroke:#047857,color:#0f172a
+
+    c1["`**C1 · Integridad bajo concurrencia**
+    cupo de mesa y una papeleta
+    aun con solicitudes simultáneas`"]:::need
+    c2["`**C2 · Confidencialidad del voto**
+    nada relaciona ciudadano y selecciones`"]:::need
+    c3["`**C3 · Autorización por rol y recurso**
+    solo los propios, 401 y 403`"]:::need
+    c4["`**C4 · Resiliencia ante externos**
+    RENAP con fallos; el correo no revierte`"]:::need
+    c5["`**C5 · Modularidad y evolución**
+    API pública por módulo; Proyecto 2 en servicios`"]:::need
+
+    d1["`**D1** Monolito modular, 8 módulos · ADR-0001`"]:::decision
+    d2["`**D2** moduleapi para decidir, eventos AFTER_COMMIT · ADR-0002`"]:::decision
+    d3["`**D3** Esquema por módulo y copias congeladas · ADR-0005`"]:::decision
+    d4["`**D4** UPDATE condicional, PK y FOR SHARE/UPDATE · ADR-0003`"]:::decision
+    d5["`**D5** Papeleta encapsulada, UUID v4, reordenar al cerrar · ADR-0004`"]:::decision
+    d6["`**D6** RENAP bajo demanda tras una ACL · ADR-0006`"]:::decision
+    d7["`**D7** Mailpit y SeaweedFS detrás de puertos · ADR-0007`"]:::decision
+    d8["`**D8** Rol en el Endpoint, dueño en el UseCase`"]:::decision
+
+    p1["`ArchUnit · sin ciclos ni imports ajenos`"]:::proof
+    p2["`Testcontainers · 50 → 10 y 10 → 1`"]:::proof
+    p3["`Prueba de esquema y de logs del voto`"]:::proof
+    p4["`CUI 999…0001/0002/0003 → 503`"]:::proof
+    p5["`MockMvc · 401 y 403`"]:::proof
+
+    c5 --> d1 & d2 & d3
+    c1 --> d4
+    c2 --> d5
+    c4 --> d6 & d7
+    c4 --> d2
+    c3 --> d8
+    d1 & d2 & d3 --> p1
+    d4 --> p2
+    d5 --> p3
+    d6 --> p4
+    d8 --> p5

@@ -1,0 +1,48 @@
+---
+title: Recorrido de la demostración · carpetas de la colección de Postman
+---
+flowchart LR
+    %% Cada columna es una fase de la elección; dentro, las carpetas de la colección en orden y el módulo que responde
+    classDef folder fill:#ffffff,stroke:#334155,color:#0f172a
+    classDef phase fill:#f8fafc,stroke:#94a3b8,color:#0f172a
+
+    subgraph pre["Antes de crear la elección"]
+        direction TB
+        f00["`**00 Salud**
+        Actuator · 401 sin token`"]:::folder
+        f01["`**01 Cuentas**
+        identity → civilregistry → RENAP
+        fallos 503 y timeout`"]:::folder
+        f00 --> f01
+    end
+    subgraph conf["CONFIGURACION"]
+        direction TB
+        f02["`**02 Elección y centros**
+        elections · calendario, territorio, mesas`"]:::folder
+        f03["`**03 Partidos**
+        partidos · archivos S3, revisión, correo`"]:::folder
+        f04["`**04 Candidaturas**
+        partidos · reglas, ICandidacyFacts`"]:::folder
+        f02 --> f03 --> f04
+    end
+    subgraph prog["PROGRAMADA"]
+        direction TB
+        f05["`**05 Programación y padrón**
+        ElectionProgrammed · cupo concurrente`"]:::folder
+    end
+    subgraph open["ABIERTA"]
+        direction TB
+        f06["`**06 Jornada y voto**
+        voting · papeleta única y secreta`"]:::folder
+    end
+    subgraph closed["CERRADA → PUBLICADA"]
+        direction TB
+        f07["`**07 Cierre y resultados**
+        ElectionClosed · escrutinio, JSON y PDF`"]:::folder
+        f08["`**08 Correos**
+        Mailpit · registro de notificaciones`"]:::folder
+        f07 --> f08
+    end
+
+    pre --> conf --> prog --> open --> closed
+    class pre,conf,prog,open,closed phase
