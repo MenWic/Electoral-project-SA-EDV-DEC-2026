@@ -58,7 +58,7 @@ La evidencia de funcionamiento es la colección de Postman en `postman/`: carpet
 - `docs/manual-tecnico.md`: manual técnico (arquitectura, C4, RENAP, consistencia y privacidad del voto).
 - `docs/adr/`: decisiones de arquitectura.
 - Swagger UI en http://localhost:8080/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
-- Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón y programar la elección. Faltan voto, resultados y correos.
+- Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón, programar la elección y voto. Faltan resultados y correos.
 
 ## Estructura
 

@@ -1,5 +1,7 @@
 package gt.edu.cunoc.electoral.padron.infrastructure.persistence;
 
+import gt.edu.cunoc.electoral.padron.core.moduleapi.IEnrollmentLookup;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.VoterPlacement;
 import gt.edu.cunoc.electoral.padron.core.port.out.IEnrollmentQueryRepository;
 import gt.edu.cunoc.electoral.padron.core.readmodel.EnrollmentFilter;
 import gt.edu.cunoc.electoral.padron.core.readmodel.EnrollmentPage;
@@ -15,7 +17,7 @@ import org.springframework.stereotype.Component;
 // Lecturas del padrón con SQL propio. Los filtros opcionales viajan como parámetros con nombre
 // (CAST para que PostgreSQL conozca su tipo aunque sean null), nunca concatenados
 @Component
-class EnrollmentQueryJdbcAdapter implements IEnrollmentQueryRepository {
+class EnrollmentQueryJdbcAdapter implements IEnrollmentQueryRepository, IEnrollmentLookup {
     private static final String FILTERS = """
             WHERE s.election_id = :electionId
               AND (CAST(:departmentCode AS text) IS NULL OR s.department_code = :departmentCode)
@@ -44,6 +46,20 @@ class EnrollmentQueryJdbcAdapter implements IEnrollmentQueryRepository {
             .query((rs, row) -> new EnrollmentPlacement(rs.getString("municipality_code"),
                     rs.getString("center_code"), rs.getString("center_name"), rs.getString("center_address"),
                     rs.getString("table_code"), rs.getTimestamp("enrolled_at").toInstant()))
+            .optional();
+    }
+
+    @Override
+    public Optional<VoterPlacement> findVoter(Long electionId, Long citizenAccountId) {
+        return jdbc.sql("""
+                SELECT s.table_id, e.municipality_code
+                FROM padron.enrollments e
+                JOIN padron.table_seats s ON s.id = e.table_seat_id
+                WHERE e.election_id = :electionId AND e.citizen_account_id = :citizenAccountId
+                """)
+            .param("electionId", electionId)
+            .param("citizenAccountId", citizenAccountId)
+            .query((rs, row) -> new VoterPlacement(rs.getLong("table_id"), rs.getString("municipality_code")))
             .optional();
     }
 
