@@ -1,10 +1,11 @@
-FROM eclipse-temurin:25-jdk-alpine AS build
+# El JAR no depende de la arquitectura: se compila una vez en la nativa y solo la etapa final se arma por plataforma
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /build
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw -q -B dependency:go-offline
-COPY src/ src/
-RUN ./mvnw -q -B -DskipTests package
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
+COPY src/main/ src/main/
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
