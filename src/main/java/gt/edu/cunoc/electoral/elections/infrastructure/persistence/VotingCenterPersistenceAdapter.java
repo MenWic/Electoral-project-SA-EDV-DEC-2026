@@ -33,7 +33,8 @@ class VotingCenterPersistenceAdapter implements IVotingCenterRepository {
 
     @Override
     public Optional<VotingCenter> findByCode(Long electionId, String code) {
-        return centers.findByElectionIdAndCode(electionId, Codes.normalize(code)).map(VotingCenterPersistenceMapper::toDomain);
+        return centers.findByElectionIdAndCode(electionId, Codes.normalize(code))
+                .map(VotingCenterPersistenceMapper::toDomain);
     }
 
     @Override

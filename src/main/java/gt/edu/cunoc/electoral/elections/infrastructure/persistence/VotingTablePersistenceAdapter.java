@@ -33,7 +33,8 @@ class VotingTablePersistenceAdapter implements IVotingTableRepository {
 
     @Override
     public Optional<VotingTable> findByCode(Long centerId, String code) {
-        return tables.findByCenterIdAndCode(centerId, Codes.normalize(code)).map(VotingTablePersistenceMapper::toDomain);
+        return tables.findByCenterIdAndCode(centerId, Codes.normalize(code))
+                .map(VotingTablePersistenceMapper::toDomain);
     }
 
     @Override
