@@ -38,6 +38,11 @@ class VotingCenterPersistenceAdapter implements IVotingCenterRepository {
     }
 
     @Override
+    public long countInMunicipality(Long electionId, String municipalityCode) {
+        return centers.countByElectionIdAndMunicipalityCode(electionId, municipalityCode);
+    }
+
+    @Override
     public void delete(VotingCenter center) {
         centers.deleteById(center.getId());
     }
