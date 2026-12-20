@@ -108,6 +108,8 @@ checklist para cerrar un bloque (`checklist-de-bloque.md`). Arquitectura en `doc
 - Antes de entregar: recorrer `docs/guias/checklist-de-bloque.md`, ejecutar `./mvnw verify`, listar los archivos
   creados, modificados y eliminados, e indicar cualquier desviación de estas reglas.
 - Si aparece una práctica o un término nuevo, se agrega a la guía que corresponde en el mismo PR.
-- Git: una rama por bloque (`bN-<tema>`) y un PR hacia `main`; nunca commits directos en `main`. Mensajes
-  convencionales (`feat(partidos): ...`). Autor: la cuenta del dueño del repositorio, sin coautores ni
-  menciones a asistentes de IA en commits ni PR. El merge lo hace el dueño.
+- Git: `main` guarda solo entregas y `develop` integra el trabajo. Cada avance nace de `develop` actualizado en
+  una rama `feat/bN-<tema>` (o `fix/...`, `docs/...`, `chore/...`) y vuelve por PR hacia `develop`; fusionado
+  el PR, la rama se cierra. `develop` pasa a `main` por PR al cerrar una entrega. Nunca commits directos en
+  `main` ni en `develop`. Mensajes convencionales (`feat(partidos): ...`). Autor: la cuenta del dueño del
+  repositorio, sin coautores ni menciones a asistentes de IA en commits ni PR. El merge lo hace el dueño.
