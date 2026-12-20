@@ -6,7 +6,7 @@ import gt.edu.cunoc.electoral.partidos.core.RequestFiles;
 import gt.edu.cunoc.electoral.partidos.core.RequestFiles.NewFile;
 import gt.edu.cunoc.electoral.partidos.core.exception.DuplicateRequestException;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
-import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueries;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.RequestStatus;
 import gt.edu.cunoc.electoral.partidos.domain.FileKind;
@@ -23,12 +23,12 @@ import org.springframework.stereotype.Service;
 public class CorrectPartyUseCase {
     private final IElectionGuard guard;
     private final IPartyRepository parties;
-    private final IRequestQueries queries;
+    private final IRequestQueryRepository queries;
     private final IReviewRecordRepository reviews;
     private final RequestFiles files;
     private final Clock clock;
 
-    public CorrectPartyUseCase(IElectionGuard guard, IPartyRepository parties, IRequestQueries queries,
+    public CorrectPartyUseCase(IElectionGuard guard, IPartyRepository parties, IRequestQueryRepository queries,
             IReviewRecordRepository reviews, RequestFiles files, Clock clock) {
         this.guard = guard;
         this.parties = parties;

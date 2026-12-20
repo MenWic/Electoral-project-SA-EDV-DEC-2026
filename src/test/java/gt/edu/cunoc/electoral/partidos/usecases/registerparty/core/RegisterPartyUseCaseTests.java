@@ -7,7 +7,7 @@ import gt.edu.cunoc.electoral.partidos.core.RequestFiles;
 import gt.edu.cunoc.electoral.partidos.core.exception.DuplicateRequestException;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IFileStorage;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
-import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueries;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IStoredFileRepository;
 import gt.edu.cunoc.electoral.partidos.domain.ReviewStatus;
@@ -35,7 +35,7 @@ class RegisterPartyUseCaseTests {
     private static final byte[] PDF = {0x25, 0x50, 0x44, 0x46};
 
     private final IPartyRepository parties = mock(IPartyRepository.class);
-    private final IRequestQueries queries = mock(IRequestQueries.class);
+    private final IRequestQueryRepository queries = mock(IRequestQueryRepository.class);
     private final IFileStorage storage = mock(IFileStorage.class);
     private final Actor citizen = new Actor(7L, "CITIZEN", "1234567890101");
     private RegisterPartyUseCase useCase;

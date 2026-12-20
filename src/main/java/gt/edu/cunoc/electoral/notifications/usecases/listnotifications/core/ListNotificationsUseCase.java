@@ -1,17 +1,17 @@
 package gt.edu.cunoc.electoral.notifications.usecases.listnotifications.core;
 
-import gt.edu.cunoc.electoral.notifications.usecases.listnotifications.core.port.out.INotificationReader;
+import gt.edu.cunoc.electoral.notifications.usecases.listnotifications.core.port.out.INotificationQueryRepository;
 import gt.edu.cunoc.electoral.shared.errors.InvalidInputException;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-// Restringe el orden al campo de creación
+// Caso de uso "listar notificaciones": filtra por estado y tipo; el orden solo admite la fecha de creación
 @Service
 public class ListNotificationsUseCase {
-    private final INotificationReader reader;
+    private final INotificationQueryRepository queries;
 
-    public ListNotificationsUseCase(INotificationReader reader) {
-        this.reader = reader;
+    public ListNotificationsUseCase(INotificationQueryRepository queries) {
+        this.queries = queries;
     }
 
     public List<NotificationResult> execute(ListNotificationsQuery query) {
@@ -20,6 +20,6 @@ public class ListNotificationsUseCase {
             case "createdAt,desc" -> false;
             default -> throw new InvalidInputException("Orden permitido: createdAt,asc o createdAt,desc");
         };
-        return reader.list(query, ascending);
+        return queries.list(query, ascending);
     }
 }
