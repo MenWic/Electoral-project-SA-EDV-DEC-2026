@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegisterVotingCenterUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.elections.usecases.registervotingcenter.core</a> &gt; <span class="el_source">RegisterVotingCenterUseCase.java</span></div><h1>RegisterVotingCenterUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.elections.usecases.registervotingcenter.core;
+
+import gt.edu.cunoc.electoral.elections.core.StructureChangeGuard;
+import gt.edu.cunoc.electoral.elections.core.TerritoryVerifier;
+import gt.edu.cunoc.electoral.elections.core.port.out.IVotingCenterRepository;
+import gt.edu.cunoc.electoral.elections.domain.Election;
+import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+// Caso de uso &quot;crear centro&quot;: el municipio se valida en RENAP antes de abrir la transacción
+@Service
+<span class="fc" id="L14">@Slf4j</span>
+public class RegisterVotingCenterUseCase {
+    private final IVotingCenterRepository centers;
+    private final StructureChangeGuard structure;
+    private final TerritoryVerifier territories;
+    private final TransactionTemplate transactions;
+
+    public RegisterVotingCenterUseCase(IVotingCenterRepository centers, StructureChangeGuard structure,
+<span class="fc" id="L22">            TerritoryVerifier territories, TransactionTemplate transactions) {</span>
+<span class="fc" id="L23">        this.centers = centers;</span>
+<span class="fc" id="L24">        this.structure = structure;</span>
+<span class="fc" id="L25">        this.territories = territories;</span>
+<span class="fc" id="L26">        this.transactions = transactions;</span>
+<span class="fc" id="L27">    }</span>
+
+    public RegisterVotingCenterResult execute(RegisterVotingCenterCommand command) {
+<span class="fc" id="L30">        structure.check(command.electionCode());</span>
+<span class="fc" id="L31">        territories.verify(command.departmentCode(), command.municipalityCode());</span>
+<span class="fc" id="L32">        return transactions.execute(status -&gt; {</span>
+<span class="fc" id="L33">            Election election = structure.lockForStructureChange(command.electionCode());</span>
+<span class="fc" id="L34">            VotingCenter saved = centers.save(VotingCenter.register(election.getId(), command.code(), command.name(),</span>
+<span class="fc" id="L35">                    command.address(), command.departmentCode(), command.municipalityCode()));</span>
+<span class="fc" id="L36">            log.info(&quot;Centro {} registrado en la elección {}&quot;, saved.getCode(), command.electionCode());</span>
+<span class="fc" id="L37">            return new RegisterVotingCenterResult(saved.getCode(), saved.getName(), saved.getAddress(),</span>
+<span class="fc" id="L38">                    saved.getDepartmentCode(), saved.getMunicipalityCode());</span>
+        });
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

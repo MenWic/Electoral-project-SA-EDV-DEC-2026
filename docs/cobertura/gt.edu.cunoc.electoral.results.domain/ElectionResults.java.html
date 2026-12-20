@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ElectionResults.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.results.domain</a> &gt; <span class="el_source">ElectionResults.java</span></div><h1>ElectionResults.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.results.domain;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+// Resultados del escrutinio por cargo y ámbito: presidencia nacional, departamental y municipal;
+// alcaldía solo municipal. Los niveles superiores se obtienen sumando las filas municipales
+<span class="fc" id="L11">public record ElectionResults(ScopeResult presidencyNational, List&lt;ScopeResult&gt; presidencyByDepartment,</span>
+        List&lt;ScopeResult&gt; presidencyByMunicipality, List&lt;ScopeResult&gt; mayorByMunicipality) {
+
+    public static final String NATIONAL = &quot;GT&quot;;
+
+    public static ElectionResults from(List&lt;TallyRow&gt; rows) {
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        List&lt;TallyRow&gt; presidency = rows.stream().filter(row -&gt; row.position() == Position.PRESIDENCIA).toList();</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        List&lt;TallyRow&gt; mayor = rows.stream().filter(row -&gt; row.position() == Position.ALCALDIA).toList();</span>
+<span class="fc" id="L19">        return new ElectionResults(ScopeResult.of(NATIONAL, presidency),</span>
+<span class="fc" id="L20">                byScope(presidency, TallyRow::departmentCode), byScope(presidency, TallyRow::municipalityCode),</span>
+<span class="fc" id="L21">                byScope(mayor, TallyRow::municipalityCode));</span>
+    }
+
+    private static List&lt;ScopeResult&gt; byScope(List&lt;TallyRow&gt; rows, Function&lt;TallyRow, String&gt; scope) {
+<span class="fc" id="L25">        Map&lt;String, List&lt;TallyRow&gt;&gt; grouped = rows.stream()</span>
+<span class="fc" id="L26">                .collect(Collectors.groupingBy(scope, TreeMap::new, Collectors.toList()));</span>
+<span class="fc" id="L27">        return grouped.entrySet().stream().map(entry -&gt; ScopeResult.of(entry.getKey(), entry.getValue())).toList();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

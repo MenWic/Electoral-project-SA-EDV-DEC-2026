@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | [Manual técnico](../manual-tecnico.md) §9.3 |
+| Detalle | Manual técnico: [D5](../manual-tecnico.md#d5--privacidad-del-voto-separar-no-basta) y [9.6 Privacidad del voto](../manual-tecnico.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) |
 
 ## Contexto
 "Ninguna tabla, evento, log, reporte ni correo puede relacionar ciudadano y selecciones." Además de una FK, correlacionan la hora, un id secuencial o con tiempo, los logs con el mismo `traceId` y los eventos.

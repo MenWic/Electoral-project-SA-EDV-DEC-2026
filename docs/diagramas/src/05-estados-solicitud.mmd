@@ -1,14 +1,36 @@
-stateDiagram-v2
-    direction LR
-    [*] --> PENDIENTE: registrar (representante)
-    PENDIENTE --> APROBADO: aprobar (revisor)
-    PENDIENTE --> OBSERVADO: observar con motivo (revisor)
-    PENDIENTE --> RECHAZADO: rechazar con motivo (revisor)
-    OBSERVADO --> PENDIENTE: corregir y reenviar<br/>(representante, antes del límite)
-    APROBADO --> [*]
-    RECHAZADO --> [*]
-    note right of PENDIENTE
-        Cada transición agrega un ReviewRecord:
-        estado anterior, nuevo, motivo, fecha y usuario.
-        Aplica igual a partidos y candidaturas (ReviewProcess).
-    end note
+---
+title: Estados de partidos y candidaturas · partidos/domain/ReviewProcess
+---
+flowchart LR
+    %% Etiqueta de cada flecha: el método de ReviewProcess y el caso de uso que lo llama
+    classDef state fill:#fef3c7,stroke:#a16207,color:#0f172a
+    classDef final fill:#e2e8f0,stroke:#475569,color:#0f172a
+    classDef info fill:#fff8e1,stroke:#d4a72c,color:#1f2933
+    classDef start fill:#1f2933,stroke:#1f2933,color:#ffffff
+
+    start(( )):::start
+    pendiente(["PENDIENTE"]):::state
+    observado(["OBSERVADO"]):::state
+    aprobado(["APROBADO"]):::final
+    rechazado(["RECHAZADO"]):::final
+
+    start -- "submit()
+    RegisterPartyUseCase
+    RegisterCandidacyUseCase" --> pendiente
+    pendiente -- "decide(APPROVE)" --> aprobado
+    pendiente -- "decide(OBSERVE, motivo)" --> observado
+    pendiente -- "decide(REJECT, motivo)" --> rechazado
+    observado -- "resubmit() antes del límite
+    CorrectPartyUseCase
+    CorrectCandidacyUseCase" --> pendiente
+
+    review["`**Revisor**
+    ReviewPartyUseCase · POST /api/v1/parties/{id}/reviews
+    ReviewCandidacyUseCase · POST /api/v1/candidacies/{id}/reviews`"]:::info
+    history["`**Historial**
+    cada transición agrega un ReviewRecord (review_records)
+    estado anterior y nuevo, motivo, fecha y usuario
+    al rechazar se liberan nombre, siglas, representante y cargo`"]:::info
+
+    aprobado ~~~ review
+    rechazado ~~~ history

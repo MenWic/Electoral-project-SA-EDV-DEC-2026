@@ -2,60 +2,76 @@
 
 Monolito modular en Java 25 y Spring Boot para simular un proceso electoral en Guatemala.
 
-## Demostración
+Arquitectura, decisiones y recorrido técnico en el [manual técnico](docs/manual-tecnico.md).
 
-Usa Docker con Compose v2. Si ya corre el entorno local, detenlo con `docker compose stop` para liberar los puertos. Crea los archivos de configuración como se indica en [Desarrollo local](#desarrollo-local). En `.env`, completa las variables de [.env.example](.env.example), `DOCKERHUB_USER` ya trae `menwic`, el propietario de la imagen publicada. Una vez publicada la versión 1.0.0, ejecuta desde la raíz del repositorio lo siguiente.
+## Requisitos
 
-```sh
-docker compose -p electoral-demo -f compose.demo.yaml up -d --wait
-curl http://127.0.0.1:8080/actuator/health/readiness
-```
+| Para | Necesitas |
+| --- | --- |
+| Arrancar desde la imagen publicada | Docker con Compose v2 |
+| Desarrollar y ejecutar las pruebas | Además, Java 25 (Maven Wrapper incluido) |
+| Recorrer la colección de Postman | Postman, o Node con npx para `scripts/postman.sh` |
 
-1. Abre [Swagger](http://127.0.0.1:8080/swagger-ui.html). El perfil `demo` carga `GT-2026-DEMO` ya publicada. En [participación](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/participation) votaron 4 de 5 empadronados. Muestra los [resultados](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/results) de Quetzaltenango y Santa Catarina Pinula y repite la consulta con `Accept: application/pdf`. Los logos, fotos y documentos solo tienen claves de ejemplo. Las cuentas sintéticas de la semilla no permiten iniciar sesión.
-2. Para una elección nueva, sigue las [instrucciones de Postman](postman/README.md) o ejecuta `scripts/postman.sh` con Node y npx. Recorre en orden 00 Salud, 01 Cuentas, 02 Elección y centros, 03 Partidos, 04 Candidaturas, 05 Programación y padrón, 06 Jornada y voto, 07 Cierre y resultados y 08 Correos. Desde la creación hasta el cierre transcurren cuatro intervalos de `phaseMinutes`, unos 8 minutos con el valor 2. Revisa los correos en [Mailpit](http://127.0.0.1:8025).
-3. Para mostrar los [fallos de RENAP](docs/renap-datos-demo.md), cambia el CUI en una petición de registro individual. Usa `9999999990001` para un 503 inmediato, `9999999990002` para un 500 inmediato y `9999999990003` para un 503 tras 30 segundos. En este último caso la API puede agotar antes su tiempo de espera.
+Las credenciales de RENAP van solo en `.env` (ignorado por Git) o en variables de entorno.
 
-Para detener la demo conservando sus datos, ejecuta `docker compose -p electoral-demo -f compose.demo.yaml down`.
-
-### Publicación en Docker Hub
-
-El propietario puede construir y publicar la imagen con su usuario de Docker Hub desde la raíz del repositorio.
-
-```sh
-DOCKERHUB_USER=$(sed -n 's/^DOCKERHUB_USER=//p' .env)
-docker login
-docker buildx build --platform linux/amd64,linux/arm64 -t "$DOCKERHUB_USER/electoral-api:1.0.0" --push .
-```
-
-La etiqueta es multiplataforma (Intel/AMD y ARM): Docker descarga la variante del equipo que la ejecuta.
-
-## Desarrollo local
-
-Se requieren Java 25, Docker con Compose v2 y acceso a Maven Central. Maven Wrapper viene incluido.
+## 1. Configurar
 
 ```sh
 cp .env.example .env
 cp s3.example.json s3.json
 ```
 
-Completa `RENAP_CLIENT_ID` y `RENAP_CLIENT_SECRET` en el entorno o en `.env`. Sustituye los valores ficticios y mantén las claves S3 sincronizadas con `s3.json`. Usa un `JWT_SECRET` de al menos 32 bytes. No subas ninguno de los dos archivos locales.
+En `.env` completa `RENAP_CLIENT_ID` y `RENAP_CLIENT_SECRET`, usa un `JWT_SECRET` de al menos 32 bytes y mantén las claves S3 iguales a las de `s3.json`. `DOCKERHUB_USER` ya trae `menwic`, el propietario de la imagen publicada.
+
+## 2. Arrancar desde la imagen de Docker Hub
+
+La imagen `menwic/electoral-api:1.0.0` es multiplataforma (amd64 y arm64): Docker descarga la variante del equipo. Si ya corre el entorno de desarrollo, detenlo antes con `docker compose stop` para liberar los puertos.
 
 ```sh
-docker compose up -d --build
-docker compose ps
-curl http://localhost:8080/actuator/health/readiness
+docker compose -p electoral-demo -f compose.demo.yaml up -d --wait
+curl http://127.0.0.1:8080/actuator/health/readiness
 ```
-
-Usa `docker compose down` para detener el entorno local conservando sus volúmenes.
 
 | Servicio | Dirección |
 | --- | --- |
-| Swagger UI | http://localhost:8080/swagger-ui.html |
-| Mailpit | http://127.0.0.1:8025 |
-| SeaweedFS Filer | http://localhost:8888 |
-| S3 | http://localhost:8333 |
+| Swagger UI | http://127.0.0.1:8080/swagger-ui.html |
+| Mailpit (correos) | http://127.0.0.1:8025 |
+| SeaweedFS Filer (archivos) | http://127.0.0.1:8888 |
 
-La API en Docker envía correo a `mailpit:1025`; desde la Mac el mismo SMTP queda en `localhost:1025`. Los perfiles activos de la API en Docker son `docker,demo`.
+Para detenerla conservando los datos: `docker compose -p electoral-demo -f compose.demo.yaml down`. Con `down -v` se borran también los volúmenes.
+
+## 3. Recorrer la demostración
+
+1. **Elección ya publicada.** El perfil `demo` carga `GT-2026-DEMO` con los datos mínimos del enunciado: 6 centros con 12 mesas en tres municipios, 6 partidos en todos los estados de revisión, 12 candidaturas, 50 empadronados y 30 votos. Consulta la [participación](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/participation) y los [resultados](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/results), y repite esta última con `Accept: application/pdf`. Los ciudadanos sembrados inician sesión con `Demo-2026` (por ejemplo, el CUI `8800000010101`). Detalle en [renap-datos-demo.md](docs/renap-datos-demo.md#semilla-del-perfil-demo).
+2. **Elección nueva de punta a punta.** Sigue las [instrucciones de Postman](postman/README.md) o ejecuta `scripts/postman.sh`. Las carpetas van en orden: 00 Salud, 01 Cuentas, 02 Elección y centros, 03 Partidos, 04 Candidaturas, 05 Programación y padrón, 06 Jornada y voto, 07 Cierre y resultados y 08 Correos. Desde la creación hasta el cierre pasan cuatro intervalos de `phaseMinutes`, unos 8 minutos con el valor 2.
+3. **Fallos de RENAP.** Cambia el CUI de un registro por `9999999990001` (503 inmediato), `9999999990002` (500 inmediato) o `9999999990003` (503 tras 30 segundos). La API responde 503 en Problem Details y no registra nada.
+
+## 4. Desarrollo local
+
+```sh
+docker compose up -d --build      # API construida desde el código, con PostgreSQL, Mailpit y SeaweedFS
+scripts/run.sh                    # o bien: servicios en Docker y la API con Maven
+```
+
+La API en Docker usa los perfiles `docker,demo` y envía correo a `mailpit:1025`; con Maven, el SMTP queda en `localhost:1025`. `docker compose down` detiene el entorno y conserva los volúmenes.
+
+## 5. Pruebas
+
+```sh
+./mvnw verify                     # o scripts/test.sh; con un nombre de clase, solo esa
+```
+
+Necesita Docker encendido: Testcontainers levanta su propio PostgreSQL 17. Las pruebas usan valores ficticios y no necesitan credenciales de RENAP. `verify` ejecuta las pruebas unitarias, de API, de integración y de arquitectura (ArchUnit), y falla si la cobertura de dominio y casos de uso baja del 50 %. El reporte queda en `target/site/jacoco/index.html`; la copia de la entrega está en [docs/cobertura](docs/cobertura/index.html).
+
+## 6. Publicar la imagen
+
+Solo el propietario de la cuenta de Docker Hub, desde la raíz del repositorio:
+
+```sh
+DOCKERHUB_USER=$(sed -n 's/^DOCKERHUB_USER=//p' .env)
+docker login
+docker buildx build --platform linux/amd64,linux/arm64 -t "$DOCKERHUB_USER/electoral-api:1.0.0" --push .
+```
 
 ## Scripts
 
@@ -72,19 +88,18 @@ Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salid
 | `scripts/seed.sh` | aplica también los datos de `db/demo` (lo mismo que el perfil demo al arrancar) |
 | `scripts/mail.sh` | envía un correo de prueba a Mailpit por SMTP |
 | `scripts/postman.sh` | corre la colección de Postman con Newman; acepta nombres de carpeta |
+| `scripts/diagramas.sh` | genera los SVG de `docs/diagramas` desde sus fuentes Mermaid; acepta nombres de diagrama |
 
-## Pruebas
-
-Con Docker encendido, ejecuta `./mvnw verify`. Testcontainers levanta PostgreSQL 17 de forma independiente. Las pruebas usan valores ficticios y no necesitan credenciales de RENAP. Consulta `target/site/jacoco/index.html` para la cobertura de dominio y casos de uso. El umbral del 50 % se aplica cuando exista lógica medible.
+## Evidencia
 
 La evidencia de funcionamiento es la colección de Postman en `postman/`: carpetas por flujo del enunciado, en orden, con casos negativos y un entorno local sin secretos. Herramienta, orden de ejecución y datos en [postman/README.md](postman/README.md). Las peticiones de `http/` (cliente HTTP de IntelliJ) se conservan como apoyo y sus archivos de prueba (`http/files`) los usa también Postman.
 
 ## Documentación
 
 - `AGENTS.md`: reglas de desarrollo; `docs/guias/`: criterios, plantillas y checklist.
-- `docs/manual-tecnico.md`: manual técnico (arquitectura, C4, RENAP, consistencia y privacidad del voto).
+- `docs/manual-tecnico.md`: manual técnico (problema, decisiones enfrentadas, blueprint del código, recorrido de la demo, RENAP, consistencia y privacidad del voto).
 - `docs/adr/`: decisiones de arquitectura.
-- Swagger UI en http://localhost:8080/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
+- Swagger UI en http://127.0.0.1:8080/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
 - Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón, programar la elección, voto, correos y resultados (JSON y PDF).
 
 ## Estructura

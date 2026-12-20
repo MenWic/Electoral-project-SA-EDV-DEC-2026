@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Party.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.partidos.domain</a> &gt; <span class="el_source">Party.java</span></div><h1>Party.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.partidos.domain;
+
+import gt.edu.cunoc.electoral.shared.errors.ForbiddenException;
+import java.time.Instant;
+
+// Partido político de una elección: su representante no cambia y su solicitud pasa por revisión
+<span class="fc" id="L7">public record Party(Long id, Long electionId, String name, String acronym, String phone,</span>
+        Long representativeAccountId, String representativeCui, Long logoFileId, Long legalDocumentFileId,
+        ReviewProcess review) {
+
+    public static Party register(Long electionId, String name, String acronym, String phone,
+            Long representativeAccountId, String representativeCui, Long logoFileId, Long legalDocumentFileId,
+            Instant at) {
+<span class="fc" id="L14">        var review = new ReviewProcess(null);</span>
+<span class="fc" id="L15">        review.submit(representativeAccountId, at);</span>
+<span class="fc" id="L16">        return new Party(null, electionId, name.strip(), acronym.strip(), phone, representativeAccountId,</span>
+                representativeCui, logoFileId, legalDocumentFileId, review);
+    }
+
+    public Party correct(String name, String acronym, String phone, Long logoFileId, Long legalDocumentFileId,
+            Instant at) {
+<span class="fc" id="L22">        review.resubmit(representativeAccountId, at);</span>
+<span class="fc" id="L23">        return new Party(id, electionId, name.strip(), acronym.strip(), phone, representativeAccountId,</span>
+                representativeCui, logoFileId, legalDocumentFileId, review);
+    }
+
+    public boolean isRepresentedBy(Long accountId) {
+<span class="fc" id="L28">        return representativeAccountId.equals(accountId);</span>
+    }
+
+    public void requireRepresentative(Long accountId) {
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (!isRepresentedBy(accountId)) {</span>
+<span class="fc" id="L33">            throw new ForbiddenException(&quot;Solo el representante del partido puede hacer esta operación.&quot;);</span>
+        }
+<span class="fc" id="L35">    }</span>
+
+    public void requireApproval() {
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (review.status() != ReviewStatus.APROBADO) {</span>
+<span class="fc" id="L39">            throw new IneligibleException(&quot;Se requiere un partido aprobado.&quot;);</span>
+        }
+<span class="fc" id="L41">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CastBallot.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.voting.domain</a> &gt; <span class="el_source">CastBallot.java</span></div><h1>CastBallot.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.voting.domain;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+// Papeleta emitida: solo sabe la elección, el municipio y las selecciones, nunca quién votó ni cuándo
+// Se valida al emitirse contra la papeleta del votante y después no cambia
+public final class CastBallot {
+    private final UUID id;
+    private final Long electionId;
+    private final String municipalityCode;
+    private final List&lt;Selection&gt; selections;
+
+<span class="fc" id="L16">    private CastBallot(UUID id, Long electionId, String municipalityCode, List&lt;Selection&gt; selections) {</span>
+<span class="fc" id="L17">        this.id = id;</span>
+<span class="fc" id="L18">        this.electionId = electionId;</span>
+<span class="fc" id="L19">        this.municipalityCode = municipalityCode;</span>
+<span class="fc" id="L20">        this.selections = List.copyOf(selections);</span>
+<span class="fc" id="L21">    }</span>
+
+    // El id llega desde afuera para que el dominio no decida cómo se genera (UUID v4 aleatorio)
+    public static CastBallot cast(UUID id, Long electionId, String municipalityCode, List&lt;BallotOption&gt; ballot,
+            List&lt;Selection&gt; selections) {
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (Position position : Position.values()) {</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            long count = selections.stream().filter(selection -&gt; selection.position() == position).count();</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">            if (count != 1) {</span>
+<span class="fc" id="L29">                throw new InvalidBallotException(&quot;La papeleta debe tener exactamente una opción para &quot; + position</span>
+                        + &quot;: una candidatura de su papeleta o el voto en blanco.&quot;);
+            }
+        }
+<span class="fc" id="L33">        Set&lt;String&gt; offered = ballot.stream()</span>
+<span class="fc" id="L34">                .map(option -&gt; option.position() + &quot;:&quot; + option.id())</span>
+<span class="fc" id="L35">                .collect(Collectors.toSet());</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (Selection selection : selections) {</span>
+<span class="fc bfc" id="L37" title="All 4 branches covered.">            if (!selection.isBlank() &amp;&amp; !offered.contains(selection.position() + &quot;:&quot; + selection.optionId())) {</span>
+<span class="fc" id="L38">                throw new InvalidBallotException(&quot;La opción &quot; + selection.optionId() + &quot; no pertenece a su papeleta &quot;</span>
+<span class="fc" id="L39">                        + &quot;para &quot; + selection.position() + &quot;.&quot;);</span>
+            }
+<span class="fc" id="L41">        }</span>
+<span class="fc" id="L42">        return new CastBallot(id, electionId, municipalityCode, selections);</span>
+    }
+
+<span class="fc" id="L45">    public UUID getId() { return id; }</span>
+<span class="fc" id="L46">    public Long getElectionId() { return electionId; }</span>
+<span class="fc" id="L47">    public String getMunicipalityCode() { return municipalityCode; }</span>
+<span class="fc" id="L48">    public List&lt;Selection&gt; getSelections() { return selections; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
