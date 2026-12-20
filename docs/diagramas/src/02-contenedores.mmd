@@ -1,0 +1,22 @@
+flowchart TB
+    classDef person fill:#08427b,stroke:#052e56,color:#fff
+    classDef container fill:#438dd5,stroke:#2e6295,color:#fff
+    classDef db fill:#438dd5,stroke:#2e6295,color:#fff
+    classDef external fill:#999,stroke:#6b6b6b,color:#fff
+
+    users["Usuarios<br/><i>[Admin, Revisor, Ciudadano, Público]</i>"]:::person
+
+    subgraph compose["Docker Compose · red electoral-net"]
+        api["electoral-api<br/><i>[Contenedor: Java 25, Spring Boot 4]</i><br/>Monolito modular: 8 módulos,<br/>JWT, Problem Details, Actuator"]:::container
+        pg[("PostgreSQL 17<br/><i>[Contenedor: base de datos]</i><br/>Un esquema por módulo,<br/>migraciones Flyway")]:::db
+        mailpit["Mailpit<br/><i>[Contenedor]</i><br/>SMTP 1025 · UI 8025"]:::container
+        seaweed["SeaweedFS<br/><i>[Contenedor]</i><br/>API S3 8333"]:::container
+    end
+
+    renap["RENAP (simulador)<br/><i>[Sistema externo, Internet]</i>"]:::external
+
+    users -- "HTTP/JSON :8080<br/>Swagger UI" --> api
+    api -- "JDBC (JPA + JdbcClient)" --> pg
+    api -- "SMTP" --> mailpit
+    api -- "S3 (AWS SDK v2)" --> seaweed
+    api -- "HTTPS · OAuth 2.0<br/>token en caché 15 min" --> renap

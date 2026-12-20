@@ -1,0 +1,15 @@
+flowchart LR
+    classDef upstream fill:#1168bd,stroke:#0b4884,color:#fff
+    classDef core fill:#438dd5,stroke:#2e6295,color:#fff
+    classDef leaf fill:#85bbf0,stroke:#5d82a8,color:#000
+    elections["elections"]:::upstream
+    partidos["partidos"]:::core
+    padron["padron"]:::core
+    voting["voting"]:::core
+    results["results"]:::leaf
+    notifications["notifications"]:::leaf
+    elections -- "ElectionProgrammed<br/>copia mesas" --> padron
+    elections -- "ElectionProgrammed<br/>copia la papeleta<br/>ElectionClosed<br/>reordena papeletas" --> voting
+    elections -- "ElectionClosed<br/>escrutinio" --> results
+    partidos -- "PartyReviewed<br/>CandidacyReviewed" --> notifications
+    padron -- "CitizenEnrolled" --> notifications

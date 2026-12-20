@@ -1,0 +1,23 @@
+flowchart TB
+    classDef person fill:#08427b,stroke:#052e56,color:#fff
+    classDef system fill:#1168bd,stroke:#0b4884,color:#fff
+    classDef external fill:#999,stroke:#6b6b6b,color:#fff
+
+    admin["Administrador electoral<br/><i>[Persona]</i><br/>Configura la elección, centros y mesas,<br/>mueve las fases y publica resultados"]:::person
+    reviewer["Revisor electoral<br/><i>[Persona]</i><br/>Aprueba, observa o rechaza<br/>partidos y candidaturas"]:::person
+    citizen["Ciudadano / Representante<br/><i>[Persona]</i><br/>Se registra con su CUI, inscribe partidos<br/>y candidaturas, se empadrona y vota"]:::person
+    public["Público<br/><i>[Persona anónima]</i><br/>Consulta partidos, candidaturas,<br/>participación y resultados publicados"]:::person
+
+    system["Sistema Electoral<br/><i>[Sistema de software]</i><br/>API REST: elecciones, partidos,<br/>padrón, votación y resultados"]:::system
+
+    renap["RENAP (simulador)<br/><i>[Sistema externo]</i><br/>Ciudadanos y territorio<br/>OAuth 2.0 client_credentials"]:::external
+    mail["Servidor de correo<br/><i>[Sistema externo]</i><br/>SMTP (Mailpit en la demo)"]:::external
+    storage["Almacenamiento de archivos<br/><i>[Sistema externo]</i><br/>S3 (SeaweedFS)"]:::external
+
+    admin -- "HTTPS + JWT" --> system
+    reviewer -- "HTTPS + JWT" --> system
+    citizen -- "HTTPS + JWT" --> system
+    public -- "HTTPS, rutas públicas" --> system
+    system -- "Valida CUI, edad, habilitación<br/>y municipio [HTTPS]" --> renap
+    system -- "Envía notificaciones [SMTP]" --> mail
+    system -- "Guarda logos y documentos [S3]" --> storage

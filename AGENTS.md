@@ -6,6 +6,13 @@ dentro de cada módulo. Paquete raíz: `gt.edu.cunoc.electoral`. Pruebas: `./mvn
 las de integración usan Testcontainers). Decisiones de arquitectura en `docs/adr/` (ADR-0001 a 0007).
 Si una regla de aquí choca con el enunciado del proyecto, manda el enunciado: avisar en lugar de elegir.
 
+## Guías (léelas antes de escribir el primer archivo del bloque)
+El detalle y las plantillas de cada regla viven en `docs/guias/` (índice en `docs/guias/README.md`): cómo razonar
+una decisión y dónde somos flexibles (`criterios-de-arquitectura.md`),
+diseño con DDD y glosario (`diseno-con-ddd.md`), slice y capas con plantillas (`slice-y-capas.md`), estilo de código
+(`estilo-de-codigo.md`), persistencia y migraciones (`persistencia-y-migraciones.md`), pruebas (`pruebas.md`) y la
+checklist para cerrar un bloque (`checklist-de-bloque.md`). Arquitectura en `docs/manual-tecnico.md` y `docs/adr/`.
+
 ## Módulos y dependencias (A → B = A usa `B.core.moduleapi`)
 - `civilregistry` (ACL a RENAP) ← `identity`, `elections`, `partidos`, `padron`.
 - `elections` (elección, calendario, transiciones, publicación, centros y mesas) ← `partidos`, `padron`, `voting`, `results`.
@@ -30,7 +37,8 @@ Si una regla de aquí choca con el enunciado del proyecto, manda el enunciado: a
 5. Interfaces (prefijo `I`) solo en `port/out` y `moduleapi`. El Endpoint usa la clase del UseCase. Sin `Impl`.
 6. El Endpoint solo traduce HTTP. Validación de forma con Bean Validation en el Request (mensaje en español por
    restricción); reglas que dependen de datos o del estado, en el UseCase o el dominio. El actor
-   (representante, ciudadano, revisor) sale del token, nunca del cuerpo.
+   (representante, ciudadano, revisor) sale del token con `Actor.from(authentication)`, nunca del cuerpo.
+   Plantillas: `docs/guias/slice-y-capas.md`.
 7. El UseCase es `@Service` con un único método público `execute(Command|Query)` → `Result` o readmodel. No usa
    `ResponseEntity`, `HttpStatus`, `MultipartFile` ni entidades JPA. `@Transactional` en `execute` si escribe.
    Si el caso llama a RENAP o sube archivos: sin `@Transactional`; `guard.check(...)` → RENAP o subida →
@@ -48,10 +56,11 @@ Si una regla de aquí choca con el enunciado del proyecto, manda el enunciado: a
     503). Un único `GlobalExceptionHandler` con `ProblemDetail` y `traceId`. 409 = conflicto con el estado
     (fase o plazo, transición, unicidad, "ya votó"); 422 = elegibilidad y reglas (CUI inexistente o
     inhabilitado, menor de edad, sin cupo, no empadronado). Los 500 no muestran el mensaje ni el stack.
-11. Persistencia: un esquema por módulo; sin FK, JOIN ni `@ManyToOne` entre esquemas (solo ids). JPA para
-    escribir agregados; `JdbcClient` con parámetros con nombre para lecturas y SQL específico. Restricciones con
-    nombre (`pk_`, `uk_`, `ck_`, `ix_`). Flyway `V<n>__<descripcion>.sql`, nunca editar una aplicada,
-    `ddl-auto=validate`. Datos demo solo en `db/demo` con el perfil `demo`.
+11. Persistencia (detalle en `docs/guias/persistencia-y-migraciones.md`): un esquema por módulo; sin FK, JOIN ni
+    `@ManyToOne` entre esquemas (solo ids). JPA para escribir agregados; `JdbcClient` con parámetros con nombre para
+    lecturas y SQL específico. Restricciones con nombre (`pk_`, `uk_`, `ck_`, `ix_`). Flyway
+    `V<n>__<descripcion>.sql`, nunca editar una aplicada, `ddl-auto=validate`. Datos demo solo en `db/demo` con el
+    perfil `demo`.
 12. Concurrencia (no cambiar sin ADR): cupo con `UPDATE ... SET occupied = occupied + 1 WHERE id = :id AND
     occupied < capacity` sobre las mesas candidatas en orden; papeleta única por la PK de participación y la
     misma transacción; `lockAndCheck` toma `FOR SHARE` sobre la elección y las transiciones `FOR UPDATE`.
@@ -69,8 +78,9 @@ Si una regla de aquí choca con el enunciado del proyecto, manda el enunciado: a
     Mailpit), `IFileStorage` (S3 a SeaweedFS). Ningún adaptador de consola o simulado fuera de las pruebas.
 16. Archivos: `multipart/form-data`; tipo real por firma (PNG, JPEG, PDF), tamaño (2 MB / 5 MB) y autorización;
     key generada por el servidor; descarga solo por la ruta del recurso; nada en el disco del backend.
-17. Seguridad: JWT HS256 sin estado, BCrypt, rol en `SecurityConfig` y dueño del recurso en el UseCase. Rutas
-    públicas mínimas. 401/403 con la misma estructura de Problem Details. Listados anónimos solo APROBADO y sin
+17. Seguridad: JWT HS256 sin estado, BCrypt. Rol de cada operación con `@PreAuthorize` en su Endpoint (el slice
+    queda completo en su carpeta); `SecurityConfig` solo declara las rutas públicas, mínimas. Dueño del recurso
+    en el UseCase. 401/403 con la misma estructura de Problem Details. Listados anónimos solo APROBADO y sin
     CUI ni fecha de nacimiento.
 18. Secretos y configuración por variables de entorno o `.env` (ignorado); `.env.example` con valores
     ficticios. La app no arranca sin `JWT_SECRET` (≥ 32 bytes). Nunca secretos en código, Compose, pruebas,
@@ -83,16 +93,21 @@ Si una regla de aquí choca con el enunciado del proyecto, manda el enunciado: a
 21. Pruebas: unitarias de dominio y UseCase sin Spring (JUnit 5, AssertJ, Mockito), cada una verifica un
     resultado o efecto; API con `@WebMvcTest` (validación, errores, 401/403); integración con Testcontainers
     (`postgres:17`, `@ServiceConnection`, sin `@Transactional` en la clase): cupo concurrente, papeleta única
-    concurrente, restricción por nombre, programar y cerrar (reacción normal, repetida y perdida). ArchUnit protege las reglas 3, 4 y "`shared` no
-    depende de módulos". JaCoCo ≥ 50 % en `domain` y `usecases/*/core`.
+    concurrente, restricción por nombre, programar y cerrar (reacción normal, repetida y perdida). ArchUnit protege
+    las reglas 3, 4 y "`shared` no depende de módulos". JaCoCo ≥ 50 % en `domain` y `usecases/*/core`. Detalle,
+    plantilla de concurrencia y `TestTokens`: `docs/guias/pruebas.md`.
 22. Código: nombres que se explican solos (código en inglés; mensajes, comentarios y migraciones en español;
     `partidos` y `padron` en español); guard clauses en lugar de `if/else` anidados; métodos cortos con un
-    propósito; un comentario de una línea solo para explicar el porqué. Lombok solo `@Getter`,
-    `@RequiredArgsConstructor`, `@NoArgsConstructor(access = PROTECTED)` en JpaEntity y `@Slf4j`; records para
-    DTO, Command, Result, VO y eventos. Visibilidad mínima: Endpoints, JpaEntity y adaptadores package-private.
+    propósito; una línea al inicio de cada clase con su papel y, dentro, comentarios solo para el porqué.
+    Constructores explícitos (como el repositorio de referencia); Lombok solo `@Getter` y `@Slf4j`; records para
+    Command, Query, Result, VO, contratos y eventos. Visibilidad mínima: Endpoints, JpaEntity y adaptadores
+    package-private. Detalle: `docs/guias/estilo-de-codigo.md`.
 
 ## Forma de trabajo
 - Hacer solo el paso pedido; si algo queda fuera, mencionarlo al final en lugar de hacerlo.
-- Al terminar: ejecutar las pruebas, listar los archivos creados, modificados y eliminados, e indicar cualquier
-  desviación de estas reglas.
-- No hacer commits: los hace la persona.
+- Antes de entregar: recorrer `docs/guias/checklist-de-bloque.md`, ejecutar `./mvnw verify`, listar los archivos
+  creados, modificados y eliminados, e indicar cualquier desviación de estas reglas.
+- Si aparece una práctica o un término nuevo, se agrega a la guía que corresponde en el mismo PR.
+- Git: una rama por bloque (`bN-<tema>`) y un PR hacia `main`; nunca commits directos en `main`. Mensajes
+  convencionales (`feat(partidos): ...`). Autor: la cuenta del dueño del repositorio, sin coautores ni
+  menciones a asistentes de IA en commits ni PR. El merge lo hace el dueño.
