@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | [Manual técnico](../manual-tecnico.md) §7 |
+| Detalle | Manual técnico: [D3](../manual-tecnico.md#d3--datos-un-esquema-por-módulo) y [4.4 Modelo físico](../manual-tecnico.md#44-datos-modelo-físico) |
 
 ## Contexto
 El enunciado pide una base con propiedad por módulo y sin acceso a repositorios ajenos; la papeleta debe tener un identificador aleatorio. Algunos datos deben "fotografiarse" (municipio y habilitación del empadronado; papeleta y mesas al programar).
