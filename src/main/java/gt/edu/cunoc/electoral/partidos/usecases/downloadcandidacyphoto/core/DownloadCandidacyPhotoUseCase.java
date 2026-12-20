@@ -1,21 +1,33 @@
 package gt.edu.cunoc.electoral.partidos.usecases.downloadcandidacyphoto.core;
 
-import gt.edu.cunoc.electoral.partidos.core.Download;
-import gt.edu.cunoc.electoral.partidos.core.RequestReader;
+import gt.edu.cunoc.electoral.partidos.core.RequestAccess;
+import gt.edu.cunoc.electoral.partidos.core.RequestFiles;
+import gt.edu.cunoc.electoral.partidos.core.port.out.ICandidacyRepository;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.FileContent;
+import gt.edu.cunoc.electoral.partidos.domain.Candidacy;
 import gt.edu.cunoc.electoral.partidos.domain.FileKind;
-import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import gt.edu.cunoc.electoral.partidos.domain.Party;
 import org.springframework.stereotype.Service;
 
-// Caso de uso DownloadCandidacyPhoto.
+// Caso de uso "descargar foto": pública si la candidatura está aprobada
 @Service
 public class DownloadCandidacyPhotoUseCase {
-    private final RequestReader service;
+    private final IPartyRepository parties;
+    private final ICandidacyRepository candidacies;
+    private final RequestFiles files;
 
-    public DownloadCandidacyPhotoUseCase(RequestReader service) {
-        this.service = service;
+    public DownloadCandidacyPhotoUseCase(IPartyRepository parties, ICandidacyRepository candidacies,
+            RequestFiles files) {
+        this.parties = parties;
+        this.candidacies = candidacies;
+        this.files = files;
     }
 
-    public Download execute(DownloadCandidacyPhotoQuery input) {
-        return service.download(RequestType.CANDIDACY, input.id(), FileKind.PHOTO, input.actor());
+    public FileContent execute(DownloadCandidacyPhotoQuery query) {
+        Candidacy candidacy = candidacies.get(query.candidacyId());
+        Party party = parties.get(candidacy.partyId());
+        RequestAccess.requireVisible(party, candidacy.review(), query.viewer());
+        return files.download(candidacy.photoFileId(), FileKind.PHOTO);
     }
 }

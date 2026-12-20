@@ -1,23 +1,37 @@
 package gt.edu.cunoc.electoral.partidos.domain;
 
-import gt.edu.cunoc.electoral.partidos.core.exception.IneligibleException;
+import gt.edu.cunoc.electoral.shared.errors.ForbiddenException;
 import java.time.Instant;
 
-// Partido con representante inmutable y revisión propia.
-public record Party(Long id, Long electionId, String name, String acronym, String phone, Long
-        representativeAccountId, String representativeCui, Long logoFileId, Long legalDocumentFileId,
+// Partido político de una elección: su representante no cambia y su solicitud pasa por revisión
+public record Party(Long id, Long electionId, String name, String acronym, String phone,
+        Long representativeAccountId, String representativeCui, Long logoFileId, Long legalDocumentFileId,
         ReviewProcess review) {
+
     public static Party register(Long electionId, String name, String acronym, String phone,
-            Long by, String cui, Long logo, Long legal, Instant at) {
-        var process = new ReviewProcess(null);
-        process.submit(by, at);
-        return new Party(null, electionId, name.strip(), acronym.strip(), phone, by, cui, logo, legal, process);
+            Long representativeAccountId, String representativeCui, Long logoFileId, Long legalDocumentFileId,
+            Instant at) {
+        var review = new ReviewProcess(null);
+        review.submit(representativeAccountId, at);
+        return new Party(null, electionId, name.strip(), acronym.strip(), phone, representativeAccountId,
+                representativeCui, logoFileId, legalDocumentFileId, review);
     }
 
-    public Party correct(String name, String acronym, String phone, Long logo, Long legal, Instant at) {
+    public Party correct(String name, String acronym, String phone, Long logoFileId, Long legalDocumentFileId,
+            Instant at) {
         review.resubmit(representativeAccountId, at);
         return new Party(id, electionId, name.strip(), acronym.strip(), phone, representativeAccountId,
-                representativeCui, logo, legal, review);
+                representativeCui, logoFileId, legalDocumentFileId, review);
+    }
+
+    public boolean isRepresentedBy(Long accountId) {
+        return representativeAccountId.equals(accountId);
+    }
+
+    public void requireRepresentative(Long accountId) {
+        if (!isRepresentedBy(accountId)) {
+            throw new ForbiddenException("Solo el representante del partido puede hacer esta operación.");
+        }
     }
 
     public void requireApproval() {

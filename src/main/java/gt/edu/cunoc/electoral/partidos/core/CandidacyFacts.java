@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-// Proporciona los hechos electorales sin crear dependencias circulares.
+// Responde a elections (SPI) y a voting sobre las candidaturas sin que dependan de partidos por dentro
 @Component
 class CandidacyFacts implements ICandidacyFacts, ICandidacyLookup {
     private final IRequestQueries queries;
@@ -19,21 +19,21 @@ class CandidacyFacts implements ICandidacyFacts, ICandidacyLookup {
 
     @Override
     public boolean hasActiveMayorCandidacies(Long electionId, String municipalityCode) {
-        return queries.activeMayor(electionId, municipalityCode);
+        return queries.hasActiveMayorCandidacy(electionId, municipalityCode);
     }
 
     @Override
     public boolean hasApprovedPresidentialCandidacy(Long electionId) {
-        return queries.approvedPresident(electionId);
+        return queries.hasApprovedPresidentialCandidacy(electionId);
     }
 
     @Override
     public Set<String> municipalitiesWithApprovedMayorCandidacy(Long electionId) {
-        return queries.approvedMunicipalities(electionId);
+        return queries.municipalitiesWithApprovedMayor(electionId);
     }
 
     @Override
     public List<ApprovedCandidacy> approvedCandidacies(Long electionId) {
-        return queries.approved(electionId);
+        return queries.approvedCandidacies(electionId);
     }
 }

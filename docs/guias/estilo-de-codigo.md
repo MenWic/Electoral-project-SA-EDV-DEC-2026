@@ -3,6 +3,17 @@
 Modelo visual: el repositorio didáctico del curso. Si dudas cómo se ve algo, imita la plantilla de
 [slice-y-capas.md](slice-y-capas.md) antes de inventar.
 
+## 0. Sencillez primero
+El código se escribe para que otro dev lo lea una vez y lo entienda, como si lo hubiera escrito a mano.
+- Cada caso de uso lee de arriba abajo en su `UseCase`: validar, consultar, decidir, guardar. Si dos casos se
+  parecen, se repiten las pocas líneas antes de crear una clase "común" que los mezcle.
+- Una clase compartida del módulo (`<modulo>/core/<X>`) solo para una pieza con nombre propio y una sola
+  responsabilidad (`ElectionGuard`, `FileUploads`); nunca un servicio que hace el trabajo de varios casos.
+- Sin `null` como bandera de comportamiento (`id == null ? crear : corregir`): dos métodos con nombre.
+- Sin `Object`, `Map<String, Object>` ni tipos genéricos de relleno en firmas: un record por respuesta.
+- Ternarios solo de una línea y sin anidar; si no cabe, `if` con retorno temprano.
+- Ante la duda entre "más flexible" y "más claro", se elige más claro.
+
 ## 1. Idioma
 - Código (clases, métodos, variables, rutas, campos JSON) en **inglés**.
 - En **español**: mensajes al usuario (`detail`, validaciones), comentarios, logs, migraciones, estados (`enum`) y los módulos `partidos` y `padron`.
@@ -36,13 +47,14 @@ Prohibido: `Impl`, `Manager`, `Helper`, `Utils`, `Data`, `Info`, `Dto` en nombre
 `@Getter` en dominio y entidades JPA, y `@Slf4j`. Nada de `@Data`, `@Setter`, `@Builder`, `@AllArgsConstructor`, `@RequiredArgsConstructor` ni `@Value`: los constructores se escriben, se leen como documentación de dependencias.
 
 ## 5. Comentarios
-- Una línea al inicio de cada clase con su papel, como en la referencia: `// Caso de uso "registrar partido": ...`, `// Adaptador de salida: ...`.
+- Cortos y directos, **sin punto final**: `// Solo el representante corrige su solicitud`.
+- Una línea al inicio de cada clase con su papel, como en la referencia: `// Caso de uso "registrar partido": ...`, `// Adaptador de salida: ...`. Nunca repetir el nombre (`// Caso de uso RegisterParty`).
 - Dentro del código, solo el **porqué** que no se ve (una restricción del enunciado, una decisión de concurrencia o de privacidad). Nunca repetir lo que el código dice.
 - `package-info.java` solo en `core/moduleapi` (qué publica y para quién).
 
 ## 6. Excepciones y errores
 - Cada error del negocio es una clase que hereda de la base de `shared/errors` según el código HTTP que corresponde (tabla en `AGENTS.md`, regla 10). El mensaje en español, listo para el usuario, sin datos personales ni del voto.
-- Excepciones usadas solo dentro del módulo: `<modulo>/core/exception`. Las que otro módulo necesita: en su `moduleapi`.
+- Excepciones que lanza el dominio: en `<modulo>/domain` (el dominio puede usar `shared.errors` y `shared.time`, nunca `core`). Las que lanza solo el core: `<modulo>/core/exception`. Las que otro módulo necesita: en su `moduleapi`.
 - Nunca capturar `Exception` para ocultarla. Se captura solo para traducir (por ejemplo la violación de una restricción con nombre a `PartyNameAlreadyTakenException`) o en un listener de correo para marcar FALLIDA.
 
 ## 7. Logs
@@ -52,3 +64,12 @@ Prohibido: `Impl`, `Manager`, `Helper`, `Utils`, `Data`, `Info`, `Dto` en nombre
 - Indentación de 4 espacios; líneas de hasta ~120 columnas; continuación con 8 espacios.
 - Imports explícitos (sin `*`), sin imports sin usar.
 - Una línea en blanco entre métodos; sin bloques de código comentado.
+
+## 9. OpenAPI
+Swagger es la documentación viva de la API, así que cada Endpoint la deja clara sin llenarla de texto:
+- `@Tag(name = "...")` por módulo y `@Operation(summary = "...", description = "...")` en cada Endpoint: qué
+  hace, quién puede (rol) y en qué fase o plazo.
+- `@ApiResponse` solo para los códigos que el caso devuelve de verdad (201, 404, 409, 422...).
+- `@Schema(description = "...", example = "...")` en los campos del Request y del Response, con ejemplos
+  reales del dominio (`GT-2027`, `0101`, CUI de 13 dígitos ficticio).
+- Las rutas con token muestran el candado (`@SecurityRequirement(name = "bearer")`).

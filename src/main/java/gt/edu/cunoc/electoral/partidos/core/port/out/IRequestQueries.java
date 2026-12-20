@@ -1,29 +1,32 @@
 package gt.edu.cunoc.electoral.partidos.core.port.out;
 
-import gt.edu.cunoc.electoral.partidos.core.CandidateFields;
-import gt.edu.cunoc.electoral.partidos.core.PartyFields;
 import gt.edu.cunoc.electoral.partidos.core.moduleapi.ApprovedCandidacy;
-import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidateView;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyView;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyView;
+import gt.edu.cunoc.electoral.partidos.domain.Position;
+import gt.edu.cunoc.electoral.partidos.domain.ReviewStatus;
 import java.util.List;
 import java.util.Set;
 
-// Proyecciones de lectura con filtros resueltos por el caso de uso.
+// Lecturas en SQL del esquema partidos; un filtro en null no filtra
 public interface IRequestQueries {
-    boolean partyConflict(Long election, Long except, PartyFields fields, Long owner);
+    // excludedId deja fuera la propia solicitud al corregirla
+    boolean isPartyTaken(Long electionId, Long excludedId, String name, String acronym, Long representativeAccountId);
 
-    boolean candidateConflict(Long election, Long except, CandidateFields fields, Long party);
+    boolean isCandidacyTaken(Long electionId, Long excludedId, String candidateCui, Position position,
+            String municipalityCode, Long partyId);
 
-    boolean activeMayor(Long election, String municipality);
+    boolean hasActiveMayorCandidacy(Long electionId, String municipalityCode);
 
-    boolean approvedPresident(Long election);
+    boolean hasApprovedPresidentialCandidacy(Long electionId);
 
-    Set<String> approvedMunicipalities(Long election);
+    Set<String> municipalitiesWithApprovedMayor(Long electionId);
 
-    List<ApprovedCandidacy> approved(Long election);
+    List<ApprovedCandidacy> approvedCandidacies(Long electionId);
 
-    List<PartyView> parties(Long election, String status, Long owner, int size, long offset);
+    List<PartyView> listParties(Long electionId, ReviewStatus status, Long representativeAccountId, int page,
+            int size);
 
-    List<CandidateView> candidates(Long election, String status, Long owner, String position,
-            String municipality, int size, long offset);
+    List<CandidacyView> listCandidacies(Long electionId, ReviewStatus status, Long representativeAccountId,
+            Position position, String municipalityCode, int page, int size);
 }

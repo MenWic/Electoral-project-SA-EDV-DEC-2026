@@ -1,6 +1,5 @@
 package gt.edu.cunoc.electoral.partidos.domain;
 
-import gt.edu.cunoc.electoral.partidos.core.exception.IneligibleException;
 import gt.edu.cunoc.electoral.shared.errors.PayloadTooLargeException;
 
 // El contenido determina el tipo real y la extensión de almacenamiento.

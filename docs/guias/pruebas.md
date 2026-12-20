@@ -10,6 +10,9 @@
 | Arquitectura | capas, módulos, ciclos | ArchUnit (`ArchitectureTest`) | raíz |
 
 ## 2. Reglas
+- Pruebas con intención y escritas como lo haría un dev a mano: una situación, una acción, una verificación.
+  Sintaxis común (JUnit, AssertJ), sin utilidades ingeniosas ni capas de abstracción para "ahorrar" líneas.
+  Se prueba lo que importa (reglas, errores esperados, concurrencia); no cada getter ni cada rama trivial.
 - Cada prueba verifica **un resultado o efecto** concreto (lo guardado, lo publicado, el estado, el código HTTP y el `detail`). Nada de pruebas que solo ejecutan código.
 - Nombre del método en inglés que describe el comportamiento: `rejectsEnrollmentWhenNoSeatsAreLeft()`. Estructura dada / cuando / entonces separada por líneas en blanco.
 - Unitarias: **fakes a mano** (`FakePartyRepository`, `RecordingEventPublisher`) como clases internas privadas; Mockito solo cuando un fake sea más largo que la prueba.
