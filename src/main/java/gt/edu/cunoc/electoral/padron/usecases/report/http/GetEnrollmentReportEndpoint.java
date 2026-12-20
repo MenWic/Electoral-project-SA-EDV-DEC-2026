@@ -5,6 +5,9 @@ import gt.edu.cunoc.electoral.padron.core.readmodel.EnrollmentPage;
 import gt.edu.cunoc.electoral.padron.usecases.report.core.GetEnrollmentReportQuery;
 import gt.edu.cunoc.electoral.padron.usecases.report.core.GetEnrollmentReportUseCase;
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Tag(name = "Padrón")
 class GetEnrollmentReportEndpoint {
     private final GetEnrollmentReportUseCase useCase;
 
@@ -25,6 +29,9 @@ class GetEnrollmentReportEndpoint {
     }
 
     @GetMapping("/api/v1/elections/{electionCode}/enrollments")
+    @Operation(summary = "Reporte del padrón", 
+            description = "Empadronados y capacidad disponible con filtros por departamento, municipio, centro y mesa.")
+    @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public GetEnrollmentReportResponse report(@PathVariable String electionCode,
             @RequestParam(required = false)

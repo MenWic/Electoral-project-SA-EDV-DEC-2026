@@ -3,6 +3,9 @@ package gt.edu.cunoc.electoral.padron.usecases.occupancy.http;
 import gt.edu.cunoc.electoral.padron.core.readmodel.TableOccupancy;
 import gt.edu.cunoc.electoral.padron.usecases.occupancy.core.ListTableOccupancyQuery;
 import gt.edu.cunoc.electoral.padron.usecases.occupancy.core.ListTableOccupancyUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Tag(name = "Padrón")
 class ListTableOccupancyEndpoint {
     private final ListTableOccupancyUseCase useCase;
 
@@ -19,6 +23,8 @@ class ListTableOccupancyEndpoint {
     }
 
     @GetMapping("/api/v1/elections/{electionCode}/table-occupancy")
+    @Operation(summary = "Ocupación de mesas", description = "Capacidad, ocupados y disponibles por mesa.")
+    @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public List<ListTableOccupancyResponse> list(@PathVariable String electionCode,
             @RequestParam(required = false) String municipalityCode) {

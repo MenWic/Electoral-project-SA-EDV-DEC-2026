@@ -4,6 +4,10 @@ import gt.edu.cunoc.electoral.elections.usecases.transition.core.ElectionTransit
 import gt.edu.cunoc.electoral.elections.usecases.transition.core.TransitionElectionCommand;
 import gt.edu.cunoc.electoral.elections.usecases.transition.core.TransitionElectionResult;
 import gt.edu.cunoc.electoral.elections.usecases.transition.core.TransitionElectionUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 // REPR: las transiciones son un subrecurso POST de la elección
 @RestController
+@Tag(name = "Elecciones")
 class TransitionElectionEndpoint {
     private final TransitionElectionUseCase useCase;
 
@@ -22,6 +27,9 @@ class TransitionElectionEndpoint {
     }
 
     @PostMapping("/api/v1/elections/{code}/transitions")
+    @Operation(summary = "Cambiar estado", 
+            description = "OPEN, CLOSE, PUBLISH_PRELIMINARY_RESULTS o PUBLISH_FINAL_RESULTS según el calendario.")
+    @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public TransitionElectionResponse transition(@PathVariable String code,
             @Valid @RequestBody TransitionElectionRequest request) {
@@ -30,6 +38,7 @@ class TransitionElectionEndpoint {
     }
 
     private record TransitionElectionRequest(
+            @Schema(example = "OPEN")
             @NotNull(message = "La acción es obligatoria: OPEN, CLOSE, PUBLISH_PRELIMINARY_RESULTS o "
                     + "PUBLISH_FINAL_RESULTS")
             ElectionTransition action) {

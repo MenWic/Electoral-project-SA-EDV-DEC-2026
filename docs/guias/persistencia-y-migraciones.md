@@ -6,7 +6,8 @@
 - La entidad JPA declara su esquema: `@Table(name = "parties", schema = "partidos")`.
 
 ## 2. Migraciones Flyway
-- Archivo `src/main/resources/db/migration/V<n>__<modulo>_<descripcion>.sql`, por ejemplo `V2__elections_crear_tablas.sql`.
+- Archivo `src/main/resources/db/migration/V<n>__<modulo>_<descripcion>.sql`, por ejemplo `V3__elections_crear_tablas.sql`.
+- Números reservados por bloque: V1 base, V2 identity, V3 elections, V4 partidos, V5 padron, V6 voting, V7 results y notifications. Si una base local ya aplicó un número mayor, se recrea con `docker compose down -v`.
 - Una migración aplicada **nunca se edita**: se agrega otra.
 - Comentarios en español al inicio de la migración: qué crea y qué regla del enunciado protege cada restricción.
 - Datos de demostración solo en `db/demo` (perfil `demo`), con números a partir de `V1000__`.

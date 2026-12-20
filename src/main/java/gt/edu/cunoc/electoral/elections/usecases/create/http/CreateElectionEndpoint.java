@@ -4,6 +4,10 @@ import gt.edu.cunoc.electoral.elections.core.readmodel.ElectionDetails;
 import gt.edu.cunoc.electoral.elections.usecases.create.core.CreateElectionCommand;
 import gt.edu.cunoc.electoral.elections.usecases.create.core.CreateElectionUseCase;
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 // REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso
 // Las fechas llegan sin zona y se interpretan en hora de Guatemala
 @RestController
+@Tag(name = "Elecciones")
 class CreateElectionEndpoint {
     private final CreateElectionUseCase useCase;
 
@@ -29,6 +34,9 @@ class CreateElectionEndpoint {
     }
 
     @PostMapping("/api/v1/elections")
+    @Operation(summary = "Crear elección", 
+            description = "Crea la elección en CONFIGURACION con su calendario (hora de Guatemala).")
+    @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CreateElectionResponse> create(@Valid @RequestBody CreateElectionRequest request) {
         ElectionDetails created = useCase.execute(CreateElectionWebMapper.toCommand(request));
@@ -37,27 +45,34 @@ class CreateElectionEndpoint {
     }
 
     private record CreateElectionRequest(
+            @Schema(example = "GT-2027")
             @NotBlank(message = "El código es obligatorio")
             @Pattern(regexp = "[A-Za-z0-9-]{3,20}",
                     message = "El código admite de 3 a 20 letras, números o guiones")
             String code,
 
+            @Schema(example = "Elecciones generales 2027")
             @NotBlank(message = "El nombre es obligatorio")
             @Size(max = 120, message = "El nombre admite como máximo 120 caracteres")
             String name,
 
+            @Schema(description = "Hora de Guatemala", example = "2027-01-15T18:00:00")
             @NotNull(message = "El límite de inscripción de partidos es obligatorio")
             LocalDateTime partyDeadline,
 
+            @Schema(example = "2027-02-15T18:00:00")
             @NotNull(message = "El límite de inscripción de candidaturas es obligatorio")
             LocalDateTime candidacyDeadline,
 
+            @Schema(example = "2027-05-31T18:00:00")
             @NotNull(message = "El límite de empadronamiento es obligatorio")
             LocalDateTime enrollmentDeadline,
 
+            @Schema(description = "Hora de Guatemala", example = "2027-06-20T07:00:00")
             @NotNull(message = "El inicio de la jornada es obligatorio")
             LocalDateTime startsAt,
 
+            @Schema(example = "2027-06-20T18:00:00")
             @NotNull(message = "El cierre de la jornada es obligatorio")
             LocalDateTime closesAt) {
     }

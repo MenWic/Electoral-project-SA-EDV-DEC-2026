@@ -3,6 +3,9 @@ package gt.edu.cunoc.electoral.identity.usecases.register.http;
 import gt.edu.cunoc.electoral.identity.usecases.register.core.RegisterCitizenCommand;
 import gt.edu.cunoc.electoral.identity.usecases.register.core.RegisterCitizenResult;
 import gt.edu.cunoc.electoral.identity.usecases.register.core.RegisterCitizenUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
@@ -11,12 +14,14 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 // Registro público de ciudadanos
 @RestController
+@Tag(name = "Autenticación")
 class RegisterCitizenEndpoint {
     private final RegisterCitizenUseCase useCase;
 
@@ -25,17 +30,22 @@ class RegisterCitizenEndpoint {
     }
 
     @PostMapping("/api/v1/auth/register")
+    @Operation(summary = "Registrar ciudadano", description = "El CUI debe existir y estar habilitado en RENAP.")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<Response> register(@Valid @RequestBody Request request) {
         RegisterCitizenResult result = useCase.execute(WebMapper.toCommand(request));
         return ResponseEntity.status(201).body(WebMapper.toResponse(result));
     }
 
     private record Request(
+            @Schema(example = "1234567890101")
             @NotBlank(message = "El CUI es obligatorio")
             @Pattern(regexp = "[0-9]{13}", message = "El CUI debe tener 13 dígitos") String cui,
+            @Schema(example = "ana@example.com")
             @NotBlank(message = "El correo es obligatorio")
             @Email(message = "El correo no es válido")
             @Size(max = 254, message = "El correo admite hasta 254 caracteres") String email,
+            @Schema(example = "Secreta123")
             @NotBlank(message = "La contraseña es obligatoria")
             @Size(min = 8, max = 72, message = "La contraseña admite entre 8 y 72 caracteres") String password) {
 

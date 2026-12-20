@@ -4,6 +4,9 @@ import gt.edu.cunoc.electoral.padron.usecases.enroll.core.EnrollCitizenCommand;
 import gt.edu.cunoc.electoral.padron.usecases.enroll.core.EnrollCitizenResult;
 import gt.edu.cunoc.electoral.padron.usecases.enroll.core.EnrollCitizenUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 // REPR: el ciudadano se empadrona a sí mismo; no hay cuerpo porque todo sale del token y de RENAP
 @RestController
+@Tag(name = "Padrón")
 class EnrollCitizenEndpoint {
     private final EnrollCitizenUseCase useCase;
 
@@ -22,6 +26,9 @@ class EnrollCitizenEndpoint {
     }
 
     @PostMapping("/api/v1/elections/{electionCode}/enrollments")
+    @Operation(summary = "Empadronarme", 
+            description = "Asigna una mesa con cupo del municipio de residencia; solo en PROGRAMADA y antes del plazo.")
+    @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('CITIZEN')")
     public ResponseEntity<EnrollCitizenResponse> enroll(@PathVariable String electionCode, Authentication authentication) {
         Actor actor = Actor.from(authentication);

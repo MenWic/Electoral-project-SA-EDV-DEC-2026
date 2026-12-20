@@ -3,6 +3,9 @@ package gt.edu.cunoc.electoral.elections.usecases.liststructure.http;
 import gt.edu.cunoc.electoral.elections.core.readmodel.CenterStructure;
 import gt.edu.cunoc.electoral.elections.usecases.liststructure.core.ListVotingStructureQuery;
 import gt.edu.cunoc.electoral.elections.usecases.liststructure.core.ListVotingStructureUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 // REPR: centros de la elección con sus mesas y capacidades (administrador)
 @RestController
+@Tag(name = "Centros y mesas")
 class ListVotingStructureEndpoint {
     private final ListVotingStructureUseCase useCase;
 
@@ -19,6 +23,9 @@ class ListVotingStructureEndpoint {
     }
 
     @GetMapping("/api/v1/elections/{electionCode}/centers")
+    @Operation(summary = "Ver centros y mesas", 
+            description = "Estructura de la elección con la capacidad de cada mesa.")
+    @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public List<CenterResponse> list(@PathVariable String electionCode) {
         return useCase.execute(new ListVotingStructureQuery(electionCode)).stream()
