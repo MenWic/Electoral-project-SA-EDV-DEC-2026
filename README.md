@@ -36,6 +36,12 @@ Con Docker encendido, ejecuta `./mvnw verify`. Testcontainers levanta PostgreSQL
 
 En el cliente HTTP de IntelliJ selecciona el entorno `local` y ejecuta `http/00-health.http`. Las tres consultas de salud deben responder 200 y la ruta protegida sin token debe responder 401. La prueba de `/actuator/env` usa un JWT válido para confirmar que la ruta no está expuesta (404).
 
+## Documentación
+
+- `AGENTS.md`: reglas de desarrollo; `docs/guias/`: criterios, plantillas y checklist.
+- `docs/manual-tecnico.md`: manual técnico (arquitectura, C4, RENAP, consistencia y privacidad del voto).
+- `docs/adr/`: decisiones de arquitectura.
+
 ## Estructura
 
 Paquete raíz `gt.edu.cunoc.electoral`. Las dependencias entre módulos pasan por `core.moduleapi`. Cada módulo comienza solo con la documentación de su contrato.

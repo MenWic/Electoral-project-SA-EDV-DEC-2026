@@ -1,0 +1,14 @@
+stateDiagram-v2
+    direction LR
+    [*] --> PENDIENTE: registrar (representante)
+    PENDIENTE --> APROBADO: aprobar (revisor)
+    PENDIENTE --> OBSERVADO: observar con motivo (revisor)
+    PENDIENTE --> RECHAZADO: rechazar con motivo (revisor)
+    OBSERVADO --> PENDIENTE: corregir y reenviar<br/>(representante, antes del límite)
+    APROBADO --> [*]
+    RECHAZADO --> [*]
+    note right of PENDIENTE
+        Cada transición agrega un ReviewRecord:
+        estado anterior, nuevo, motivo, fecha y usuario.
+        Aplica igual a partidos y candidaturas (ReviewProcess).
+    end note

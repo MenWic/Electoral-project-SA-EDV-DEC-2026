@@ -1,0 +1,13 @@
+stateDiagram-v2
+    direction LR
+    [*] --> CONFIGURACION: crear
+    CONFIGURACION --> PROGRAMADA: programar<br/>(plazo de candidaturas vencido,<br/>≥1 presidencial aprobada,<br/>alcaldía en cada municipio con centros,<br/>cada centro con ≥1 mesa)
+    PROGRAMADA --> ABIERTA: abrir (ahora ≥ inicio)
+    ABIERTA --> CERRADA: cerrar (ahora ≥ cierre)<br/>→ escrutinio
+    CERRADA --> PUBLICADA: publicar definitivos<br/>(requiere preliminares)
+    PUBLICADA --> [*]
+
+    state CERRADA {
+        direction LR
+        SIN_PUBLICAR --> PRELIMINAR: publicar preliminares
+    }
