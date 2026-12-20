@@ -4,12 +4,14 @@ import static gt.edu.cunoc.electoral.TestTokens.admin;
 import static gt.edu.cunoc.electoral.TestTokens.citizen;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import gt.edu.cunoc.electoral.ElectionFixtures;
 import gt.edu.cunoc.electoral.TestcontainersConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -148,6 +150,38 @@ class ElectionsIntegrationTests {
                 .andExpect(status().isConflict());
         assertThat(jdbc.sql("SELECT status FROM elections.elections WHERE code = 'GT-2027'")
                 .query(String.class).single()).isEqualTo("CONFIGURACION");
+    }
+
+    @Test
+    void schedulesAndLetsPadronCopyTheFrozenTables() throws Exception {
+        var fixtures = new ElectionFixtures(jdbc);
+        Long electionId = fixtures.electionReadyToSchedule("GT-2027");
+        fixtures.centerWithTable(electionId, "0101", 10);
+        Long party = fixtures.approvedParty(electionId, "PA", 900L);
+        fixtures.approvedCandidacy(electionId, party, "PRESIDENCIA", null, "Ana López");
+        fixtures.approvedCandidacy(electionId, party, "ALCALDIA", "0101", "Luis Pérez");
+
+        transition("SCHEDULE").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PROGRAMADA"));
+
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM padron.table_seats WHERE election_id = :id")
+                .param("id", electionId).query(Long.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void rejectsSchedulingWhenAMunicipalityWithCentersLacksAnApprovedMayor() throws Exception {
+        var fixtures = new ElectionFixtures(jdbc);
+        Long electionId = fixtures.electionReadyToSchedule("GT-2027");
+        fixtures.centerWithTable(electionId, "0101", 10);
+        Long party = fixtures.approvedParty(electionId, "PA", 901L);
+        fixtures.approvedCandidacy(electionId, party, "PRESIDENCIA", null, "Ana López");
+
+        transition("SCHEDULE").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(containsString("0101")));
+    }
+
+    private ResultActions transition(String action) throws Exception {
+        return mvc.perform(post("/api/v1/elections/GT-2027/transitions").with(admin(1))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"action\": \"" + action + "\"}"));
     }
 
     private ResultActions createElection(String code, RequestPostProcessor token) throws Exception {
