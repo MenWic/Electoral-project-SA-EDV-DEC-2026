@@ -10,7 +10,7 @@ import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-// Consulta el CUI en el cuerpo y descarta los campos ajenos al contrato electoral.
+// Consulta el CUI en el cuerpo y descarta los campos ajenos al contrato electoral
 @Component
 @Slf4j
 class RenapCitizenRegistry implements ICitizenRegistry {

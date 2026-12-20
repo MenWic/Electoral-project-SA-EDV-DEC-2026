@@ -9,7 +9,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 // Lugares en mesa con SQL propio: la ocupación se decide en la base de datos con un UPDATE condicional,
-// que bloquea la fila y vuelve a evaluar "occupied < capacity" sobre la versión confirmada.
+// que bloquea la fila y vuelve a evaluar "occupied < capacity" sobre la versión confirmada
 @Component
 class TableSeatJdbcAdapter implements ITableSeatRepository {
     private final JdbcClient jdbc;

@@ -3,18 +3,23 @@ package gt.edu.cunoc.electoral.identity.usecases.login.http;
 import gt.edu.cunoc.electoral.identity.usecases.login.core.LoginCommand;
 import gt.edu.cunoc.electoral.identity.usecases.login.core.LoginResult;
 import gt.edu.cunoc.electoral.identity.usecases.login.core.LoginUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-// Acceso público de ciudadanos y personal.
+// Acceso público de ciudadanos y personal
 @RestController
+@Tag(name = "Autenticación")
 class LoginEndpoint {
     private final LoginUseCase useCase;
 
@@ -23,13 +28,18 @@ class LoginEndpoint {
     }
 
     @PostMapping("/api/v1/auth/login")
+    @Operation(summary = "Iniciar sesión", 
+            description = "Ciudadano con CUI o personal con usuario. Devuelve el accessToken para Authorize.")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<Response> login(@Valid @RequestBody Request request) {
         LoginResult result = useCase.execute(WebMapper.toCommand(request));
         return ResponseEntity.ok(WebMapper.toResponse(result));
     }
 
     private record Request(
+            @Schema(description = "CUI del ciudadano o usuario del personal", example = "admin")
             @NotBlank(message = "El identificador es obligatorio") String identifier,
+            @Schema(example = "Secreta123")
             @NotBlank(message = "La contraseña es obligatoria")
             @Size(max = 72, message = "La contraseña admite hasta 72 caracteres") String password) {
 
@@ -46,7 +56,7 @@ class LoginEndpoint {
 
     private record Response(String accessToken, String tokenType, long expiresIn, String role) { }
 
-    // Traduce entre los contratos web y de aplicación.
+    // Traduce entre los contratos web y de aplicación
     private static final class WebMapper {
         private WebMapper() { }
 

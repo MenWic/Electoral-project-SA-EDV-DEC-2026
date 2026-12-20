@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-// El arranque repetido no cambia credenciales existentes.
+// El arranque repetido no cambia credenciales existentes
 class StaffInitializerTests {
     @Test
     void preservesStaffOnRestart() {

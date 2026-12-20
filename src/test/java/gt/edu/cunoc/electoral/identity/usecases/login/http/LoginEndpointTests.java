@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Valida el contrato HTTP público, los errores de forma y la traza.
+// Valida el contrato HTTP público, los errores de forma y la traza
 @EnableConfigurationProperties(SecurityProperties.class)
 @WebMvcTest(controllers = LoginEndpoint.class, includeFilters = @ComponentScan.Filter(
         type = FilterType.REGEX, pattern = "gt[.]edu[.]cunoc[.]electoral[.]shared[.]security[.]SecurityConfig"))

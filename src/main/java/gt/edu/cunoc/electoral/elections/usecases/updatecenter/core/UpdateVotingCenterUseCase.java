@@ -1,6 +1,8 @@
 package gt.edu.cunoc.electoral.elections.usecases.updatecenter.core;
 
 import gt.edu.cunoc.electoral.elections.core.StructureChangeGuard;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ICandidacyFacts;
+import gt.edu.cunoc.electoral.elections.core.exception.LastCenterRequiredException;
 import gt.edu.cunoc.electoral.elections.core.TerritoryVerifier;
 import gt.edu.cunoc.electoral.elections.core.exception.VotingCenterNotFoundException;
 import gt.edu.cunoc.electoral.elections.core.port.out.IVotingCenterRepository;
@@ -9,17 +11,19 @@ import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-// Caso de uso "modificar centro": datos y municipio, solo en CONFIGURACION.
-// La regla de no dejar sin centro a un municipio con alcaldías activas llega con el módulo partidos.
+// Caso de uso "modificar centro": datos y municipio, solo en CONFIGURACION
 @Service
 public class UpdateVotingCenterUseCase {
+    private final ICandidacyFacts facts;
     private final IVotingCenterRepository centers;
     private final StructureChangeGuard structure;
     private final TerritoryVerifier territories;
     private final TransactionTemplate transactions;
 
-    public UpdateVotingCenterUseCase(IVotingCenterRepository centers, StructureChangeGuard structure,
+    public UpdateVotingCenterUseCase(ICandidacyFacts facts, IVotingCenterRepository centers,
+            StructureChangeGuard structure,
             TerritoryVerifier territories, TransactionTemplate transactions) {
+        this.facts = facts;
         this.centers = centers;
         this.structure = structure;
         this.territories = territories;
@@ -27,11 +31,17 @@ public class UpdateVotingCenterUseCase {
     }
 
     public UpdateVotingCenterResult execute(UpdateVotingCenterCommand command) {
+        structure.check(command.electionCode());
         territories.verify(command.departmentCode(), command.municipalityCode());
         return transactions.execute(status -> {
             Election election = structure.lockForStructureChange(command.electionCode());
             VotingCenter center = centers.findByCode(election.getId(), command.centerCode())
                     .orElseThrow(VotingCenterNotFoundException::new);
+            if (!center.getMunicipalityCode().equals(command.municipalityCode())
+                    && centers.countInMunicipality(election.getId(), center.getMunicipalityCode()) == 1
+                    && facts.hasActiveMayorCandidacies(election.getId(), center.getMunicipalityCode())) {
+                throw new LastCenterRequiredException();
+            }
             center.describe(command.name(), command.address(), command.departmentCode(),
                     command.municipalityCode());
             VotingCenter saved = centers.save(center);

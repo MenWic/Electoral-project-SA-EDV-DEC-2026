@@ -10,7 +10,7 @@ class GuatemalaTimeTests {
 
     @Test
     void isAdultOnTheEighteenthBirthdayInGuatemala() {
-        // 2027-06-20 05:00 UTC es todavía 19 de junio en Guatemala (UTC−6).
+        // 2027-06-20 05:00 UTC es todavía 19 de junio en Guatemala (UTC−6)
         Instant earlyMorningUtc = Instant.parse("2027-06-20T05:00:00Z");
         Instant guatemalaMorning = Instant.parse("2027-06-20T13:00:00Z");
 

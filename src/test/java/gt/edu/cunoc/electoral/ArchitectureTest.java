@@ -21,7 +21,8 @@ class ArchitectureTest {
 
     @Test
     void layersPointInward() {
-        forbid("..domain..", "org.springframework..", "jakarta.persistence..", "jakarta.validation..");
+        forbid("..domain..", "org.springframework..", "jakarta.persistence..", "jakarta.validation..",
+                "..core..", "..usecases..", "..infrastructure..");
         forbid("..usecases..core..", "org.springframework.web..", "..infrastructure..", "jakarta.persistence..");
         forbid("..http..", "..port.out..", "..infrastructure..");
         forbid(ROOT + "shared..", MODULES.stream().map(m -> ROOT + m + "..").toArray(String[]::new));

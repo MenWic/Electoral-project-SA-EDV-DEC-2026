@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
-// Centraliza los errores de RENAP y repite solo una consulta rechazada por token.
+// Centraliza los errores de RENAP y repite solo una consulta rechazada por token
 @Component
 @Slf4j
 class RenapClient {

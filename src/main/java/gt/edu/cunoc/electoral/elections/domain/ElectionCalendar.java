@@ -3,7 +3,7 @@ package gt.edu.cunoc.electoral.elections.domain;
 import java.time.Instant;
 import java.util.Objects;
 
-// Plazos de la elección. Orden del enunciado: partidos < candidaturas < empadronamiento <= inicio < cierre.
+// Plazos de la elección. Orden del enunciado: partidos < candidaturas < empadronamiento <= inicio < cierre
 public record ElectionCalendar(Instant partyDeadline, Instant candidacyDeadline, Instant enrollmentDeadline,
         Instant startsAt, Instant closesAt) {
 

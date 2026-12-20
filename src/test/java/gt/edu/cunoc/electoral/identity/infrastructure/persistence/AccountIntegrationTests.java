@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import tools.jackson.databind.ObjectMapper;
 
-// Registro, autenticación y unicidad con PostgreSQL y el registro civil de prueba.
+// Registro, autenticación y unicidad con PostgreSQL y el registro civil de prueba
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)

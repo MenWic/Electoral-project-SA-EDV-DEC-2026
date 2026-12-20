@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
-// Doble en memoria del repositorio de elecciones para pruebas unitarias de casos de uso.
+// Doble en memoria del repositorio de elecciones para pruebas unitarias de casos de uso
 public class InMemoryElectionRepository implements IElectionRepository {
     private final List<Election> stored = new ArrayList<>();
     private final AtomicLong ids = new AtomicLong();

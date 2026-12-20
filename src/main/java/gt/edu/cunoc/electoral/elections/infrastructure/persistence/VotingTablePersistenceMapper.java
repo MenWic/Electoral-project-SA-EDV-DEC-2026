@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.elections.infrastructure.persistence;
 
 import gt.edu.cunoc.electoral.elections.domain.VotingTable;
 
-// Traduce entre el dominio y la entidad JPA de mesas.
+// Traduce entre el dominio y la entidad JPA de mesas
 final class VotingTablePersistenceMapper {
     private VotingTablePersistenceMapper() { }
 

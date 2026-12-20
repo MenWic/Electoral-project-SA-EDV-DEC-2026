@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-// Persiste cuentas y resuelve por restricción las altas concurrentes.
+// Persiste cuentas y resuelve por restricción las altas concurrentes
 @Component
 class AccountPersistenceAdapter implements IAccountRepository, IAccountLookup {
     private final AccountJpaRepository accounts;

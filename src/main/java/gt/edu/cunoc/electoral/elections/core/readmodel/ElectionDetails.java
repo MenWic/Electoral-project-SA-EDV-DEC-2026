@@ -4,7 +4,7 @@ import gt.edu.cunoc.electoral.elections.domain.Election;
 import gt.edu.cunoc.electoral.elections.domain.ElectionCalendar;
 import java.time.Instant;
 
-// Datos de una elección para mostrar: lo usan crear, editar, consultar y listar.
+// Datos de una elección para mostrar: lo usan crear, editar, consultar y listar
 public record ElectionDetails(String code, String name, String status, Instant partyDeadline,
         Instant candidacyDeadline, Instant enrollmentDeadline, Instant startsAt, Instant closesAt,
         String resultsPublication) {

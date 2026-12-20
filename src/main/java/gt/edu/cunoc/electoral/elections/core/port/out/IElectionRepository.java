@@ -4,7 +4,7 @@ import gt.edu.cunoc.electoral.elections.domain.Election;
 import java.util.List;
 import java.util.Optional;
 
-// Puerto de salida: lo define el core y lo implementa el adaptador de persistencia.
+// Puerto de salida: lo define el core y lo implementa el adaptador de persistencia
 public interface IElectionRepository {
 
     Election save(Election election);
@@ -13,10 +13,10 @@ public interface IElectionRepository {
 
     Optional<Election> findByCode(String code);
 
-    // FOR SHARE: las operaciones de otros módulos no se esperan entre sí, pero sí esperan a una transición.
+    // FOR SHARE: las operaciones de otros módulos no se esperan entre sí, pero sí esperan a una transición
     Optional<Election> findByIdForShare(Long id);
 
-    // FOR UPDATE: transiciones y cambios de estructura.
+    // FOR UPDATE: transiciones y cambios de estructura
     Optional<Election> findByCodeForUpdate(String code);
 
     boolean existsUnpublished();

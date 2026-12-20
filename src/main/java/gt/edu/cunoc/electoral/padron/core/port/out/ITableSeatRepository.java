@@ -7,14 +7,14 @@ public interface ITableSeatRepository {
 
     boolean existsFor(Long electionId);
 
-    // Idempotente: una mesa ya copiada no se vuelve a insertar (ON CONFLICT DO NOTHING).
+    // Idempotente: una mesa ya copiada no se vuelve a insertar (ON CONFLICT DO NOTHING)
     void insertMissing(List<TableSeat> seats);
 
     boolean existsIn(Long electionId, String municipalityCode);
 
-    // Mesas del municipio con lugares libres: más libres primero y, a igualdad, por código de centro y mesa (D9).
+    // Mesas del municipio con lugares libres: más libres primero y, a igualdad, por código de centro y mesa (D9)
     List<TableSeat> withRoomIn(Long electionId, String municipalityCode);
 
-    // UPDATE condicional: true si ocupó un lugar sin exceder la capacidad.
+    // UPDATE condicional: true si ocupó un lugar sin exceder la capacidad
     boolean occupy(Long seatId);
 }

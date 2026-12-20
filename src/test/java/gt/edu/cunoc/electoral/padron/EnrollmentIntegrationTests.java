@@ -28,7 +28,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
 // Empadronamiento de punta a punta por HTTP real: cupo bajo concurrencia, una vez por ciudadano,
-// y la copia de mesas al programar (reacción normal, repetida y perdida).
+// y la copia de mesas al programar (reacción normal, repetida y perdida)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
 class EnrollmentIntegrationTests {

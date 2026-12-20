@@ -4,11 +4,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -31,7 +33,9 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case InvalidInputException ignored -> 400;
             case UnauthenticatedException ignored -> 401;
             case NotFoundException ignored -> 404;
+            case ForbiddenException ignored -> 403;
             case ConflictException ignored -> 409;
+            case PayloadTooLargeException ignored -> 413;
             case BusinessRuleException ignored -> 422;
             case ExternalServiceException ignored -> 503;
             default -> 500;
@@ -42,8 +46,10 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return Problems.create(status, ex.getMessage(), request.getRequestURI());
     }
 
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    ProblemDetail conflict(HttpServletRequest request) {
+    // Respaldo: cada adaptador traduce sus restricciones con nombre; si llega aquí falta traducir una
+    @ExceptionHandler
+    ProblemDetail conflict(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("Restricción sin traducir: {}", ex.getMostSpecificCause().getMessage());
         return Problems.create(409, "Los datos entran en conflicto con el estado actual.", request.getRequestURI());
     }
 
@@ -64,8 +70,13 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         var servlet = ((ServletWebRequest) request).getRequest();
-        String detail = ex instanceof MaxUploadSizeExceededException
-                ? "La carga supera el tamaño permitido." : null;
+        String detail = switch (ex) {
+            case MaxUploadSizeExceededException ignored -> "La carga supera el tamaño permitido.";
+            case HttpMessageNotReadableException ignored ->
+                    "El cuerpo no es JSON válido o un valor tiene formato incorrecto.";
+            case TypeMismatchException ignored -> "Un parámetro tiene un valor no válido.";
+            default -> null;
+        };
         var problem = Problems.create(status.value(), detail, servlet.getRequestURI());
         if (status.value() == 400) {
             problem.setProperty("errors", violations(ex));
@@ -92,7 +103,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
     ProblemDetail unexpected(Exception ex, HttpServletRequest request) {
-        log.error("Fallo inesperado de tipo {}", ex.getClass().getName());
+        log.error("Fallo inesperado en {}", request.getRequestURI(), ex);
         return Problems.create(500, "No se pudo procesar la solicitud.", request.getRequestURI());
     }
 }

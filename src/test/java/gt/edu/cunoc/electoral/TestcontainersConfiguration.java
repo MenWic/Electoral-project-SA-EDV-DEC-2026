@@ -6,9 +6,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-// Toda prueba de integración levanta PostgreSQL real y RENAP falso.
+// Toda prueba de integración levanta PostgreSQL real y RENAP falso
 @TestConfiguration(proxyBeanMethods = false)
-@Import(FakeCivilRegistryConfiguration.class)
+@Import({FakeCivilRegistryConfiguration.class, FakeFileStorageConfiguration.class})
 public class TestcontainersConfiguration {
     @Bean
     @ServiceConnection

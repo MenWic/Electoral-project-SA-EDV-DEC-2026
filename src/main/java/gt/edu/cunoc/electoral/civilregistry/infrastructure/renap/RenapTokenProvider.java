@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
 
-// Comparte un token por instancia y evita renovaciones simultáneas.
+// Comparte un token por instancia y evita renovaciones simultáneas
 @Component
 @Slf4j
 class RenapTokenProvider {
@@ -55,7 +55,7 @@ class RenapTokenProvider {
     void invalidate(String rejected) {
         lock.lock();
         try {
-            // Un 401 tardío no debe descartar el token que otro hilo ya renovó.
+            // Un 401 tardío no debe descartar el token que otro hilo ya renovó
             if (rejected.equals(current)) {
                 current = null;
             }

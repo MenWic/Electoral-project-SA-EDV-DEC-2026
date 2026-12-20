@@ -3,13 +3,17 @@ package gt.edu.cunoc.electoral.elections.usecases.list.http;
 import gt.edu.cunoc.electoral.elections.core.readmodel.ElectionDetails;
 import gt.edu.cunoc.electoral.elections.usecases.list.core.ListElectionsUseCase;
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.OffsetDateTime;
 import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: listado público de elecciones, de la más reciente a la más antigua.
+// REPR: listado público de elecciones, de la más reciente a la más antigua
 @RestController
+@Tag(name = "Elecciones")
 class ListElectionsEndpoint {
     private final ListElectionsUseCase useCase;
 
@@ -18,6 +22,8 @@ class ListElectionsEndpoint {
     }
 
     @GetMapping("/api/v1/elections")
+    @Operation(summary = "Listar elecciones", description = "Pública y paginada.")
+    @PreAuthorize("permitAll()")
     public List<ElectionItem> list() {
         return useCase.execute().stream().map(ListElectionsEndpoint::toItem).toList();
     }

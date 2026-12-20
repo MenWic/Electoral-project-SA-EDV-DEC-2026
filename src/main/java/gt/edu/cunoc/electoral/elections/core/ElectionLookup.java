@@ -9,7 +9,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-// Publica a otros módulos un resumen de la elección, sin exponer el agregado.
+// Publica a otros módulos un resumen de la elección, sin exponer el agregado
 @Component
 class ElectionLookup implements IElectionLookup {
     private final IElectionRepository elections;

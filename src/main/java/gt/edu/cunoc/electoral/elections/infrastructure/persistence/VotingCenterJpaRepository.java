@@ -5,5 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 interface VotingCenterJpaRepository extends JpaRepository<VotingCenterJpaEntity, Long> {
 
+    long countByElectionIdAndMunicipalityCode(Long electionId, String municipalityCode);
+
     Optional<VotingCenterJpaEntity> findByElectionIdAndCode(Long electionId, String code);
 }

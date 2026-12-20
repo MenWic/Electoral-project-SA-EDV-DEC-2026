@@ -12,7 +12,7 @@ import java.time.Clock;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-// Valida la identidad antes de abrir la transacción de escritura del repositorio.
+// Valida la identidad antes de abrir la transacción de escritura del repositorio
 @Service
 @Slf4j
 public class RegisterCitizenUseCase {
