@@ -1,286 +1,4 @@
 {
-  "22-objeto-endpoint": {
-    "title": "El Endpoint como objeto · traduce HTTP y nada más",
-    "cards": [
-      {
-        "layer": "http",
-        "stereotype": "RestController · package-private",
-        "name": "CreateElectionEndpoint",
-        "path": "elections/usecases/createelection/http",
-        "members": [
-          "- CreateElectionUseCase useCase",
-          "",
-          "@PostMapping(\"/api/v1/elections\")",
-          "@Operation(summary = \"Crear elección\")",
-          "@PreAuthorize(\"hasRole('ADMIN')\")",
-          "+ create(@Valid Request) : ResponseEntity",
-          "",
-          "private record CreateElectionRequest",
-          "private record CreateElectionResponse",
-          "private static final class …WebMapper"
-        ],
-        "must": [
-          "Una sola operación (REPR)",
-          "Rol con @PreAuthorize: el slice queda completo en su carpeta",
-          "Actor.from(authentication): el actor sale del token, nunca del cuerpo",
-          "OpenAPI con @Operation, @Schema y ejemplos"
-        ],
-        "mustNot": [
-          "Reglas que dependen de datos o del estado",
-          "Repositorios, transacciones o tipos del dominio"
-        ]
-      },
-      {
-        "layer": "http",
-        "stereotype": "private record · Bean Validation",
-        "name": "CreateElectionRequest",
-        "path": "tipo interno del Endpoint",
-        "members": [
-          "@Schema(example = \"GT-2027\")",
-          "@NotBlank @Pattern String code",
-          "@NotBlank @Size(max = 120) String name",
-          "@NotNull LocalDateTime partyDeadline",
-          "…"
-        ],
-        "must": [
-          "Validación de forma con un mensaje en español por restricción",
-          "Ejemplo en cada campo"
-        ],
-        "mustNot": [
-          "Lógica de negocio",
-          "Reutilizarse en otro slice"
-        ]
-      }
-    ]
-  },
-  "23-objeto-usecase": {
-    "title": "El UseCase como objeto · se lee de arriba abajo",
-    "cards": [
-      {
-        "layer": "core",
-        "stereotype": "Service · public",
-        "name": "CreateElectionUseCase",
-        "path": "elections/usecases/createelection/core",
-        "members": [
-          "- IElectionRepository elections",
-          "",
-          "@Transactional",
-          "+ execute(CreateElectionCommand)",
-          "    : ElectionDetails",
-          "",
-          "  if existsUnpublished → 409",
-          "  new ElectionCalendar(…)",
-          "  Election.configure(…)",
-          "  elections.save(…)",
-          "  log.info(\"Elección … creada\")"
-        ],
-        "must": [
-          "Un único método público: execute",
-          "Guard clauses en lugar de if anidados",
-          "@Transactional si escribe; con RENAP o archivos, check → llamada → transactionTemplate",
-          "Dueño del recurso y eventos del caso"
-        ],
-        "mustNot": [
-          "ResponseEntity, HttpStatus, MultipartFile",
-          "Entidades JPA o servicios comunes que hagan el trabajo de varios casos"
-        ]
-      },
-      {
-        "layer": "core",
-        "stereotype": "record",
-        "name": "CreateElectionCommand",
-        "path": "elections/usecases/createelection/core",
-        "members": [
-          "String code",
-          "String name",
-          "Instant partyDeadline",
-          "…"
-        ],
-        "must": [
-          "Datos ya traducidos a tipos del negocio (Instant, no texto)"
-        ],
-        "mustNot": [
-          "Anotaciones de HTTP o de validación"
-        ]
-      }
-    ]
-  },
-  "24-objeto-agregado": {
-    "title": "El agregado como objeto · las reglas viven en el dominio",
-    "cards": [
-      {
-        "layer": "domain",
-        "stereotype": "domain · Java puro",
-        "name": "Election",
-        "path": "elections/domain",
-        "members": [
-          "- Long id",
-          "- String code",
-          "- ElectionCalendar calendar",
-          "- ElectionStatus status",
-          "",
-          "+ configure(code, name, calendar) : Election",
-          "+ schedule(Instant now, ScheduleReadiness)",
-          "+ open(Instant now)",
-          "+ close(Instant now)",
-          "+ publishPreliminaryResults(Instant now)",
-          "+ publishFinalResults()"
-        ],
-        "must": [
-          "Métodos con nombre de negocio, sin setters",
-          "Estados en español: CONFIGURACION … PUBLICADA",
-          "La transición que no aplica lanza una excepción (409)",
-          "Recibe now: el Clock se inyecta afuera"
-        ],
-        "mustNot": [
-          "Spring, JPA o Jakarta Validation",
-          "Conocer cómo se guarda"
-        ]
-      },
-      {
-        "layer": "domain",
-        "stereotype": "record · value object",
-        "name": "ElectionCalendar",
-        "path": "elections/domain",
-        "members": [
-          "Instant partyDeadline",
-          "Instant candidacyDeadline",
-          "Instant enrollmentDeadline",
-          "Instant startsAt",
-          "Instant closesAt"
-        ],
-        "must": [
-          "Existe porque valida algo: el orden de los plazos al construirse"
-        ],
-        "mustNot": [
-          "Value objects que solo envuelven un valor sin regla"
-        ]
-      }
-    ]
-  },
-  "25-objeto-persistencia": {
-    "title": "Puerto y persistencia como objetos · el dominio no conoce la base",
-    "cards": [
-      {
-        "layer": "core",
-        "stereotype": "interface · core/port/out",
-        "name": "IElectionRepository",
-        "path": "elections/core/port/out",
-        "members": [
-          "save(Election) : Election",
-          "findByCodeForUpdate(String) : Optional",
-          "findByIdForShare(Long) : Optional",
-          "existsUnpublished() : boolean"
-        ],
-        "must": [
-          "Lo que el caso necesita, en tipos del dominio",
-          "El bloqueo con nombre: ForUpdate, ForShare"
-        ],
-        "mustNot": [
-          "Pageable, SQL o tipos del proveedor"
-        ]
-      },
-      {
-        "layer": "infra",
-        "stereotype": "Component · package-private",
-        "name": "ElectionPersistenceAdapter",
-        "path": "elections/infrastructure/persistence",
-        "members": [
-          "- ElectionJpaRepository elections",
-          "",
-          "+ save(Election)",
-          "    toEntity → saveAndFlush → toDomain",
-          "    DataIntegrityViolation → excepción con nombre"
-        ],
-        "must": [
-          "Implementa el puerto con JPA o JdbcClient",
-          "Traduce cada restricción con nombre a una excepción del negocio"
-        ],
-        "mustNot": [
-          "Reglas de negocio"
-        ]
-      },
-      {
-        "layer": "infra",
-        "stereotype": "Entity + final static mapper",
-        "name": "ElectionJpaEntity · ElectionPersistenceMapper",
-        "path": "elections/infrastructure/persistence",
-        "members": [
-          "@Table(name = \"elections\", schema = \"elections\")",
-          "@Id Long id",
-          "@Enumerated(STRING) ElectionStatus status",
-          "",
-          "static toEntity(Election) : ElectionJpaEntity",
-          "static toDomain(ElectionJpaEntity) : Election"
-        ],
-        "must": [
-          "Solo la forma de la tabla",
-          "Mapper final con métodos static"
-        ],
-        "mustNot": [
-          "@ManyToOne hacia otro esquema",
-          "Salir del paquete infrastructure"
-        ]
-      }
-    ]
-  },
-  "26-objeto-contrato": {
-    "title": "Contrato y reacción como objetos · lo único que cruza entre módulos",
-    "cards": [
-      {
-        "layer": "contract",
-        "stereotype": "interface · core/moduleapi",
-        "name": "IElectionGuard",
-        "path": "elections/core/moduleapi",
-        "members": [
-          "check(Long electionId, ElectionOperation)",
-          "lockAndCheck(Long electionId, ElectionOperation)"
-        ],
-        "must": [
-          "Lo que otro módulo puede importar: interfaces I‹X›, records y eventos",
-          "Comentario con lo que lanza: 409 o 404"
-        ],
-        "mustNot": [
-          "Tipos de domain, entidades o slices"
-        ]
-      },
-      {
-        "layer": "contract",
-        "stereotype": "record · evento en pasado",
-        "name": "ElectionProgrammed",
-        "path": "elections/core/moduleapi",
-        "members": [
-          "Long electionId"
-        ],
-        "must": [
-          "Solo ids: quien reacciona consulta lo que necesita"
-        ],
-        "mustNot": [
-          "Datos del voto o personales"
-        ]
-      },
-      {
-        "layer": "core",
-        "stereotype": "Component · un listener por módulo",
-        "name": "PadronListener",
-        "path": "padron/core/event",
-        "members": [
-          "- SeatCopier seatCopier",
-          "",
-          "@TransactionalEventListener",
-          "@Transactional(REQUIRES_NEW)",
-          "on(ElectionProgrammed) → seatCopier.ensureCopied"
-        ],
-        "must": [
-          "Reacciona después del commit, en su propia transacción",
-          "Delega en un ensure… idempotente"
-        ],
-        "mustNot": [
-          "Escribir en el esquema de otro módulo"
-        ]
-      }
-    ]
-  },
   "30-http-salud-y-cuentas": {
     "title": "00 Salud y 01 Cuentas · errores con la misma forma y RENAP bajo fallo",
     "cards": [
@@ -763,6 +481,1672 @@
         ],
         "shows": "Cada aviso queda con destinatario, trámite, estado, intentos y fecha. Si el SMTP falla queda FALLIDA con su motivo, y el trámite ya confirmado no se revierte.",
         "by": "NotificationsListener → EmailNotifier → SmtpEmailSender"
+      }
+    ]
+  },
+  "14-d1-decision": {
+    "cards": [
+      {
+        "question": "¿Cómo partimos el sistema para que hoy sea un solo despliegue y mañana se pueda separar en servicios?",
+        "options": [
+          {
+            "name": "Un módulo por entidad (10 u 11)",
+            "chosen": false,
+            "gains": [
+              "Módulos pequeños"
+            ],
+            "loses": [
+              "Una regla toca varios módulos",
+              "Más eventos y más riesgo de ciclos"
+            ]
+          },
+          {
+            "name": "5 o 6 módulos",
+            "chosen": false,
+            "gains": [
+              "Menos piezas"
+            ],
+            "loses": [
+              "RENAP en shared con lógica de negocio",
+              "La papeleta sale de voting"
+            ]
+          },
+          {
+            "name": "8 módulos, uno por capacidad de negocio",
+            "chosen": true,
+            "gains": [
+              "Cada garantía cabe en una transacción local",
+              "Cada módulo es un servicio candidato"
+            ],
+            "loses": [
+              "Copiar mesas y papeleta al programar"
+            ]
+          },
+          {
+            "name": "Microservicios desde el inicio",
+            "chosen": false,
+            "gains": [
+              "Despliegue independiente"
+            ],
+            "loses": [
+              "El enunciado lo excluye",
+              "Red, latencia y operación sin necesidad"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "un monolito modular de 8 módulos, uno por capacidad, con una sola base y un esquema por módulo.",
+          "because": "el cupo y la papeleta única se resuelven en una transacción local, y cada módulo ya es el servicio del Proyecto 2.",
+          "accept": "copiar mesas y papeleta al programar, y un módulo pequeño (civilregistry) solo para RENAP.",
+          "adr": "ADR-0001"
+        }
+      }
+    ]
+  },
+  "15-d2-decision": {
+    "cards": [
+      {
+        "question": "Al programar o cerrar, otros módulos tienen que reaccionar. ¿Quién escribe esos datos y en qué transacción?",
+        "options": [
+          {
+            "name": "Solo llamadas directas",
+            "chosen": false,
+            "gains": [
+              "Fácil de seguir"
+            ],
+            "loses": [
+              "elections dependería de quienes reaccionan",
+              "Aparecen ciclos"
+            ]
+          },
+          {
+            "name": "Un evento dentro de la misma transacción",
+            "chosen": false,
+            "gains": [
+              "Todo o nada"
+            ],
+            "loses": [
+              "Una transacción escribe en 4 esquemas",
+              "No se puede separar en el Proyecto 2"
+            ]
+          },
+          {
+            "name": "Llamar para decidir, publicar eventos para reaccionar",
+            "chosen": true,
+            "gains": [
+              "Cada transacción toca un solo módulo",
+              "Prepara el paso a mensajería"
+            ],
+            "loses": [
+              "Milisegundos sin copia, cubiertos por ensure…"
+            ]
+          },
+          {
+            "name": "Broker de mensajes",
+            "chosen": false,
+            "gains": [
+              "Desacople total"
+            ],
+            "loses": [
+              "Infraestructura que el volumen no justifica"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "llamar al contrato del otro módulo para decidir, y publicar un evento que se procesa después del commit para reaccionar.",
+          "because": "cada transacción escribe en un solo esquema y el grafo de módulos queda sin ciclos.",
+          "accept": "por unos milisegundos la copia puede faltar; quien la necesita la completa con un método ensure….",
+          "adr": "ADR-0002"
+        }
+      }
+    ]
+  },
+  "16-d3-decision": {
+    "cards": [
+      {
+        "question": "¿Cómo se ve en la base de datos quién es dueño de cada dato?",
+        "options": [
+          {
+            "name": "Un esquema con prefijos",
+            "chosen": false,
+            "gains": [
+              "Nada que configurar"
+            ],
+            "loses": [
+              "El dueño es solo una convención",
+              "FK entre módulos que impiden separarlos"
+            ]
+          },
+          {
+            "name": "Un esquema por módulo, sin FK entre esquemas",
+            "chosen": true,
+            "gains": [
+              "El dueño se ve en la base",
+              "Separar un módulo no rompe ninguna FK"
+            ],
+            "loses": [
+              "La integridad entre módulos la cuida el código"
+            ]
+          },
+          {
+            "name": "Una base por módulo",
+            "chosen": false,
+            "gains": [
+              "Aislamiento total"
+            ],
+            "loses": [
+              "Sin transacción local para el cupo ni para el bloqueo de la elección"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "un esquema por módulo, referencias entre módulos solo por id y copias congeladas donde hace falta.",
+          "because": "la propiedad se ve en la base y el cupo sigue resolviéndose en una transacción local.",
+          "accept": "que la base no compruebe las referencias entre esquemas.",
+          "adr": "ADR-0005"
+        }
+      }
+    ]
+  },
+  "17-d4-decision": {
+    "cards": [
+      {
+        "question": "¿Cómo garantizamos el cupo de la mesa y una sola papeleta cuando llegan muchas solicitudes a la vez?",
+        "options": [
+          {
+            "name": "Consultar y luego guardar, o synchronized",
+            "chosen": false,
+            "gains": [
+              "Fácil de leer"
+            ],
+            "loses": [
+              "Pierde actualizaciones bajo Read Committed",
+              "No sirve con dos instancias"
+            ]
+          },
+          {
+            "name": "Bloqueo optimista con reintentos",
+            "chosen": false,
+            "gains": [
+              "Sin bloqueos largos"
+            ],
+            "loses": [
+              "Reintentos y respuestas inciertas bajo carga"
+            ]
+          },
+          {
+            "name": "SELECT … FOR UPDATE SKIP LOCKED",
+            "chosen": false,
+            "gains": [
+              "Rápido"
+            ],
+            "loses": [
+              "Puede decir “sin cupo” con lugares libres"
+            ]
+          },
+          {
+            "name": "UPDATE condicional, clave primaria y bloqueo de la elección",
+            "chosen": true,
+            "gains": [
+              "Exacto con cualquier número de instancias",
+              "Se prueba con Testcontainers"
+            ],
+            "loses": [
+              "Solicitudes a la misma mesa esperan su turno"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "que decida la base: UPDATE condicional para el cupo, la clave primaria para la papeleta y un bloqueo de la fila de la elección frente a los cambios de fase.",
+          "because": "es exacto aunque haya varias instancias de la API, y se demuestra con 50 solicitudes simultáneas.",
+          "accept": "que las solicitudes a una misma mesa esperen unos milisegundos.",
+          "adr": "ADR-0003"
+        }
+      }
+    ]
+  },
+  "18-d5-decision": {
+    "cards": [
+      {
+        "question": "¿Qué podría relacionar a un ciudadano con su voto, además de una columna en común?",
+        "options": [
+          {
+            "name": "Dos tablas separadas",
+            "chosen": false,
+            "gains": [
+              "Cumple la letra del enunciado"
+            ],
+            "loses": [
+              "Hora, ids secuenciales, logs y orden físico siguen delatando"
+            ]
+          },
+          {
+            "name": "Separar, encerrar en voting y cerrar cada vector",
+            "chosen": true,
+            "gains": [
+              "Cubre tablas, eventos, logs, reportes y correos"
+            ],
+            "loses": [
+              "Sin auditoría de la hora de cada voto"
+            ]
+          },
+          {
+            "name": "Cifrado o mezcla por lotes",
+            "chosen": false,
+            "gains": [
+              "Garantía más fuerte"
+            ],
+            "loses": [
+              "Complejidad desproporcionada para el alcance"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "separar participación y papeleta, dejar la papeleta solo dentro de voting y cerrar cada vector de correlación.",
+          "because": "el enunciado pide que nada (tabla, evento, log, reporte ni correo) relacione al ciudadano con sus selecciones.",
+          "accept": "no registrar la hora de cada voto.",
+          "adr": "ADR-0004"
+        }
+      }
+    ]
+  },
+  "19-d6-decision": {
+    "cards": [
+      {
+        "question": "RENAP falla y se demora a propósito, y sus datos son personales. ¿Copiamos el registro o lo consultamos?",
+        "options": [
+          {
+            "name": "Consultar en el momento del trámite",
+            "chosen": true,
+            "gains": [
+              "Sin copia de datos personales",
+              "Dato vigente en cada trámite"
+            ],
+            "loses": [
+              "El trámite depende de que RENAP responda"
+            ]
+          },
+          {
+            "name": "Migración inicial",
+            "chosen": false,
+            "gains": [
+              "Independencia de RENAP"
+            ],
+            "loses": [
+              "Datos personales duplicados",
+              "La copia envejece"
+            ]
+          },
+          {
+            "name": "Sincronización periódica",
+            "chosen": false,
+            "gains": [
+              "Copia siempre fresca"
+            ],
+            "loses": [
+              "Gasta la cuota del servicio",
+              "Otro proceso que vigilar"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "consultar RENAP en el momento del trámite, siempre antes de abrir la transacción, y solo desde civilregistry.",
+          "because": "no guardamos datos personales que no usamos y cada trámite trabaja con el dato vigente.",
+          "accept": "si RENAP no responde, el trámite devuelve 503 y la persona lo intenta después.",
+          "adr": "ADR-0006"
+        }
+      }
+    ]
+  },
+  "20-d7-decision": {
+    "cards": [
+      {
+        "question": "¿Qué servicio envía los correos y cuál guarda los archivos?",
+        "options": [
+          {
+            "name": "Mailpit y SeaweedFS en contenedores",
+            "chosen": true,
+            "gains": [
+              "Sin cuentas ni secretos",
+              "Se ven en la demo: bandeja y filer"
+            ],
+            "loses": [
+              "Para producción hay que cambiar de proveedor"
+            ]
+          },
+          {
+            "name": "SMTP en la nube y AWS S3 o R2",
+            "chosen": false,
+            "gains": [
+              "Igual que producción"
+            ],
+            "loses": [
+              "Cuentas, secretos y costo para una demo"
+            ]
+          },
+          {
+            "name": "MinIO para los archivos",
+            "chosen": false,
+            "gains": [
+              "Muy conocido"
+            ],
+            "loses": [
+              "La edición Community quedó archivada"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "Mailpit para el correo y SeaweedFS para los archivos, en contenedores, cada uno detrás de su puerto.",
+          "because": "funcionan sin cuentas ni secretos y hablan protocolos estándar (SMTP y S3).",
+          "accept": "que pasar a producción sea cambiar variables de entorno, no código.",
+          "adr": "ADR-0007"
+        }
+      }
+    ]
+  },
+  "21-d8-decision": {
+    "cards": [
+      {
+        "question": "“Representante” no es un rol: es quien registró el partido. ¿Dónde se decide quién puede hacer qué?",
+        "options": [
+          {
+            "name": "Todo en SecurityConfig",
+            "chosen": false,
+            "gains": [
+              "Un solo lugar"
+            ],
+            "loses": [
+              "No sabe de quién es cada partido",
+              "Un archivo que crece con cada endpoint"
+            ]
+          },
+          {
+            "name": "Rol en el Endpoint y dueño en el caso de uso",
+            "chosen": true,
+            "gains": [
+              "Cada regla junto al caso que la usa",
+              "El slice queda completo en su carpeta"
+            ],
+            "loses": [
+              "La comprobación de dueño se escribe en cada caso"
+            ]
+          },
+          {
+            "name": "Permisos por recurso en la base (ACL)",
+            "chosen": false,
+            "gains": [
+              "Muy flexible"
+            ],
+            "loses": [
+              "Tablas y reglas de más para tres roles"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "dos niveles: el rol en cada Endpoint con @PreAuthorize y la propiedad del recurso en el caso de uso.",
+          "because": "cada regla vive junto al caso que la necesita, y lo que alguien no puede ver responde 404 para no revelar que existe.",
+          "accept": "escribir la comprobación de dueño en cada caso de uso que la necesita.",
+          "adr": "Decisión de diseño del manual"
+        }
+      }
+    ]
+  },
+  "09a-modelo-elections": {
+    "title": "Esquema elections · 3 tablas",
+    "cards": [
+      {
+        "table": "elections.elections",
+        "purpose": "la elección y su calendario",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            "identity"
+          ],
+          [
+            "VARCHAR",
+            "code",
+            "UK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "name",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "status",
+            "",
+            "CONFIGURACION … PUBLICADA"
+          ],
+          [
+            "TIMESTAMPTZ",
+            "party_deadline",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "candidacy_deadline",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "enrollment_deadline",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "starts_at",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "closes_at",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "preliminary_published_at",
+            "",
+            "nulo hasta publicar"
+          ]
+        ]
+      },
+      {
+        "table": "elections.voting_centers",
+        "purpose": "centros por municipio",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "FK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "code",
+            "UK",
+            "único por elección"
+          ],
+          [
+            "VARCHAR",
+            "name",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "address",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "department_code",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "elections.voting_tables",
+        "purpose": "mesas y su capacidad",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "center_id",
+            "FK",
+            "ON DELETE CASCADE"
+          ],
+          [
+            "VARCHAR",
+            "code",
+            "UK",
+            "único por centro"
+          ],
+          [
+            "INTEGER",
+            "capacity",
+            "",
+            "mayor que 0"
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "fk",
+            "voting_centers.election_id → elections.id"
+          ],
+          [
+            "fk",
+            "voting_tables.center_id → voting_centers.id (ON DELETE CASCADE)"
+          ]
+        ]
+      }
+    ]
+  },
+  "09b-modelo-partidos": {
+    "title": "Esquema partidos · 4 tablas",
+    "cards": [
+      {
+        "table": "partidos.parties",
+        "purpose": "partido y su estado de revisión",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "UK",
+            "único con id"
+          ],
+          [
+            "VARCHAR",
+            "name",
+            "",
+            "único activo por elección"
+          ],
+          [
+            "VARCHAR",
+            "acronym",
+            "",
+            "único activo por elección"
+          ],
+          [
+            "VARCHAR",
+            "phone",
+            "",
+            "8 dígitos"
+          ],
+          [
+            "BIGINT",
+            "representative_account_id",
+            "",
+            "uno activo por elección"
+          ],
+          [
+            "VARCHAR",
+            "representative_cui",
+            "",
+            ""
+          ],
+          [
+            "BIGINT",
+            "logo_file_id",
+            "FK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "legal_document_file_id",
+            "FK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "status",
+            "",
+            "PENDIENTE … RECHAZADO"
+          ]
+        ]
+      },
+      {
+        "table": "partidos.candidacies",
+        "purpose": "candidatura y su estado",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "party_id",
+            "FK",
+            "FK compuesta con election_id"
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "FK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "position",
+            "",
+            "PRESIDENCIA | ALCALDIA"
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "",
+            "solo ALCALDIA"
+          ],
+          [
+            "VARCHAR",
+            "candidate_cui",
+            "",
+            "uno activo por elección"
+          ],
+          [
+            "TEXT",
+            "candidate_names",
+            "",
+            ""
+          ],
+          [
+            "DATE",
+            "birth_date",
+            "",
+            ""
+          ],
+          [
+            "BIGINT",
+            "photo_file_id",
+            "FK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "legal_document_file_id",
+            "FK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "status",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "partidos.review_records",
+        "purpose": "historial de cada decisión",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "request_type",
+            "",
+            "PARTY | CANDIDACY"
+          ],
+          [
+            "BIGINT",
+            "request_id",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "from_status",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "to_status",
+            "",
+            ""
+          ],
+          [
+            "TEXT",
+            "reason",
+            "",
+            "obligatorio al observar o rechazar"
+          ],
+          [
+            "BIGINT",
+            "performed_by",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "performed_at",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "partidos.stored_files",
+        "purpose": "metadatos; los bytes viven en S3",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "object_key",
+            "UK",
+            "clave en S3"
+          ],
+          [
+            "VARCHAR",
+            "kind",
+            "",
+            "PHOTO | LOGO | LEGAL_DOCUMENT"
+          ],
+          [
+            "VARCHAR",
+            "content_type",
+            "",
+            ""
+          ],
+          [
+            "BIGINT",
+            "size_bytes",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "created_at",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "fk",
+            "candidacies (party_id, election_id) → parties (id, election_id)"
+          ],
+          [
+            "fk",
+            "parties.logo_file_id, legal_document_file_id → stored_files.id"
+          ],
+          [
+            "fk",
+            "candidacies.photo_file_id, legal_document_file_id → stored_files.id"
+          ],
+          [
+            "id",
+            "election_id → elections.elections · representative_account_id → identity.accounts"
+          ]
+        ]
+      }
+    ]
+  },
+  "09c-modelo-padron": {
+    "title": "Esquema padron · 2 tablas",
+    "cards": [
+      {
+        "table": "padron.table_seats",
+        "purpose": "copia congelada de cada mesa con su ocupación",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "UK",
+            "con table_id"
+          ],
+          [
+            "BIGINT",
+            "table_id",
+            "UK",
+            "copia de voting_tables"
+          ],
+          [
+            "VARCHAR",
+            "table_code",
+            "",
+            ""
+          ],
+          [
+            "BIGINT",
+            "center_id",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "center_code",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "center_name",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "center_address",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "department_code",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "",
+            ""
+          ],
+          [
+            "INTEGER",
+            "capacity",
+            "",
+            ""
+          ],
+          [
+            "INTEGER",
+            "occupied",
+            "",
+            "0 a capacity"
+          ]
+        ]
+      },
+      {
+        "table": "padron.enrollments",
+        "purpose": "un empadronamiento por ciudadano",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "UK",
+            "con citizen_account_id"
+          ],
+          [
+            "BIGINT",
+            "citizen_account_id",
+            "UK",
+            ""
+          ],
+          [
+            "CHAR",
+            "citizen_cui",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "",
+            "verificado en RENAP"
+          ],
+          [
+            "BOOLEAN",
+            "enabled_verified",
+            "",
+            "verificado en RENAP"
+          ],
+          [
+            "BIGINT",
+            "table_seat_id",
+            "FK",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "enrolled_at",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "fk",
+            "enrollments.table_seat_id → table_seats.id"
+          ],
+          [
+            "id",
+            "table_seats.table_id → elections.voting_tables (copia al programar)"
+          ],
+          [
+            "id",
+            "enrollments.citizen_account_id → identity.accounts"
+          ]
+        ]
+      }
+    ]
+  },
+  "09d-modelo-voting": {
+    "title": "Esquema voting · 5 tablas · quién votó y qué se votó, sin vínculo",
+    "cards": [
+      {
+        "table": "voting.participations",
+        "purpose": "quién votó",
+        "columns": [
+          [
+            "BIGINT",
+            "election_id",
+            "PK",
+            "PK compuesta"
+          ],
+          [
+            "BIGINT",
+            "citizen_account_id",
+            "PK",
+            "una por ciudadano"
+          ],
+          [
+            "BIGINT",
+            "table_id",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "voting.cast_ballots",
+        "purpose": "qué se votó, sin dueño",
+        "columns": [
+          [
+            "UUID",
+            "id",
+            "PK",
+            "v4, sin orden ni hora"
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "voting.ballot_selections",
+        "purpose": "una opción por cargo",
+        "columns": [
+          [
+            "UUID",
+            "ballot_id",
+            "PK,FK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "position",
+            "PK",
+            "un cargo por fila"
+          ],
+          [
+            "BIGINT",
+            "option_id",
+            "FK",
+            "nulo = voto en blanco"
+          ]
+        ]
+      },
+      {
+        "table": "voting.ballot_options",
+        "purpose": "copia congelada de la papeleta",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "UK",
+            "con candidacy_id"
+          ],
+          [
+            "BIGINT",
+            "candidacy_id",
+            "UK",
+            "copia de la candidatura"
+          ],
+          [
+            "VARCHAR",
+            "position",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "",
+            "solo ALCALDIA"
+          ],
+          [
+            "TEXT",
+            "candidate_names",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "party_name",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "party_acronym",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "voting.shuffled_elections",
+        "purpose": "marca: papeletas reordenadas",
+        "columns": [
+          [
+            "BIGINT",
+            "election_id",
+            "PK",
+            "papeletas reordenadas"
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "fk",
+            "ballot_selections.ballot_id → cast_ballots.id"
+          ],
+          [
+            "fk",
+            "ballot_selections.option_id → ballot_options.id"
+          ],
+          [
+            "id",
+            "ballot_options.candidacy_id → partidos.candidacies (copia al programar)"
+          ],
+          [
+            "id",
+            "participations.citizen_account_id → identity.accounts"
+          ]
+        ]
+      }
+    ]
+  },
+  "09e-modelo-identity-results-notifications": {
+    "title": "Esquemas identity, results y notifications · 1 tabla cada uno",
+    "cards": [
+      {
+        "table": "identity.accounts",
+        "purpose": "personal y ciudadanos",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            "identity"
+          ],
+          [
+            "VARCHAR",
+            "role",
+            "",
+            "ADMIN | REVIEWER | CITIZEN"
+          ],
+          [
+            "VARCHAR",
+            "username",
+            "UK",
+            "solo personal"
+          ],
+          [
+            "VARCHAR",
+            "cui",
+            "UK",
+            "solo ciudadano, 13 dígitos"
+          ],
+          [
+            "VARCHAR",
+            "email",
+            "",
+            "solo ciudadano"
+          ],
+          [
+            "VARCHAR",
+            "password_hash",
+            "",
+            "BCrypt"
+          ],
+          [
+            "TIMESTAMPTZ",
+            "created_at",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "results.tally_rows",
+        "purpose": "conteos del escrutinio",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "UK",
+            "ámbito único"
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "UK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "position",
+            "UK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "candidacy_id",
+            "UK",
+            "nulo = en blanco"
+          ],
+          [
+            "TEXT",
+            "candidate_names",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "party_name",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "party_acronym",
+            "",
+            ""
+          ],
+          [
+            "BIGINT",
+            "votes",
+            "",
+            "mayor o igual a 0"
+          ]
+        ]
+      },
+      {
+        "table": "notifications.notifications",
+        "purpose": "registro de cada aviso",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "recipient",
+            "",
+            "nulo sin contacto"
+          ],
+          [
+            "VARCHAR",
+            "subject",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "kind",
+            "",
+            "PARTY_REVIEW | CANDIDACY_REVIEW | ENROLLMENT"
+          ],
+          [
+            "BIGINT",
+            "reference_id",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "status",
+            "",
+            "PENDIENTE | ENVIADA | FALLIDA"
+          ],
+          [
+            "INTEGER",
+            "attempts",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "failure_reason",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "created_at",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "last_attempt_at",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "id",
+            "tally_rows.candidacy_id → partidos.candidacies (nulo = blanco)"
+          ],
+          [
+            "id",
+            "notifications.reference_id → solicitud o empadronamiento"
+          ]
+        ]
+      }
+    ]
+  },
+  "22-codigo-endpoint": {
+    "cards": [
+      {
+        "file": "elections/usecases/createelection/http/CreateElectionEndpoint.java",
+        "layer": "http",
+        "role": "ENDPOINT · http",
+        "lines": [
+          "// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso",
+          "@RestController",
+          "@Tag(name = \"Elecciones\")",
+          "class CreateElectionEndpoint {",
+          "    private final CreateElectionUseCase useCase;",
+          "",
+          "    @PostMapping(\"/api/v1/elections\")",
+          "    @Operation(summary = \"Crear elección\")",
+          "    @PreAuthorize(\"hasRole('ADMIN')\")",
+          "    public ResponseEntity<CreateElectionResponse> create(@Valid @RequestBody CreateElectionRequest request) {",
+          "        ElectionDetails created = useCase.execute(CreateElectionWebMapper.toCommand(request));",
+          "        return ResponseEntity.created(URI.create(\"/api/v1/elections/\" + created.code()))",
+          "                .body(CreateElectionWebMapper.toResponse(created));",
+          "    }",
+          "",
+          "    private record CreateElectionRequest(",
+          "            @Schema(example = \"GT-2027\")",
+          "            @NotBlank(message = \"El código es obligatorio\")",
+          "            String code,",
+          "            // name, partyDeadline … closesAt",
+          "    ) { }",
+          "",
+          "    private record CreateElectionResponse(String code, String name, String status /* … */) { }",
+          "",
+          "    private static final class CreateElectionWebMapper {",
+          "        static CreateElectionCommand toCommand(CreateElectionRequest request) { /* hora de Guatemala → Instant */ }",
+          "        static CreateElectionResponse toResponse(ElectionDetails election) { /* … */ }",
+          "    }",
+          "}"
+        ]
+      }
+    ]
+  },
+  "23-codigo-usecase": {
+    "cards": [
+      {
+        "file": "elections/usecases/createelection/core/CreateElectionUseCase.java",
+        "layer": "core",
+        "role": "USECASE · core",
+        "lines": [
+          "// Caso de uso \"crear elección\": nace en CONFIGURACION y solo puede haber una sin publicar",
+          "@Service",
+          "@Slf4j",
+          "public class CreateElectionUseCase {",
+          "    private final IElectionRepository elections;",
+          "",
+          "    public CreateElectionUseCase(IElectionRepository elections) {",
+          "        this.elections = elections;",
+          "    }",
+          "",
+          "    @Transactional",
+          "    public ElectionDetails execute(CreateElectionCommand command) {",
+          "        if (elections.existsUnpublished()) {",
+          "            throw new UnpublishedElectionExistsException();",
+          "        }",
+          "        var calendar = new ElectionCalendar(command.partyDeadline(), command.candidacyDeadline(),",
+          "                command.enrollmentDeadline(), command.startsAt(), command.closesAt());",
+          "        Election saved = elections.save(Election.configure(command.code(), command.name(), calendar));",
+          "        log.info(\"Elección {} creada en CONFIGURACION\", saved.getCode());",
+          "        return ElectionDetails.of(saved);",
+          "    }",
+          "}"
+        ]
+      }
+    ]
+  },
+  "24-codigo-dominio": {
+    "cards": [
+      {
+        "file": "elections/domain/Election.java",
+        "layer": "domain",
+        "role": "DOMINIO · domain",
+        "lines": [
+          "// Raíz del agregado: la elección avanza por fases y solo el administrador la mueve",
+          "public class Election {",
+          "    private final Long id;",
+          "    private final String code;",
+          "    private ElectionCalendar calendar;",
+          "    private ElectionStatus status;",
+          "",
+          "    public static Election configure(String code, String name, ElectionCalendar calendar) {",
+          "        return new Election(null, Codes.normalize(code), name.strip(), calendar, ElectionStatus.CONFIGURACION, null);",
+          "    }",
+          "",
+          "    public void open(Instant now) {",
+          "        requireStatus(ElectionStatus.PROGRAMADA, \"abrir\");",
+          "        if (now.isBefore(calendar.startsAt())) {",
+          "            throw new InvalidElectionTransitionException(\"La elección no puede abrirse antes del inicio …\");",
+          "        }",
+          "        status = ElectionStatus.ABIERTA;",
+          "    }",
+          "",
+          "    private void requireStatus(ElectionStatus expected, String action) {",
+          "        if (status != expected) {",
+          "            throw new InvalidElectionTransitionException(\"Para \" + action + \" la elección debe estar en \" + expected …);",
+          "        }",
+          "    }",
+          "}"
+        ]
+      }
+    ]
+  },
+  "25-codigo-puerto": {
+    "cards": [
+      {
+        "file": "elections/core/port/out/IElectionRepository.java",
+        "layer": "core",
+        "role": "PUERTO · core/port/out",
+        "lines": [
+          "// Puerto de salida: lo define el core y lo implementa el adaptador de persistencia",
+          "public interface IElectionRepository {",
+          "",
+          "    Election save(Election election);",
+          "",
+          "    Optional<Election> findByCode(String code);",
+          "",
+          "    // FOR SHARE: las operaciones de otros módulos no se esperan entre sí, pero sí esperan a una transición",
+          "    Optional<Election> findByIdForShare(Long id);",
+          "",
+          "    // FOR UPDATE: transiciones y cambios de estructura",
+          "    Optional<Election> findByCodeForUpdate(String code);",
+          "",
+          "    boolean existsUnpublished();",
+          "}"
+        ]
+      }
+    ]
+  },
+  "26-codigo-adaptador": {
+    "cards": [
+      {
+        "file": "elections/infrastructure/persistence/ElectionPersistenceAdapter.java",
+        "layer": "infra",
+        "role": "ADAPTADOR · infrastructure",
+        "lines": [
+          "// Adaptador de salida: implementa el repositorio de elecciones con Spring Data JPA",
+          "@Component",
+          "class ElectionPersistenceAdapter implements IElectionRepository {",
+          "    private final ElectionJpaRepository elections;",
+          "",
+          "    @Override",
+          "    public Election save(Election election) {",
+          "        try {",
+          "            return ElectionPersistenceMapper.toDomain(",
+          "                    elections.saveAndFlush(ElectionPersistenceMapper.toEntity(election)));",
+          "        } catch (DataIntegrityViolationException violation) {",
+          "            // La carrera entre dos altas la resuelve la base de datos; aquí solo se traduce",
+          "            if (ConstraintNames.matches(violation, \"uk_elections_single_live\")) {",
+          "                throw new UnpublishedElectionExistsException();",
+          "            }",
+          "            throw violation;",
+          "        }",
+          "    }",
+          "}",
+          "",
+          "// Traduce entre el dominio y la entidad JPA",
+          "final class ElectionPersistenceMapper {",
+          "    static ElectionJpaEntity toEntity(Election election) { /* … */ }",
+          "    static Election toDomain(ElectionJpaEntity entity) { /* … */ }",
+          "}"
+        ]
+      }
+    ]
+  },
+  "27-codigo-contrato": {
+    "cards": [
+      {
+        "file": "elections/core/moduleapi · padron/core/event",
+        "layer": "contract",
+        "role": "CONTRATO Y REACCIÓN",
+        "lines": [
+          "// elections/core/moduleapi/IElectionGuard.java · fase y reloj evaluados en un solo lugar",
+          "public interface IElectionGuard {",
+          "    // Sin bloqueo: para fallar rápido antes de llamar a RENAP o subir archivos",
+          "    void check(Long electionId, ElectionOperation operation);",
+          "    // Toma FOR SHARE sobre la elección hasta el commit; exige una transacción activa",
+          "    void lockAndCheck(Long electionId, ElectionOperation operation);",
+          "}",
+          "",
+          "// elections/core/moduleapi/ElectionProgrammed.java · evento en pasado, solo ids",
+          "public record ElectionProgrammed(Long electionId) { }",
+          "",
+          "// padron/core/event/PadronListener.java · reacción después del commit, en su propia transacción",
+          "@Component",
+          "class PadronListener {",
+          "    private final SeatCopier seatCopier;",
+          "",
+          "    @TransactionalEventListener",
+          "    @Transactional(propagation = Propagation.REQUIRES_NEW)",
+          "    void on(ElectionProgrammed event) {",
+          "        seatCopier.ensureCopied(event.electionId());",
+          "    }",
+          "}"
+        ]
+      }
+    ]
+  },
+  "10-anatomia-de-un-slice": {
+    "title": "Un caso de uso de punta a punta · empadronarse (padron/enrollcitizen)",
+    "cards": [
+      {
+        "tree": [
+          [
+            0,
+            "padron/",
+            "",
+            "",
+            ""
+          ],
+          [
+            1,
+            "usecases/enrollcitizen/",
+            "",
+            "",
+            "el slice: todo el caso en una carpeta"
+          ],
+          [
+            2,
+            "http/EnrollCitizenEndpoint.java",
+            "http",
+            "1",
+            "rol CITIZEN, actor del token → Command"
+          ],
+          [
+            2,
+            "core/EnrollCitizenCommand.java",
+            "core",
+            "",
+            "cuenta y CUI ya traducidos"
+          ],
+          [
+            2,
+            "core/EnrollCitizenUseCase.java",
+            "core",
+            "2",
+            "orquesta: guard, RENAP, transacción"
+          ],
+          [
+            2,
+            "core/EnrollCitizenResult.java",
+            "core",
+            "",
+            "centro y mesa asignados"
+          ],
+          [
+            1,
+            "domain/Enrollment.java",
+            "domain",
+            "3",
+            "habilitado y 18 años al inicio (422)"
+          ],
+          [
+            1,
+            "domain/TableSeat.java",
+            "domain",
+            "",
+            "la mesa congelada y su cupo"
+          ],
+          [
+            1,
+            "core/SeatCopier.java",
+            "core",
+            "",
+            "ensureCopied: red de seguridad"
+          ],
+          [
+            1,
+            "core/port/out/ITableSeatRepository.java",
+            "core",
+            "4",
+            "lo que el caso necesita de afuera"
+          ],
+          [
+            1,
+            "infrastructure/persistence/",
+            "",
+            "",
+            ""
+          ],
+          [
+            2,
+            "TableSeatJdbcAdapter.java",
+            "infra",
+            "5",
+            "UPDATE … WHERE occupied < capacity"
+          ],
+          [
+            2,
+            "EnrollmentPersistenceAdapter.java",
+            "infra",
+            "",
+            "uk_enrollments_citizen → 409"
+          ],
+          [
+            1,
+            "core/moduleapi/CitizenEnrolled.java",
+            "contract",
+            "6",
+            "evento para notifications"
+          ],
+          [
+            0,
+            "elections/core/moduleapi/IElectionGuard.java",
+            "contract",
+            "7",
+            "fase y plazo · FOR SHARE"
+          ],
+          [
+            0,
+            "civilregistry/core/moduleapi/ICitizenRegistry.java",
+            "contract",
+            "8",
+            "RENAP detrás de la capa anticorrupción"
+          ],
+          [
+            0,
+            "shared/errors/GlobalExceptionHandler.java",
+            "infra",
+            "9",
+            "excepción → Problem Details con traceId"
+          ]
+        ]
       }
     ]
   }

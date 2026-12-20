@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | Manual técnico: [D4](../manual-tecnico.md#d4--concurrencia-que-la-base-de-datos-decida) y [9.5 Modelo de consistencia](../manual-tecnico.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) |
+| Detalle | Manual técnico: [D4](../manual-tecnico.md#d4--cómo-se-evita-pasarse-del-cupo) y [9.5 Modelo de consistencia](../manual-tecnico.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) |
 
 ## Contexto
 El enunciado exige que el cupo de una mesa no se exceda y que haya una sola papeleta por ciudadano "aun con solicitudes simultáneas", además de unicidades entre solicitudes activas y una sola elección no publicada. También hay carreras entre operaciones y cambios de la elección (votar al cerrar; borrar un centro mientras se registra una alcaldía). Read Committed de PostgreSQL permite *lost updates* si se consulta y luego se guarda.

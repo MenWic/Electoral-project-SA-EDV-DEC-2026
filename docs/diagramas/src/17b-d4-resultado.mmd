@@ -12,13 +12,13 @@ sequenceDiagram
         B->>DB: SELECT occupied → 9 de 10
         A->>DB: UPDATE occupied = 10
         B->>DB: UPDATE occupied = 10
-        Note over A,DB: dos empadronados y un solo lugar (lost update)
+        Note over A,DB: dos empadronados y un solo lugar (lost<br/>update)
     end
     rect rgb(220, 252, 231)
-        Note over A,DB: ✔ UPDATE condicional · TableSeatJdbcAdapter.occupy
-        A->>DB: UPDATE … SET occupied + 1 WHERE occupied < capacity
+        Note over A,DB: ✔ UPDATE condicional ·<br/>TableSeatJdbcAdapter.occupy
+        A->>DB: UPDATE … SET occupied + 1 WHERE<br/>occupied < capacity
         DB-->>A: 1 fila · lugar tomado
-        B->>DB: el mismo UPDATE (espera el bloqueo de la fila)
-        DB-->>B: 0 filas · prueba la siguiente mesa o 422 sin cupo
-        Note over A,DB: CHECK (occupied <= capacity) respalda la regla en la base
+        B->>DB: el mismo UPDATE (espera el bloqueo<br/>de la fila)
+        DB-->>B: 0 filas · prueba la siguiente mesa<br/>o 422 sin cupo
+        Note over A,DB: CHECK (occupied <= capacity) respalda la<br/>regla en la base
     end
