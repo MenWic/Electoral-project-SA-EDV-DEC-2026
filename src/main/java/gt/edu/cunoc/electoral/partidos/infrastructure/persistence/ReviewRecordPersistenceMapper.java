@@ -3,7 +3,7 @@ package gt.edu.cunoc.electoral.partidos.infrastructure.persistence;
 import gt.edu.cunoc.electoral.partidos.domain.RequestType;
 import gt.edu.cunoc.electoral.partidos.domain.ReviewRecord;
 
-// Traduce la fila sin trasladar dependencias de JPA al dominio.
+// Traduce la fila sin trasladar dependencias de JPA al dominio
 final class ReviewRecordPersistenceMapper {
     private ReviewRecordPersistenceMapper() { }
 

@@ -11,7 +11,7 @@ import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-// Lecturas parametrizadas del esquema de partidos, con orden estable por id.
+// Lecturas parametrizadas del esquema de partidos, con orden estable por id
 @Component
 class RequestJdbcAdapter implements IRequestQueries {
     private final JdbcClient jdbc;

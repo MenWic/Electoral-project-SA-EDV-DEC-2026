@@ -1,6 +1,6 @@
 package gt.edu.cunoc.electoral.elections.domain;
 
-// Centro de votación de una elección; su municipio es un código de RENAP validado al crearlo o moverlo.
+// Centro de votación de una elección; su municipio es un código de RENAP validado al crearlo o moverlo
 public class VotingCenter {
     private final Long id;
     private final Long electionId;
@@ -21,7 +21,7 @@ public class VotingCenter {
         this.municipalityCode = municipalityCode;
     }
 
-    public static VotingCenter open(Long electionId, String code, String name, String address,
+    public static VotingCenter register(Long electionId, String code, String name, String address,
             String departmentCode, String municipalityCode) {
         return new VotingCenter(null, electionId, Codes.normalize(code), name.strip(), address.strip(),
                 departmentCode, municipalityCode);

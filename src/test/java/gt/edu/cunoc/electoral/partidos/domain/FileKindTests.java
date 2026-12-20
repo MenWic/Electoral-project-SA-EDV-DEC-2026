@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-// Pruebas de las reglas del dominio.
+// Pruebas de las reglas del dominio
 class FileKindTests {
     @Test
     void acceptsExactLimitsAndRejectsOneExtraByte() {

@@ -3,7 +3,7 @@ package gt.edu.cunoc.electoral.partidos.domain;
 import java.time.Instant;
 import java.util.UUID;
 
-// Metadatos de un objeto externo.
+// Metadatos de un objeto externo
 public record StoredFile(Long id, String objectKey, FileKind kind, String contentType, long sizeBytes, Instant
         createdAt) {
     public static StoredFile prepare(FileKind kind, byte[] bytes, Instant at) {

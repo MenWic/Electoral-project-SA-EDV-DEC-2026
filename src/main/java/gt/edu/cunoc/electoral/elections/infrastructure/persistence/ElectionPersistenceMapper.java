@@ -3,7 +3,7 @@ package gt.edu.cunoc.electoral.elections.infrastructure.persistence;
 import gt.edu.cunoc.electoral.elections.domain.Election;
 import gt.edu.cunoc.electoral.elections.domain.ElectionCalendar;
 
-// Traduce entre el dominio y la entidad JPA (el calendario es un value object en el dominio).
+// Traduce entre el dominio y la entidad JPA (el calendario es un value object en el dominio)
 final class ElectionPersistenceMapper {
     private ElectionPersistenceMapper() { }
 

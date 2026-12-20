@@ -7,7 +7,7 @@ import gt.edu.cunoc.electoral.padron.core.readmodel.TableOccupancy;
 import java.util.List;
 import java.util.Optional;
 
-// Lecturas del padrón sin reconstruir agregados.
+// Lecturas del padrón sin reconstruir agregados
 public interface IEnrollmentQueryRepository {
 
     Optional<EnrollmentPlacement> placementOf(Long electionId, Long citizenAccountId);

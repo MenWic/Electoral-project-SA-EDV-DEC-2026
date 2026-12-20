@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import lombok.Getter;
 
-// Fila de review_records sin lógica de negocio.
+// Fila de review_records sin lógica de negocio
 @Entity
 @Table(name = "review_records", schema = "partidos")
 @Getter

@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso "listar elecciones" (público). Son pocas: una viva y las publicadas, sin paginar.
+// Caso de uso "listar elecciones" (público). Son pocas: una viva y las publicadas, sin paginar
 @Service
 public class ListElectionsUseCase {
     private final IElectionRepository elections;

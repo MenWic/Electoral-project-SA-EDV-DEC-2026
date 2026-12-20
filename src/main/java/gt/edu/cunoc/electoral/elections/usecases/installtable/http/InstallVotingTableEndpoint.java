@@ -3,6 +3,10 @@ package gt.edu.cunoc.electoral.elections.usecases.installtable.http;
 import gt.edu.cunoc.electoral.elections.usecases.installtable.core.InstallVotingTableCommand;
 import gt.edu.cunoc.electoral.elections.usecases.installtable.core.InstallVotingTableResult;
 import gt.edu.cunoc.electoral.elections.usecases.installtable.core.InstallVotingTableUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
@@ -17,8 +21,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso.
+// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso
 @RestController
+@Tag(name = "Centros y mesas")
 class InstallVotingTableEndpoint {
     private final InstallVotingTableUseCase useCase;
 
@@ -27,6 +32,8 @@ class InstallVotingTableEndpoint {
     }
 
     @PostMapping("/api/v1/elections/{electionCode}/centers/{centerCode}/tables")
+    @Operation(summary = "Instalar mesa", description = "Agrega una mesa con su capacidad; solo en CONFIGURACION.")
+    @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InstallVotingTableResponse> install(@PathVariable String electionCode,
             @PathVariable String centerCode, @Valid @RequestBody InstallVotingTableRequest request) {
@@ -39,10 +46,12 @@ class InstallVotingTableEndpoint {
     }
 
     private record InstallVotingTableRequest(
+            @Schema(example = "M-01")
             @NotBlank(message = "El código es obligatorio")
             @Pattern(regexp = "[A-Za-z0-9-]{1,20}", message = "El código admite hasta 20 letras, números o guiones")
             String code,
 
+            @Schema(example = "300")
             @NotNull(message = "La capacidad es obligatoria")
             @Positive(message = "La capacidad debe ser mayor que cero")
             @Max(value = 10000, message = "La capacidad admite como máximo 10000")

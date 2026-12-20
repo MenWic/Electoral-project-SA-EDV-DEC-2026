@@ -10,7 +10,7 @@ import gt.edu.cunoc.electoral.elections.domain.VotingTable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso "crear mesa" en un centro, solo en CONFIGURACION.
+// Caso de uso "crear mesa" en un centro, solo en CONFIGURACION
 @Service
 public class InstallVotingTableUseCase {
     private final IVotingCenterRepository centers;

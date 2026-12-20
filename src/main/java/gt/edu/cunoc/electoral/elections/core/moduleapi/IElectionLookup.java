@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.elections.core.moduleapi;
 
 import java.util.Optional;
 
-// Consulta de elecciones para otros módulos: las rutas públicas usan el código; los datos internos, el id.
+// Consulta de elecciones para otros módulos: las rutas públicas usan el código; los datos internos, el id
 public interface IElectionLookup {
     Optional<ElectionSummary> findByCode(String code);
 

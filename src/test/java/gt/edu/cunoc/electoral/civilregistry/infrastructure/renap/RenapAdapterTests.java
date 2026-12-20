@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// Prueba la traducción del protocolo con un servidor HTTP local sin Spring.
+// Prueba la traducción del protocolo con un servidor HTTP local sin Spring
 class RenapAdapterTests {
     private static final String CUI = "1234567890101";
     private final AtomicInteger tokens = new AtomicInteger();
@@ -189,7 +189,7 @@ class RenapAdapterTests {
         }
     }
 
-    // Permite vencer el token y los catálogos sin esperas reales.
+    // Permite vencer el token y los catálogos sin esperas reales
     private static final class TestClock extends Clock {
         private long seconds;
 

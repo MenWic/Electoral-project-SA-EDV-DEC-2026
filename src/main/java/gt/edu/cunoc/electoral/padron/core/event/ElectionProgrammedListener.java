@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-// Reacción de padron al programar: copia las mesas congeladas en su propia transacción, después del commit.
+// Reacción de padron al programar: copia las mesas congeladas en su propia transacción, después del commit
 @Component
 class ElectionProgrammedListener {
     private final SeatCopier seatCopier;

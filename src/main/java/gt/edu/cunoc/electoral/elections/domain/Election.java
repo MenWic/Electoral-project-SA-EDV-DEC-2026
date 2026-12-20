@@ -3,8 +3,8 @@ package gt.edu.cunoc.electoral.elections.domain;
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
 import java.time.Instant;
 
-// Raíz del agregado: la elección avanza por fases y solo el administrador la mueve.
-// Cada transición valida su condición y el calendario; si no aplica, lanza excepción.
+// Raíz del agregado: la elección avanza por fases y solo el administrador la mueve
+// Cada transición valida su condición y el calendario; si no aplica, lanza excepción
 public class Election {
     private final Long id;
     private final String code;
@@ -27,10 +27,14 @@ public class Election {
         return new Election(null, Codes.normalize(code), name.strip(), calendar, ElectionStatus.CONFIGURACION, null);
     }
 
-    public void reschedule(String newName, ElectionCalendar newCalendar) {
+    public void requireEditable() {
         if (status != ElectionStatus.CONFIGURACION) {
             throw new ElectionNotEditableException(status);
         }
+    }
+
+    public void reschedule(String newName, ElectionCalendar newCalendar) {
+        requireEditable();
         this.name = newName.strip();
         this.calendar = newCalendar;
     }

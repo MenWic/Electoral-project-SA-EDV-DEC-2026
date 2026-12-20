@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
-// Comprueba la elegibilidad y que ningún fallo deje una cuenta parcial.
+// Comprueba la elegibilidad y que ningún fallo deje una cuenta parcial
 class RegisterCitizenUseCaseTests {
     private final InMemoryAccounts accounts = new InMemoryAccounts();
     private final RegisterCitizenCommand command = new RegisterCitizenCommand(

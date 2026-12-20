@@ -12,7 +12,7 @@ import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
-// Adaptador de salida: implementa el repositorio de elecciones con Spring Data JPA.
+// Adaptador de salida: implementa el repositorio de elecciones con Spring Data JPA
 @Component
 class ElectionPersistenceAdapter implements IElectionRepository {
     private final ElectionJpaRepository elections;
@@ -27,7 +27,7 @@ class ElectionPersistenceAdapter implements IElectionRepository {
             return ElectionPersistenceMapper.toDomain(
                     elections.saveAndFlush(ElectionPersistenceMapper.toEntity(election)));
         } catch (DataIntegrityViolationException violation) {
-            // La carrera entre dos altas la resuelve la base de datos; aquí solo se traduce.
+            // La carrera entre dos altas la resuelve la base de datos; aquí solo se traduce
             if (ConstraintNames.matches(violation, "uk_elections_code")) {
                 throw new ElectionCodeAlreadyTakenException(election.getCode());
             }

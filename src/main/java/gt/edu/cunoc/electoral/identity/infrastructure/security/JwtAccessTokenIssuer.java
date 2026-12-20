@@ -5,7 +5,7 @@ import gt.edu.cunoc.electoral.identity.core.port.out.ITokenIssuer;
 import gt.edu.cunoc.electoral.shared.security.JwtTokenIssuer;
 import org.springframework.stereotype.Component;
 
-// Firma con la misma configuración de vigencia que se comunica al cliente.
+// Firma con la misma configuración de vigencia que se comunica al cliente
 @Component
 class JwtAccessTokenIssuer implements ITokenIssuer {
     private final JwtTokenIssuer issuer;

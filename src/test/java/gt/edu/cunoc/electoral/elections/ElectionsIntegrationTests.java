@@ -24,8 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-// De punta a punta: seguridad por rol, validación, reglas de fase y restricciones con nombre.
-// Solo puede haber una elección sin publicar, así que cada prueba parte de las tablas vacías.
+// De punta a punta: seguridad por rol, validación, reglas de fase y restricciones con nombre
+// Solo puede haber una elección sin publicar, así que cada prueba parte de las tablas vacías
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)

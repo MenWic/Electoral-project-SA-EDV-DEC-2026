@@ -9,7 +9,7 @@ import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
-// Adaptador de salida: centros de votación con Spring Data JPA.
+// Adaptador de salida: centros de votación con Spring Data JPA
 @Component
 class VotingCenterPersistenceAdapter implements IVotingCenterRepository {
     private final VotingCenterJpaRepository centers;

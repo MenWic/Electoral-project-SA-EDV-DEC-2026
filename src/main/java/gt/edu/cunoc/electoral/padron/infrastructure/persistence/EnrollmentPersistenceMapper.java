@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.padron.infrastructure.persistence;
 
 import gt.edu.cunoc.electoral.padron.domain.Enrollment;
 
-// Traduce entre el dominio y la entidad JPA de empadronamientos.
+// Traduce entre el dominio y la entidad JPA de empadronamientos
 final class EnrollmentPersistenceMapper {
     private EnrollmentPersistenceMapper() { }
 

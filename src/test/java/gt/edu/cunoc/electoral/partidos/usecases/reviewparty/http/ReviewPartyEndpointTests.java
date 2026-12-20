@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Comprueba la autenticación, el rol y el formato antes de revisar.
+// Comprueba la autenticación, el rol y el formato antes de revisar
 @EnableConfigurationProperties(SecurityProperties.class)
 @WebMvcTest(controllers = ReviewPartyEndpoint.class, includeFilters = @ComponentScan.Filter(
         type = FilterType.REGEX, pattern = "gt[.]edu[.]cunoc[.]electoral[.]shared[.]security[.]SecurityConfig"))

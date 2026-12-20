@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-// Implementa el guardián que usan los demás módulos antes de escribir.
+// Implementa el guardián que usan los demás módulos antes de escribir
 @Component
 class ElectionGuard implements IElectionGuard {
     private final IElectionRepository elections;

@@ -4,6 +4,10 @@ import gt.edu.cunoc.electoral.elections.core.readmodel.ElectionDetails;
 import gt.edu.cunoc.electoral.elections.usecases.update.core.UpdateElectionCommand;
 import gt.edu.cunoc.electoral.elections.usecases.update.core.UpdateElectionUseCase;
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,8 +20,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso.
+// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso
 @RestController
+@Tag(name = "Elecciones")
 class UpdateElectionEndpoint {
     private final UpdateElectionUseCase useCase;
 
@@ -26,6 +31,8 @@ class UpdateElectionEndpoint {
     }
 
     @PutMapping("/api/v1/elections/{code}")
+    @Operation(summary = "Editar elección", description = "Nombre y calendario, solo en CONFIGURACION.")
+    @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public UpdateElectionResponse update(@PathVariable String code,
             @Valid @RequestBody UpdateElectionRequest request) {
@@ -33,22 +40,28 @@ class UpdateElectionEndpoint {
     }
 
     private record UpdateElectionRequest(
+            @Schema(example = "Elecciones generales 2027")
             @NotBlank(message = "El nombre es obligatorio")
             @Size(max = 120, message = "El nombre admite como máximo 120 caracteres")
             String name,
 
+            @Schema(description = "Hora de Guatemala", example = "2027-01-15T18:00:00")
             @NotNull(message = "El límite de inscripción de partidos es obligatorio")
             LocalDateTime partyDeadline,
 
+            @Schema(example = "2027-02-15T18:00:00")
             @NotNull(message = "El límite de inscripción de candidaturas es obligatorio")
             LocalDateTime candidacyDeadline,
 
+            @Schema(example = "2027-05-31T18:00:00")
             @NotNull(message = "El límite de empadronamiento es obligatorio")
             LocalDateTime enrollmentDeadline,
 
+            @Schema(description = "Hora de Guatemala", example = "2027-06-20T07:00:00")
             @NotNull(message = "El inicio de la jornada es obligatorio")
             LocalDateTime startsAt,
 
+            @Schema(example = "2027-06-20T18:00:00")
             @NotNull(message = "El cierre de la jornada es obligatorio")
             LocalDateTime closesAt) {
     }
@@ -58,7 +71,7 @@ class UpdateElectionEndpoint {
             OffsetDateTime closesAt) {
     }
 
-    // Traduce entre el contrato HTTP y el contrato del caso de uso.
+    // Traduce entre el contrato HTTP y el contrato del caso de uso
     private static final class UpdateElectionWebMapper {
         private UpdateElectionWebMapper() { }
 

@@ -11,7 +11,7 @@ import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-// Caso de uso "modificar centro": datos y municipio, solo en CONFIGURACION.
+// Caso de uso "modificar centro": datos y municipio, solo en CONFIGURACION
 @Service
 public class UpdateVotingCenterUseCase {
     private final ICandidacyFacts facts;
@@ -31,6 +31,7 @@ public class UpdateVotingCenterUseCase {
     }
 
     public UpdateVotingCenterResult execute(UpdateVotingCenterCommand command) {
+        structure.check(command.electionCode());
         territories.verify(command.departmentCode(), command.municipalityCode());
         return transactions.execute(status -> {
             Election election = structure.lockForStructureChange(command.electionCode());

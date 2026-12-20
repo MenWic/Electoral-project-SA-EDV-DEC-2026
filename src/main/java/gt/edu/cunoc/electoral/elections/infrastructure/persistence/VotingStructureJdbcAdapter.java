@@ -12,7 +12,7 @@ import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-// Adaptador de lectura con SQL propio: JdbcClient y parámetros con nombre (nunca texto concatenado).
+// Adaptador de lectura con SQL propio: JdbcClient y parámetros con nombre (nunca texto concatenado)
 @Component
 class VotingStructureJdbcAdapter implements IVotingStructureLookup, IVotingStructureQueryRepository {
     private final JdbcClient jdbc;

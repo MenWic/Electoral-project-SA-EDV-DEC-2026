@@ -10,7 +10,7 @@ import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso "eliminar centro" junto con sus mesas, solo en CONFIGURACION.
+// Caso de uso "eliminar centro" junto con sus mesas, solo en CONFIGURACION
 @Service
 public class RemoveVotingCenterUseCase {
     private final ICandidacyFacts facts;

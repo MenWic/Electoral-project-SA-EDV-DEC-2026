@@ -10,7 +10,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-// Crea el personal que falta sin modificar credenciales ni roles existentes.
+// Crea el personal que falta sin modificar credenciales ni roles existentes
 @Component
 class StaffInitializer implements ApplicationRunner {
     private final BootstrapProperties properties;

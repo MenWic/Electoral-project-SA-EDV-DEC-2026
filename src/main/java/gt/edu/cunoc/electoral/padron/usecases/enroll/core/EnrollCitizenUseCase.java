@@ -2,7 +2,6 @@ package gt.edu.cunoc.electoral.padron.usecases.enroll.core;
 
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.CitizenRecord;
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.ICitizenRegistry;
-import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionNotFoundException;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionSummary;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
@@ -19,13 +18,15 @@ import gt.edu.cunoc.electoral.padron.domain.Enrollment;
 import gt.edu.cunoc.electoral.padron.domain.TableSeat;
 import java.time.Clock;
 import org.springframework.context.ApplicationEventPublisher;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-// Caso de uso "empadronarse". RENAP se consulta antes de abrir la transacción (no retiene bloqueos ni conexión).
-// Dentro: lugar en la mesa (UPDATE condicional) y empadronamiento se confirman juntos o ninguno.
+// Caso de uso "empadronarse". RENAP se consulta antes de abrir la transacción (no retiene bloqueos ni conexión)
+// Dentro: lugar en la mesa (UPDATE condicional) y empadronamiento se confirman juntos o ninguno
 @Service
-public class EnrollUseCase {
+@Slf4j
+public class EnrollCitizenUseCase {
     private final IElectionLookup elections;
     private final IElectionGuard guard;
     private final ICitizenRegistry registry;
@@ -36,7 +37,7 @@ public class EnrollUseCase {
     private final TransactionTemplate transactions;
     private final Clock clock;
 
-    public EnrollUseCase(IElectionLookup elections, IElectionGuard guard, ICitizenRegistry registry,
+    public EnrollCitizenUseCase(IElectionLookup elections, IElectionGuard guard, ICitizenRegistry registry,
             SeatCopier seatCopier, ITableSeatRepository seats, IEnrollmentRepository enrollments,
             ApplicationEventPublisher events, TransactionTemplate transactions, Clock clock) {
         this.elections = elections;
@@ -50,11 +51,10 @@ public class EnrollUseCase {
         this.clock = clock;
     }
 
-    public EnrollResult execute(EnrollCommand command) {
-        ElectionSummary election = elections.findByCode(command.electionCode())
-                .orElseThrow(ElectionNotFoundException::new);
+    public EnrollCitizenResult execute(EnrollCitizenCommand command) {
+        ElectionSummary election = elections.getByCode(command.electionCode());
         guard.check(election.id(), ElectionOperation.ENROLL);
-        // Antes de gastar cuota de RENAP: un reintento recibe 409 de inmediato.
+        // Antes de gastar cuota de RENAP: un reintento recibe 409 de inmediato
         if (enrollments.existsFor(election.id(), command.citizenAccountId())) {
             throw new AlreadyEnrolledException();
         }
@@ -74,11 +74,12 @@ public class EnrollUseCase {
                     taken.centerAddress(), taken.tableCode(), taken.municipalityCode()));
             return taken;
         });
-        return new EnrollResult(election.code(), seat.municipalityCode(), seat.centerCode(), seat.centerName(),
+        log.info("Empadronamiento registrado en la elección {}, mesa {}", election.code(), seat.tableCode());
+        return new EnrollCitizenResult(election.code(), seat.municipalityCode(), seat.centerCode(), seat.centerName(),
                 seat.centerAddress(), seat.tableCode());
     }
 
-    // Prueba las mesas en orden de asignación; la primera que acepte el UPDATE condicional gana.
+    // Prueba las mesas en orden de asignación; la primera que acepte el UPDATE condicional gana
     private TableSeat takeSeat(Long electionId, String municipalityCode) {
         if (!seats.existsIn(electionId, municipalityCode)) {
             throw new MunicipalityWithoutTablesException();
