@@ -113,9 +113,10 @@ checklist para cerrar un bloque (`checklist-de-bloque.md`). Toda PR se revisa co
     plantilla de concurrencia y `TestTokens`: `docs/guias/pruebas.md`.
 22. Código: nombres que se explican solos (código en inglés; mensajes, comentarios y migraciones en español;
     `partidos` y `padron` en español); guard clauses en lugar de `if/else` anidados; métodos cortos con un
-    propósito; una línea al inicio de cada clase con comportamiento con su papel y, dentro, comentarios solo para el porqué, cortos y
-    sin punto final. Sencillez primero: cada `UseCase` se lee de arriba abajo con su propia lógica (sin servicios
-    "comunes" que hagan el trabajo de varios casos), sin `null` como bandera y sin `Object` en firmas.
+    propósito; una línea al inicio de cada clase con comportamiento que diga su papel y, dentro, comentarios
+    solo para el porqué, cortos y sin punto final. Sencillez primero: cada `UseCase` se lee de arriba abajo con su
+    propia lógica (sin servicios "comunes" que hagan el trabajo de varios casos), sin `null` como bandera y sin
+    `Object` en firmas.
     OpenAPI con `@Operation`, `@Schema` y ejemplos en cada Endpoint.
     Constructores explícitos (como el repositorio de referencia); Lombok solo `@Getter` y `@Slf4j`; records para
     Command, Query, Result, VO, contratos y eventos. Visibilidad mínima: Endpoints, JpaEntity y adaptadores
