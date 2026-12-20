@@ -182,6 +182,10 @@ class ElectionProgrammedListener {
 ```
 Si la reacción se perdió, el módulo la completa al usarla (`ensureSeatsCopied(electionId)` antes de empadronar).
 
+Para correo, el listener AFTER_COMMIT delega en un servicio con NOT_SUPPORTED que suspende
+los recursos del trámite. Cada guardado usa REQUIRES_NEW en el adaptador. Así SMTP se ejecuta
+sin una transacción de base de datos abierta. Si falta el contacto se guarda FALLIDA sin destinatario.
+
 ## 4. Seguridad en el código
 - `Actor` (`shared/security`): `Actor.from(authentication)` devuelve `accountId`, `role` y `cui` del token.
 - Pruebas de API: `TestTokens` (en `src/test`) arma el JWT para MockMvc.

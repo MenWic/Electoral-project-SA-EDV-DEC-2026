@@ -48,7 +48,7 @@ El objetivo es que cada regla viva en un solo lugar, con un nombre del negocio, 
 | Papeleta emitida, selección, voto en blanco | `CastBallot`, `Selection`, `BLANK` |
 | Opción de la papeleta | `BallotOption` |
 | Escrutinio, fila de conteo, estado de publicación | `Tally`, `TallyRow`, `PublicationState` (`ResultsPublication` en el `moduleapi`) |
-| Notificación | `Notification`, `NotificationStatus` |
+| Notificación, estado y tipo de trámite | `Notification`, `NotificationStatus`, `NotificationKind` |
 | CUI, municipio, departamento | `Cui`, `MunicipalityCode`, `DepartmentCode` |
 | Cuenta, rol | `Account`, `Role` (`ADMIN`, `REVIEWER`, `CITIZEN`) |
 
