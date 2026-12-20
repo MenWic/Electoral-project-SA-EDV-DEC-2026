@@ -1,0 +1,3025 @@
+{
+  "info": {
+    "_postman_id": "c041f3de-edf7-5972-9b21-928e2c8fec8e",
+    "name": "Sistema electoral",
+    "description": "Flujos del enunciado en orden de ejecución, con casos negativos. Usa el entorno postman/local.postman_environment.json. Guía: postman/README.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Salud",
+      "description": "La API, la base de datos y la seguridad responden",
+      "item": [
+        {
+          "name": "Salud",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "Lista para recibir tráfico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health/readiness"
+          }
+        },
+        {
+          "name": "Ruta protegida sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/protected"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Cuentas",
+      "description": "Sesiones del personal precargado y autorregistro de ciudadanos contra RENAP.\n\nLos registros de preparación aceptan 409 para poder repetir la colección. Los CUI 999999999000x son los fallos controlados de RENAP",
+      "item": [
+        {
+          "name": "Login administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"adminToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login revisor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"reviewerToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{reviewerUsername}}\",\n  \"password\": \"{{reviewerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar representante (201 o 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 o 409\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"{{citizenCui}}\",\n  \"email\": \"{{citizenEmail}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login representante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"citizenToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{citizenCui}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar segundo ciudadano (201 o 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 o 409\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"{{otherCitizenCui}}\",\n  \"email\": \"{{otherCitizenEmail}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login segundo ciudadano",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"otherCitizenToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{otherCitizenCui}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CUI con formato inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"12\",\n  \"email\": \"{{citizenEmail}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cuenta duplicada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"{{citizenCui}}\",\n  \"email\": \"{{citizenEmail}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CUI inhabilitado en RENAP (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"{{disabledCui}}\",\n  \"email\": \"inhabilitado@example.org\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RENAP responde 503 (503)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"503\", () => pm.response.to.have.status(503));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"9999999990001\",\n  \"email\": \"fallo@example.org\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RENAP responde 500 (503)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"503\", () => pm.response.to.have.status(503));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"9999999990002\",\n  \"email\": \"fallo@example.org\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RENAP lento, corta por timeout (503)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"503\", () => pm.response.to.have.status(503));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"9999999990003\",\n  \"email\": \"fallo@example.org\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Contraseña incorrecta (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminUsername}}\",\n  \"password\": \"incorrecta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Elección y centros",
+      "description": "El administrador crea la elección con plazos a pocos minutos (phaseMinutes), un centro con una mesa en el municipio del entorno y prueba las reglas de CONFIGURACION.\n\nSolo puede existir una elección sin publicar: en una base con otra elección activa, termínala o usa una base vacía",
+      "item": [
+        {
+          "name": "Crear elección (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Plazos relativos a ahora en hora de Guatemala para poder recorrer todas las fases",
+                  "const step = Number(pm.environment.get(\"phaseMinutes\") || 2) * 60000;",
+                  "const now = Date.now();",
+                  "const local = (ms) => new Date(ms - 6 * 3600000).toISOString().slice(0, 19);",
+                  "const code = \"GT-\" + local(now).slice(5, 16).replace(/[-T:]/g, \"\");",
+                  "pm.collectionVariables.set(\"electionCode\", code);",
+                  "[\"party\", \"candidacy\", \"enrollment\"].forEach((name, i) => {",
+                  "    pm.collectionVariables.set(name + \"Deadline\", local(now + step * (i + 1)));",
+                  "    pm.collectionVariables.set(name + \"DeadlineAt\", now + step * (i + 1));",
+                  "});",
+                  "pm.collectionVariables.set(\"startsAt\", local(now + step * 3));",
+                  "pm.collectionVariables.set(\"startsAtAt\", now + step * 3);",
+                  "pm.collectionVariables.set(\"closesAt\", local(now + step * 4));",
+                  "pm.collectionVariables.set(\"closesAtAt\", now + step * 4);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{electionCode}}\",\n  \"name\": \"Elecciones Generales 2027\",\n  \"partyDeadline\": \"{{partyDeadline}}\",\n  \"candidacyDeadline\": \"{{candidacyDeadline}}\",\n  \"enrollmentDeadline\": \"{{enrollmentDeadline}}\",\n  \"startsAt\": \"{{startsAt}}\",\n  \"closesAt\": \"{{closesAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Segunda elección sin publicar (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"GT-2031\",\n  \"name\": \"Otra elección\",\n  \"partyDeadline\": \"2031-01-10T08:00:00\",\n  \"candidacyDeadline\": \"2031-02-10T08:00:00\",\n  \"enrollmentDeadline\": \"2031-05-10T08:00:00\",\n  \"startsAt\": \"2031-06-20T07:00:00\",\n  \"closesAt\": \"2031-06-20T18:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear elección sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear elección como ciudadano (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"GT-2031\",\n  \"name\": \"Otra elección\",\n  \"partyDeadline\": \"{{partyDeadline}}\",\n  \"candidacyDeadline\": \"{{candidacyDeadline}}\",\n  \"enrollmentDeadline\": \"{{enrollmentDeadline}}\",\n  \"startsAt\": \"{{startsAt}}\",\n  \"closesAt\": \"{{closesAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consultar elección (público)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}"
+          }
+        },
+        {
+          "name": "Listar elecciones (público)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections"
+          }
+        },
+        {
+          "name": "Editar nombre (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Elecciones Generales 2027 (simulación)\",\n  \"partyDeadline\": \"{{partyDeadline}}\",\n  \"candidacyDeadline\": \"{{candidacyDeadline}}\",\n  \"enrollmentDeadline\": \"{{enrollmentDeadline}}\",\n  \"startsAt\": \"{{startsAt}}\",\n  \"closesAt\": \"{{closesAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear centro (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/centers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"C-0901-01\",\n  \"name\": \"Escuela Oficial Urbana Mixta\",\n  \"address\": \"4a calle 2-15, zona 1\",\n  \"departmentCode\": \"09\",\n  \"municipalityCode\": \"{{municipalityCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Municipio fuera del departamento (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/centers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"C-ERR\",\n  \"name\": \"Escuela Oficial Urbana Mixta\",\n  \"address\": \"4a calle 2-15, zona 1\",\n  \"departmentCode\": \"01\",\n  \"municipalityCode\": \"{{municipalityCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Instalar mesa M-01 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/centers/C-0901-01/tables",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M-01\",\n  \"capacity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Instalar mesa M-02 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/centers/C-0901-01/tables",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M-02\",\n  \"capacity\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mesa con capacidad cero (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/centers/C-0901-01/tables",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M-03\",\n  \"capacity\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cambiar capacidad de M-01 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/centers/C-0901-01/tables/M-01",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capacity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar mesa M-02 (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/centers/C-0901-01/tables/M-02"
+          }
+        },
+        {
+          "name": "Centros y mesas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/centers"
+          }
+        },
+        {
+          "name": "Abrir en CONFIGURACION (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"OPEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Partidos",
+      "description": "Inscripción multipart, validación de archivos, unicidad y el flujo de revisión (observar, corregir, aprobar y rechazar) con su historial y descargas autorizadas.\n\nLos archivos salen de http/files: en Postman el directorio de trabajo debe ser la raíz del repositorio",
+      "item": [
+        {
+          "name": "PDF presentado como logo (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/parties",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "Horizonte"
+                },
+                {
+                  "key": "acronym",
+                  "type": "text",
+                  "value": "HZ"
+                },
+                {
+                  "key": "phone",
+                  "type": "text",
+                  "value": "55551234"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logo de 3 MB (413)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"413\", () => pm.response.to.have.status(413));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/parties",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "Horizonte"
+                },
+                {
+                  "key": "acronym",
+                  "type": "text",
+                  "value": "HZ"
+                },
+                {
+                  "key": "phone",
+                  "type": "text",
+                  "value": "55551234"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "target/postman/logo-grande.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Inscribir partido (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"partyId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/parties",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "Horizonte"
+                },
+                {
+                  "key": "acronym",
+                  "type": "text",
+                  "value": "HZ"
+                },
+                {
+                  "key": "phone",
+                  "type": "text",
+                  "value": "55551234"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pendiente no es público (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}"
+          }
+        },
+        {
+          "name": "Nombre duplicado sin distinguir mayúsculas (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherCitizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/parties",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "  HORIZONTE  "
+                },
+                {
+                  "key": "acronym",
+                  "type": "text",
+                  "value": "OT"
+                },
+                {
+                  "key": "phone",
+                  "type": "text",
+                  "value": "55551234"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Segundo partido (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"otherPartyId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherCitizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/parties",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "Raíces"
+                },
+                {
+                  "key": "acronym",
+                  "type": "text",
+                  "value": "RZ"
+                },
+                {
+                  "key": "phone",
+                  "type": "text",
+                  "value": "55551234"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Representar dos partidos (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/parties",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "Tercera Vía"
+                },
+                {
+                  "key": "acronym",
+                  "type": "text",
+                  "value": "TV"
+                },
+                {
+                  "key": "phone",
+                  "type": "text",
+                  "value": "55551234"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Observar sin motivo (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"OBSERVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Revisar como ciudadano (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Observar (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"OBSERVE\",\n  \"reason\": \"Verificar teléfono\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Corrección de otro ciudadano (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherCitizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "Horizonte"
+                },
+                {
+                  "key": "acronym",
+                  "type": "text",
+                  "value": "HZ"
+                },
+                {
+                  "key": "phone",
+                  "type": "text",
+                  "value": "55551235"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Corregir y reenviar (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "value": "Horizonte"
+                },
+                {
+                  "key": "acronym",
+                  "type": "text",
+                  "value": "HZ"
+                },
+                {
+                  "key": "phone",
+                  "type": "text",
+                  "value": "55551235"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aprobar (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Aprobado no se vuelve a revisar (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"REJECT\",\n  \"reason\": \"Tarde\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rechazar el segundo partido (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{otherPartyId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"REJECT\",\n  \"reason\": \"Documentación incompleta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Estado e historial (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Cuatro movimientos en el historial\", () => pm.expect(pm.response.json().history).to.have.lengthOf(4));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}"
+          }
+        },
+        {
+          "name": "Logo público (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/logo"
+          }
+        },
+        {
+          "name": "Documento sin sesión (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/legal-document"
+          }
+        },
+        {
+          "name": "Documento para el revisor (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/legal-document"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Candidaturas",
+      "description": "El representante del partido aprobado postula presidencia y alcaldía. Reglas de RENAP (edad, habilitación), unicidad por cargo y municipio, y protección del último centro",
+      "item": [
+        {
+          "name": "Alcaldía en municipio sin centros (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "candidateCui",
+                  "type": "text",
+                  "value": "{{mayorCui}}"
+                },
+                {
+                  "key": "position",
+                  "type": "text",
+                  "value": "ALCALDIA"
+                },
+                {
+                  "key": "municipalityCode",
+                  "type": "text",
+                  "value": "0101"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Candidato menor de edad (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "candidateCui",
+                  "type": "text",
+                  "value": "{{minorCui}}"
+                },
+                {
+                  "key": "position",
+                  "type": "text",
+                  "value": "PRESIDENCIA"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "El representante como candidato (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "candidateCui",
+                  "type": "text",
+                  "value": "{{citizenCui}}"
+                },
+                {
+                  "key": "position",
+                  "type": "text",
+                  "value": "PRESIDENCIA"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Partido rechazado no postula (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherCitizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "candidateCui",
+                  "type": "text",
+                  "value": "{{presidentCui}}"
+                },
+                {
+                  "key": "position",
+                  "type": "text",
+                  "value": "PRESIDENCIA"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Presidencia (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"presidentId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "candidateCui",
+                  "type": "text",
+                  "value": "{{presidentCui}}"
+                },
+                {
+                  "key": "position",
+                  "type": "text",
+                  "value": "PRESIDENCIA"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Otra presidencia del mismo partido (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "candidateCui",
+                  "type": "text",
+                  "value": "{{mayorCui}}"
+                },
+                {
+                  "key": "position",
+                  "type": "text",
+                  "value": "PRESIDENCIA"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Alcaldía (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"mayorId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "candidateCui",
+                  "type": "text",
+                  "value": "{{mayorCui}}"
+                },
+                {
+                  "key": "position",
+                  "type": "text",
+                  "value": "ALCALDIA"
+                },
+                {
+                  "key": "municipalityCode",
+                  "type": "text",
+                  "value": "{{municipalityCode}}"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                },
+                {
+                  "key": "legalDocument",
+                  "type": "file",
+                  "src": "http/files/constancia.pdf"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar el último centro del municipio (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/centers/C-0901-01"
+          }
+        },
+        {
+          "name": "Aprobar presidencia (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/candidacies/{{presidentId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Aprobar alcaldía (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/candidacies/{{mayorId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Foto pública (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/candidacies/{{presidentId}}/photo"
+          }
+        },
+        {
+          "name": "Documento sin sesión (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/candidacies/{{mayorId}}/legal-document"
+          }
+        },
+        {
+          "name": "Documento para el representante (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/candidacies/{{mayorId}}/legal-document"
+          }
+        },
+        {
+          "name": "Partidos aprobados (público)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/parties"
+          }
+        },
+        {
+          "name": "Partidos rechazados (revisor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/parties?status=RECHAZADO"
+          }
+        },
+        {
+          "name": "Alcaldías del municipio (público)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sin CUI ni fecha de nacimiento\", () => pm.expect(pm.response.text()).not.to.include(pm.environment.get(\"mayorCui\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies?position=ALCALDIA&municipalityCode={{municipalityCode}}"
+          }
+        },
+        {
+          "name": "Mis solicitudes (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/my-requests"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Programación y padrón",
+      "description": "Espera a que venza el plazo de candidaturas, programa la elección y empadrona a los dos ciudadanos en la única mesa (capacidad 2).\n\nProgramar llega con su bloque: hasta entonces esta carpeta falla desde el primer paso",
+      "item": [
+        {
+          "name": "Programar (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Espera a que pase el plazo de candidaturas, calculado al crear la elección",
+                  "const ms = Number(pm.collectionVariables.get(\"candidacyDeadlineAt\")) - Date.now() + 2000;",
+                  "if (ms > 0) { console.log(`Esperando ${Math.ceil(ms / 1000)} s`); setTimeout(() => {}, ms); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"SCHEDULE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Empadronarse (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments"
+          }
+        },
+        {
+          "name": "Empadronarse otra vez (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments"
+          }
+        },
+        {
+          "name": "Empadronarse sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments"
+          }
+        },
+        {
+          "name": "Administrador no se empadrona (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments"
+          }
+        },
+        {
+          "name": "Segundo ciudadano (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherCitizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments"
+          }
+        },
+        {
+          "name": "Mi empadronamiento (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments/me"
+          }
+        },
+        {
+          "name": "Reporte del padrón (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments?municipalityCode={{municipalityCode}}&page=0&size=20"
+          }
+        },
+        {
+          "name": "Reporte como ciudadano (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments"
+          }
+        },
+        {
+          "name": "Ocupación de mesas (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/table-occupancy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Jornada y voto",
+      "description": "Pendiente del bloque de voto: papeleta, voto, \"ya votó\" (409), papeleta incompleta (400) y participación pública.\n\nPor ahora solo abre la jornada al llegar su inicio",
+      "item": [
+        {
+          "name": "Abrir jornada (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Espera a que pase el inicio de la jornada, calculado al crear la elección",
+                  "const ms = Number(pm.collectionVariables.get(\"startsAtAt\")) - Date.now() + 2000;",
+                  "if (ms > 0) { console.log(`Esperando ${Math.ceil(ms / 1000)} s`); setTimeout(() => {}, ms); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"OPEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Cierre y resultados",
+      "description": "Cierra la jornada, publica resultados preliminares y definitivos.\n\nPendiente del bloque de resultados: consultas en JSON y PDF por ámbito",
+      "item": [
+        {
+          "name": "Cerrar jornada (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Espera a que pase el cierre de la jornada, calculado al crear la elección",
+                  "const ms = Number(pm.collectionVariables.get(\"closesAtAt\")) - Date.now() + 2000;",
+                  "if (ms > 0) { console.log(`Esperando ${Math.ceil(ms / 1000)} s`); setTimeout(() => {}, ms); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"CLOSE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publicar definitivos antes de preliminares (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"PUBLISH_FINAL_RESULTS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publicar preliminares (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"PUBLISH_PRELIMINARY_RESULTS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publicar definitivos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"PUBLISH_FINAL_RESULTS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Correos en Mailpit",
+      "description": "Evidencia de las notificaciones: lista los correos recibidos por Mailpit",
+      "item": [
+        {
+          "name": "Correos recibidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailpitUrl}}/api/v1/messages?limit=20"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "electionCode",
+      "value": ""
+    },
+    {
+      "key": "partyDeadline",
+      "value": ""
+    },
+    {
+      "key": "candidacyDeadline",
+      "value": ""
+    },
+    {
+      "key": "enrollmentDeadline",
+      "value": ""
+    },
+    {
+      "key": "startsAt",
+      "value": ""
+    },
+    {
+      "key": "closesAt",
+      "value": ""
+    },
+    {
+      "key": "partyDeadlineAt",
+      "value": ""
+    },
+    {
+      "key": "candidacyDeadlineAt",
+      "value": ""
+    },
+    {
+      "key": "enrollmentDeadlineAt",
+      "value": ""
+    },
+    {
+      "key": "startsAtAt",
+      "value": ""
+    },
+    {
+      "key": "closesAtAt",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "reviewerToken",
+      "value": ""
+    },
+    {
+      "key": "citizenToken",
+      "value": ""
+    },
+    {
+      "key": "otherCitizenToken",
+      "value": ""
+    },
+    {
+      "key": "partyId",
+      "value": ""
+    },
+    {
+      "key": "otherPartyId",
+      "value": ""
+    },
+    {
+      "key": "presidentId",
+      "value": ""
+    },
+    {
+      "key": "mayorId",
+      "value": ""
+    }
+  ]
+}
