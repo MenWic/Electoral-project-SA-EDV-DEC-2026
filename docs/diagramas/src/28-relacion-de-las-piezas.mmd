@@ -1,0 +1,21 @@
+---
+title: Cómo se relacionan las piezas · las flechas son dependencias en el código
+---
+flowchart TB
+    %% Mismos colores que las tarjetas de código: http azul, core verde, dominio amarillo, infraestructura gris, contrato violeta
+    classDef http fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+    classDef core fill:#dcfce7,stroke:#15803d,color:#0f172a
+    classDef domain fill:#fef9c3,stroke:#a16207,color:#0f172a
+    classDef infra fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef contract fill:#fae8ff,stroke:#a21caf,color:#0f172a
+    classDef ext fill:#ffffff,stroke:#94a3b8,color:#475569
+
+    req(["Petición HTTP"]):::ext --> ep["Endpoint"]:::http
+    ep -- "Command" --> uc["UseCase"]:::core
+    uc -- "reglas" --> dom["Dominio"]:::domain
+    uc -- "lo que necesita" --> port["Puerto I‹X›Repository"]:::core
+    ad["Adaptador"]:::infra -. "implementa" .-> port
+    ad --> db[("PostgreSQL · RENAP · S3 · SMTP")]:::ext
+    uc -- "decidir" --> other["Contrato de otro módulo"]:::contract
+    uc -- "publica" --> ev(["Evento"]):::contract
+    ev -. "después del commit" .-> li["Listener del otro módulo"]:::core
