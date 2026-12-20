@@ -11,4 +11,6 @@ public interface IBallotOptionRepository {
 
     // Presidenciales de la elección y alcaldías del municipio del votante
     List<BallotOption> ballotOf(Long electionId, String municipalityCode);
+
+    List<BallotOption> allOf(Long electionId);
 }

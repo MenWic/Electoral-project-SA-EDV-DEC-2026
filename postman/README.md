@@ -40,9 +40,9 @@ Usa Newman con `npx` (necesita Node) y guarda la salida en `logs/postman-*.log`.
 | 03 Partidos | inscribir, observar, corregir, aprobar, rechazar, historial, descargas | PDF como logo (422), 3 MB (413), pendiente oculto (404), nombre duplicado (409), dos partidos (409), sin motivo (422), ciudadano revisa (403), corrección ajena (403), aprobado final (409), documento sin sesión (404) |
 | 04 Candidaturas | presidencia y alcaldía, aprobar, foto, listados públicos, mis solicitudes | municipio sin centros, menor de edad, el representante, partido rechazado (422), otra presidencia (409), borrar el último centro (409) |
 | 05 Programación y padrón | programar, empadronar dos ciudadanos, reporte y ocupación | repetir (409), sin token (401), administrador (403), reporte como ciudadano (403) |
-| 06 Jornada y voto | abrir la jornada | se completa con el bloque de voto |
-| 07 Cierre y resultados | cerrar, publicar preliminares y definitivos | definitivos antes de preliminares (409); consultas JSON y PDF con el bloque de resultados |
-| 08 Correos en Mailpit | lista los correos recibidos | |
+| 06 Jornada y voto | abrir, participación pública, mi papeleta, votar y voto en blanco del segundo ciudadano | papeleta sin un cargo (422), administrador (403), votar otra vez (409) |
+| 07 Cierre y resultados | cerrar (escrutinio automático), publicar preliminares y definitivos, resultados en JSON y PDF | definitivos antes de preliminares (409), resultados antes de preliminares (409), PDF antes de definitivos (409) |
+| 08 Correos en Mailpit | lista los correos recibidos y el registro de notificaciones (admin) | |
 
 ## Datos y tiempos
 

@@ -83,7 +83,8 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/elections/*/parties",
                                 "/api/v1/elections/*/candidacies", "/api/v1/parties/*", "/api/v1/candidacies/*",
                                 "/api/v1/parties/*/logo", "/api/v1/candidacies/*/photo",
-                                "/api/v1/parties/*/legal-document", "/api/v1/candidacies/*/legal-document").permitAll()
+                                "/api/v1/parties/*/legal-document", "/api/v1/candidacies/*/legal-document",
+                                "/api/v1/elections/*/participation", "/api/v1/elections/*/results").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(unauthorized)
                         .accessDeniedHandler(forbidden))
