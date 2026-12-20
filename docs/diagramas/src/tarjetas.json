@@ -1,0 +1,769 @@
+{
+  "22-objeto-endpoint": {
+    "title": "El Endpoint como objeto · traduce HTTP y nada más",
+    "cards": [
+      {
+        "layer": "http",
+        "stereotype": "RestController · package-private",
+        "name": "CreateElectionEndpoint",
+        "path": "elections/usecases/createelection/http",
+        "members": [
+          "- CreateElectionUseCase useCase",
+          "",
+          "@PostMapping(\"/api/v1/elections\")",
+          "@Operation(summary = \"Crear elección\")",
+          "@PreAuthorize(\"hasRole('ADMIN')\")",
+          "+ create(@Valid Request) : ResponseEntity",
+          "",
+          "private record CreateElectionRequest",
+          "private record CreateElectionResponse",
+          "private static final class …WebMapper"
+        ],
+        "must": [
+          "Una sola operación (REPR)",
+          "Rol con @PreAuthorize: el slice queda completo en su carpeta",
+          "Actor.from(authentication): el actor sale del token, nunca del cuerpo",
+          "OpenAPI con @Operation, @Schema y ejemplos"
+        ],
+        "mustNot": [
+          "Reglas que dependen de datos o del estado",
+          "Repositorios, transacciones o tipos del dominio"
+        ]
+      },
+      {
+        "layer": "http",
+        "stereotype": "private record · Bean Validation",
+        "name": "CreateElectionRequest",
+        "path": "tipo interno del Endpoint",
+        "members": [
+          "@Schema(example = \"GT-2027\")",
+          "@NotBlank @Pattern String code",
+          "@NotBlank @Size(max = 120) String name",
+          "@NotNull LocalDateTime partyDeadline",
+          "…"
+        ],
+        "must": [
+          "Validación de forma con un mensaje en español por restricción",
+          "Ejemplo en cada campo"
+        ],
+        "mustNot": [
+          "Lógica de negocio",
+          "Reutilizarse en otro slice"
+        ]
+      }
+    ]
+  },
+  "23-objeto-usecase": {
+    "title": "El UseCase como objeto · se lee de arriba abajo",
+    "cards": [
+      {
+        "layer": "core",
+        "stereotype": "Service · public",
+        "name": "CreateElectionUseCase",
+        "path": "elections/usecases/createelection/core",
+        "members": [
+          "- IElectionRepository elections",
+          "",
+          "@Transactional",
+          "+ execute(CreateElectionCommand)",
+          "    : ElectionDetails",
+          "",
+          "  if existsUnpublished → 409",
+          "  new ElectionCalendar(…)",
+          "  Election.configure(…)",
+          "  elections.save(…)",
+          "  log.info(\"Elección … creada\")"
+        ],
+        "must": [
+          "Un único método público: execute",
+          "Guard clauses en lugar de if anidados",
+          "@Transactional si escribe; con RENAP o archivos, check → llamada → transactionTemplate",
+          "Dueño del recurso y eventos del caso"
+        ],
+        "mustNot": [
+          "ResponseEntity, HttpStatus, MultipartFile",
+          "Entidades JPA o servicios comunes que hagan el trabajo de varios casos"
+        ]
+      },
+      {
+        "layer": "core",
+        "stereotype": "record",
+        "name": "CreateElectionCommand",
+        "path": "elections/usecases/createelection/core",
+        "members": [
+          "String code",
+          "String name",
+          "Instant partyDeadline",
+          "…"
+        ],
+        "must": [
+          "Datos ya traducidos a tipos del negocio (Instant, no texto)"
+        ],
+        "mustNot": [
+          "Anotaciones de HTTP o de validación"
+        ]
+      }
+    ]
+  },
+  "24-objeto-agregado": {
+    "title": "El agregado como objeto · las reglas viven en el dominio",
+    "cards": [
+      {
+        "layer": "domain",
+        "stereotype": "domain · Java puro",
+        "name": "Election",
+        "path": "elections/domain",
+        "members": [
+          "- Long id",
+          "- String code",
+          "- ElectionCalendar calendar",
+          "- ElectionStatus status",
+          "",
+          "+ configure(code, name, calendar) : Election",
+          "+ schedule(Instant now, ScheduleReadiness)",
+          "+ open(Instant now)",
+          "+ close(Instant now)",
+          "+ publishPreliminaryResults(Instant now)",
+          "+ publishFinalResults()"
+        ],
+        "must": [
+          "Métodos con nombre de negocio, sin setters",
+          "Estados en español: CONFIGURACION … PUBLICADA",
+          "La transición que no aplica lanza una excepción (409)",
+          "Recibe now: el Clock se inyecta afuera"
+        ],
+        "mustNot": [
+          "Spring, JPA o Jakarta Validation",
+          "Conocer cómo se guarda"
+        ]
+      },
+      {
+        "layer": "domain",
+        "stereotype": "record · value object",
+        "name": "ElectionCalendar",
+        "path": "elections/domain",
+        "members": [
+          "Instant partyDeadline",
+          "Instant candidacyDeadline",
+          "Instant enrollmentDeadline",
+          "Instant startsAt",
+          "Instant closesAt"
+        ],
+        "must": [
+          "Existe porque valida algo: el orden de los plazos al construirse"
+        ],
+        "mustNot": [
+          "Value objects que solo envuelven un valor sin regla"
+        ]
+      }
+    ]
+  },
+  "25-objeto-persistencia": {
+    "title": "Puerto y persistencia como objetos · el dominio no conoce la base",
+    "cards": [
+      {
+        "layer": "core",
+        "stereotype": "interface · core/port/out",
+        "name": "IElectionRepository",
+        "path": "elections/core/port/out",
+        "members": [
+          "save(Election) : Election",
+          "findByCodeForUpdate(String) : Optional",
+          "findByIdForShare(Long) : Optional",
+          "existsUnpublished() : boolean"
+        ],
+        "must": [
+          "Lo que el caso necesita, en tipos del dominio",
+          "El bloqueo con nombre: ForUpdate, ForShare"
+        ],
+        "mustNot": [
+          "Pageable, SQL o tipos del proveedor"
+        ]
+      },
+      {
+        "layer": "infra",
+        "stereotype": "Component · package-private",
+        "name": "ElectionPersistenceAdapter",
+        "path": "elections/infrastructure/persistence",
+        "members": [
+          "- ElectionJpaRepository elections",
+          "",
+          "+ save(Election)",
+          "    toEntity → saveAndFlush → toDomain",
+          "    DataIntegrityViolation → excepción con nombre"
+        ],
+        "must": [
+          "Implementa el puerto con JPA o JdbcClient",
+          "Traduce cada restricción con nombre a una excepción del negocio"
+        ],
+        "mustNot": [
+          "Reglas de negocio"
+        ]
+      },
+      {
+        "layer": "infra",
+        "stereotype": "Entity + final static mapper",
+        "name": "ElectionJpaEntity · ElectionPersistenceMapper",
+        "path": "elections/infrastructure/persistence",
+        "members": [
+          "@Table(name = \"elections\", schema = \"elections\")",
+          "@Id Long id",
+          "@Enumerated(STRING) ElectionStatus status",
+          "",
+          "static toEntity(Election) : ElectionJpaEntity",
+          "static toDomain(ElectionJpaEntity) : Election"
+        ],
+        "must": [
+          "Solo la forma de la tabla",
+          "Mapper final con métodos static"
+        ],
+        "mustNot": [
+          "@ManyToOne hacia otro esquema",
+          "Salir del paquete infrastructure"
+        ]
+      }
+    ]
+  },
+  "26-objeto-contrato": {
+    "title": "Contrato y reacción como objetos · lo único que cruza entre módulos",
+    "cards": [
+      {
+        "layer": "contract",
+        "stereotype": "interface · core/moduleapi",
+        "name": "IElectionGuard",
+        "path": "elections/core/moduleapi",
+        "members": [
+          "check(Long electionId, ElectionOperation)",
+          "lockAndCheck(Long electionId, ElectionOperation)"
+        ],
+        "must": [
+          "Lo que otro módulo puede importar: interfaces I‹X›, records y eventos",
+          "Comentario con lo que lanza: 409 o 404"
+        ],
+        "mustNot": [
+          "Tipos de domain, entidades o slices"
+        ]
+      },
+      {
+        "layer": "contract",
+        "stereotype": "record · evento en pasado",
+        "name": "ElectionProgrammed",
+        "path": "elections/core/moduleapi",
+        "members": [
+          "Long electionId"
+        ],
+        "must": [
+          "Solo ids: quien reacciona consulta lo que necesita"
+        ],
+        "mustNot": [
+          "Datos del voto o personales"
+        ]
+      },
+      {
+        "layer": "core",
+        "stereotype": "Component · un listener por módulo",
+        "name": "PadronListener",
+        "path": "padron/core/event",
+        "members": [
+          "- SeatCopier seatCopier",
+          "",
+          "@TransactionalEventListener",
+          "@Transactional(REQUIRES_NEW)",
+          "on(ElectionProgrammed) → seatCopier.ensureCopied"
+        ],
+        "must": [
+          "Reacciona después del commit, en su propia transacción",
+          "Delega en un ensure… idempotente"
+        ],
+        "mustNot": [
+          "Escribir en el esquema de otro módulo"
+        ]
+      }
+    ]
+  },
+  "30-http-salud-y-cuentas": {
+    "title": "00 Salud y 01 Cuentas · errores con la misma forma y RENAP bajo fallo",
+    "cards": [
+      {
+        "method": "GET",
+        "path": "/api/v1/protected",
+        "title": "Ruta protegida sin token",
+        "actor": "anónimo",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/unauthorized\",",
+          "  \"title\": \"Autenticación requerida\",",
+          "  \"status\": 401,",
+          "  \"detail\": \"Se requiere un token válido.\",",
+          "  \"instance\": \"/api/v1/protected\",",
+          "  \"traceId\": \"185a6122729d4d76a34154b129017ffa\"",
+          "}"
+        ],
+        "shows": "401 y 403 salen de SecurityConfig con la misma estructura Problem Details que cualquier otro error, con el traceId que aparece en los logs.",
+        "by": "SecurityConfig · Problems.create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/register",
+        "title": "RENAP responde 503 (CUI 9999999990001)",
+        "actor": "anónimo",
+        "status": 503,
+        "reason": "Service Unavailable",
+        "request": [
+          "{",
+          "  \"cui\": \"9999999990001\",",
+          "  \"email\": \"fallo@example.org\",",
+          "  \"password\": \"…\"",
+          "}"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/external-service\",",
+          "  \"title\": \"Servicio no disponible\",",
+          "  \"status\": 503,",
+          "  \"detail\": \"El registro de ciudadanos no está disponible. Intente de nuevo en unos minutos.\",",
+          "  \"instance\": \"/api/v1/auth/register\",",
+          "  \"traceId\": \"c94dc7b9dce74ae29bd398c3f95507c6\"",
+          "}"
+        ],
+        "shows": "El fallo del proveedor se traduce a 503 sin crear la cuenta: 142 ms con el 503 inmediato y 5,0 s con el CUI lento (9999999990003), cortado por el tiempo de lectura de 5 s.",
+        "by": "RegisterCitizenUseCase → ICitizenRegistry → RenapClient"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/auth/register",
+        "title": "CUI inhabilitado en RENAP",
+        "actor": "anónimo",
+        "status": 422,
+        "reason": "Unprocessable Entity",
+        "request": [
+          "{",
+          "  \"cui\": \"4192986100101\",",
+          "  \"email\": \"inhabilitado@example.org\",",
+          "  \"password\": \"…\"",
+          "}"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/business-rule\",",
+          "  \"title\": \"Regla de negocio incumplida\",",
+          "  \"status\": 422,",
+          "  \"detail\": \"El ciudadano no está habilitado.\",",
+          "  \"instance\": \"/api/v1/auth/register\",",
+          "  \"traceId\": \"bf4a57be90fd4b13a53a7a690e5ca86b\"",
+          "}"
+        ],
+        "shows": "RENAP respondió y la persona no cumple la regla: 422, no 503. La frontera entre ambos códigos dice si el problema es del dato o del servicio.",
+        "by": "RegisterCitizenUseCase"
+      }
+    ]
+  },
+  "31-http-eleccion-y-centros": {
+    "title": "02 Elección y centros · forma, fase y estructura",
+    "cards": [
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/centers/C-0901-01/tables",
+        "title": "Mesa con capacidad cero",
+        "actor": "ADMIN",
+        "status": 400,
+        "reason": "Bad Request",
+        "request": [
+          "{",
+          "  \"code\": \"M-03\",",
+          "  \"capacity\": 0",
+          "}"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/invalid-input\",",
+          "  \"title\": \"Solicitud inválida\",",
+          "  \"status\": 400,",
+          "  \"detail\": \"Solicitud inválida\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/centers/C-0901-01/tables\",",
+          "  \"errors\": [",
+          "    {",
+          "      \"field\": \"capacity\",",
+          "      \"message\": \"La capacidad debe ser mayor que cero\"",
+          "    }",
+          "  ],",
+          "  \"traceId\": \"22c9a128adcc4fcc87bc854daa4421a7\"",
+          "}"
+        ],
+        "shows": "La forma se valida en el Request con Bean Validation y responde un error por campo, en español, antes de llegar al caso de uso.",
+        "by": "InstallVotingTableEndpoint · @Positive"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/transitions",
+        "title": "Abrir la jornada en CONFIGURACION",
+        "actor": "ADMIN",
+        "status": 409,
+        "reason": "Conflict",
+        "request": [
+          "{",
+          "  \"action\": \"OPEN\"",
+          "}"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/conflict\",",
+          "  \"title\": \"Conflicto\",",
+          "  \"status\": 409,",
+          "  \"detail\": \"Para abrir la elección debe estar en PROGRAMADA; su estado es CONFIGURACION.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/transitions\",",
+          "  \"traceId\": \"c52735d339954b6a8df48e2e59ac266d\"",
+          "}"
+        ],
+        "shows": "La transición que no aplica la rechaza el agregado, y el mensaje dice qué falta para poder hacerla.",
+        "by": "TransitionElectionUseCase → Election.open"
+      }
+    ]
+  },
+  "32-http-partidos": {
+    "title": "03 Partidos · archivos validados por su contenido y visibilidad",
+    "cards": [
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/parties",
+        "title": "PDF presentado como logo",
+        "actor": "CITIZEN",
+        "status": 422,
+        "reason": "Unprocessable Entity",
+        "request": [
+          "multipart/form-data",
+          "name=Horizonte  acronym=HZ  phone=55551234",
+          "logo=@constancia.pdf  legalDocument=@constancia.pdf"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/business-rule\",",
+          "  \"title\": \"Regla de negocio incumplida\",",
+          "  \"status\": 422,",
+          "  \"detail\": \"Se requiere una imagen PNG o JPEG.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/parties\",",
+          "  \"traceId\": \"1b37860ed78f468898065394a88e6c39\"",
+          "}"
+        ],
+        "shows": "El tipo se reconoce por la firma de los bytes, no por la extensión ni por el Content-Type que manda el cliente.",
+        "by": "RegisterPartyUseCase → RequestFiles.prepare → FileKind.detect"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/parties",
+        "title": "Logo de 3 MB",
+        "actor": "CITIZEN",
+        "status": 413,
+        "reason": "Payload Too Large",
+        "request": [
+          "multipart/form-data",
+          "logo=@logo-grande.png (3 MB)  legalDocument=@constancia.pdf"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/payload-too-large\",",
+          "  \"title\": \"Archivo demasiado grande\",",
+          "  \"status\": 413,",
+          "  \"detail\": \"La imagen supera 2 MB.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/parties\",",
+          "  \"traceId\": \"ad449a6acd0a43a3a17fb92d3fa953d4\"",
+          "}"
+        ],
+        "shows": "Imagen hasta 2 MB y PDF hasta 5 MB. La base repite la regla con ck_stored_files_type_size.",
+        "by": "RegisterPartyUseCase → RequestFiles.prepare → FileKind.detect"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/parties/7/legal-document",
+        "title": "Documento legal sin sesión",
+        "actor": "anónimo",
+        "status": 404,
+        "reason": "Not Found",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/not-found\",",
+          "  \"title\": \"Recurso no encontrado\",",
+          "  \"status\": 404,",
+          "  \"detail\": \"No se encontró la solicitud o el recurso.\",",
+          "  \"instance\": \"/api/v1/parties/7/legal-document\",",
+          "  \"traceId\": \"be100245567d4321ab23f6d2f42d7eed\"",
+          "}"
+        ],
+        "shows": "El partido está aprobado y su logo es público, pero el documento no: quien no puede verlo recibe 404, que no revela que existe.",
+        "by": "RequestAccess"
+      }
+    ]
+  },
+  "33-http-candidaturas": {
+    "title": "04 Candidaturas · reglas del enunciado y unicidad en la base",
+    "cards": [
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/candidacies",
+        "title": "El representante como candidato",
+        "actor": "CITIZEN · representante",
+        "status": 422,
+        "reason": "Unprocessable Entity",
+        "request": [
+          "multipart/form-data",
+          "candidateCui=2456789010901  position=PRESIDENCIA",
+          "photo=@logo.png  legalDocument=@constancia.pdf"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/business-rule\",",
+          "  \"title\": \"Regla de negocio incumplida\",",
+          "  \"status\": 422,",
+          "  \"detail\": \"El representante no puede ser candidato de su partido.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/candidacies\",",
+          "  \"traceId\": \"bc814b5915ca476fb1e784e9c9ab3dfe\"",
+          "}"
+        ],
+        "shows": "Regla de elegibilidad del enunciado: 422. Vive en el agregado Candidacy, en un solo lugar.",
+        "by": "RegisterCandidacyUseCase → Candidacy.validate"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/candidacies",
+        "title": "Otra presidencia del mismo partido",
+        "actor": "CITIZEN · representante",
+        "status": 409,
+        "reason": "Conflict",
+        "request": [
+          "multipart/form-data",
+          "candidateCui=0010014620901  position=PRESIDENCIA  …"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/conflict\",",
+          "  \"title\": \"Conflicto\",",
+          "  \"status\": 409,",
+          "  \"detail\": \"El ciudadano o el cargo ya tiene una candidatura activa.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/candidacies\",",
+          "  \"traceId\": \"facc7ba4472f4c94b16c6d45ffc63ac2\"",
+          "}"
+        ],
+        "shows": "El caso de uso lo comprueba primero, y el índice único parcial uk_candidacies_presidential lo garantiza aunque lleguen dos envíos a la vez.",
+        "by": "RegisterCandidacyUseCase · CandidacyPersistenceAdapter"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/v1/elections/GT-12200921/centers/C-0901-01",
+        "title": "Eliminar el último centro de un municipio con alcaldía",
+        "actor": "ADMIN",
+        "status": 409,
+        "reason": "Conflict",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/conflict\",",
+          "  \"title\": \"Conflicto\",",
+          "  \"status\": 409,",
+          "  \"detail\": \"El municipio tiene candidaturas de alcaldía activas y requiere al menos un centro.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/centers/C-0901-01\",",
+          "  \"traceId\": \"3790faeef0144c1f82241f3bb9ae5ed9\"",
+          "}"
+        ],
+        "shows": "StructureChangeGuard bloquea la elección con FOR UPDATE y elections pregunta a partidos por la SPI ICandidacyFacts, sin depender de ese módulo.",
+        "by": "RemoveVotingCenterUseCase → ICandidacyFacts.hasActiveMayorCandidacies"
+      }
+    ]
+  },
+  "34-http-padron": {
+    "title": "05 Programación y padrón · asignación de mesa",
+    "cards": [
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/enrollments",
+        "title": "Empadronarse",
+        "actor": "CITIZEN",
+        "status": 201,
+        "reason": "Created",
+        "response": [
+          "Location: /api/v1/elections/GT-12200921/enrollments/me",
+          "",
+          "{",
+          "  \"municipalityCode\": \"0901\",",
+          "  \"centerCode\": \"C-0901-01\",",
+          "  \"centerName\": \"Escuela Oficial Urbana Mixta\",",
+          "  \"centerAddress\": \"4a calle 2-15, zona 1\",",
+          "  \"tableCode\": \"M-01\"",
+          "}"
+        ],
+        "shows": "Sin cuerpo en la petición: el ciudadano sale del token y su municipio, de RENAP. La mesa es la del municipio con más lugares libres.",
+        "by": "EnrollCitizenUseCase → TableSeatJdbcAdapter.occupy"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/enrollments",
+        "title": "Empadronarse otra vez",
+        "actor": "CITIZEN",
+        "status": 409,
+        "reason": "Conflict",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/conflict\",",
+          "  \"title\": \"Conflicto\",",
+          "  \"status\": 409,",
+          "  \"detail\": \"El ciudadano ya está empadronado en esta elección.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/enrollments\",",
+          "  \"traceId\": \"ec04701178aa46b788f939c9a98357a5\"",
+          "}"
+        ],
+        "shows": "uk_enrollments_citizen; el lugar tomado se revierte con la misma transacción.",
+        "by": "EnrollCitizenUseCase"
+      }
+    ]
+  },
+  "35-http-voto": {
+    "title": "06 Jornada y voto · una papeleta y nada que la identifique",
+    "cards": [
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/votes",
+        "title": "Votar",
+        "actor": "CITIZEN",
+        "status": 201,
+        "reason": "Created · sin cuerpo, sin Location",
+        "request": [
+          "{ \"selections\": [",
+          "    { \"position\": \"PRESIDENCIA\", \"optionId\": 10 },",
+          "    { \"position\": \"ALCALDIA\", \"optionId\": 11 } ] }"
+        ],
+        "shows": "La respuesta no lleva id ni Location, y votar no publica eventos ni escribe en el log quién votó.",
+        "by": "CastVoteUseCase → CastBallot.cast"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/votes",
+        "title": "Votar otra vez",
+        "actor": "CITIZEN",
+        "status": 409,
+        "reason": "Conflict",
+        "request": [
+          "{ \"selections\": [",
+          "    { \"position\": \"PRESIDENCIA\", \"blank\": true },",
+          "    { \"position\": \"ALCALDIA\", \"blank\": true } ] }"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/conflict\",",
+          "  \"title\": \"Conflicto\",",
+          "  \"status\": 409,",
+          "  \"detail\": \"El ciudadano ya votó en esta elección.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/votes\",",
+          "  \"traceId\": \"7bc79fc92d15494ca5e571c4591c9f10\"",
+          "}"
+        ],
+        "shows": "Lo decide la PK de participations en la misma transacción que la papeleta, aunque lleguen diez envíos a la vez.",
+        "by": "CastVoteUseCase"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/votes",
+        "title": "Papeleta sin alcaldía",
+        "actor": "CITIZEN",
+        "status": 422,
+        "reason": "Unprocessable Entity",
+        "request": [
+          "{ \"selections\": [ { \"position\": \"PRESIDENCIA\", \"optionId\": 10 } ] }"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/business-rule\",",
+          "  \"title\": \"Regla de negocio incumplida\",",
+          "  \"status\": 422,",
+          "  \"detail\": \"La papeleta debe tener exactamente una opción para ALCALDIA: una candidatura de su papeleta o el voto en blanco.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/votes\",",
+          "  \"traceId\": \"5d93857937ee4d0b9ec414b8529ffde6\"",
+          "}"
+        ],
+        "shows": "Una opción por cargo, sea candidatura o blanco.",
+        "by": "CastBallot.cast"
+      }
+    ]
+  },
+  "36-http-resultados": {
+    "title": "07 Cierre y resultados · publicación en orden",
+    "cards": [
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12200921/transitions",
+        "title": "Publicar definitivos antes de preliminares",
+        "actor": "ADMIN",
+        "status": 409,
+        "reason": "Conflict",
+        "request": [
+          "{",
+          "  \"action\": \"PUBLISH_FINAL_RESULTS\"",
+          "}"
+        ],
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/conflict\",",
+          "  \"title\": \"Conflicto\",",
+          "  \"status\": 409,",
+          "  \"detail\": \"Los resultados definitivos requieren publicar antes los preliminares.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12200921/transitions\",",
+          "  \"traceId\": \"bbb03c7001cb4ac197542aa5092075dd\"",
+          "}"
+        ],
+        "shows": "SIN_PUBLICAR → PRELIMINAR → DEFINITIVO sobre las mismas filas de conteo.",
+        "by": "Election.publishFinalResults"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/elections/GT-2026-DEMO/results",
+        "title": "Resultados definitivos de la demo · presidencia nacional",
+        "actor": "anónimo",
+        "status": 200,
+        "reason": "OK",
+        "response": [
+          "\"publicationStatus\": \"DEFINITIVO\",",
+          "\"presidency\": { \"national\": {",
+          "  \"totalBallots\": 30,",
+          "  \"options\": [",
+          "    { \"partyAcronym\": \"SOL\",  \"votes\": 11, \"percentage\": 36.67 },",
+          "    { \"partyAcronym\": \"RIO\",  \"votes\": 8,  \"percentage\": 26.67 },",
+          "    { \"partyAcronym\": \"LUNA\", \"votes\": 7,  \"percentage\": 23.33 } ],",
+          "  \"blank\": { \"votes\": 4, \"percentage\": 13.33 } } }  …"
+        ],
+        "shows": "El porcentaje se calcula sobre todas las papeletas del ámbito, blanco incluido, con dos decimales HALF_UP. Con Accept: application/pdf responde el mismo conteo en PDF.",
+        "by": "GetResultsUseCase → Percentage · ExportFinalResultsUseCase para el PDF"
+      }
+    ]
+  },
+  "37-http-notificaciones": {
+    "title": "08 Correos · registro de cada aviso con su estado",
+    "cards": [
+      {
+        "method": "GET",
+        "path": "/api/v1/notifications",
+        "title": "Registro de notificaciones",
+        "actor": "ADMIN",
+        "status": 200,
+        "reason": "OK",
+        "response": [
+          "[",
+          "  {",
+          "    \"id\": 7,",
+          "    \"recipient\": \"ciudadana@example.org\",",
+          "    \"subject\": \"Confirmación de empadronamiento\",",
+          "    \"kind\": \"ENROLLMENT\",",
+          "    \"referenceId\": 2,",
+          "    \"status\": \"ENVIADA\",",
+          "    \"attempts\": 1,",
+          "    \"failureReason\": null,",
+          "    \"createdAt\": \"2026-12-20T15:25:47.667738Z\",",
+          "    \"lastAttemptAt\": \"2026-12-20T15:25:47.677834Z\"",
+          "  }",
+          "  …",
+          "]"
+        ],
+        "shows": "Cada aviso queda con destinatario, trámite, estado, intentos y fecha. Si el SMTP falla queda FALLIDA con su motivo, y el trámite ya confirmado no se revierte.",
+        "by": "NotificationsListener → EmailNotifier → SmtpEmailSender"
+      }
+    ]
+  }
+}

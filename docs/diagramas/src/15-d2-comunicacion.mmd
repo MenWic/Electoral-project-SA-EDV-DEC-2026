@@ -1,0 +1,42 @@
+---
+title: D2 · Una transacción por módulo; reaccionar después del commit
+---
+flowchart LR
+    %% Cada caja grande es una transacción. Lo gris es la alternativa descartada
+    classDef tx fill:#eef4fb,stroke:#2f5d8a,color:#0f172a
+    classDef event fill:#fae8ff,stroke:#a21caf,color:#0f172a
+    classDef net fill:#fef9c3,stroke:#a16207,color:#0f172a
+    classDef discarded fill:#f1f5f9,stroke:#94a3b8,color:#475569
+
+    subgraph t1["Transacción 1 · elections"]
+        s["`TransitionElectionUseCase
+        Election.schedule(now)
+        **commit**`"]:::tx
+    end
+    e(["`**ElectionProgrammed**
+    AFTER_COMMIT`"]):::event
+    subgraph t2["Transacción 2 · padron · REQUIRES_NEW"]
+        p["`PadronListener
+        SeatCopier.ensureCopied
+        ON CONFLICT DO NOTHING`"]:::tx
+    end
+    subgraph t3["Transacción 3 · voting · REQUIRES_NEW"]
+        vo["`VotingListener
+        BallotCopier.ensureCopied
+        ON CONFLICT DO NOTHING`"]:::tx
+    end
+    n["`**Red de seguridad**
+    si la reacción se perdió,
+    EnrollCitizenUseCase y CastVoteUseCase
+    llaman ensureCopied antes de usar la copia`"]:::net
+
+    s --> e
+    e --> p
+    e --> vo
+    n -.-> p
+    n -.-> vo
+
+    x["`**Descartado** · un evento dentro de la misma transacción
+    ▲ todo o nada
+    ▼ una transacción escribe en 4 esquemas
+    ▼ imposible de separar en el Proyecto 2`"]:::discarded
