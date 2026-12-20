@@ -1,5 +1,6 @@
 package gt.edu.cunoc.electoral.voting.infrastructure.persistence;
 
+import gt.edu.cunoc.electoral.voting.core.moduleapi.MunicipalityBallots;
 import gt.edu.cunoc.electoral.voting.core.moduleapi.TallyCount;
 import gt.edu.cunoc.electoral.voting.core.port.out.ICastBallotRepository;
 import gt.edu.cunoc.electoral.voting.domain.CastBallot;
@@ -81,6 +82,18 @@ class CastBallotJdbcAdapter implements ICastBallotRepository {
                     rs.getBoolean("blank"), rs.getObject("candidacy_id", Long.class),
                     rs.getString("candidate_names"), rs.getString("party_name"), rs.getString("party_acronym"),
                     rs.getLong("votes")))
+            .list();
+    }
+
+    @Override
+    public List<MunicipalityBallots> ballotsByMunicipality(Long electionId) {
+        return jdbc.sql("""
+                SELECT municipality_code, COUNT(*) AS ballots FROM voting.cast_ballots
+                WHERE election_id = :electionId
+                GROUP BY municipality_code
+                """)
+            .param("electionId", electionId)
+            .query((rs, row) -> new MunicipalityBallots(rs.getString("municipality_code"), rs.getLong("ballots")))
             .list();
     }
 }

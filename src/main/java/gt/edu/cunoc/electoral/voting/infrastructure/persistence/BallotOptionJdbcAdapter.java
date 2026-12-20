@@ -59,6 +59,14 @@ class BallotOptionJdbcAdapter implements IBallotOptionRepository {
             .list();
     }
 
+    @Override
+    public List<BallotOption> allOf(Long electionId) {
+        return jdbc.sql("SELECT * FROM voting.ballot_options WHERE election_id = :electionId ORDER BY id")
+            .param("electionId", electionId)
+            .query(BallotOptionJdbcAdapter::toOption)
+            .list();
+    }
+
     private static BallotOption toOption(ResultSet rs, int row) throws SQLException {
         return new BallotOption(rs.getLong("id"), rs.getLong("election_id"), rs.getLong("candidacy_id"),
                 Position.valueOf(rs.getString("position")), rs.getString("municipality_code"),
