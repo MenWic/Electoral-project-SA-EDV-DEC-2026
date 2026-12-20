@@ -3,24 +3,23 @@ title: Programar y cerrar · reacciones después del commit
 ---
 sequenceDiagram
     autonumber
-    actor A as Administrador
     participant EL as elections<br/>TransitionElectionUseCase
     participant PA as padron<br/>PadronListener
     participant VO as voting<br/>VotingListener
     participant RE as results<br/>ResultsListener
 
-    A->>EL: POST /api/v1/elections/{code}/transitions · SCHEDULE
-    Note over EL: findByCodeForUpdate (FOR UPDATE)<br/>Election.schedule · CONFIGURACION → PROGRAMADA<br/>publishEvent(ElectionProgrammed)
+    Note over EL: POST …/transitions<br/>SCHEDULE
+    Note over EL: findByCodeForUpdate (FOR UPDATE)<br/>Election.schedule · CONFIGURACION →<br/>PROGRAMADA<br/>publishEvent(ElectionProgrammed)
     EL--)PA: ElectionProgrammed
     EL--)VO: ElectionProgrammed
-    Note over PA: SeatCopier.ensureCopied<br/>mesas → table_seats
-    Note over VO: BallotCopier.ensureCopied<br/>aprobadas → ballot_options
+    Note over PA: SeatCopier.ensureCopied mesas →<br/>table_seats
+    Note over VO: BallotCopier.ensureCopied aprobadas →<br/>ballot_options
 
-    A->>EL: POST /api/v1/elections/{code}/transitions · CLOSE
-    Note over EL: FOR UPDATE espera a los votos en curso (FOR SHARE)<br/>Election.close · ABIERTA → CERRADA<br/>publishEvent(ElectionClosed)
+    Note over EL: POST …/transitions<br/>CLOSE
+    Note over EL: FOR UPDATE espera a los votos en curso<br/>(FOR SHARE) Election.close · ABIERTA →<br/>CERRADA publishEvent(ElectionClosed)
     EL--)VO: ElectionClosed
     EL--)RE: ElectionClosed
-    Note over VO: BallotShuffler.ensureShuffled<br/>reescribe papeletas en orden aleatorio
-    Note over RE: Scrutiny.ensureConsolidated<br/>conteos de IBallotTally → tally_rows
+    Note over VO: BallotShuffler.ensureShuffled reescribe<br/>papeletas en orden aleatorio
+    Note over RE: Scrutiny.ensureConsolidated conteos de<br/>IBallotTally → tally_rows
 
-    Note over PA,RE: Cada reacción: @TransactionalEventListener (AFTER_COMMIT) + REQUIRES_NEW, idempotente.<br/>Si una se perdió, el mismo ensure… corre la primera vez que se necesita el dato.
+    Note over PA,RE: Cada reacción:<br/>@TransactionalEventListener<br/>(AFTER_COMMIT) + REQUIRES_NEW,<br/>idempotente. Si una se perdió, el mismo<br/>ensure… corre la primera vez que se<br/>necesita el dato.

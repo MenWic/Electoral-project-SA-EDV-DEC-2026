@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | Manual técnico: [D1](../manual-tecnico.md#d1--estilo-monolito-modular-de-8-módulos) y [4.2 Módulos y contratos](../manual-tecnico.md#42-módulos-y-contratos) |
+| Detalle | Manual técnico: [D1](../manual-tecnico.md#d1--cómo-partimos-el-sistema) y [4.2 Módulos y contratos](../manual-tecnico.md#42-módulos-y-contratos) |
 
 ## Contexto
 El sistema gobierna una elección por fases. Las características que conducen la arquitectura son integridad bajo concurrencia, confidencialidad del voto, autorización por recurso, resiliencia ante servicios externos y modularidad. El enunciado pide un monolito modular con API pública por módulo, dependencias acíclicas y sin acceso a repositorios ajenos; el Proyecto 2 evolucionará hacia servicios.
