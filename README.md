@@ -48,7 +48,7 @@ Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salid
 
 ## Pruebas
 
-Con Docker encendido, ejecuta `./mvnw verify`. Testcontainers levanta PostgreSQL 17 de forma independiente. Las pruebas usan valores ficticios y no necesitan credenciales de RENAP. Consulta `target/site/jacoco/index.html` para la cobertura de dominio y casos de uso. El umbral del 50 % se aplica cuando exista lógica medible.
+Con Docker encendido, ejecuta `./mvnw verify`. Testcontainers levanta PostgreSQL 17 de forma independiente. Las pruebas usan valores ficticios y no necesitan credenciales de RENAP. Consulta `target/site/jacoco/index.html` para la cobertura de dominio y casos de uso; `verify` falla por debajo del 50 %. La copia del reporte de la entrega está en [docs/cobertura](docs/cobertura/index.html).
 
 La evidencia de funcionamiento es la colección de Postman en `postman/`: carpetas por flujo del enunciado, en orden, con casos negativos y un entorno local sin secretos. Herramienta, orden de ejecución y datos en [postman/README.md](postman/README.md). Las peticiones de `http/` (cliente HTTP de IntelliJ) se conservan como apoyo y sus archivos de prueba (`http/files`) los usa también Postman.
 

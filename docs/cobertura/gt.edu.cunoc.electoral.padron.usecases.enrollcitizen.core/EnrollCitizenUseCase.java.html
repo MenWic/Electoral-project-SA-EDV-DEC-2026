@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnrollCitizenUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.padron.usecases.enrollcitizen.core</a> &gt; <span class="el_source">EnrollCitizenUseCase.java</span></div><h1>EnrollCitizenUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.padron.usecases.enrollcitizen.core;
+
+import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.CitizenRecord;
+import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.ICitizenRegistry;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionSummary;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
+import gt.edu.cunoc.electoral.padron.core.SeatCopier;
+import gt.edu.cunoc.electoral.padron.core.exception.AlreadyEnrolledException;
+import gt.edu.cunoc.electoral.padron.core.exception.CitizenNotInRegistryException;
+import gt.edu.cunoc.electoral.padron.core.exception.MunicipalityWithoutTablesException;
+import gt.edu.cunoc.electoral.padron.core.exception.NoSeatsAvailableException;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.CitizenEnrolled;
+import gt.edu.cunoc.electoral.padron.core.port.out.IEnrollmentRepository;
+import gt.edu.cunoc.electoral.padron.core.port.out.ITableSeatRepository;
+import gt.edu.cunoc.electoral.padron.domain.Enrollment;
+import gt.edu.cunoc.electoral.padron.domain.TableSeat;
+import java.time.Clock;
+import org.springframework.context.ApplicationEventPublisher;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+// Caso de uso &quot;empadronarse&quot;. RENAP se consulta antes de abrir la transacción (no retiene bloqueos ni conexión)
+// Dentro: lugar en la mesa (UPDATE condicional) y empadronamiento se confirman juntos o ninguno
+@Service
+<span class="fc" id="L28">@Slf4j</span>
+public class EnrollCitizenUseCase {
+    private final IElectionLookup elections;
+    private final IElectionGuard guard;
+    private final ICitizenRegistry registry;
+    private final SeatCopier seatCopier;
+    private final ITableSeatRepository seats;
+    private final IEnrollmentRepository enrollments;
+    private final ApplicationEventPublisher events;
+    private final TransactionTemplate transactions;
+    private final Clock clock;
+
+    public EnrollCitizenUseCase(IElectionLookup elections, IElectionGuard guard, ICitizenRegistry registry,
+            SeatCopier seatCopier, ITableSeatRepository seats, IEnrollmentRepository enrollments,
+<span class="fc" id="L42">            ApplicationEventPublisher events, TransactionTemplate transactions, Clock clock) {</span>
+<span class="fc" id="L43">        this.elections = elections;</span>
+<span class="fc" id="L44">        this.guard = guard;</span>
+<span class="fc" id="L45">        this.registry = registry;</span>
+<span class="fc" id="L46">        this.seatCopier = seatCopier;</span>
+<span class="fc" id="L47">        this.seats = seats;</span>
+<span class="fc" id="L48">        this.enrollments = enrollments;</span>
+<span class="fc" id="L49">        this.events = events;</span>
+<span class="fc" id="L50">        this.transactions = transactions;</span>
+<span class="fc" id="L51">        this.clock = clock;</span>
+<span class="fc" id="L52">    }</span>
+
+    public EnrollCitizenResult execute(EnrollCitizenCommand command) {
+<span class="fc" id="L55">        ElectionSummary election = elections.getByCode(command.electionCode());</span>
+<span class="fc" id="L56">        guard.check(election.id(), ElectionOperation.ENROLL);</span>
+        // Antes de gastar cuota de RENAP: un reintento recibe 409 de inmediato
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (enrollments.existsFor(election.id(), command.citizenAccountId())) {</span>
+<span class="nc" id="L59">            throw new AlreadyEnrolledException();</span>
+        }
+<span class="fc" id="L61">        CitizenRecord citizen = registry.findByCui(command.citizenCui())</span>
+<span class="fc" id="L62">                .orElseThrow(CitizenNotInRegistryException::new);</span>
+<span class="fc" id="L63">        Enrollment enrollment = Enrollment.request(election.id(), command.citizenAccountId(), citizen.cui(),</span>
+<span class="fc" id="L64">                citizen.municipalityCode(), citizen.enabled(), citizen.birthDate(), election.startsAt(),</span>
+<span class="fc" id="L65">                clock.instant());</span>
+
+<span class="fc" id="L67">        TableSeat seat = transactions.execute(status -&gt; {</span>
+<span class="fc" id="L68">            guard.lockAndCheck(election.id(), ElectionOperation.ENROLL);</span>
+<span class="fc" id="L69">            seatCopier.ensureCopied(election.id());</span>
+<span class="fc" id="L70">            TableSeat taken = takeSeat(election.id(), enrollment.getMunicipalityCode());</span>
+<span class="fc" id="L71">            enrollment.assignTo(taken);</span>
+<span class="fc" id="L72">            enrollments.save(enrollment);</span>
+<span class="fc" id="L73">            events.publishEvent(new CitizenEnrolled(election.id(), command.citizenAccountId(), taken.centerName(),</span>
+<span class="fc" id="L74">                    taken.centerAddress(), taken.tableCode(), taken.municipalityCode()));</span>
+<span class="fc" id="L75">            return taken;</span>
+        });
+<span class="fc" id="L77">        log.info(&quot;Empadronamiento registrado en la elección {}, mesa {}&quot;, election.code(), seat.tableCode());</span>
+<span class="fc" id="L78">        return new EnrollCitizenResult(election.code(), seat.municipalityCode(), seat.centerCode(), seat.centerName(),</span>
+<span class="fc" id="L79">                seat.centerAddress(), seat.tableCode());</span>
+    }
+
+    // Prueba las mesas en orden de asignación; la primera que acepte el UPDATE condicional gana
+    private TableSeat takeSeat(Long electionId, String municipalityCode) {
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (!seats.existsIn(electionId, municipalityCode)) {</span>
+<span class="fc" id="L85">            throw new MunicipalityWithoutTablesException();</span>
+        }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (TableSeat candidate : seats.withRoomIn(electionId, municipalityCode)) {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            if (seats.occupy(candidate.id())) {</span>
+<span class="fc" id="L89">                return candidate;</span>
+            }
+<span class="fc" id="L91">        }</span>
+<span class="fc" id="L92">        throw new NoSeatsAvailableException();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReviewProcess.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.partidos.domain</a> &gt; <span class="el_source">ReviewProcess.java</span></div><h1>ReviewProcess.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.partidos.domain;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+// Estados de revisión de un partido o una candidatura y los movimientos pendientes de guardar en el historial
+public final class ReviewProcess {
+<span class="fc" id="L9">    private final List&lt;ReviewRecord&gt; pending = new ArrayList&lt;&gt;();</span>
+    private ReviewStatus status;
+
+<span class="fc" id="L12">    public ReviewProcess(ReviewStatus status) {</span>
+<span class="fc" id="L13">        this.status = status;</span>
+<span class="fc" id="L14">    }</span>
+
+    public ReviewStatus status() {
+<span class="fc" id="L17">        return status;</span>
+    }
+
+    public List&lt;ReviewRecord&gt; pendingRecords() {
+<span class="fc" id="L21">        return List.copyOf(pending);</span>
+    }
+
+    public boolean isActive() {
+<span class="pc bpc" id="L25" title="1 of 4 branches missed.">        return status != null &amp;&amp; status != ReviewStatus.RECHAZADO;</span>
+    }
+
+    public boolean isEditable() {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        return status == ReviewStatus.OBSERVADO;</span>
+    }
+
+    public void requireEditable() {
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        if (!isEditable()) {</span>
+<span class="nc" id="L34">            throw new InvalidReviewException();</span>
+        }
+<span class="fc" id="L36">    }</span>
+
+    public void submit(Long by, Instant at) {
+<span class="fc" id="L39">        change(null, ReviewStatus.PENDIENTE, null, by, at);</span>
+<span class="fc" id="L40">    }</span>
+
+    public void resubmit(Long by, Instant at) {
+<span class="fc" id="L43">        change(ReviewStatus.OBSERVADO, ReviewStatus.PENDIENTE, null, by, at);</span>
+<span class="fc" id="L44">    }</span>
+
+    public void approve(Long by, Instant at) {
+<span class="fc" id="L47">        change(ReviewStatus.PENDIENTE, ReviewStatus.APROBADO, null, by, at);</span>
+<span class="fc" id="L48">    }</span>
+
+    public void observe(String reason, Long by, Instant at) {
+<span class="fc" id="L51">        change(ReviewStatus.PENDIENTE, ReviewStatus.OBSERVADO, reason, by, at);</span>
+<span class="fc" id="L52">    }</span>
+
+    public void reject(String reason, Long by, Instant at) {
+<span class="fc" id="L55">        change(ReviewStatus.PENDIENTE, ReviewStatus.RECHAZADO, reason, by, at);</span>
+<span class="fc" id="L56">    }</span>
+
+    public void decide(Decision decision, String reason, Long by, Instant at) {
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        switch (decision) {</span>
+<span class="fc" id="L60">            case APPROVE -&gt; approve(by, at);</span>
+<span class="fc" id="L61">            case OBSERVE -&gt; observe(reason, by, at);</span>
+<span class="fc" id="L62">            case REJECT -&gt; reject(reason, by, at);</span>
+        }
+<span class="fc" id="L64">    }</span>
+
+    private void change(ReviewStatus expected, ReviewStatus next, String reason, Long by, Instant at) {
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (status != expected) {</span>
+<span class="fc" id="L68">            throw new InvalidReviewException();</span>
+        }
+<span class="fc bfc" id="L70" title="All 6 branches covered.">        if ((next == ReviewStatus.OBSERVADO || next == ReviewStatus.RECHAZADO)</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                &amp;&amp; (reason == null || reason.isBlank())) {</span>
+<span class="fc" id="L72">            throw new ReasonRequiredException();</span>
+        }
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        pending.add(new ReviewRecord(status, next, reason == null ? null : reason.strip(), by, at));</span>
+<span class="fc" id="L75">        status = next;</span>
+<span class="fc" id="L76">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

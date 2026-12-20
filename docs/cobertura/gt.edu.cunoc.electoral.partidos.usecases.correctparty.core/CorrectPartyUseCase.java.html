@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CorrectPartyUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.partidos.usecases.correctparty.core</a> &gt; <span class="el_source">CorrectPartyUseCase.java</span></div><h1>CorrectPartyUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.partidos.usecases.correctparty.core;
+
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
+import gt.edu.cunoc.electoral.partidos.core.RequestFiles;
+import gt.edu.cunoc.electoral.partidos.core.RequestFiles.NewFile;
+import gt.edu.cunoc.electoral.partidos.core.exception.DuplicateRequestException;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.RequestStatus;
+import gt.edu.cunoc.electoral.partidos.domain.FileKind;
+import gt.edu.cunoc.electoral.partidos.domain.Party;
+import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import java.time.Clock;
+import java.util.Arrays;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+// Caso de uso &quot;corregir partido&quot;: solo el representante y solo si está OBSERVADO; vuelve a PENDIENTE
+@Service
+<span class="fc" id="L22">@Slf4j</span>
+public class CorrectPartyUseCase {
+    private final IElectionGuard guard;
+    private final IPartyRepository parties;
+    private final IRequestQueryRepository queries;
+    private final IReviewRecordRepository reviews;
+    private final RequestFiles files;
+    private final Clock clock;
+
+    public CorrectPartyUseCase(IElectionGuard guard, IPartyRepository parties, IRequestQueryRepository queries,
+<span class="fc" id="L32">            IReviewRecordRepository reviews, RequestFiles files, Clock clock) {</span>
+<span class="fc" id="L33">        this.guard = guard;</span>
+<span class="fc" id="L34">        this.parties = parties;</span>
+<span class="fc" id="L35">        this.queries = queries;</span>
+<span class="fc" id="L36">        this.reviews = reviews;</span>
+<span class="fc" id="L37">        this.files = files;</span>
+<span class="fc" id="L38">        this.clock = clock;</span>
+<span class="fc" id="L39">    }</span>
+
+    public RequestStatus execute(CorrectPartyCommand command) {
+<span class="fc" id="L42">        Long representativeId = command.representative().accountId();</span>
+<span class="fc" id="L43">        Party current = parties.get(command.partyId());</span>
+<span class="fc" id="L44">        current.requireRepresentative(representativeId);</span>
+<span class="fc" id="L45">        current.review().requireEditable();</span>
+<span class="fc" id="L46">        guard.check(current.electionId(), ElectionOperation.REGISTER_PARTY);</span>
+<span class="fc" id="L47">        NewFile logo = files.prepare(FileKind.LOGO, command.logo());</span>
+<span class="fc" id="L48">        NewFile legalDocument = files.prepare(FileKind.LEGAL_DOCUMENT, command.legalDocument());</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        if (queries.isPartyTaken(current.electionId(), current.id(), command.name(), command.acronym(),</span>
+                representativeId)) {
+<span class="nc" id="L51">            throw new DuplicateRequestException(&quot;Nombre o siglas ya inscritos en esta elección.&quot;);</span>
+        }
+
+<span class="fc" id="L54">        Party saved = files.uploadThenSave(Arrays.asList(logo, legalDocument), uploaded -&gt; {</span>
+<span class="fc" id="L55">            guard.lockAndCheck(current.electionId(), ElectionOperation.REGISTER_PARTY);</span>
+<span class="fc" id="L56">            Party locked = parties.lock(current.id());</span>
+<span class="fc" id="L57">            Party corrected = locked.correct(command.name(), command.acronym(), command.phone(),</span>
+<span class="fc" id="L58">                    uploaded.replace(logo, locked.logoFileId()),</span>
+<span class="fc" id="L59">                    uploaded.replace(legalDocument, locked.legalDocumentFileId()), clock.instant());</span>
+<span class="fc" id="L60">            Party stored = parties.save(corrected);</span>
+<span class="fc" id="L61">            reviews.append(RequestType.PARTY, stored.id(), corrected.review().pendingRecords());</span>
+<span class="fc" id="L62">            return stored;</span>
+        });
+<span class="fc" id="L64">        log.info(&quot;Partido {} corregido y enviado otra vez a revisión&quot;, saved.id());</span>
+<span class="fc" id="L65">        return new RequestStatus(saved.id(), saved.review().status());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

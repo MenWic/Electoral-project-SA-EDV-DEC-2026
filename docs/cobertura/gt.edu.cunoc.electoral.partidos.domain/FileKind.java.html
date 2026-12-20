@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FileKind.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.partidos.domain</a> &gt; <span class="el_source">FileKind.java</span></div><h1>FileKind.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.partidos.domain;
+
+import gt.edu.cunoc.electoral.shared.errors.PayloadTooLargeException;
+
+// El contenido determina el tipo real y la extensión de almacenamiento
+<span class="fc" id="L6">public enum FileKind {</span>
+<span class="fc" id="L7">    LOGO, PHOTO, LEGAL_DOCUMENT;</span>
+
+    public String detect(byte[] bytes) {
+<span class="fc bfc" id="L10" title="All 2 branches covered.">        boolean pdf = this == LEGAL_DOCUMENT;</span>
+<span class="fc bfc" id="L11" title="All 4 branches covered.">        if (bytes.length &gt; (pdf ? 5 : 2) * 1024 * 1024) {</span>
+<span class="fc bfc" id="L12" title="All 2 branches covered.">            throw new PayloadTooLargeException(pdf ? &quot;El PDF supera 5 MB.&quot; : &quot;La imagen supera 2 MB.&quot;);</span>
+        }
+<span class="fc bfc" id="L14" title="All 4 branches covered.">        if (pdf &amp;&amp; startsWith(bytes, 0x25, 0x50, 0x44, 0x46)) {</span>
+<span class="fc" id="L15">            return &quot;application/pdf&quot;;</span>
+        }
+<span class="fc bfc" id="L17" title="All 4 branches covered.">        if (!pdf &amp;&amp; startsWith(bytes, 0x89, 0x50, 0x4e, 0x47)) {</span>
+<span class="fc" id="L18">            return &quot;image/png&quot;;</span>
+        }
+<span class="fc bfc" id="L20" title="All 4 branches covered.">        if (!pdf &amp;&amp; startsWith(bytes, 0xff, 0xd8, 0xff)) {</span>
+<span class="fc" id="L21">            return &quot;image/jpeg&quot;;</span>
+        }
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        throw new IneligibleException(pdf ? &quot;Se requiere un PDF.&quot; : &quot;Se requiere una imagen PNG o JPEG.&quot;);</span>
+    }
+
+    private boolean startsWith(byte[] bytes, int... signature) {
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (bytes.length &lt; signature.length) {</span>
+<span class="fc" id="L28">            return false;</span>
+        }
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        for (int i = 0; i &lt; signature.length; i++) {</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">            if ((bytes[i] &amp; 255) != signature[i]) {</span>
+<span class="fc" id="L32">                return false;</span>
+            }
+        }
+<span class="fc" id="L35">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

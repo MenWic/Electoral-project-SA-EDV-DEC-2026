@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Notification.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.notifications.domain</a> &gt; <span class="el_source">Notification.java</span></div><h1>Notification.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.notifications.domain;
+
+import java.time.Instant;
+
+// Registro del único intento de entrega, sin el contenido del mensaje
+<span class="fc" id="L6">public record Notification(Long id, String recipient, String subject, NotificationKind kind, Long referenceId,</span>
+        NotificationStatus status, int attempts, String failureReason, Instant createdAt, Instant lastAttemptAt) {
+
+    public static Notification pending(String recipient, String subject, NotificationKind kind, Long referenceId,
+            Instant now) {
+<span class="fc" id="L11">        return new Notification(null, recipient, subject, kind, referenceId, NotificationStatus.PENDIENTE,</span>
+                0, null, now, null);
+    }
+
+    public Notification markSent(Instant now) {
+<span class="fc" id="L16">        return finish(NotificationStatus.ENVIADA, null, now);</span>
+    }
+
+    public Notification markFailed(String reason, Instant now) {
+<span class="fc" id="L20">        return finish(NotificationStatus.FALLIDA, reason, now);</span>
+    }
+
+    private Notification finish(NotificationStatus result, String reason, Instant now) {
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (status != NotificationStatus.PENDIENTE) {</span>
+<span class="fc" id="L25">            throw new IllegalStateException(&quot;La notificación ya fue procesada&quot;);</span>
+        }
+<span class="fc" id="L27">        return new Notification(id, recipient, subject, kind, referenceId, result, 1, reason, createdAt, now);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
