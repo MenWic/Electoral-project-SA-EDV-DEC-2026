@@ -118,7 +118,7 @@ Content-Type: multipart/form-data; boundary=B4
 --B4
 Content-Disposition: form-data; name="name"
 
-  HORIZONTE  
+  HORIZONTE
 --B4
 Content-Disposition: form-data; name="acronym"
 
