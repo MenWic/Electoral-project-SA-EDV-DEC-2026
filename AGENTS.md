@@ -110,7 +110,10 @@ checklist para cerrar un bloque (`checklist-de-bloque.md`). Arquitectura en `doc
     plantilla de concurrencia y `TestTokens`: `docs/guias/pruebas.md`.
 22. Código: nombres que se explican solos (código en inglés; mensajes, comentarios y migraciones en español;
     `partidos` y `padron` en español); guard clauses en lugar de `if/else` anidados; métodos cortos con un
-    propósito; una línea al inicio de cada clase con su papel y, dentro, comentarios solo para el porqué.
+    propósito; una línea al inicio de cada clase con su papel y, dentro, comentarios solo para el porqué, cortos y
+    sin punto final. Sencillez primero: cada `UseCase` se lee de arriba abajo con su propia lógica (sin servicios
+    "comunes" que hagan el trabajo de varios casos), sin `null` como bandera y sin `Object` en firmas.
+    OpenAPI con `@Operation`, `@Schema` y ejemplos en cada Endpoint.
     Constructores explícitos (como el repositorio de referencia); Lombok solo `@Getter` y `@Slf4j`; records para
     Command, Query, Result, VO, contratos y eventos. Visibilidad mínima: Endpoints, JpaEntity y adaptadores
     package-private. Detalle: `docs/guias/estilo-de-codigo.md`.
@@ -120,6 +123,8 @@ checklist para cerrar un bloque (`checklist-de-bloque.md`). Arquitectura en `doc
 - Antes de entregar: recorrer `docs/guias/checklist-de-bloque.md`, ejecutar `./mvnw verify`, listar los archivos
   creados, modificados y eliminados, e indicar cualquier desviación de estas reglas.
 - Si aparece una práctica o un término nuevo, se agrega a la guía que corresponde en el mismo PR.
+- Comandos del día a día en `scripts/` (cortos, uno por tarea) y colección de Postman en `postman/`: si un bloque
+  agrega endpoints, agrega también sus peticiones a la colección con los casos del enunciado.
 - Git: `main` guarda solo entregas y `develop` integra el trabajo. Cada avance nace de `develop` actualizado en
   una rama `feat/bN-<tema>` (o `fix/...`, `docs/...`, `chore/...`) y vuelve por PR hacia `develop`; fusionado
   el PR, la rama se cierra. `develop` pasa a `main` por PR al cerrar una entrega. Nunca commits directos en
