@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | [Manual técnico](../manual-tecnico.md) §8 |
+| Detalle | Manual técnico: [D6](../manual-tecnico.md#d6--renap-consulta-bajo-demanda-tras-una-capa-anticorrupción) y [9.1 Estrategia de integración](../manual-tecnico.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas) |
 
 ## Contexto
 RENAP simulado: OAuth2 client_credentials (token 15 min, sin refresh, scope obligatorio), 60 req/min con ráfaga 20, fallos y demoras aleatorias y CUI con fallos deterministas. Se usa al crear cuenta, registrar candidatura y empadronarse, y para catálogos territoriales. El enunciado pide documentar duplicados, vigencia, errores de conexión y datos personales, y que ninguna operación quede incompleta.
@@ -16,7 +16,7 @@ RENAP simulado: OAuth2 client_credentials (token 15 min, sin refresh, scope obli
 4. Híbrida (sincronización + bajo demanda).
 
 ## Decisión
-Alternativa 1, en el módulo `civilregistry` (ACL): token compartido renovado ~60 s antes de vencer; `QUERY /v1/citizens` con el CUI en el cuerpo; timeouts configurables; 503/500/timeout/429 → 503 Problem Details; 404 → 422; sin reintentos automáticos; RENAP siempre antes de la transacción. Detalle de duplicados, vigencia, errores y datos personales en E6 §2.
+Alternativa 1, en el módulo `civilregistry` (ACL): token compartido renovado ~60 s antes de vencer; `QUERY /v1/citizens` con el CUI en el cuerpo; timeouts configurables; 503/500/timeout/429 → 503 Problem Details; 404 → 422; sin reintentos automáticos; RENAP siempre antes de la transacción. Detalle de duplicados, vigencia, errores y datos personales en el [manual técnico, 9.1](../manual-tecnico.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas).
 
 ## Consecuencias positivas
 - Sin copia de datos personales; mínimo consumo de cuota.
