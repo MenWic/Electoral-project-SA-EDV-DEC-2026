@@ -50,7 +50,7 @@ Usa Newman con `npx` (necesita Node) y guarda la salida en `logs/postman-*.log`.
   padrón, inicio y cierre. Las peticiones de programar, abrir y cerrar esperan solas a que llegue su hora.
 - Los CUI del entorno existen en RENAP: dos ciudadanos de 0901 (donde está el centro), un candidato presidencial,
   uno municipal de 0901, un menor de edad y uno inhabilitado. `9999999990001`, `…0002` y `…0003` son los fallos controlados.
-- Programar llega con su bloque: hasta entonces las carpetas 05 a 07 fallan desde la primera petición.
+- El empadronamiento cierra al abrir la jornada. El cierre de la votación ocurre cuatro intervalos después de crear la elección.
 
 ## Al agregar un endpoint
 
