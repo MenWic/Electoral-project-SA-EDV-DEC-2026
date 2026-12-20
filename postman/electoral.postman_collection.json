@@ -2750,6 +2750,241 @@
               }
             }
           }
+        },
+        {
+          "name": "Participación pública (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Sin preferencias de voto\", () => pm.expect(JSON.stringify(body)).to.not.include(\"candidateNames\"));",
+                  "pm.test(\"Tres niveles\", () => pm.expect(body.national.scopeCode).to.eql(\"GT\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/participation"
+          }
+        },
+        {
+          "name": "Mi papeleta (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"presidentOptionId\", body.presidency[0].optionId);",
+                  "pm.collectionVariables.set(\"mayorOptionId\", body.mayor[0].optionId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/ballot"
+          }
+        },
+        {
+          "name": "Papeleta sin alcaldía (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/votes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selections\": [ { \"position\": \"PRESIDENCIA\", \"optionId\": {{presidentOptionId}} } ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Administrador no vota (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/votes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selections\": [\n    { \"position\": \"PRESIDENCIA\", \"blank\": true },\n    { \"position\": \"ALCALDIA\", \"blank\": true }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Votar (201 sin cuerpo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Sin id ni Location\", () => { pm.expect(pm.response.text()).to.eql(\"\"); pm.response.to.not.have.header(\"Location\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/votes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selections\": [\n    { \"position\": \"PRESIDENCIA\", \"optionId\": {{presidentOptionId}} },\n    { \"position\": \"ALCALDIA\", \"optionId\": {{mayorOptionId}} }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Votar otra vez (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/votes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selections\": [\n    { \"position\": \"PRESIDENCIA\", \"blank\": true },\n    { \"position\": \"ALCALDIA\", \"blank\": true }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Segundo ciudadano en blanco (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherCitizenToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/votes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selections\": [\n    { \"position\": \"PRESIDENCIA\", \"blank\": true },\n    { \"position\": \"ALCALDIA\", \"blank\": true }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -2843,6 +3078,25 @@
           }
         },
         {
+          "name": "Resultados antes de preliminares (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/results"
+          }
+        },
+        {
           "name": "Publicar preliminares (200)",
           "event": [
             {
@@ -2877,6 +3131,52 @@
                 }
               }
             }
+          }
+        },
+        {
+          "name": "Resultados preliminares (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"PRELIMINAR\", () => pm.expect(body.publicationStatus).to.eql(\"PRELIMINAR\"));",
+                  "pm.test(\"Dos papeletas\", () => pm.expect(body.presidency.national.totalBallots).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/results"
+          }
+        },
+        {
+          "name": "PDF antes de definitivos (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/results"
           }
         },
         {
@@ -2915,6 +3215,51 @@
               }
             }
           }
+        },
+        {
+          "name": "Resultados definitivos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"DEFINITIVO\", () => pm.expect(pm.response.json().publicationStatus).to.eql(\"DEFINITIVO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/results"
+          }
+        },
+        {
+          "name": "Resultados definitivos en PDF (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PDF\", () => pm.response.to.have.header(\"Content-Type\", \"application/pdf\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/results"
+          }
         }
       ]
     },
@@ -2939,6 +3284,31 @@
             "method": "GET",
             "header": [],
             "url": "{{mailpitUrl}}/api/v1/messages?limit=20"
+          }
+        },
+        {
+          "name": "Registro de notificaciones (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sin cuerpo del correo\", () => pm.expect(JSON.stringify(pm.response.json())).to.not.include(\"body\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/notifications"
           }
         }
       ]
@@ -3019,6 +3389,14 @@
     },
     {
       "key": "mayorId",
+      "value": ""
+    },
+    {
+      "key": "presidentOptionId",
+      "value": ""
+    },
+    {
+      "key": "mayorOptionId",
       "value": ""
     }
   ]

@@ -1,6 +1,8 @@
 package gt.edu.cunoc.electoral.padron.infrastructure.persistence;
 
 import gt.edu.cunoc.electoral.padron.core.moduleapi.IEnrollmentLookup;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.IEnrollmentStats;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.MunicipalityEnrollment;
 import gt.edu.cunoc.electoral.padron.core.moduleapi.VoterPlacement;
 import gt.edu.cunoc.electoral.padron.core.port.out.IEnrollmentQueryRepository;
 import gt.edu.cunoc.electoral.padron.core.readmodel.EnrollmentFilter;
@@ -17,7 +19,7 @@ import org.springframework.stereotype.Component;
 // Lecturas del padrón con SQL propio. Los filtros opcionales viajan como parámetros con nombre
 // (CAST para que PostgreSQL conozca su tipo aunque sean null), nunca concatenados
 @Component
-class EnrollmentQueryJdbcAdapter implements IEnrollmentQueryRepository, IEnrollmentLookup {
+class EnrollmentQueryJdbcAdapter implements IEnrollmentQueryRepository, IEnrollmentLookup, IEnrollmentStats {
     private static final String FILTERS = """
             WHERE s.election_id = :electionId
               AND (CAST(:departmentCode AS text) IS NULL OR s.department_code = :departmentCode)
@@ -61,6 +63,20 @@ class EnrollmentQueryJdbcAdapter implements IEnrollmentQueryRepository, IEnrollm
             .param("citizenAccountId", citizenAccountId)
             .query((rs, row) -> new VoterPlacement(rs.getLong("table_id"), rs.getString("municipality_code")))
             .optional();
+    }
+
+    @Override
+    public List<MunicipalityEnrollment> enrolledByMunicipality(Long electionId) {
+        return jdbc.sql("""
+                SELECT s.municipality_code, COALESCE(SUM(s.occupied), 0) AS enrolled
+                FROM padron.table_seats s
+                WHERE s.election_id = :electionId
+                GROUP BY s.municipality_code
+                ORDER BY s.municipality_code
+                """)
+            .param("electionId", electionId)
+            .query((rs, row) -> new MunicipalityEnrollment(rs.getString("municipality_code"), rs.getLong("enrolled")))
+            .list();
     }
 
     @Override
