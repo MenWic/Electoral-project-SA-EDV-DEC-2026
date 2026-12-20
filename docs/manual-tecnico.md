@@ -14,7 +14,7 @@ El manual sigue el camino que recorre quien llega al proyecto por primera vez:
 | [IV · Operación y evidencia](#parte-iv--operación-y-evidencia) | ¿Cómo se levanta, se protege y se comprueba? | Arrancar desde la imagen y mostrar la evidencia |
 | [V · Evolución y decisiones](#parte-v--evolución-y-decisiones) | ¿Qué cambia en el Proyecto 2? | Ver que los límites de hoy preparan los servicios de mañana |
 
-Los diagramas son SVG generados desde las fuentes Mermaid de `docs/diagramas/src/` con `scripts/diagramas.sh`. Cada caja usa los nombres reales de clases, paquetes y métodos, así que cualquier nombre que aparezca aquí se puede buscar en el IDE.
+Todas las figuras son SVG generados con `scripts/diagramas.sh` desde `docs/diagramas/src/`: los diagramas desde fuentes Mermaid y las tarjetas de objeto y de petición desde `tarjetas.json`. Cada caja usa los nombres reales de clases, paquetes y métodos, así que cualquier nombre que aparezca aquí se puede buscar en el IDE.
 
 **Entregables del manual que pide el enunciado**
 
@@ -73,12 +73,7 @@ El enunciado deja a nuestro criterio el estilo y los límites, la comunicación 
 ### D1 · Estilo: monolito modular de 8 módulos
 **Pregunta.** ¿Cómo partir el sistema para que hoy sea un solo despliegue y mañana se separe en servicios sin reescribirlo?
 
-| Alternativa | Qué gana | Qué pierde |
-|---|---|---|
-| **8 módulos por capacidad de negocio** | Cada garantía (cupo, papeleta) cabe en una transacción local; cada módulo es un servicio candidato | Copias congeladas de mesas y papeleta; un módulo fino (`civilregistry`) |
-| Un módulo por entidad (10–11) | Módulos pequeños | Una sola regla toca varios módulos; más eventos y más ciclos |
-| 5–6 módulos (RENAP en `shared`, `results` dentro de `voting`) | Menos piezas | `shared` con lógica de negocio; la papeleta individual sale de su encierro |
-| Microservicios desde el inicio | Despliegue independiente | Excluido por el enunciado; costo operativo sin necesidad de escalar |
+![D1 · Cómo partir el sistema](diagramas/14-d1-estilo.svg)
 
 **Dictamen.** Un solo artefacto y una sola base con un esquema por módulo dan consistencia transaccional simple para C1 y C2, sin el costo de un sistema distribuido. Los límites estrictos (C5) dejan listo el corte del Proyecto 2. [ADR-0001](adr/0001-limites-de-modulos.md).
 
@@ -92,16 +87,14 @@ El enunciado deja a nuestro criterio el estilo y los límites, la comunicación 
 | **Llamada a `moduleapi` para decidir + eventos AFTER_COMMIT idempotentes** | Cada transacción toca un solo módulo; prepara la mensajería | Ventana de milisegundos sin copia; se cubre con un `ensure…` |
 | Broker de mensajes | Desacople total | Infraestructura que el volumen no justifica |
 
+![D2 · Una transacción por módulo](diagramas/15-d2-comunicacion.svg)
+
 **Dictamen.** Consistencia fuerte dentro del módulo y eventual entre módulos. Cada reacción es idempotente y tiene red de seguridad: si se perdió, el módulo la completa la primera vez que necesita el dato. [ADR-0002](adr/0002-comunicacion-entre-modulos.md).
 
 ### D3 · Datos: un esquema por módulo
 **Pregunta.** ¿Cómo hacer visible en la base quién es dueño de cada dato?
 
-| Alternativa | Qué gana | Qué pierde |
-|---|---|---|
-| Un esquema con prefijos | Nada que configurar | La propiedad queda en la convención; FK cruzadas tentadoras |
-| **Esquema por módulo, sin FK entre esquemas** | La propiedad se ve en la base; extraer un módulo no rompe FK | La integridad entre módulos la cuida el código |
-| Una base por módulo | Aislamiento total | Pierde la transacción local que necesitan C1 y el bloqueo de la elección |
+![D3 · Quién es dueño de cada dato](diagramas/16-d3-datos.svg)
 
 **Dictamen.** Esquema por módulo, referencias solo por id y copias congeladas. Ids `IDENTITY` en todo, salvo la papeleta, que usa UUID v4 (D5). [ADR-0005](adr/0005-datos-esquemas-e-identificadores.md).
 
@@ -115,6 +108,8 @@ El enunciado deja a nuestro criterio el estilo y los límites, la comunicación 
 | `FOR UPDATE SKIP LOCKED` para elegir mesa | Rápido | Puede responder "sin cupo" con lugares libres |
 | **UPDATE condicional, PK y bloqueo de la fila de la elección** | Determinista, verificable con Testcontainers | Las solicitudes a una misma mesa se serializan |
 
+![D4 · Dos solicitudes por el último lugar](diagramas/17-d4-concurrencia.svg)
+
 **Dictamen.** El cupo se toma con `UPDATE … WHERE occupied < capacity`, la papeleta única la decide la PK de participación y las carreras con las fases se resuelven con `FOR SHARE` en las operaciones y `FOR UPDATE` en las transiciones. El detalle está en [9.5](#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón). [ADR-0003](adr/0003-consistencia-y-concurrencia.md).
 
 ### D5 · Privacidad del voto: separar no basta
@@ -126,16 +121,14 @@ El enunciado deja a nuestro criterio el estilo y los límites, la comunicación 
 | **Separación + encierro en `voting` + eliminar vectores secundarios** | Cubre tablas, eventos, logs, reportes y correos | Sin auditoría temporal del voto |
 | Cifrado o mezcla por lotes | Garantía fuerte | Complejidad desproporcionada para el alcance |
 
+![D5 · Ningún camino del ciudadano a sus selecciones](diagramas/18-d5-privacidad.svg)
+
 **Dictamen.** Participación y papeleta sin vínculo ni hora, UUID v4, ni eventos ni logs al votar, y las papeletas se reordenan al cerrar. Detalle en [9.6](#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto). [ADR-0004](adr/0004-privacidad-del-voto.md).
 
 ### D6 · RENAP: consulta bajo demanda tras una capa anticorrupción
 **Pregunta.** ¿Copiar el registro de ciudadanos o consultarlo cuando hace falta?
 
-| Alternativa | Qué gana | Qué pierde |
-|---|---|---|
-| **Bajo demanda, guardando solo lo que una regla necesita** | Sin copia de datos personales; datos actuales en cada trámite | Cada trámite depende de que RENAP responda |
-| Migración inicial | Independencia de RENAP | Datos personales duplicados y vencidos |
-| Sincronización incremental o híbrida | Datos locales frescos | Gasta cuota y añade un proceso que vigilar |
+![D6 · Copiar o consultar RENAP](diagramas/19-d6-renap.svg)
 
 **Dictamen.** Bajo demanda, siempre antes de abrir la transacción, y un solo módulo (`civilregistry`) que habla con RENAP. Detalle en [9.1](#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas). [ADR-0006](adr/0006-estrategia-renap.md).
 
@@ -147,10 +140,14 @@ El enunciado deja a nuestro criterio el estilo y los límites, la comunicación 
 | Correo | **Mailpit** en contenedor · SMTP en la nube (Mailtrap, Brevo) | Mailpit: sin cuentas ni secretos, con UI para mostrar los correos en la demo |
 | Archivos | **SeaweedFS** (API S3) · MinIO · AWS S3 o Cloudflare R2 | SeaweedFS: mantenido y Apache 2.0, con un filer para la evidencia; MinIO Community quedó archivado |
 
+![D7 · El proveedor cambia por configuración](diagramas/20-d7-servicios.svg)
+
 **Dictamen.** Los dos van detrás de su puerto (`IEmailSender`, `IFileStorage`). Pasar a un proveedor real es cambiar variables de entorno, no código. [ADR-0007](adr/0007-servicios-de-correo-y-archivos.md).
 
 ### D8 · Autorización en dos niveles
 **Pregunta.** "Representante" no es un rol: es quien registró el partido. ¿Dónde se decide quién puede qué?
+
+![D8 · Autorización en dos niveles](diagramas/21-d8-autorizacion.svg)
 
 **Dictamen.** El rol (`ADMIN`, `REVIEWER`, `CITIZEN`) se declara en cada Endpoint con `@PreAuthorize`, y la propiedad del recurso se comprueba en el caso de uso con el actor que sale del token. Lo que alguien no puede ver responde 404, para no revelar que existe (`RequestAccess`). Así la regla vive junto al caso que la necesita y el slice queda completo en su carpeta.
 
@@ -240,6 +237,19 @@ gt.edu.cunoc.electoral.<modulo>/
 
 Acuerdos de estilo que se repiten en todo el código: interfaces solo en puertos y contratos (sin `Impl`), constructores explícitos, Lombok solo `@Getter` y `@Slf4j`, records para Command, Result, contratos y eventos, `Clock` inyectado, guard clauses en lugar de `if` anidados, y una línea al inicio de cada clase con su papel. El código está en inglés; mensajes, comentarios y migraciones en español. `partidos` y `padron` conservan su nombre porque son términos del proceso electoral guatemalteco. La guía completa está en [`docs/guias/`](guias/README.md).
 
+### Cada pieza como objeto
+Las tarjetas muestran clases reales del módulo `elections`, y la reacción de `padron`, con sus miembros, a la izquierda, y lo que la pieza debe y no debe tener, a la derecha. Sirven de plantilla: un caso de uso nuevo se parece a estas clases.
+
+![El Endpoint como objeto](diagramas/22-objeto-endpoint.svg)
+
+![El UseCase como objeto](diagramas/23-objeto-usecase.svg)
+
+![El agregado como objeto](diagramas/24-objeto-agregado.svg)
+
+![Puerto y persistencia como objetos](diagramas/25-objeto-persistencia.svg)
+
+![Contrato y reacción como objetos](diagramas/26-objeto-contrato.svg)
+
 ## 7. Errores y respuestas
 Las excepciones no conocen HTTP: heredan de `shared/errors` y un único `GlobalExceptionHandler` las traduce a Problem Details con `traceId`.
 
@@ -278,7 +288,7 @@ Además se prueban las reacciones entre módulos (normal, repetida y perdida) y 
 ---
 
 # Parte III · El sistema en funcionamiento
-Esta parte sigue la colección de Postman en el orden en que se ejecuta (`postman/`, instrucciones en [postman/README.md](../postman/README.md)). Cada sección dice qué demuestra la carpeta, qué clases responden y qué decisión de la Parte I se ve en acción.
+Esta parte sigue la colección de Postman en el orden en que se ejecuta (`postman/`, instrucciones en [postman/README.md](../postman/README.md)). Cada sección dice qué demuestra la carpeta, qué clases responden y qué decisión de la Parte I se ve en acción. Las tarjetas de petición y respuesta son respuestas reales de una corrida completa contra RENAP: se leen como en el cliente HTTP y terminan con la clase que responde.
 
 ![Recorrido de la demostración](diagramas/12-recorrido-de-la-demo.svg)
 
@@ -289,6 +299,8 @@ Actuator expone solo `health`. La disponibilidad (`readiness`) depende de la bas
 Administrador y revisores se crean al arrancar desde variables de entorno. El ciudadano se registra con CUI, correo y contraseña: `RegisterCitizenUseCase` consulta RENAP por medio de `ICitizenRegistry` y solo crea la cuenta si el CUI existe y está habilitado. El login no llama a RENAP.
 
 Los casos negativos de la carpeta muestran la integración bajo fallo: los CUI reservados `9999999990001`, `9999999990002` y `9999999990003` producen un 503 inmediato, un 500 inmediato y un 503 tras 30 segundos en RENAP. La API responde siempre 503 en Problem Details, dentro de su propio tiempo de espera, y sin registrar nada.
+
+![00 Salud y 01 Cuentas](diagramas/30-http-salud-y-cuentas.svg)
 
 **Estrategia de integración con RENAP** (D6)
 
@@ -306,8 +318,10 @@ El administrador crea la elección con su calendario (`ElectionCalendar` valida 
 
 La fase y el reloj se evalúan en un solo lugar, `ElectionGuard`, detrás de `IElectionGuard`. Un plazo vale si `ahora < límite` y venció si `ahora >= límite`. Por eso "abrir" en CONFIGURACION responde 409 con un mensaje que dice qué falta. Los cambios de estructura pasan por `StructureChangeGuard`, que toma `FOR UPDATE` sobre la elección para no cruzarse con quien programa o registra una alcaldía.
 
+![02 Elección y centros](diagramas/31-http-eleccion-y-centros.svg)
+
 ## 9.3 Partidos y revisión · 03 Partidos
-`RegisterPartyUseCase` recibe el formulario con logo y documento. `FileKind.detect` valida el tipo real por la firma de los bytes (un PDF presentado como logo da 422) y el tamaño (3 MB da 413). `RequestFiles` sube los archivos a S3 antes de la transacción y los borra si la escritura falla. El plazo se valida antes de subir y otra vez dentro de la transacción, bajo `FOR SHARE`.
+`RegisterPartyUseCase` recibe el formulario con logo y documento. `FileKind.detect` valida el tipo real por la firma de los bytes y el tamaño. `RequestFiles` sube los archivos a S3 antes de la transacción y los borra si la escritura falla. El plazo se valida antes de subir y otra vez dentro de la transacción, bajo `FOR SHARE`.
 
 Partidos y candidaturas comparten un mismo proceso de revisión, `ReviewProcess`, por composición. Cada transición queda en `review_records`.
 
@@ -315,10 +329,14 @@ Partidos y candidaturas comparten un mismo proceso de revisión, `ReviewProcess`
 
 La visibilidad la decide `RequestAccess`: el público solo ve lo aprobado y lo que no puede ver responde 404, para no revelar que existe. El logo de un partido aprobado es público; el documento legal solo lo descargan el representante, los revisores y el administrador. Cada decisión del revisor publica `PartyReviewed` y el correo sale después del commit (9.8).
 
+![03 Partidos](diagramas/32-http-partidos.svg)
+
 ## 9.4 Candidaturas · 04 Candidaturas
 `RegisterCandidacyUseCase` exige un partido aprobado del representante, valida al candidato en RENAP (habilitado y con 18 años al inicio de la jornada, una regla que vive en un solo lugar) y rechaza al propio representante como candidato. La alcaldía exige que el municipio tenga centros.
 
 Aquí se ve la inversión de dependencia de D1. Para programar, `elections` necesita saber si hay candidaturas aprobadas, pero no puede depender de `partidos`. Por eso declara la SPI `ICandidacyFacts` en su contrato y `partidos` la implementa. Por la misma razón, borrar el último centro de un municipio con una alcaldía activa responde 409.
+
+![04 Candidaturas](diagramas/33-http-candidaturas.svg)
 
 ## 9.5 Programar y empadronarse: modelo de consistencia · 05 Programación y padrón
 **Programar.** `TransitionElectionUseCase` lee la elección con `FOR UPDATE` y llama a `Election.schedule`, que verifica las condiciones del enunciado. Después del commit publica `ElectionProgrammed`: `PadronListener` copia las mesas a `table_seats` y `VotingListener` copia las candidaturas aprobadas a `ballot_options`. Lo PENDIENTE u OBSERVADO queda fuera.
@@ -335,6 +353,8 @@ WHERE id = :id AND occupied < capacity
 ```
 
 Si devuelve 0 filas, se prueba la siguiente mesa; si ninguna tiene lugar, 422 "sin cupo". El lugar y el registro en el padrón se confirman en la misma transacción: si uno falla, ninguno se conserva. Con 50 solicitudes sobre 10 lugares quedan exactamente 10 empadronados.
+
+![05 Programación y padrón](diagramas/34-http-padron.svg)
 
 ![Secuencia del empadronamiento](diagramas/06-secuencia-empadronamiento.svg)
 
@@ -358,6 +378,8 @@ Con la elección ABIERTA, la participación es pública (empadronados, papeletas
 
 **Una sola papeleta.** Participación y papeleta se insertan en la misma transacción. Un segundo envío choca con la PK de participación y responde 409 "ya votó", aunque lleguen 10 a la vez.
 
+![06 Jornada y voto](diagramas/35-http-voto.svg)
+
 **Cómo se evita relacionar ciudadano y selecciones**
 
 | Vector de correlación | Medida |
@@ -378,10 +400,14 @@ Cerrar toma `FOR UPDATE` sobre la elección y espera a los votos en curso, que t
 
 Los resultados pasan por SIN_PUBLICAR, PRELIMINAR y DEFINITIVO sobre las mismas filas: preliminares y definitivos son el mismo conteo y solo cambia su estado de publicación. Publicar los definitivos antes de los preliminares responde 409. `Percentage` calcula sobre las papeletas del ámbito, incluido el blanco, con dos decimales. El mismo endpoint responde JSON o PDF (`OpenPdfResultsRenderer`) según el `Accept`, y el PDF solo existe con resultados definitivos.
 
+![07 Cierre y resultados](diagramas/36-http-resultados.svg)
+
 ## 9.8 Correos y registro de notificaciones · 08 Correos
 `NotificationsListener` atiende `PartyReviewed`, `CandidacyReviewed` y `CitizenEnrolled` después del commit y en otro hilo (`@Async`), para no retener la conexión del trámite: sin esto, 50 empadronamientos concurrentes agotaban el pool. `EmailNotifier` busca el correo de la cuenta con `IAccountLookup`, registra el aviso y lo envía por `SmtpEmailSender`.
 
 Cada aviso queda en `notifications.notifications` con destinatario, trámite, estado (PENDIENTE, ENVIADA o FALLIDA), intentos y fecha. Si el SMTP falla, queda FALLIDA y el trámite no se revierte (C4). El correo de empadronamiento dice centro y mesa, nunca preferencias. El administrador consulta el registro en `GET /api/v1/notifications` y los correos se ven en Mailpit.
+
+![08 Correos](diagramas/37-http-notificaciones.svg)
 
 ---
 
@@ -404,7 +430,8 @@ Los pasos están en el [README](../README.md): arranque desde la imagen publicad
 ## 12. Evidencia de funcionamiento
 | Evidencia | Dónde |
 |---|---|
-| Colección por flujo, con casos negativos y entorno sin secretos | `postman/` (herramienta, orden y datos en [postman/README.md](../postman/README.md)) |
+| Colección por flujo, con casos negativos y entorno sin secretos | `postman/` (herramienta, orden y datos en [postman/README.md](../postman/README.md)). Corrida completa contra RENAP: 97 peticiones y 107 aserciones, sin fallos |
+| Respuestas reales de cada flujo | Tarjetas de la [Parte III](#parte-iii--el-sistema-en-funcionamiento) |
 | Correos recibidos | Mailpit en http://127.0.0.1:8025 |
 | Archivos en el almacenamiento | Filer de SeaweedFS en http://127.0.0.1:8888, carpeta `buckets/electoral` |
 | Registro de notificaciones con su estado | `GET /api/v1/notifications` con el administrador (carpeta 08) |
