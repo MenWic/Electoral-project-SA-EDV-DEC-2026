@@ -1,0 +1,38 @@
+---
+title: Cómo se desarrolla un caso de uso nuevo · de la pregunta al merge
+---
+flowchart TB
+    %% Mismos colores que las tarjetas de código: dominio amarillo, core verde, infraestructura gris, http azul
+    classDef ask fill:#fff7ed,stroke:#c2410c,color:#0f172a
+    classDef domain fill:#fef9c3,stroke:#a16207,color:#0f172a
+    classDef core fill:#dcfce7,stroke:#15803d,color:#0f172a
+    classDef infra fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef http fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+    classDef done fill:#1e293b,stroke:#1e293b,color:#ffffff
+
+    ask["`**Antes de escribir código**
+    ¿Qué frase del enunciado lo pide? → nombre del caso
+    ¿Quién es el actor? → rol en el Endpoint, dueño en el UseCase
+    ¿Qué módulo es dueño del dato? → ahí vive el slice
+    ¿En qué fase y plazo vale? → IElectionGuard
+    ¿Qué invariante protege? → dominio o restricción con nombre
+    ¿Llama a RENAP o sube archivos? → afuera de la transacción
+    ¿Quién debe enterarse? → evento del moduleapi`"]:::ask
+
+    s1["`**1 · Dominio**
+    método con nombre de negocio + prueba unitaria`"]:::domain
+    s2["`**2 · Command y Result**
+    records en usecases/‹caso›/core`"]:::core
+    s3["`**3 · Puerto**
+    core/port/out/I‹X›Repository si falta`"]:::core
+    s4["`**4 · UseCase**
+    execute + prueba con dobles escritos a mano`"]:::core
+    s5["`**5 · Persistencia**
+    migración V‹n›, JpaEntity, Mapper y adaptador`"]:::infra
+    s6["`**6 · Endpoint**
+    Request, Response, @PreAuthorize + @WebMvcTest`"]:::http
+    s7["`**7 · Probar el flujo**
+    http/ y Postman con el caso negativo, integración si es crítico`"]:::http
+    s8(["`**8 · ./mvnw verify** · ArchUnit, JaCoCo · checklist-de-bloque.md`"]):::done
+
+    ask --> s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7 --> s8

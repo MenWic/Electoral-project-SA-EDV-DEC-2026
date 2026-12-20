@@ -251,6 +251,13 @@ Lo que no se guarda, a propósito: hora o vínculo entre participación y papele
 ---
 
 # Parte II · El blueprint del código
+Esta parte enseña a leer y a escribir el código. Empieza por el mapa: dónde está cada cosa en el repositorio y cómo se ve un módulo completo por dentro.
+
+![Cómo está organizado el repositorio](diagramas/38-mapa-del-repositorio.svg)
+
+![Un módulo completo](diagramas/39-mapa-de-un-modulo.svg)
+
+Los colores son los mismos en todo el blueprint: azul para HTTP, verde para el núcleo del caso, amarillo para el dominio, gris para la infraestructura y violeta para el contrato que ven otros módulos.
 
 ## 5. Un caso de uso de punta a punta
 Todos los módulos se construyen igual, así que quien entiende un caso de uso entiende todos. La figura recorre el empadronamiento en el orden en que conviene leerlo en el IDE: los números siguen el camino de la petición, desde el Endpoint hasta el error que vuelve al cliente.
@@ -286,7 +293,15 @@ Cada pieza se muestra con código real del módulo `elections` y, debajo, lo que
 - ✔ Request, Response y WebMapper como tipos internos privados, con validación de forma y ejemplos de OpenAPI.
 - ✘ Reglas que dependen de datos o del estado, repositorios o transacciones.
 
-### 6.2 UseCase · se lee de arriba abajo
+### 6.2 Command y Result · lo que entra y lo que sale
+![Command y Result](diagramas/22b-codigo-command-result.svg)
+
+- ✔ `record` inmutables en `usecases/<caso>/core`, con tipos del negocio (`Instant`, códigos), ya traducidos del HTTP.
+- ✔ El Command lleva el actor cuando importa quién pide; el Result solo lo que el Endpoint necesita para responder.
+- ✔ Una consulta usa `<Caso>Query` y puede devolver un `readmodel` del módulo.
+- ✘ Anotaciones de validación HTTP, `MultipartFile` o entidades del dominio expuestas hacia afuera.
+
+### 6.3 UseCase · se lee de arriba abajo
 ![UseCase](diagramas/23-codigo-usecase.svg)
 
 - ✔ Un único método público: `execute`.
@@ -295,7 +310,7 @@ Cada pieza se muestra con código real del módulo `elections` y, debajo, lo que
 - ✔ Comprueba el dueño del recurso y publica los eventos del caso.
 - ✘ `ResponseEntity`, `HttpStatus`, `MultipartFile`, entidades JPA o servicios comunes que hagan el trabajo de varios casos.
 
-### 6.3 Dominio · las reglas viven aquí
+### 6.4 Dominio · las reglas viven aquí
 ![Dominio](diagramas/24-codigo-dominio.svg)
 
 - ✔ Java puro, con métodos que se llaman como la acción del negocio y sin setters.
@@ -304,21 +319,29 @@ Cada pieza se muestra con código real del módulo `elections` y, debajo, lo que
 - ✔ Un value object solo si valida algo, como `ElectionCalendar`, que exige plazos en orden.
 - ✘ Spring, JPA o Jakarta Validation.
 
-### 6.4 Puerto · lo que el caso necesita de afuera
+### 6.5 Puerto · lo que el caso necesita de afuera
 ![Puerto](diagramas/25-codigo-puerto.svg)
 
 - ✔ Una interfaz `I<X>Repository` en `core/port/out`, en tipos del dominio.
 - ✔ El bloqueo forma parte del nombre: `ForShare`, `ForUpdate`.
 - ✘ `Pageable`, SQL o tipos del proveedor.
 
-### 6.5 Adaptador · habla con la base o el proveedor
+### 6.6 Adaptador · habla con la base o el proveedor
 ![Adaptador](diagramas/26-codigo-adaptador.svg)
 
 - ✔ Implementa el puerto con JPA o `JdbcClient`, con un mapper `final` de métodos `static`.
 - ✔ Traduce cada restricción con nombre a una excepción del negocio: la base resuelve la carrera y el adaptador solo la nombra.
 - ✘ Reglas de negocio o `@ManyToOne` hacia otro esquema.
 
-### 6.6 Contrato y reacción · lo único que cruza entre módulos
+### 6.7 Entidad JPA y mapper · la tabla, no el negocio
+![Entidad JPA y mapper](diagramas/26b-codigo-entidad-mapper.svg)
+
+- ✔ La entidad refleja la tabla de su esquema: visibilidad de paquete, constructor `protected` vacío para JPA y `@Getter` sin setters.
+- ✔ El mapper es `final` con métodos `static` `toDomain` y `toEntity`: reconstruye los value objects del dominio.
+- ✔ Las columnas de otro módulo se guardan como id, nunca como relación.
+- ✘ Reglas, `@ManyToOne` hacia otro esquema o entidades que salgan del paquete `infrastructure`.
+
+### 6.8 Contrato y reacción · lo único que cruza entre módulos
 ![Contrato y reacción](diagramas/27-codigo-contrato.svg)
 
 - ✔ Otro módulo solo importa `core/moduleapi`: interfaces `I<X>`, records y eventos en pasado.
@@ -326,7 +349,7 @@ Cada pieza se muestra con código real del módulo `elections` y, debajo, lo que
 - ✔ Un `<Modulo>Listener` por módulo, después del commit y en su propia transacción, que delega en un `ensure…` idempotente.
 - ✘ Tipos de `domain`, entidades o slices de otro módulo.
 
-### 6.7 Cómo se relacionan
+### 6.9 Cómo se relacionan
 ![Cómo se relacionan las piezas](diagramas/28-relacion-de-las-piezas.svg)
 
 | Pieza | Nombre | Ejemplo |
@@ -341,10 +364,18 @@ Cada pieza se muestra con código real del módulo `elections` y, debajo, lo que
 
 Acuerdos de estilo de todo el código: interfaces solo en puertos y contratos (sin `Impl`), constructores explícitos, Lombok solo `@Getter` y `@Slf4j`, records para Command, Result, contratos y eventos, y una línea al inicio de cada clase con su papel. El código está en inglés; mensajes, comentarios y migraciones, en español. `partidos` y `padron` conservan su nombre porque son términos del proceso electoral guatemalteco. La guía completa está en [`docs/guias/`](guias/README.md).
 
+
+### 6.10 Cómo se agrega un caso de uso nuevo
+Con las piezas claras, construir un caso nuevo es seguir siempre el mismo orden: primero las preguntas que ubican el caso y después las piezas, de adentro hacia afuera. El detalle está en [slice-y-capas.md](guias/slice-y-capas.md) y [diseno-con-ddd.md](guias/diseno-con-ddd.md).
+
+![Cómo se desarrolla un caso de uso nuevo](diagramas/40-desarrollar-un-slice.svg)
+
 ---
 
 ## 7. Errores y respuestas
 Las excepciones no conocen HTTP: heredan de `shared/errors` y un único `GlobalExceptionHandler` las traduce a Problem Details con `traceId`.
+
+![Excepción y traducción a HTTP](diagramas/29-codigo-excepcion.svg)
 
 | HTTP | Excepción base | Cuándo |
 |---|---|---|
@@ -551,13 +582,18 @@ Los pasos están en el [README](../README.md): arranque desde la imagen publicad
 ## 12. Evidencia de funcionamiento
 | Evidencia | Dónde |
 |---|---|
-| Colección por flujo, con casos negativos y entorno sin secretos | `postman/` (herramienta, orden y datos en [postman/README.md](../postman/README.md)). Corrida completa contra RENAP: 97 peticiones y 107 aserciones, sin fallos |
+| Colección por flujo, con casos negativos y entorno sin secretos | `postman/` (herramienta, orden y datos en [postman/README.md](../postman/README.md)). Corrida completa contra RENAP: 97 peticiones y 107 aserciones, sin fallos ([captura](evidencia/01-newman-resumen.png)) |
 | Respuestas reales de cada flujo | Tarjetas de la [Parte III](#parte-iii--el-sistema-en-funcionamiento) |
-| Correos recibidos | Mailpit en http://127.0.0.1:8025 |
-| Archivos en el almacenamiento | Filer de SeaweedFS en http://127.0.0.1:8888, carpeta `buckets/electoral` |
-| Registro de notificaciones con su estado | `GET /api/v1/notifications` con el administrador (carpeta 08) |
+| Correos recibidos | Mailpit en http://127.0.0.1:8025 ([bandeja](evidencia/02-mailpit-bandeja.png) y [confirmación de empadronamiento](evidencia/03-mailpit-empadronamiento.png)) |
+| Archivos en el almacenamiento | Filer de SeaweedFS en http://127.0.0.1:8888, carpeta `buckets/electoral` ([captura](evidencia/04-seaweedfs-filer.png)) |
+| Registro de notificaciones con su estado | `GET /api/v1/notifications` con el administrador (carpeta 08) ([captura](evidencia/05-notificaciones.png)) |
 | Fallos controlados de RENAP | CUI reservados en [renap-datos-demo.md](renap-datos-demo.md) |
 | Cobertura | [`docs/cobertura/index.html`](cobertura/index.html) |
+| Resultados definitivos en PDF | `GET /api/v1/elections/{code}/results` con `Accept: application/pdf` ([captura](evidencia/06-resultados-pdf.png)) |
+| Documentación interactiva | Swagger UI en http://127.0.0.1:8080/swagger-ui.html ([captura](evidencia/07-swagger.png)) |
+| Imagen para amd64 y arm64 | `menwic/electoral-api:1.0.0` en Docker Hub ([captura](evidencia/08-imagen-multiplataforma.png)) |
+
+Cada captura está descrita, con el requisito que cubre, en [docs/evidencia/README.md](evidencia/README.md).
 
 El filer da acceso administrativo directo al contenido privado: por eso solo escucha en `127.0.0.1`, y en las capturas se ocultan las claves y se usan archivos ficticios.
 
