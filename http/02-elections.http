@@ -1,0 +1,118 @@
+### Elecciones, centros y mesas (B3)
+# {{adminToken}} sale del login de administrador en 01-auth.http.
+# Las fechas se envían sin zona: se interpretan en hora de Guatemala.
+
+### Crear elección (201 + Location)
+POST {{baseUrl}}/api/v1/elections
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "code": "GT-2027",
+  "name": "Elecciones Generales 2027",
+  "partyDeadline": "2027-01-10T08:00:00",
+  "candidacyDeadline": "2027-02-10T08:00:00",
+  "enrollmentDeadline": "2027-05-10T08:00:00",
+  "startsAt": "2027-06-20T07:00:00",
+  "closesAt": "2027-06-20T18:00:00"
+}
+
+### Negativo: segunda elección sin publicar (409)
+POST {{baseUrl}}/api/v1/elections
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "code": "GT-2031",
+  "name": "Otra elección",
+  "partyDeadline": "2031-01-10T08:00:00",
+  "candidacyDeadline": "2031-02-10T08:00:00",
+  "enrollmentDeadline": "2031-05-10T08:00:00",
+  "startsAt": "2031-06-20T07:00:00",
+  "closesAt": "2031-06-20T18:00:00"
+}
+
+### Negativo: sin token (401)
+POST {{baseUrl}}/api/v1/elections
+Content-Type: application/json
+
+{}
+
+### Consultar elección (público)
+GET {{baseUrl}}/api/v1/elections/GT-2027
+
+### Listar elecciones (público)
+GET {{baseUrl}}/api/v1/elections
+
+### Editar nombre y plazos (solo en CONFIGURACION)
+PUT {{baseUrl}}/api/v1/elections/GT-2027
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Elecciones Generales 2027",
+  "partyDeadline": "2027-01-15T08:00:00",
+  "candidacyDeadline": "2027-02-15T08:00:00",
+  "enrollmentDeadline": "2027-05-15T08:00:00",
+  "startsAt": "2027-06-20T07:00:00",
+  "closesAt": "2027-06-20T18:00:00"
+}
+
+### Crear centro de votación (municipio validado en RENAP)
+POST {{baseUrl}}/api/v1/elections/GT-2027/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "code": "C-0101-01",
+  "name": "Escuela Oficial Rural Mixta",
+  "address": "6a avenida 1-20, zona 1",
+  "departmentCode": "01",
+  "municipalityCode": "0101"
+}
+
+### Negativo: municipio que no pertenece al departamento (422)
+POST {{baseUrl}}/api/v1/elections/GT-2027/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "code": "C-ERR",
+  "name": "Centro inválido",
+  "address": "Sin dirección",
+  "departmentCode": "01",
+  "municipalityCode": "0901"
+}
+
+### Instalar mesa
+POST {{baseUrl}}/api/v1/elections/GT-2027/centers/C-0101-01/tables
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "code": "M-01", "capacity": 10 }
+
+### Cambiar capacidad de la mesa
+PUT {{baseUrl}}/api/v1/elections/GT-2027/centers/C-0101-01/tables/M-01
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "capacity": 12 }
+
+### Estructura de centros y mesas con capacidad
+GET {{baseUrl}}/api/v1/elections/GT-2027/centers
+Authorization: Bearer {{adminToken}}
+
+### Negativo: abrir una elección que sigue en CONFIGURACION (409)
+POST {{baseUrl}}/api/v1/elections/GT-2027/transitions
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "action": "OPEN" }
+
+### Eliminar mesa (204)
+DELETE {{baseUrl}}/api/v1/elections/GT-2027/centers/C-0101-01/tables/M-01
+Authorization: Bearer {{adminToken}}
+
+### Eliminar centro (204)
+DELETE {{baseUrl}}/api/v1/elections/GT-2027/centers/C-0101-01
+Authorization: Bearer {{adminToken}}

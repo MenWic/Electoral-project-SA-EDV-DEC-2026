@@ -1,0 +1,54 @@
+package gt.edu.cunoc.electoral.elections.usecases.installtable.http;
+
+import gt.edu.cunoc.electoral.elections.usecases.installtable.core.InstallVotingTableCommand;
+import gt.edu.cunoc.electoral.elections.usecases.installtable.core.InstallVotingTableResult;
+import gt.edu.cunoc.electoral.elections.usecases.installtable.core.InstallVotingTableUseCase;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+import java.net.URI;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso.
+@RestController
+class InstallVotingTableEndpoint {
+    private final InstallVotingTableUseCase useCase;
+
+    InstallVotingTableEndpoint(InstallVotingTableUseCase useCase) {
+        this.useCase = useCase;
+    }
+
+    @PostMapping("/api/v1/elections/{electionCode}/centers/{centerCode}/tables")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<InstallVotingTableResponse> install(@PathVariable String electionCode,
+            @PathVariable String centerCode, @Valid @RequestBody InstallVotingTableRequest request) {
+        InstallVotingTableResult result = useCase.execute(
+                new InstallVotingTableCommand(electionCode, centerCode, request.code(), request.capacity()));
+        URI location = URI.create("/api/v1/elections/" + electionCode + "/centers/" + result.centerCode()
+                + "/tables/" + result.code());
+        return ResponseEntity.created(location)
+                .body(new InstallVotingTableResponse(result.centerCode(), result.code(), result.capacity()));
+    }
+
+    private record InstallVotingTableRequest(
+            @NotBlank(message = "El código es obligatorio")
+            @Pattern(regexp = "[A-Za-z0-9-]{1,20}", message = "El código admite hasta 20 letras, números o guiones")
+            String code,
+
+            @NotNull(message = "La capacidad es obligatoria")
+            @Positive(message = "La capacidad debe ser mayor que cero")
+            @Max(value = 10000, message = "La capacidad admite como máximo 10000")
+            Integer capacity) {
+    }
+
+    private record InstallVotingTableResponse(String centerCode, String code, int capacity) {
+    }
+}
