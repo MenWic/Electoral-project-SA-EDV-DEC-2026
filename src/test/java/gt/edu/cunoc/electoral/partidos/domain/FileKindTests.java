@@ -20,7 +20,7 @@ class FileKindTests {
         assertThrows(PayloadTooLargeException.class, () -> FileKind.LOGO.detect(Arrays.copyOf(png, png.length + 1)));
         assertThrows(PayloadTooLargeException.class,
                 () -> FileKind.LEGAL_DOCUMENT.detect(Arrays.copyOf(pdf, pdf.length + 1)));
-        assertThrows(IneligibleException.class, () -> FileKind.PHOTO.detect(pdf));
+        assertThrows(IneligibleException.class, () -> FileKind.PHOTO.detect(Arrays.copyOf(pdf, 4)));
         assertThrows(IneligibleException.class, () -> FileKind.LEGAL_DOCUMENT.detect(png));
         assertThrows(IneligibleException.class, () -> FileKind.LOGO.detect(new byte[0]));
     }
