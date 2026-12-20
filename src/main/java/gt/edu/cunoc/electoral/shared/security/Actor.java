@@ -1,5 +1,6 @@
 package gt.edu.cunoc.electoral.shared.security;
 
+import java.util.Optional;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
@@ -12,6 +13,11 @@ public record Actor(Long accountId, String role, String cui) {
         }
         var jwt = token.getToken();
         return new Actor(Long.valueOf(jwt.getSubject()), jwt.getClaimAsString("role"), jwt.getClaimAsString("cui"));
+    }
+
+    public static Optional<Actor> optionalFrom(Authentication authentication) {
+        return authentication instanceof JwtAuthenticationToken && authentication.isAuthenticated()
+                ? Optional.of(from(authentication)) : Optional.empty();
     }
 
     public boolean isAdmin() {

@@ -31,7 +31,9 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case InvalidInputException ignored -> 400;
             case UnauthenticatedException ignored -> 401;
             case NotFoundException ignored -> 404;
+            case ForbiddenException ignored -> 403;
             case ConflictException ignored -> 409;
+            case PayloadTooLargeException ignored -> 413;
             case BusinessRuleException ignored -> 422;
             case ExternalServiceException ignored -> 503;
             default -> 500;
