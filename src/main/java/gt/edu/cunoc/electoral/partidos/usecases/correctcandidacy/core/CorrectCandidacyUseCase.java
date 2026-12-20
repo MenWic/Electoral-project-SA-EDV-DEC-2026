@@ -12,7 +12,7 @@ import gt.edu.cunoc.electoral.partidos.core.RequestFiles.NewFile;
 import gt.edu.cunoc.electoral.partidos.core.exception.DuplicateRequestException;
 import gt.edu.cunoc.electoral.partidos.core.port.out.ICandidacyRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
-import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueries;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.RequestStatus;
 import gt.edu.cunoc.electoral.partidos.domain.Candidacy;
@@ -37,14 +37,14 @@ public class CorrectCandidacyUseCase {
     private final ICitizenRegistry registry;
     private final IPartyRepository parties;
     private final ICandidacyRepository candidacies;
-    private final IRequestQueries queries;
+    private final IRequestQueryRepository queries;
     private final IReviewRecordRepository reviews;
     private final RequestFiles files;
     private final Clock clock;
 
     public CorrectCandidacyUseCase(IElectionLookup elections, IElectionGuard guard, IVotingStructureLookup structure,
             ICitizenRegistry registry, IPartyRepository parties, ICandidacyRepository candidacies,
-            IRequestQueries queries, IReviewRecordRepository reviews, RequestFiles files, Clock clock) {
+            IRequestQueryRepository queries, IReviewRecordRepository reviews, RequestFiles files, Clock clock) {
         this.elections = elections;
         this.guard = guard;
         this.structure = structure;

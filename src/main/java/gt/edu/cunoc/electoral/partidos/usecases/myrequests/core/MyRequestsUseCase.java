@@ -1,7 +1,7 @@
 package gt.edu.cunoc.electoral.partidos.usecases.myrequests.core;
 
 import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
-import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueries;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyDetails;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.OwnRequests;
@@ -18,10 +18,11 @@ public class MyRequestsUseCase {
     private static final int MAX_OWN_REQUESTS = 100;
 
     private final IElectionLookup elections;
-    private final IRequestQueries queries;
+    private final IRequestQueryRepository queries;
     private final IReviewRecordRepository reviews;
 
-    public MyRequestsUseCase(IElectionLookup elections, IRequestQueries queries, IReviewRecordRepository reviews) {
+    public MyRequestsUseCase(IElectionLookup elections, IRequestQueryRepository queries,
+            IReviewRecordRepository reviews) {
         this.elections = elections;
         this.queries = queries;
         this.reviews = reviews;

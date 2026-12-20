@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.partidos.usecases.listcandidacies.core;
 
 import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
 import gt.edu.cunoc.electoral.partidos.core.RequestAccess;
-import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueries;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyView;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -11,9 +11,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class ListCandidaciesUseCase {
     private final IElectionLookup elections;
-    private final IRequestQueries queries;
+    private final IRequestQueryRepository queries;
 
-    public ListCandidaciesUseCase(IElectionLookup elections, IRequestQueries queries) {
+    public ListCandidaciesUseCase(IElectionLookup elections, IRequestQueryRepository queries) {
         this.elections = elections;
         this.queries = queries;
     }

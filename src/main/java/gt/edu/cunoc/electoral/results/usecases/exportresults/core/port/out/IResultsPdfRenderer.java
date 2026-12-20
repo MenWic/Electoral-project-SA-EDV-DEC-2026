@@ -1,7 +1,0 @@
-package gt.edu.cunoc.electoral.results.usecases.exportresults.core.port.out;
-
-import gt.edu.cunoc.electoral.results.domain.ElectionResults;
-
-public interface IResultsPdfRenderer {
-    byte[] render(String electionCode, String electionName, ElectionResults results);
-}
