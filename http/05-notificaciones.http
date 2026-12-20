@@ -8,7 +8,7 @@ Content-Type: application/json
 
 {"decision":"OBSERVE","reason":"Verificar teléfono"}
 
-### Abrir http://localhost:8025 y comprobar el destinatario, partido, estado y motivo
+### Abrir http://localhost:8025 (en Mac usar http://127.0.0.1:8025 si aparece otra bandeja) y comprobar el destinatario, partido, estado y motivo
 GET {{baseUrl}}/api/v1/notifications?kind=PARTY_REVIEW&status=ENVIADA&page=0&size=20&sort=createdAt,desc
 Authorization: Bearer {{adminToken}}
 
