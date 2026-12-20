@@ -56,6 +56,18 @@ checklist para cerrar un bloque (`checklist-de-bloque.md`). Arquitectura en `doc
     503). Un único `GlobalExceptionHandler` con `ProblemDetail` y `traceId`. 409 = conflicto con el estado
     (fase o plazo, transición, unicidad, "ya votó"); 422 = elegibilidad y reglas (CUI inexistente o
     inhabilitado, menor de edad, sin cupo, no empadronado). Los 500 no muestran el mensaje ni el stack.
+
+    | HTTP | Motivo |
+    |---|---|
+    | 400 | Formato incorrecto |
+    | 401 | Falta autenticación válida |
+    | 403 | Rol o propietario incorrecto |
+    | 404 | Recurso inexistente o no visible |
+    | 409 | Fase, plazo, transición, edición fuera de OBSERVADO o unicidad |
+    | 413 | Archivo demasiado grande |
+    | 422 | Elegibilidad, municipio inválido o sin centros, representante postulado, partido sin aprobar o tipo no permitido |
+    | 503 | RENAP o almacenamiento no disponible |
+
 11. Persistencia (detalle en `docs/guias/persistencia-y-migraciones.md`): un esquema por módulo; sin FK, JOIN ni
     `@ManyToOne` entre esquemas (solo ids). JPA para escribir agregados; `JdbcClient` con parámetros con nombre para
     lecturas y SQL específico. Restricciones con nombre (`pk_`, `uk_`, `ck_`, `ix_`). Flyway
