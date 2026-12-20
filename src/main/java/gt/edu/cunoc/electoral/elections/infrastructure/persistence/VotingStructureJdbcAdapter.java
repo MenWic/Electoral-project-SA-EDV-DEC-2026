@@ -37,7 +37,8 @@ class VotingStructureJdbcAdapter implements IVotingStructureLookup, IVotingStruc
     public List<TableSnapshot> tablesOf(Long electionId) {
         return jdbc.sql("""
                 SELECT t.id AS table_id, t.code AS table_code, t.capacity, c.id AS center_id,
-                       c.code AS center_code, c.name AS center_name, c.department_code, c.municipality_code
+                       c.code AS center_code, c.name AS center_name, c.address AS center_address, c.department_code,
+                       c.municipality_code
                 FROM elections.voting_tables t
                 JOIN elections.voting_centers c ON c.id = t.center_id
                 WHERE c.election_id = :electionId
@@ -46,7 +47,8 @@ class VotingStructureJdbcAdapter implements IVotingStructureLookup, IVotingStruc
             .param("electionId", electionId)
             .query((rs, row) -> new TableSnapshot(rs.getLong("table_id"), rs.getString("table_code"),
                     rs.getInt("capacity"), rs.getLong("center_id"), rs.getString("center_code"),
-                    rs.getString("center_name"), rs.getString("department_code"), rs.getString("municipality_code")))
+                    rs.getString("center_name"), rs.getString("center_address"), rs.getString("department_code"),
+                    rs.getString("municipality_code")))
             .list();
     }
 
