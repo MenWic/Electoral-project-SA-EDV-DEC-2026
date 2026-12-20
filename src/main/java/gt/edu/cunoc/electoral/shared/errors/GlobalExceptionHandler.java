@@ -29,6 +29,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail application(ApplicationException ex, HttpServletRequest request) {
         int status = switch (ex) {
             case InvalidInputException ignored -> 400;
+            case UnauthenticatedException ignored -> 401;
             case NotFoundException ignored -> 404;
             case ConflictException ignored -> 409;
             case BusinessRuleException ignored -> 422;

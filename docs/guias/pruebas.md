@@ -56,3 +56,6 @@ de dominio y de UseCase, no con pruebas de getters.
 - Todo: `./mvnw verify` (Docker encendido).
 - Una clase: `./mvnw -Dtest=RegisterPartyUseCaseTests test`.
 - Tras un fallo, se vuelve a correr solo lo que falló mientras se corrige.
+
+## 7. Integraciones externas
+Las pruebas funcionales usan `TestcontainersConfiguration` y su registro civil de prueba. Para comprobar el cableado de producción, `RealRegistryContextTests` importa únicamente su propia base PostgreSQL y comprueba ambos adaptadores. Las pruebas del protocolo usan `HttpServer` en loopback con puerto dinámico, sin credenciales reales ni contexto Spring.

@@ -120,12 +120,12 @@ Un esquema por módulo y un solo usuario de base de datos. Sin claves foráneas,
 ## 8. Estrategia de integración con RENAP
 | Tema | Decisión |
 |---|---|
-| **Estrategia** | Consulta **bajo demanda** por CUI en el momento del trámite. El resultado se guarda solo donde una regla lo necesita (empadronamiento: municipio y habilitación; candidatura: nombre y fecha de nacimiento). Catálogos territoriales en memoria con vencimiento. Se descartan migración y sincronización: duplicarían datos personales y gastarían cuota sin necesidad |
+| **Estrategia** | Consulta **bajo demanda** por CUI en el momento del trámite. El resultado se guarda solo donde una regla lo necesita (empadronamiento: municipio y habilitación; candidatura: nombre y fecha de nacimiento). Cada catálogo territorial se carga al primer uso y vence en 24 horas. Si falla la renovación, se usa la última copia disponible y se registra una advertencia. Se descartan migración y sincronización: duplicarían datos personales y gastarían cuota sin necesidad |
 | **Duplicados** | Una cuenta por CUI, un empadronamiento por elección, una candidatura activa por ciudadano, todo con restricciones con nombre en BD. No hay copia del registro que pueda duplicarse |
 | **Vigencia** | Cuenta: al crearla. Candidatura: al registrar y al reenviar. Empadronamiento: al empadronarse; esa fotografía vale para toda la elección |
-| **Errores de conexión** | Timeout de conexión 2 s y de lectura configurable (5 s por defecto). 503, 500, timeout y 429 → **503 Problem Details** (429 con `Retry-After`). CUI inexistente → 422. Token vencido → se pide uno nuevo una vez. Sin reintentos automáticos y **nunca dentro de una transacción**: RENAP se consulta antes de abrirla, así no queda ninguna operación incompleta |
+| **Errores de conexión** | Timeout de conexión 2 s y de lectura configurable (5 s por defecto). 403, 429, 500, 503 y errores de red o timeout → **503 Problem Details**. Un 403 requiere revisar el scope. CUI inexistente → 422. Token vencido → se pide uno nuevo una vez. Sin reintentos automáticos y **nunca dentro de una transacción**: RENAP se consulta antes de abrirla, así no queda ninguna operación incompleta |
 | **Datos personales** | Se guarda lo mínimo. El CUI va en el cuerpo de la consulta (`QUERY`), no en la URL, y no se registra en logs. Credenciales solo por variables de entorno |
-| **Aislamiento** | Solo `civilregistry` conoce RENAP (capa anticorrupción): traduce su modelo al nuestro, mantiene el token OAuth 2.0 en caché y respeta el límite de 60 peticiones por minuto |
+| **Aislamiento** | Solo `civilregistry` conoce RENAP (capa anticorrupción): traduce su modelo al nuestro, mantiene el token OAuth 2.0 en caché y traduce a 503 el rechazo por cuota del proveedor |
 
 Detalle en [ADR-0006](adr/0006-estrategia-renap.md).
 
@@ -159,6 +159,8 @@ Detalle en [ADR-0006](adr/0006-estrategia-renap.md).
 Detalle en [ADR-0003](adr/0003-consistencia-y-concurrencia.md) y [ADR-0004](adr/0004-privacidad-del-voto.md).
 
 ## 10. Seguridad
+- `REVIEWERS` contiene pares `usuario:contraseña` separados por comas. Los usuarios son únicos y se reservan los identificadores de 13 dígitos para ciudadanos. Al reiniciar se crean solo las cuentas que faltan. BCrypt admite hasta 72 bytes UTF-8 por contraseña.
+- En una base de desarrollo que ya aplicó V3 o V5, iniciar con un volumen nuevo para que Flyway ejecute V2 en orden. Conservar el volumen anterior si contiene datos de interés.
 - JWT HS256 sin estado; secreto de al menos 32 bytes por variable de entorno (la aplicación no arranca sin él).
 - Administrador y revisores se crean al arrancar desde configuración externa (usuario y contraseña); el ciudadano se registra con CUI validado en RENAP y entra con CUI. Contraseñas con BCrypt.
 - Rol de cada operación (`ADMIN`, `REVIEWER`, `CITIZEN`) declarado en su Endpoint con `@PreAuthorize`, y dueño del recurso en el caso de uso. El actor siempre sale del token, nunca del cuerpo.
