@@ -1,0 +1,24 @@
+---
+title: D7 · El proveedor cambia por configuración, no por código
+---
+flowchart LR
+    %% El caso de uso solo conoce el puerto; el adaptador habla el protocolo estándar
+    classDef core fill:#dcfce7,stroke:#15803d,color:#0f172a
+    classDef port fill:#fae8ff,stroke:#a21caf,color:#0f172a
+    classDef infra fill:#f1f5f9,stroke:#475569,color:#0f172a
+    classDef today fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+    classDef later fill:#ffffff,stroke:#94a3b8,stroke-dasharray:4 3,color:#475569
+
+    n["EmailNotifier"]:::core --> ie(["IEmailSender"]):::port
+    ie --> se["`SmtpEmailSender
+    _SMTP estándar_`"]:::infra
+    se --> mp["`**Mailpit** en contenedor
+    sin cuentas · UI para la demo`"]:::today
+    se -. "MAIL_HOST, MAIL_PORT" .-> rs["SMTP de un proveedor real"]:::later
+
+    r["RequestFiles"]:::core --> fs(["IFileStorage"]):::port
+    fs --> s3["`S3FileStorage
+    _API S3 estándar_`"]:::infra
+    s3 --> sw["`**SeaweedFS** en contenedor
+    Apache 2.0 · filer para la evidencia`"]:::today
+    s3 -. "S3_ENDPOINT, claves" .-> aw["AWS S3 o Cloudflare R2"]:::later

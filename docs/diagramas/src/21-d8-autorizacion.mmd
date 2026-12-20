@@ -1,0 +1,28 @@
+---
+title: D8 · Quién puede qué, en dos niveles
+---
+flowchart LR
+    %% Cada control puede cortar la petición con su código; solo lo verde llega a la regla de negocio
+    classDef step fill:#eef4fb,stroke:#2f5d8a,color:#0f172a
+    classDef gate fill:#ffffff,stroke:#2f5d8a,color:#0f172a
+    classDef stop fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+    classDef ok fill:#dcfce7,stroke:#15803d,color:#0f172a
+
+    r["`Petición
+    Authorization: Bearer`"]:::step --> j{{"`¿token válido?
+    _SecurityConfig_`"}}:::gate
+    j -- no --> e401["401"]:::stop
+    subgraph n1["Nivel 1 · rol · en el Endpoint"]
+        role{{"`¿ADMIN, REVIEWER o CITIZEN?
+        _@PreAuthorize_`"}}:::gate
+    end
+    subgraph n2["Nivel 2 · recurso · en el UseCase"]
+        own{{"`¿es suyo o puede verlo?
+        _Actor.from · RequestAccess_`"}}:::gate
+    end
+    j -- sí --> role
+    role -- no --> e403["403"]:::stop
+    role -- sí --> own
+    own -- "no puede verlo" --> e404["404 · no revela que existe"]:::stop
+    own -- "lo ve, no es suyo" --> e403b["403"]:::stop
+    own -- sí --> go["regla de negocio"]:::ok
