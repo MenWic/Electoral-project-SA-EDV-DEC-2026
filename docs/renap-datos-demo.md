@@ -28,9 +28,10 @@ Solo 0901 llega a tres. Los CUI se usan como texto para conservar los ceros inic
 | 1805 | Los Amates | 2 | 8078580331805 (32), 8270936481805 (71) |
 | 0101 | Guatemala | 1 | 2884964280101 (71) |
 
-El centro C-0101-01 y los reportes de la colección usan Guatemala (01, 0101). El ejemplo anterior,
-2456789010901, reside en Quetzaltenango (09, 0901). Para empadronarlo hace falta un centro con mesa y
-cupo en 0901. La residencia del candidato no restringe el municipio de su candidatura.
+La colección usa el centro C-0901-01 en Quetzaltenango (09, 0901). El representante
+`2456789010901` y el segundo ciudadano `2500251980901` residen allí. Las candidaturas usan
+`2884964280101` para presidencia y `0010014620901` para alcaldía. La residencia del candidato
+no restringe el municipio de su candidatura.
 
 ## Casos especiales
 

@@ -1,6 +1,32 @@
 # electoral-api
 
-Base de un monolito modular para un proceso electoral simulado. Esta etapa incluye infraestructura y componentes transversales. Los casos de uso y las tablas de negocio quedan para cada módulo.
+Monolito modular en Java 25 y Spring Boot para simular un proceso electoral en Guatemala.
+
+## Demostración
+
+Usa Docker con Compose v2. Si ya corre el entorno local, detenlo con `docker compose stop` para liberar los puertos. Crea los archivos de configuración como se indica en [Desarrollo local](#desarrollo-local). En `.env`, completa las variables de [.env.example](.env.example), incluido `DOCKERHUB_USER` con el propietario de la imagen. Una vez publicada la versión 1.0.0, ejecuta desde la raíz del repositorio lo siguiente.
+
+```sh
+docker compose -p electoral-demo -f compose.demo.yaml up -d --wait
+curl http://127.0.0.1:8080/actuator/health/readiness
+```
+
+1. Abre [Swagger](http://127.0.0.1:8080/swagger-ui.html). El perfil `demo` carga `GT-2026-DEMO` ya publicada. En [participación](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/participation) votaron 4 de 5 empadronados. Muestra los [resultados](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/results) de Quetzaltenango y Santa Catarina Pinula y repite la consulta con `Accept: application/pdf`. Los logos, fotos y documentos solo tienen claves de ejemplo. Las cuentas sintéticas de la semilla no permiten iniciar sesión.
+2. Para una elección nueva, sigue las [instrucciones de Postman](postman/README.md) o ejecuta `scripts/postman.sh` con Node y npx. Recorre en orden 00 Salud, 01 Cuentas, 02 Elección y centros, 03 Partidos, 04 Candidaturas, 05 Programación y padrón, 06 Jornada y voto, 07 Cierre y resultados y 08 Correos. Desde la creación hasta el cierre transcurren cuatro intervalos de `phaseMinutes`, unos 8 minutos con el valor 2. Revisa los correos en [Mailpit](http://127.0.0.1:8025).
+3. Para mostrar los [fallos de RENAP](docs/renap-datos-demo.md), cambia el CUI en una petición de registro individual. Usa `9999999990001` para un 503 inmediato, `9999999990002` para un 500 inmediato y `9999999990003` para un 503 tras 30 segundos. En este último caso la API puede agotar antes su tiempo de espera.
+
+Para detener la demo conservando sus datos, ejecuta `docker compose -p electoral-demo -f compose.demo.yaml down`.
+
+### Publicación en Docker Hub
+
+El propietario puede construir y publicar la imagen con su usuario de Docker Hub desde la raíz del repositorio.
+
+```sh
+DOCKERHUB_USER=$(sed -n 's/^DOCKERHUB_USER=//p' .env)
+docker build -t "$DOCKERHUB_USER/electoral-api:1.0.0" .
+docker login
+docker push "$DOCKERHUB_USER/electoral-api:1.0.0"
+```
 
 ## Desarrollo local
 
@@ -19,12 +45,12 @@ docker compose ps
 curl http://localhost:8080/actuator/health/readiness
 ```
 
-Para usar la imagen publicada, define `DOCKERHUB_USER` y ejecuta `docker compose -f compose.demo.yaml up -d` cuando exista la etiqueta `1.0.0`. Usa `docker compose down` para detener el entorno local conservando sus volúmenes.
+Usa `docker compose down` para detener el entorno local conservando sus volúmenes.
 
 | Servicio | Dirección |
 | --- | --- |
 | Swagger UI | http://localhost:8080/swagger-ui.html |
-| Mailpit | http://localhost:8025 |
+| Mailpit | http://127.0.0.1:8025 |
 | SeaweedFS Filer | http://localhost:8888 |
 | S3 | http://localhost:8333 |
 
@@ -58,11 +84,11 @@ La evidencia de funcionamiento es la colección de Postman en `postman/`: carpet
 - `docs/manual-tecnico.md`: manual técnico (arquitectura, C4, RENAP, consistencia y privacidad del voto).
 - `docs/adr/`: decisiones de arquitectura.
 - Swagger UI en http://localhost:8080/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
-- Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón, programar la elección, voto, correos y resultados (JSON y PDF). Falta la semilla de demo.
+- Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón, programar la elección, voto, correos y resultados (JSON y PDF).
 
 ## Estructura
 
-Paquete raíz `gt.edu.cunoc.electoral`. Las dependencias entre módulos pasan por `core.moduleapi`. Cada módulo comienza solo con la documentación de su contrato.
+Paquete raíz `gt.edu.cunoc.electoral`. Las dependencias entre módulos pasan por `core.moduleapi`.
 
 - `civilregistry` (ACL a RENAP) ← `identity`, `elections`, `partidos`, `padron`.
 - `elections` (elección, calendario, transiciones, publicación, centros y mesas) ← `partidos`, `padron`, `voting`, `results`.
