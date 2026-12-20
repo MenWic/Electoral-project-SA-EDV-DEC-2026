@@ -19,4 +19,4 @@ flowchart TB
     api -- "JDBC (JPA + JdbcClient)" --> pg
     api -- "SMTP" --> mailpit
     api -- "S3 (AWS SDK v2)" --> seaweed
-    api -- "HTTPS · OAuth 2.0<br/>token en caché 15 min" --> renap
+    api -- "HTTPS · OAuth 2.0<br/>token en caché hasta 1 min antes de vencer" --> renap
