@@ -5,10 +5,12 @@ import gt.edu.cunoc.electoral.notifications.domain.NotificationKind;
 import gt.edu.cunoc.electoral.padron.core.moduleapi.CitizenEnrolled;
 import gt.edu.cunoc.electoral.partidos.core.moduleapi.CandidacyReviewed;
 import gt.edu.cunoc.electoral.partidos.core.moduleapi.PartyReviewed;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-// Solo se notifica al titular después de confirmar el trámite
+// Solo se notifica al titular después de confirmar el trámite. @Async libera la conexión del trámite:
+// sin él, cada empadronamiento concurrente esperaba una segunda conexión y el pool se agotaba
 @Component
 class NotificationListener {
     private final NotificationService notifications;
@@ -17,6 +19,7 @@ class NotificationListener {
         this.notifications = notifications;
     }
 
+    @Async
     @TransactionalEventListener
     void on(PartyReviewed event) {
         notifications.notifyAccount(event.representativeAccountId(), NotificationKind.PARTY_REVIEW,
@@ -24,6 +27,7 @@ class NotificationListener {
                         event.newStatus(), event.reason()));
     }
 
+    @Async
     @TransactionalEventListener
     void on(CandidacyReviewed event) {
         String candidate = "Candidatura: " + event.candidateNames() + " (" + event.position() + ")";
@@ -36,6 +40,7 @@ class NotificationListener {
         return reason == null || reason.isBlank() ? message : message + "\nMotivo: " + reason;
     }
 
+    @Async
     @TransactionalEventListener
     void on(CitizenEnrolled event) {
         String body = """
