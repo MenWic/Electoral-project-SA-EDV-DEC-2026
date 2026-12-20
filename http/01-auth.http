@@ -1,4 +1,4 @@
-# Entorno local. citizenCui es el ejemplo del contrato. Sustituir por un CUI habilitado sin cuenta.
+# Entorno local. citizenCui reside en el municipio 0101 del centro de prueba. Sustituir por un CUI habilitado sin cuenta.
 # Use http-client.private.env.json para sustituir las credenciales ficticias en su equipo.
 
 ### Administrador (200)

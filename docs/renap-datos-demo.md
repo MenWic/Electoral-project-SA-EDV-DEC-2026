@@ -1,0 +1,43 @@
+# Datos de demostración de RENAP
+
+Consulta del 19 de diciembre de 2026 al [servicio simulado del curso](https://citizen-registry-api.leohasa.com/renap/api/docs/renap-openapi.yaml).
+El catálogo devolvió 22 departamentos y 340 municipios. Se revisaron las dos páginas de 100 ciudadanos.
+Las edades corresponden a la consulta. Para una elección se calcula la edad al inicio de la jornada.
+
+## Adultos habilitados
+
+Se muestran todos los municipios con dos o más adultos habilitados y el municipio de la colección.
+Solo 0901 llega a tres. Los CUI se usan como texto para conservar los ceros iniciales.
+
+| Municipio | Nombre | Total | CUI habilitados (edad) |
+|---|---|---:|---|
+| 0901 | Quetzaltenango | 3 | 2500251980901 (45), 0010014620901 (45), 2456789010901 (28) |
+| 0102 | Santa Catarina Pinula | 2 | 2923435510102 (58), 3577446420102 (45) |
+| 0105 | Palencia | 2 | 3038849200105 (71), 3692860110105 (58) |
+| 0109 | San Pedro Sacatepéquez | 2 | 3192734120109 (71), 3846745030109 (58) |
+| 0110 | San Juan Sacatepéquez | 2 | 3231205350110 (58), 3885216260110 (45) |
+| 0112 | Chuarrancho | 2 | 3308147810112 (32), 3962158720112 (71) |
+| 0115 | Villa Nueva | 2 | 3423561500115 (45), 4077572410115 (31) |
+| 0116 | Villa Canales | 2 | 3462032730116 (32), 4116043640116 (71) |
+| 0117 | San Miguel Petapa | 2 | 3500503960117 (71), 4154514870117 (58) |
+| 0902 | Salcajá | 2 | 2538723210902 (32), 0010021930902 (32) |
+| 0904 | San Carlos Sija | 2 | 2615665670904 (58), 0010036550904 (58) |
+| 0905 | Sibilia | 2 | 0010043860905 (45), 2654136900905 (45) |
+| 0907 | Cajolá | 2 | 0100155920907 (71), 2731079360907 (71) |
+| 0909 | San Juan Ostuncalco | 2 | 2808021820909 (45), 0100194900909 (45) |
+| 1805 | Los Amates | 2 | 8078580331805 (32), 8270936481805 (71) |
+| 0101 | Guatemala | 1 | 2884964280101 (71) |
+
+El centro C-0101-01 y los reportes de la colección usan Guatemala (01, 0101). El ejemplo anterior,
+2456789010901, reside en Quetzaltenango (09, 0901). Para empadronarlo hace falta un centro con mesa y
+cupo en 0901. La residencia del candidato no restringe el municipio de su candidatura.
+
+## Casos especiales
+
+| CUI | Municipio | Edad | Habilitado | Caso |
+|---|---|---:|---|---|
+| 3538975190101 | 0101 | 16 | Sí | Menor de edad |
+| 4192986100101 | 0101 | 45 | No | Inhabilitado |
+| 9999999990001 | — | — | — | 503 inmediato |
+| 9999999990002 | — | — | — | 500 inmediato |
+| 9999999990003 | — | — | — | 503 tras 30 segundos |
