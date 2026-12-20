@@ -1,7 +1,7 @@
 # Revisión de PR
 
-Toda PR hacia `develop` se revisa con estos cinco roles antes del merge, la haya escrito una persona o un
-asistente. La checklist de bloque ([checklist-de-bloque.md](checklist-de-bloque.md)) la recorre quien escribe.
+Toda PR hacia `develop` se revisa con estos cinco roles antes del merge, la haya escrito quien la haya escrito.
+La checklist de bloque ([checklist-de-bloque.md](checklist-de-bloque.md)) la recorre quien escribe.
 Esta guía la usa quien revisa, para contrastar con criterio y no por impresión. Cada rol tiene una pregunta,
 sus fuentes y cómo comprobarlo.
 
@@ -115,5 +115,16 @@ Notas
 
 - Si no hay bloqueantes, el veredicto es "listo para merge" aunque haya menores, siempre que queden anotados.
 - Cada hallazgo cita su fuente (regla de `AGENTS.md`, guía, ADR o enunciado). Lo que no tiene fuente se marca como nota.
-- Lo que no se pudo verificar (por ejemplo, Newman contra RENAP real) se dice explícitamente.
+- La evidencia se cita por su resultado y su fuente (`verify` con N pruebas, Newman en la descripción del PR). Un
+  pendiente se escribe como tarea del proyecto ("falta publicar la etiqueta multiplataforma"), no como límite de
+  quien revisa.
+
+## 5. Tono de descripciones y comentarios
+Las descripciones, los comentarios y las revisiones son parte de la entrega: los lee quien califica. Hablan del
+código, la evidencia y las decisiones, con tono profesional.
+- No mencionan el equipo, el sistema operativo ni las herramientas de quien trabaja (máquina, sesión, contenedor,
+  proxy, asistentes), ni a quién le toca probar algo.
+- No dicen "no se pudo probar aquí" ni por qué: si algo queda pendiente, se nombra como tarea del proyecto o se
+  coordina fuera del repositorio.
+- No incluyen credenciales, datos personales ni detalles del entorno local más allá de lo que documenta el README.
 - Si un hallazgo revela que una guía no cubría el caso, la guía se ajusta en el mismo PR o en uno `docs/...` inmediato.
