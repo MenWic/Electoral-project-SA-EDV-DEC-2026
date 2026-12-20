@@ -1,0 +1,40 @@
+package gt.edu.cunoc.electoral.elections.usecases.liststructure.http;
+
+import gt.edu.cunoc.electoral.elections.core.readmodel.CenterStructure;
+import gt.edu.cunoc.electoral.elections.usecases.liststructure.core.ListVotingStructureQuery;
+import gt.edu.cunoc.electoral.elections.usecases.liststructure.core.ListVotingStructureUseCase;
+import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+
+// REPR: centros de la elección con sus mesas y capacidades (administrador).
+@RestController
+class ListVotingStructureEndpoint {
+    private final ListVotingStructureUseCase useCase;
+
+    ListVotingStructureEndpoint(ListVotingStructureUseCase useCase) {
+        this.useCase = useCase;
+    }
+
+    @GetMapping("/api/v1/elections/{electionCode}/centers")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<CenterResponse> list(@PathVariable String electionCode) {
+        return useCase.execute(new ListVotingStructureQuery(electionCode)).stream()
+                .map(ListVotingStructureEndpoint::toResponse).toList();
+    }
+
+    private static CenterResponse toResponse(CenterStructure center) {
+        return new CenterResponse(center.code(), center.name(), center.address(), center.departmentCode(),
+                center.municipalityCode(), center.capacity(), center.tables().stream()
+                        .map(table -> new TableResponse(table.code(), table.capacity())).toList());
+    }
+
+    private record CenterResponse(String code, String name, String address, String departmentCode,
+            String municipalityCode, int capacity, List<TableResponse> tables) {
+    }
+
+    private record TableResponse(String code, int capacity) {
+    }
+}

@@ -1,0 +1,56 @@
+package gt.edu.cunoc.electoral.elections.usecases.updatecenter.http;
+
+import gt.edu.cunoc.electoral.elections.usecases.updatecenter.core.UpdateVotingCenterCommand;
+import gt.edu.cunoc.electoral.elections.usecases.updatecenter.core.UpdateVotingCenterResult;
+import gt.edu.cunoc.electoral.elections.usecases.updatecenter.core.UpdateVotingCenterUseCase;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso.
+@RestController
+class UpdateVotingCenterEndpoint {
+    private final UpdateVotingCenterUseCase useCase;
+
+    UpdateVotingCenterEndpoint(UpdateVotingCenterUseCase useCase) {
+        this.useCase = useCase;
+    }
+
+    @PutMapping("/api/v1/elections/{electionCode}/centers/{centerCode}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UpdateVotingCenterResponse update(@PathVariable String electionCode, @PathVariable String centerCode,
+            @Valid @RequestBody UpdateVotingCenterRequest request) {
+        UpdateVotingCenterResult result = useCase.execute(new UpdateVotingCenterCommand(electionCode, centerCode,
+                request.name(), request.address(), request.departmentCode(), request.municipalityCode()));
+        return new UpdateVotingCenterResponse(result.code(), result.name(), result.address(),
+                result.departmentCode(), result.municipalityCode());
+    }
+
+    private record UpdateVotingCenterRequest(
+            @NotBlank(message = "El nombre es obligatorio")
+            @Size(max = 120, message = "El nombre admite como máximo 120 caracteres")
+            String name,
+
+            @NotBlank(message = "La dirección es obligatoria")
+            @Size(max = 200, message = "La dirección admite como máximo 200 caracteres")
+            String address,
+
+            @NotBlank(message = "El departamento es obligatorio")
+            @Pattern(regexp = "\\d{2}", message = "El departamento es un código de 2 dígitos de RENAP")
+            String departmentCode,
+
+            @NotBlank(message = "El municipio es obligatorio")
+            @Pattern(regexp = "\\d{4}", message = "El municipio es un código de 4 dígitos de RENAP")
+            String municipalityCode) {
+    }
+
+    private record UpdateVotingCenterResponse(String code, String name, String address, String departmentCode,
+            String municipalityCode) {
+    }
+}
