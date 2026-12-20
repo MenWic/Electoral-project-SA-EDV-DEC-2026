@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MyRequestsUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.partidos.usecases.myrequests.core</a> &gt; <span class="el_source">MyRequestsUseCase.java</span></div><h1>MyRequestsUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.partidos.usecases.myrequests.core;
+
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyDetails;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.OwnRequests;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyDetails;
+import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;mis solicitudes&quot;: el representante ve su partido y sus candidaturas con el historial
+@Service
+public class MyRequestsUseCase {
+    // Un representante tiene un partido activo y pocas candidaturas: una página basta
+    private static final int MAX_OWN_REQUESTS = 100;
+
+    private final IElectionLookup elections;
+    private final IRequestQueryRepository queries;
+    private final IReviewRecordRepository reviews;
+
+    public MyRequestsUseCase(IElectionLookup elections, IRequestQueryRepository queries,
+<span class="fc" id="L25">            IReviewRecordRepository reviews) {</span>
+<span class="fc" id="L26">        this.elections = elections;</span>
+<span class="fc" id="L27">        this.queries = queries;</span>
+<span class="fc" id="L28">        this.reviews = reviews;</span>
+<span class="fc" id="L29">    }</span>
+
+    @Transactional(readOnly = true)
+    public OwnRequests execute(MyRequestsQuery query) {
+<span class="fc" id="L33">        Long electionId = elections.getByCode(query.electionCode()).id();</span>
+<span class="fc" id="L34">        Long owner = query.representativeAccountId();</span>
+<span class="fc" id="L35">        List&lt;PartyDetails&gt; parties = queries.listParties(electionId, null, owner, 0, MAX_OWN_REQUESTS).stream()</span>
+<span class="fc" id="L36">                .map(party -&gt; new PartyDetails(party, reviews.history(RequestType.PARTY, party.id())))</span>
+<span class="fc" id="L37">                .toList();</span>
+<span class="fc" id="L38">        List&lt;CandidacyDetails&gt; candidacies = queries</span>
+<span class="fc" id="L39">                .listCandidacies(electionId, null, owner, null, null, 0, MAX_OWN_REQUESTS).stream()</span>
+<span class="pc" id="L40">                .map(candidacy -&gt; new CandidacyDetails(candidacy,</span>
+<span class="nc" id="L41">                        reviews.history(RequestType.CANDIDACY, candidacy.id())))</span>
+<span class="fc" id="L42">                .toList();</span>
+<span class="fc" id="L43">        return new OwnRequests(parties, candidacies);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

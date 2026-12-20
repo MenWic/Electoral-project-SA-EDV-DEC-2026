@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RemoveVotingTableUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.elections.usecases.removevotingtable.core</a> &gt; <span class="el_source">RemoveVotingTableUseCase.java</span></div><h1>RemoveVotingTableUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.elections.usecases.removevotingtable.core;
+
+import gt.edu.cunoc.electoral.elections.core.StructureChangeGuard;
+import gt.edu.cunoc.electoral.elections.core.exception.VotingCenterNotFoundException;
+import gt.edu.cunoc.electoral.elections.core.exception.VotingTableNotFoundException;
+import gt.edu.cunoc.electoral.elections.core.port.out.IVotingCenterRepository;
+import gt.edu.cunoc.electoral.elections.core.port.out.IVotingTableRepository;
+import gt.edu.cunoc.electoral.elections.domain.Election;
+import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
+import gt.edu.cunoc.electoral.elections.domain.VotingTable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;eliminar mesa&quot;, solo en CONFIGURACION
+@Service
+public class RemoveVotingTableUseCase {
+    private final IVotingCenterRepository centers;
+    private final IVotingTableRepository tables;
+    private final StructureChangeGuard structure;
+
+    public RemoveVotingTableUseCase(IVotingCenterRepository centers, IVotingTableRepository tables,
+<span class="fc" id="L22">            StructureChangeGuard structure) {</span>
+<span class="fc" id="L23">        this.centers = centers;</span>
+<span class="fc" id="L24">        this.tables = tables;</span>
+<span class="fc" id="L25">        this.structure = structure;</span>
+<span class="fc" id="L26">    }</span>
+
+    @Transactional
+    public void execute(RemoveVotingTableCommand command) {
+<span class="nc" id="L30">        Election election = structure.lockForStructureChange(command.electionCode());</span>
+<span class="nc" id="L31">        VotingCenter center = centers.findByCode(election.getId(), command.centerCode())</span>
+<span class="nc" id="L32">                .orElseThrow(VotingCenterNotFoundException::new);</span>
+<span class="nc" id="L33">        VotingTable table = tables.findByCode(center.getId(), command.tableCode())</span>
+<span class="nc" id="L34">                .orElseThrow(VotingTableNotFoundException::new);</span>
+<span class="nc" id="L35">        tables.delete(table);</span>
+<span class="nc" id="L36">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GetPartyUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.partidos.usecases.getparty.core</a> &gt; <span class="el_source">GetPartyUseCase.java</span></div><h1>GetPartyUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.partidos.usecases.getparty.core;
+
+import gt.edu.cunoc.electoral.partidos.core.RequestAccess;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyDetails;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyView;
+import gt.edu.cunoc.electoral.partidos.domain.Party;
+import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;ver partido&quot;: el público ve solo aprobados; representante y personal ven también el historial
+@Service
+public class GetPartyUseCase {
+    private final IPartyRepository parties;
+    private final IReviewRecordRepository reviews;
+
+<span class="fc" id="L19">    public GetPartyUseCase(IPartyRepository parties, IReviewRecordRepository reviews) {</span>
+<span class="fc" id="L20">        this.parties = parties;</span>
+<span class="fc" id="L21">        this.reviews = reviews;</span>
+<span class="fc" id="L22">    }</span>
+
+    @Transactional(readOnly = true)
+    public PartyDetails execute(GetPartyQuery query) {
+<span class="fc" id="L26">        Party party = parties.get(query.partyId());</span>
+<span class="fc" id="L27">        RequestAccess.requireVisible(party, party.review(), query.viewer());</span>
+<span class="fc" id="L28">        var view = new PartyView(party.id(), party.name(), party.acronym(), party.phone(),</span>
+<span class="fc" id="L29">                party.review().status().name());</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (!RequestAccess.canSeePrivate(party, query.viewer())) {</span>
+<span class="fc" id="L31">            return new PartyDetails(view, null);</span>
+        }
+<span class="fc" id="L33">        return new PartyDetails(view, reviews.history(RequestType.PARTY, party.id()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

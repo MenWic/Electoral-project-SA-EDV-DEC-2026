@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TallyRow.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.results.domain</a> &gt; <span class="el_source">TallyRow.java</span></div><h1>TallyRow.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.results.domain;
+
+// Votos de una opción (o en blanco, sin candidatura) para un cargo en un municipio
+<span class="fc" id="L4">public record TallyRow(String municipalityCode, Position position, Long candidacyId, String candidateNames,</span>
+        String partyName, String partyAcronym, long votes) {
+
+    public static TallyRow blank(String municipalityCode, Position position, long votes) {
+<span class="fc" id="L8">        return new TallyRow(municipalityCode, position, null, null, null, null, votes);</span>
+    }
+
+    public boolean isBlank() {
+<span class="fc bfc" id="L12" title="All 2 branches covered.">        return candidacyId == null;</span>
+    }
+
+    // Los dos primeros dígitos del municipio son su departamento
+    public String departmentCode() {
+<span class="fc" id="L17">        return municipalityCode.substring(0, 2);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

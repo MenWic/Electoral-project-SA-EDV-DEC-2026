@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CastVoteUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.voting.usecases.castvote.core</a> &gt; <span class="el_source">CastVoteUseCase.java</span></div><h1>CastVoteUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.voting.usecases.castvote.core;
+
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionSummary;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.IEnrollmentLookup;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.VoterPlacement;
+import gt.edu.cunoc.electoral.voting.core.BallotCopier;
+import gt.edu.cunoc.electoral.voting.core.exception.AlreadyVotedException;
+import gt.edu.cunoc.electoral.voting.core.exception.VoterNotEnrolledException;
+import gt.edu.cunoc.electoral.voting.core.port.out.IBallotOptionRepository;
+import gt.edu.cunoc.electoral.voting.core.port.out.ICastBallotRepository;
+import gt.edu.cunoc.electoral.voting.core.port.out.IParticipationRepository;
+import gt.edu.cunoc.electoral.voting.domain.CastBallot;
+import gt.edu.cunoc.electoral.voting.domain.Participation;
+import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;votar&quot;: participación y papeleta se confirman juntas o ninguna
+// FOR SHARE sobre la elección hace que el cierre espere a este voto. No publica eventos ni registra quién
+// votó ni qué eligió (secreto del voto)
+@Service
+<span class="fc" id="L26">@Slf4j</span>
+public class CastVoteUseCase {
+    private final IElectionLookup elections;
+    private final IElectionGuard guard;
+    private final IEnrollmentLookup enrollments;
+    private final BallotCopier ballotCopier;
+    private final IBallotOptionRepository options;
+    private final IParticipationRepository participations;
+    private final ICastBallotRepository ballots;
+
+    public CastVoteUseCase(IElectionLookup elections, IElectionGuard guard, IEnrollmentLookup enrollments,
+            BallotCopier ballotCopier, IBallotOptionRepository options, IParticipationRepository participations,
+<span class="fc" id="L38">            ICastBallotRepository ballots) {</span>
+<span class="fc" id="L39">        this.elections = elections;</span>
+<span class="fc" id="L40">        this.guard = guard;</span>
+<span class="fc" id="L41">        this.enrollments = enrollments;</span>
+<span class="fc" id="L42">        this.ballotCopier = ballotCopier;</span>
+<span class="fc" id="L43">        this.options = options;</span>
+<span class="fc" id="L44">        this.participations = participations;</span>
+<span class="fc" id="L45">        this.ballots = ballots;</span>
+<span class="fc" id="L46">    }</span>
+
+    @Transactional
+    public void execute(CastVoteCommand command) {
+<span class="fc" id="L50">        ElectionSummary election = elections.getByCode(command.electionCode());</span>
+<span class="fc" id="L51">        guard.lockAndCheck(election.id(), ElectionOperation.CAST_VOTE);</span>
+<span class="fc" id="L52">        VoterPlacement voter = enrollments.findVoter(election.id(), command.citizenAccountId())</span>
+<span class="fc" id="L53">                .orElseThrow(VoterNotEnrolledException::new);</span>
+        // Antes de validar las selecciones: un reintento recibe 409 aunque cambie su papeleta
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (participations.exists(election.id(), command.citizenAccountId())) {</span>
+<span class="fc" id="L56">            throw new AlreadyVotedException();</span>
+        }
+<span class="fc" id="L58">        ballotCopier.ensureCopied(election.id());</span>
+<span class="fc" id="L59">        CastBallot ballot = CastBallot.cast(UUID.randomUUID(), election.id(), voter.municipalityCode(),</span>
+<span class="fc" id="L60">                options.ballotOf(election.id(), voter.municipalityCode()), command.selections());</span>
+
+<span class="fc" id="L62">        participations.save(new Participation(election.id(), command.citizenAccountId(), voter.tableId()));</span>
+<span class="fc" id="L63">        ballots.save(ballot);</span>
+<span class="fc" id="L64">        log.info(&quot;Papeleta aceptada en la elección {}&quot;, election.code());</span>
+<span class="fc" id="L65">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
