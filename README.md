@@ -28,13 +28,29 @@ Para usar la imagen publicada, define `DOCKERHUB_USER` y ejecuta `docker compose
 | SeaweedFS Filer | http://localhost:8888 |
 | S3 | http://localhost:8333 |
 
-SMTP solo está disponible dentro de la red de Compose en `mailpit:1025`. Los perfiles activos de la API son `docker,demo`.
+La API en Docker envía correo a `mailpit:1025`; desde la Mac el mismo SMTP queda en `localhost:1025`. Los perfiles activos de la API en Docker son `docker,demo`.
+
+## Scripts
+
+Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salida la guardan también en `logs/` (ignorada por Git), un archivo por ejecución.
+
+| Comando | Qué hace |
+| --- | --- |
+| `scripts/test.sh` | `./mvnw verify` completo; con un nombre (`scripts/test.sh PartidosIntegrationTests`) solo esa clase |
+| `scripts/run.sh` | PostgreSQL, Mailpit y SeaweedFS en Docker y la API con Maven; `scripts/run.sh demo` usa el perfil demo |
+| `scripts/up.sh` | todo en Docker, construyendo la imagen de la API |
+| `scripts/logs.sh` | sigue los logs de la API en Docker |
+| `scripts/down.sh` | quita los contenedores y conserva los datos |
+| `scripts/migrate.sh` | aplica las migraciones de Flyway sin la API; `scripts/migrate.sh info` muestra su estado |
+| `scripts/seed.sh` | aplica también los datos de `db/demo` (lo mismo que el perfil demo al arrancar) |
+| `scripts/mail.sh` | envía un correo de prueba a Mailpit por SMTP |
+| `scripts/postman.sh` | corre la colección de Postman con Newman; acepta nombres de carpeta |
 
 ## Pruebas
 
 Con Docker encendido, ejecuta `./mvnw verify`. Testcontainers levanta PostgreSQL 17 de forma independiente. Las pruebas usan valores ficticios y no necesitan credenciales de RENAP. Consulta `target/site/jacoco/index.html` para la cobertura de dominio y casos de uso. El umbral del 50 % se aplica cuando exista lógica medible.
 
-En el cliente HTTP de IntelliJ selecciona el entorno `local` y ejecuta `http/00-health.http`. Las tres consultas de salud deben responder 200 y la ruta protegida sin token debe responder 401. La prueba de `/actuator/env` usa un JWT válido para confirmar que la ruta no está expuesta (404).
+La evidencia de funcionamiento es la colección de Postman en `postman/`: carpetas por flujo del enunciado, en orden, con casos negativos y un entorno local sin secretos. Herramienta, orden de ejecución y datos en [postman/README.md](postman/README.md). Las peticiones de `http/` (cliente HTTP de IntelliJ) se conservan como apoyo y sus archivos de prueba (`http/files`) los usa también Postman.
 
 ## Documentación
 
@@ -42,7 +58,7 @@ En el cliente HTTP de IntelliJ selecciona el entorno `local` y ejecuta `http/00-
 - `docs/manual-tecnico.md`: manual técnico (arquitectura, C4, RENAP, consistencia y privacidad del voto).
 - `docs/adr/`: decisiones de arquitectura.
 - Swagger UI en http://localhost:8080/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
-- Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, y padrón. Faltan programar la elección, voto, resultados y correos.
+- Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón, programar la elección y voto. Faltan resultados y correos.
 
 ## Estructura
 

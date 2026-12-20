@@ -50,6 +50,7 @@ services:
     image: axllent/mailpit
     ports:
       - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
   seaweedfs:
     image: chrislusf/seaweedfs
     command: server -s3 -dir=/data -s3.config=/etc/seaweedfs/s3.json
@@ -59,6 +60,21 @@ services:
     ports:
       - "127.0.0.1:8333:8333"
       - "127.0.0.1:8888:8888"
+  # Solo para scripts/migrate.sh y scripts/seed.sh; no arranca con up
+  flyway:
+    image: flyway/flyway:12
+    profiles: [tools]
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/electoral
+      FLYWAY_USER: ${DB_USER:?}
+      FLYWAY_PASSWORD: ${DB_PASSWORD:?}
+      # Mismos esquemas que spring.flyway.schemas para compartir el historial con la API
+      FLYWAY_SCHEMAS: elections,partidos,padron,voting,results,identity,notifications
+    volumes:
+      - ./src/main/resources/db:/flyway/db:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
 volumes:
   postgres-data:
   seaweed-data:

@@ -28,7 +28,9 @@ class TransitionElectionEndpoint {
 
     @PostMapping("/api/v1/elections/{code}/transitions")
     @Operation(summary = "Cambiar estado", 
-            description = "OPEN, CLOSE, PUBLISH_PRELIMINARY_RESULTS o PUBLISH_FINAL_RESULTS según el calendario.")
+            description = "SCHEDULE, OPEN, CLOSE, PUBLISH_PRELIMINARY_RESULTS o PUBLISH_FINAL_RESULTS según el "
+                    + "calendario. SCHEDULE exige centros con mesas, una presidencial aprobada y una alcaldía "
+                    + "aprobada por municipio con centros.")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public TransitionElectionResponse transition(@PathVariable String code,
@@ -38,8 +40,8 @@ class TransitionElectionEndpoint {
     }
 
     private record TransitionElectionRequest(
-            @Schema(example = "OPEN")
-            @NotNull(message = "La acción es obligatoria: OPEN, CLOSE, PUBLISH_PRELIMINARY_RESULTS o "
+            @Schema(example = "SCHEDULE")
+            @NotNull(message = "La acción es obligatoria: SCHEDULE, OPEN, CLOSE, PUBLISH_PRELIMINARY_RESULTS o "
                     + "PUBLISH_FINAL_RESULTS")
             ElectionTransition action) {
     }

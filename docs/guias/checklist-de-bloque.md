@@ -32,7 +32,7 @@ Quien escribe el código la recorre completa antes de entregar. Lo que no se cum
 - [ ] Unitarias de dominio y UseCase para cada regla y excepción; `@WebMvcTest` para 400/401/403.
 - [ ] Las pruebas de integración del bloque (si le tocan) pasan con Testcontainers.
 - [ ] `./mvnw verify` en verde (incluye ArchUnit y JaCoCo).
-- [ ] Peticiones del bloque en `http/` (flujo y al menos un caso negativo), con variables sin secretos.
+- [ ] Peticiones del bloque en la colección `postman/` (carpeta de su flujo, al menos un caso negativo, variables sin secretos) y `scripts/postman.sh` en verde para esa carpeta.
 
 ## Documentación
 - [ ] Si cambió una decisión: ADR nuevo o actualizado y el manual técnico al día.
