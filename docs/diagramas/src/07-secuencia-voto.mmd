@@ -1,22 +1,28 @@
+---
+title: Voto secreto · voting/usecases/castvote
+---
 sequenceDiagram
     autonumber
     actor C as Ciudadano
-    participant E as voting · CastVoteEndpoint
-    participant U as voting · CastVoteUseCase
-    participant G as elections · IElectionGuard
-    participant P as padron · IEnrollmentLookup
-    participant DB as PostgreSQL (esquema voting)
+    participant E as CastVoteEndpoint
+    participant U as CastVoteUseCase
+    participant G as IElectionGuard<br/>(elections · ElectionGuard)
+    participant P as IEnrollmentLookup<br/>(padron · EnrollmentQueryJdbcAdapter)
+    participant DB as PostgreSQL<br/>esquema voting
 
-    C->>E: POST /api/v1/elections/{code}/votes (JWT, selecciones)
-    E->>U: execute(CastVoteCommand con la cuenta del token)
-    Note over U,DB: @Transactional
-    U->>DB: ¿ya votó? (participations) → 409 antes de validar nada más
-    U->>G: lockAndCheck(elección, VOTE) FOR SHARE
-    U->>P: find(elección, ciudadano) → municipio y mesa
-    U->>U: CastBallot valida selecciones contra la papeleta copiada
-    U->>DB: INSERT participation (PK elección + ciudadano, sin hora)
-    U->>DB: INSERT cast_ballot (UUID v4, sin ciudadano ni hora) + selecciones
-    Note over U,DB: commit · un mismo ciudadano no puede votar dos veces (PK)
-    U-->>E: VoteResult (solo confirmación)
-    E-->>C: 201 Created sin id de papeleta
-    Note over U: Sin eventos ni logs con datos del voto.<br/>Al cerrar, las papeletas se reescriben en orden aleatorio.
+    C->>E: POST /api/v1/elections/{electionCode}/votes · una opción por cargo
+    E->>U: execute(CastVoteCommand) · la cuenta sale del token
+    rect rgb(245, 243, 255)
+        Note over U,DB: @Transactional · una sola transacción
+        U->>G: lockAndCheck(electionId, CAST_VOTE) · FOR SHARE (el cierre espera)
+        U->>P: findVoter(electionId, cuenta) · municipio y mesa (no empadronado → 422)
+        U->>DB: IParticipationRepository.exists · ya votó → 409
+        U->>U: BallotCopier.ensureCopied · papeleta congelada
+        U->>U: CastBallot.cast(UUID.randomUUID(), ...) valida un voto por cargo
+        U->>DB: INSERT participations · PK (election_id, citizen_account_id), sin hora
+        U->>DB: INSERT cast_ballots + ballot_selections · UUID v4, sin ciudadano ni hora
+    end
+    Note over DB: 10 votos simultáneos del mismo ciudadano:<br/>la PK deja pasar uno y los demás reciben 409
+    U-->>E: sin resultado
+    E-->>C: 201 Created · sin id de papeleta ni Location
+    Note over U: Sin eventos, sin correo y sin logs con datos del voto.<br/>Al cerrar, BallotShuffler reescribe las papeletas en orden aleatorio.

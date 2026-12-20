@@ -1,7 +1,7 @@
 # Manual técnico · Sistema Electoral (Proyecto 1)
 
 > Software Avanzado · Proyecto 1 · Backend de un sistema electoral simulado.
-> Versión de entrega 1.0.0 (21-dic-2026). Describe el código de la rama `main`; los diagramas viven en `docs/diagramas/` y sus fuentes Mermaid en `docs/diagramas/src/` (se generan con `npx @mermaid-js/mermaid-cli -i <fuente>.mmd -o <diagrama>.png -s 3 -b white`).
+> Versión de entrega 1.0.0 (21-dic-2026). Describe el código de la rama `main`; los diagramas viven en `docs/diagramas/` y sus fuentes Mermaid en `docs/diagramas/src/` (SVG generados con `scripts/diagramas.sh`). Los diagramas nombran las clases y paquetes reales para que cada caja se pueda buscar en el IDE.
 
 ## Contenido
 1. [Resumen y alcance](#1-resumen-y-alcance)
@@ -46,12 +46,13 @@ El enunciado revela cinco características que **cambian decisiones estructurale
 ## 3. Diagrama de arquitectura
 Ocho módulos por capacidad de negocio. La flecha indica "usa el contrato `moduleapi` de". El grafo es acíclico y lo verifica ArchUnit.
 
-![Módulos y dependencias](diagramas/03-modulos.png)
+![Módulos y dependencias](diagramas/03-modulos.svg)
 
 - `civilregistry` es la capa anticorrupción frente a RENAP: nadie más habla con RENAP.
 - `elections` es el proveedor más consultado (fase y reloj), por eso su contrato es pequeño y estable.
 - El posible ciclo `elections ↔ partidos` se rompe invirtiendo la dependencia: `elections` define la SPI `ICandidacyFacts` y `partidos` la implementa.
 - `results` y `notifications` son hojas: nadie depende de ellas.
+- Entre corchetes, la clase que implementa cada contrato dentro del módulo dueño: es el destino de Cmd+clic desde la interfaz.
 
 Estructura de cada módulo (slice por caso de uso):
 
@@ -66,14 +67,18 @@ Estructura de cada módulo (slice por caso de uso):
 └── infrastructure/          persistence (JPA/JdbcClient), renap, email, storage, pdf
 ```
 
+Recorrido de un caso de uso en el código, con el empadronamiento como ejemplo: el Endpoint solo traduce HTTP, el UseCase se lee de arriba abajo y desde él se llega al dominio, a los puertos y a los contratos de otros módulos.
+
+![Anatomía de un slice](diagramas/10-anatomia-de-un-slice.svg)
+
 ## 4. C4 de contexto y de contenedores
 **Nivel 1 · Contexto**
 
-![C4 contexto](diagramas/01-contexto.png)
+![C4 contexto](diagramas/01-contexto.svg)
 
 **Nivel 2 · Contenedores**
 
-![C4 contenedores](diagramas/02-contenedores.png)
+![C4 contenedores](diagramas/02-contenedores.svg)
 
 ## 5. Módulos, contratos y comunicación
 | Módulo | Responsabilidad | Expone (`moduleapi`) | Usado por |
@@ -92,23 +97,23 @@ Estructura de cada módulo (slice por caso de uso):
 - Para **consecuencias de una transición** y **efectos secundarios**: evento publicado por el dueño y atendido **después del commit** (`AFTER_COMMIT` + `REQUIRES_NEW`) por el `<Modulo>Listener` del módulo que reacciona. Cada reacción es idempotente y tiene una red de seguridad: si se perdió, el módulo la completa la primera vez que la necesita. Así cada transacción toca un solo módulo.
 - Los correos (`NotificationsListener`) además son `@Async`: corren en otro hilo y no retienen la conexión del trámite que los originó. Sin esto, 50 empadronamientos concurrentes agotaban el pool de conexiones.
 
-![Eventos entre módulos](diagramas/03b-eventos.png)
+![Eventos entre módulos](diagramas/03b-eventos.svg)
 
-![Programar y cerrar](diagramas/08-secuencia-programar-cerrar.png)
+![Programar y cerrar](diagramas/08-secuencia-programar-cerrar.svg)
 
 ## 6. Ciclo de vida: elección y solicitudes
 **Elección.** La fase y el reloj se evalúan en un solo lugar (`IElectionGuard`). Un plazo vale si `ahora < límite` y venció si `ahora >= límite`. La publicación es un dato derivado del estado, no una segunda máquina de estados.
 
-![Estados de la elección](diagramas/04-estados-eleccion.png)
+![Estados de la elección](diagramas/04-estados-eleccion.svg)
 
 **Partidos y candidaturas.** Comparten el mismo proceso de revisión (`ReviewProcess`, por composición). Cada transición queda en el historial con estado anterior, nuevo, motivo, fecha y usuario.
 
-![Estados de la solicitud](diagramas/05-estados-solicitud.png)
+![Estados de la solicitud](diagramas/05-estados-solicitud.svg)
 
 ## 7. Diagrama de tablas (modelo físico)
 Construido a partir de las migraciones `V1` a `V8` (`src/main/resources/db/migration`), que son la única fuente del esquema: Hibernate solo valida (`ddl-auto=validate`).
 
-![Modelo físico](diagramas/09-modelo-fisico.png)
+![Modelo físico](diagramas/09-modelo-fisico.svg)
 
 **Cómo leerlo.** Cada color es un esquema y cada esquema pertenece a un solo módulo. La línea continua es una clave foránea real dentro del esquema. La punteada es una **referencia lógica entre esquemas**: solo viaja el id, sin FK ni JOIN ([ADR-0005](adr/0005-datos-esquemas-e-identificadores.md)). Todas las tablas que llevan `election_id` apuntan de la misma forma lógica a `elections.elections`; esas líneas se omiten para que el diagrama se pueda leer.
 
@@ -154,12 +159,12 @@ Detalle en [ADR-0006](adr/0006-estrategia-renap.md).
 - Participación y papeleta se insertan en **la misma transacción**: o existen las dos o ninguna.
 - El voto toma un bloqueo compartido sobre la fila de la elección (`FOR SHARE`) y el cierre uno exclusivo (`FOR UPDATE`): el cierre espera a los votos en curso y el escrutinio cuenta exactamente los votos confirmados.
 
-![Secuencia del voto](diagramas/07-secuencia-voto.png)
+![Secuencia del voto](diagramas/07-secuencia-voto.svg)
 
 ### 9.2 Cupo de mesa sin sobrepasar la capacidad
 `UPDATE ... SET occupied = occupied + 1 WHERE id = ? AND occupied < capacity` sobre las mesas candidatas del municipio (más lugares libres primero). Si devuelve 0 filas se prueba la siguiente; si ninguna tiene lugar, 422 "sin cupo". La base de datos serializa cada fila, así que 50 solicitudes sobre 10 lugares dejan exactamente 10 empadronados. Se descartó `SKIP LOCKED` porque con una sola mesa podía responder "sin cupo" quedando lugares.
 
-![Secuencia del empadronamiento](diagramas/06-secuencia-empadronamiento.png)
+![Secuencia del empadronamiento](diagramas/06-secuencia-empadronamiento.svg)
 
 ### 9.3 Cómo se evita relacionar ciudadano y selecciones
 | Vector de correlación | Medida |
