@@ -1,7 +1,7 @@
 # Manual técnico · Sistema Electoral (Proyecto 1)
 
 > Software Avanzado · Proyecto 1 · Backend de un sistema electoral simulado.
-> Estado: **borrador**. Las secciones marcadas *(pendiente)* se completan con el código (modelo físico, endpoints y evidencia).
+> Versión de entrega 1.0.0 (21-dic-2026). Describe el código de la rama `main`; los diagramas viven en `docs/diagramas/` y sus fuentes Mermaid en `docs/diagramas/src/` (se generan con `npx @mermaid-js/mermaid-cli -i <fuente>.mmd -o <diagrama>.png -s 3 -b white`).
 
 ## Contenido
 1. [Resumen y alcance](#1-resumen-y-alcance)
@@ -19,6 +19,7 @@
 13. [Pruebas y verificación de la arquitectura](#13-pruebas-y-verificación-de-la-arquitectura)
 14. [Decisiones de arquitectura (ADR)](#14-decisiones-de-arquitectura-adr)
 15. [Evolución hacia el Proyecto 2](#15-evolución-hacia-el-proyecto-2)
+16. [Evidencia de funcionamiento](#16-evidencia-de-funcionamiento)
 
 ---
 
@@ -58,8 +59,9 @@ Estructura de cada módulo (slice por caso de uso):
 <modulo>/
 ├── core/moduleapi/          contrato público para otros módulos (interfaces I<X>, records, enums, eventos)
 ├── core/port/out/           lo que el módulo necesita de afuera
+├── core/event/              <Modulo>Listener: reacciones a eventos de otros módulos (solo si reacciona)
 ├── domain/                  Java puro: agregados, value objects, reglas
-├── usecases/<caso>/http/    <Caso>Endpoint (Request, Response y mapeo como tipos internos)
+├── usecases/<caso>/http/    <Caso>Endpoint (Request, Response y WebMapper como tipos internos)
 ├── usecases/<caso>/core/    Command/Query, UseCase, Result
 └── infrastructure/          persistence (JPA/JdbcClient), renap, email, storage, pdf
 ```
@@ -87,7 +89,8 @@ Estructura de cada módulo (slice por caso de uso):
 
 **Regla de comunicación** ([ADR-0002](adr/0002-comunicacion-entre-modulos.md)):
 - Para **decidir ahora** con datos de otro módulo: llamada en proceso a su `moduleapi`.
-- Para **consecuencias de una transición** y **efectos secundarios**: evento publicado por el dueño y atendido **después del commit** (`AFTER_COMMIT` + `REQUIRES_NEW`). Cada reacción es idempotente y tiene una red de seguridad: si se perdió, el módulo la completa la primera vez que la necesita. Así cada transacción toca un solo módulo.
+- Para **consecuencias de una transición** y **efectos secundarios**: evento publicado por el dueño y atendido **después del commit** (`AFTER_COMMIT` + `REQUIRES_NEW`) por el `<Modulo>Listener` del módulo que reacciona. Cada reacción es idempotente y tiene una red de seguridad: si se perdió, el módulo la completa la primera vez que la necesita. Así cada transacción toca un solo módulo.
+- Los correos (`NotificationsListener`) además son `@Async`: corren en otro hilo y no retienen la conexión del trámite que los originó. Sin esto, 50 empadronamientos concurrentes agotaban el pool de conexiones.
 
 ![Eventos entre módulos](diagramas/03b-eventos.png)
 
@@ -103,19 +106,35 @@ Estructura de cada módulo (slice por caso de uso):
 ![Estados de la solicitud](diagramas/05-estados-solicitud.png)
 
 ## 7. Diagrama de tablas (modelo físico)
-*(pendiente: se genera desde las migraciones de Flyway cuando estén escritas.)*
+Construido a partir de las migraciones `V1` a `V8` (`src/main/resources/db/migration`), que son la única fuente del esquema: Hibernate solo valida (`ddl-auto=validate`).
 
-Un esquema por módulo y un solo usuario de base de datos. Sin claves foráneas, JOIN ni `@ManyToOne` entre esquemas: entre módulos solo viajan identificadores ([ADR-0005](adr/0005-datos-esquemas-e-identificadores.md)).
+![Modelo físico](diagramas/09-modelo-fisico.png)
 
-| Esquema | Tablas |
+**Cómo leerlo.** Cada color es un esquema y cada esquema pertenece a un solo módulo. La línea continua es una clave foránea real dentro del esquema. La punteada es una **referencia lógica entre esquemas**: solo viaja el id, sin FK ni JOIN ([ADR-0005](adr/0005-datos-esquemas-e-identificadores.md)). Todas las tablas que llevan `election_id` apuntan de la misma forma lógica a `elections.elections`; esas líneas se omiten para que el diagrama se pueda leer.
+
+**Copias congeladas.** `padron.table_seats` y `voting.ballot_options` copian mesas y candidaturas aprobadas al programar la elección. Así cada módulo protege sus invariantes (cupo, papeleta) con datos propios y en su propia transacción, y en el Proyecto 2 no necesitará consultar a otro servicio para decidir.
+
+**Restricciones que protegen reglas del enunciado**
+
+| Regla | Restricción |
 |---|---|
-| `elections` | `elections`, `voting_centers`, `voting_tables` |
-| `partidos` | `parties`, `candidacies`, `review_records`, `stored_files` |
-| `padron` | `table_seats` (copia de mesas), `enrollments` |
-| `voting` | `ballot_options` (copia de la papeleta), `participations`, `cast_ballots`, `ballot_selections` |
-| `results` | `tally_rows` |
-| `identity` | `accounts` |
-| `notifications` | `notifications` |
+| Una cuenta por CUI; ciudadano con CUI y correo, personal con usuario | `uk_accounts_cui`, `uk_accounts_username`, `ck_accounts_identifier` |
+| Calendario ordenado: partidos < candidaturas < empadronamiento ≤ inicio < cierre | `ck_elections_calendar_order` |
+| Una sola elección no publicada a la vez | índice único parcial `uk_elections_single_live` |
+| Centro en un municipio de su departamento; códigos únicos; capacidad positiva | `ck_voting_centers_territory`, `uk_voting_centers_code`, `uk_voting_tables_code`, `ck_voting_tables_capacity` |
+| Nombre, siglas y representante únicos por elección; el rechazo los libera | índices únicos parciales `uk_parties_name`, `uk_parties_acronym`, `uk_parties_representative` (`WHERE status <> 'RECHAZADO'`) |
+| Una candidatura activa por ciudadano; una presidencial por partido; una alcaldía por partido y municipio | `uk_candidacies_citizen`, `uk_candidacies_presidential`, `uk_candidacies_mayor` |
+| La candidatura es de un partido de la misma elección; alcaldía con municipio y presidencia sin él | `fk_candidacies_party (party_id, election_id)`, `ck_candidacies_municipality` |
+| Observar o rechazar exige motivo | `ck_review_records_reason` |
+| Tipo y tamaño de archivo (imagen ≤ 2 MB, PDF ≤ 5 MB) | `ck_stored_files_type_size` |
+| La ocupación nunca excede la capacidad | `ck_table_seats_capacity` (`occupied <= capacity`) |
+| Un empadronamiento por ciudadano y elección | `uk_enrollments_citizen` |
+| Una papeleta por ciudadano y elección | `pk_participations (election_id, citizen_account_id)` |
+| Una selección por cargo; nulo es voto en blanco | `pk_ballot_selections (ballot_id, position)`, `fk_ballot_selections_option` |
+| Una fila de escrutinio por municipio, cargo y opción (el blanco incluido) | `uk_tally_rows_scope ... UNIQUE NULLS NOT DISTINCT` |
+| Estado de notificación PENDIENTE, ENVIADA o FALLIDA | `ck_notifications_status` |
+
+**Lo que la tabla no guarda, a propósito.** `voting.participations` y `voting.cast_ballots` no tienen columna en común, ni hora, ni id secuencial (sección 9.3). `notifications.notifications` no guarda el cuerpo del correo. Las tablas de `partidos` guardan la clave del objeto en S3, nunca los bytes.
 
 ## 8. Estrategia de integración con RENAP
 | Tema | Decisión |
@@ -158,56 +177,57 @@ Detalle en [ADR-0006](adr/0006-estrategia-renap.md).
 
 Detalle en [ADR-0003](adr/0003-consistencia-y-concurrencia.md) y [ADR-0004](adr/0004-privacidad-del-voto.md).
 
-### Partidos y candidaturas
-
-Se valida el plazo antes de consultar RENAP o subir objetos. La transacción vuelve a comprobar
-la elección bajo bloqueo compartido y verifica los centros municipales. El cambio de estructura
-toma el bloqueo exclusivo antes de contar centros y consultar las alcaldías activas. Los índices
-parciales liberan los nombres, representantes y cargos al rechazar. El historial se confirma
-con la solicitud. El revisor puede decidir fuera del plazo mientras siga en CONFIGURACION.
+### 9.4 Partidos y candidaturas bajo concurrencia
+- El plazo se valida antes de consultar RENAP o subir archivos, y la transacción lo vuelve a comprobar con la elección bajo `FOR SHARE`: un registro que empezó a tiempo no se confirma si en medio venció el plazo o cambió la fase.
+- Los cambios de estructura (quitar o mover un centro) toman `FOR UPDATE` antes de contar centros y alcaldías activas, así no queda un municipio con alcaldía aprobada y sin centros.
+- La unicidad (nombre, siglas, representante, candidatura por ciudadano y cargo) la decide la base con índices únicos parciales; el rechazo libera esos valores.
+- El historial de revisión se inserta en la misma transacción que el cambio de estado. El revisor puede decidir fuera del plazo de inscripción mientras la elección siga en CONFIGURACION.
 
 ## 10. Seguridad
-- `REVIEWERS` contiene pares `usuario:contraseña` separados por comas. Los usuarios son únicos y se reservan los identificadores de 13 dígitos para ciudadanos. Al reiniciar se crean solo las cuentas que faltan. BCrypt admite hasta 72 bytes UTF-8 por contraseña.
-- En una base de desarrollo que ya aplicó V3 o V5, iniciar con un volumen nuevo para que Flyway ejecute V2 en orden. Conservar el volumen anterior si contiene datos de interés.
-- JWT HS256 sin estado; secreto de al menos 32 bytes por variable de entorno (la aplicación no arranca sin él).
-- Administrador y revisores se crean al arrancar desde configuración externa (usuario y contraseña); el ciudadano se registra con CUI validado en RENAP y entra con CUI. Contraseñas con BCrypt.
-- Rol de cada operación (`ADMIN`, `REVIEWER`, `CITIZEN`) declarado en su Endpoint con `@PreAuthorize`, y dueño del recurso en el caso de uso. El actor siempre sale del token, nunca del cuerpo.
-- 401 sin token o token inválido; 403 con rol o recurso ajeno. Ambos en Problem Details con `traceId`.
-- Rutas públicas explícitas: salud, documentación, login, registro y consultas públicas.
+- **JWT HS256 sin estado.** El secreto (al menos 32 bytes) llega por `JWT_SECRET`; la aplicación no arranca sin él. Vigencia configurable (`JWT_TTL`, 60 min por defecto).
+- **Cuentas.** El ciudadano se registra con CUI validado en RENAP y entra con su CUI. Administrador y revisores se crean al arrancar desde configuración externa (`ADMIN_USERNAME`, `ADMIN_PASSWORD` y `REVIEWERS` como pares `usuario:contraseña` separados por comas); al reiniciar solo se crean las que faltan. Los usuarios del personal no pueden tener 13 dígitos, para no confundirse con un CUI. Contraseñas con BCrypt (hasta 72 bytes UTF-8).
+- **Autorización en dos niveles.** El rol de cada operación (`ADMIN`, `REVIEWER`, `CITIZEN`) se declara en su Endpoint con `@PreAuthorize`, y el dueño del recurso se comprueba en el caso de uso. El actor siempre sale del token, nunca del cuerpo.
+- **401 y 403** con la misma estructura de Problem Details y `traceId`. Los listados anónimos solo muestran solicitudes APROBADAS y nunca CUI ni fecha de nacimiento.
+- **Rutas públicas explícitas:** salud, documentación, login, registro y consultas públicas (partidos, candidaturas, participación y resultados publicados).
+- **Secretos fuera de Git:** variables de entorno o `.env` (ignorado). `.env.example` solo trae valores ficticios.
 
 ## 11. Correo y almacenamiento de archivos
 | Servicio | Elección | Alternativas descartadas | Cómo se cambia |
 |---|---|---|---|
-| Correo | SMTP con **Mailpit** en contenedor (UI para la evidencia) | Proveedor en la nube: cuenta, secretos y cuotas | Variables `SPRING_MAIL_*` |
-| Archivos | **SeaweedFS** con API S3 | MinIO Community (archivado a fines de 2025); AWS S3 o R2: cuenta y costo | Endpoint y credenciales S3 |
+| Correo | SMTP con **Mailpit** en contenedor (UI para la evidencia) | Proveedor en la nube: cuenta, secretos y cuotas | Variables `MAIL_*` |
+| Archivos | **SeaweedFS** con API S3 | MinIO Community (archivado a fines de 2025); AWS S3 o R2: cuenta y costo | Endpoint y credenciales `S3_*` |
 
-El correo se envía después del commit: si falla, la notificación queda `FALLIDA` en el registro y el trámite no se revierte. Detalle en [ADR-0007](adr/0007-servicios-de-correo-y-archivos.md).
+Cada servicio está detrás de su puerto (`IEmailSender`, `IFileStorage`), así que cambiar de proveedor es cambiar un adaptador. Detalle en [ADR-0007](adr/0007-servicios-de-correo-y-archivos.md).
 
-### Evidencia de archivos
-
-En el equipo de desarrollo, abrir http://localhost:8888/ y navegar a **buckets → electoral**
-(o al bucket configurado en S3_BUCKET). Tras una inscripción, comprobar las carpetas de
-imágenes y documentos. Para la captura ocultar claves y usar archivos ficticios. El filer
-permite acceso administrativo local directo al contenido privado. Mantenerlo en loopback.
-Los clientes descargan desde la API por recurso. El PDF requiere autorización incluso tras
-la aprobación. Si falla la transacción se intenta eliminar la carga y, al reemplazar un
-archivo, el objeto anterior se elimina después del commit. Un fallo de limpieza requiere
-reconciliar los objetos huérfanos con stored_files antes de borrarlos.
+- **Correo.** Se envía después del commit y en otro hilo. Cada aviso queda en `notifications.notifications` con destinatario, trámite, estado (PENDIENTE, ENVIADA o FALLIDA), intentos y fecha; si el SMTP falla, queda FALLIDA y el trámite no se revierte. El administrador consulta el registro en `GET /api/v1/notifications`.
+- **Archivos.** Se reciben por `multipart/form-data`, se valida el tipo real por su firma (PNG, JPEG, PDF) y el tamaño, la clave la genera el servidor y la descarga solo se hace por la ruta del recurso, con su autorización. Si la transacción falla se intenta borrar el objeto subido, y al reemplazar un archivo el anterior se borra después del commit. Nada se guarda en el disco del backend.
 
 ## 12. Operación: configuración, contenedores y observabilidad
-*(se completa con el esqueleto del proyecto.)*
-- Configuración externa por variables de entorno; `.env.example` sin secretos.
-- Perfiles: por defecto (desarrollo), `docker` (contenedor) y `demo` (agrega datos ficticios).
-- Compose: `api`, `postgres:17` (volumen y healthcheck), `mailpit`, `seaweedfs`, en la red `electoral-net`.
-- Imagen en Docker Hub: `<usuario>/electoral-api:1.0.0`, con arranque demostrado desde ella.
-- Logs de texto legible con `traceId` por petición; Actuator expone solo `health` (liveness y readiness, que depende solo de la base, nunca de RENAP).
+- **Configuración externa** por variables de entorno; `.env.example` lista todas sin secretos. Perfiles: por defecto (desarrollo local con `.env`), `docker` (nombres de servicio de Compose) y `demo` (agrega la semilla `db/demo`).
+- **Imagen.** `Dockerfile` en dos etapas: compila el JAR con Maven Wrapper y lo ejecuta en `eclipse-temurin:25-jre-alpine` con usuario sin privilegios y `HEALTHCHECK` sobre la disponibilidad. Publicada en Docker Hub como `menwic/electoral-api:1.0.0`.
+- **Compose.** `compose.yaml` (desarrollo) y `compose.demo.yaml` (arranque desde la imagen publicada) levantan `api`, `postgres:17`, `mailpit` y `seaweedfs` en la red `electoral-net`, con volúmenes para la base y los archivos. Los puertos solo escuchan en `127.0.0.1`.
+- **Base de datos.** Flyway aplica `V1`–`V8` al arrancar; Hibernate solo valida. Un esquema por módulo con el mismo usuario de base.
+- **Observabilidad.** Logs de texto legible en stdout con `traceId` por petición, que también viaja en cada Problem Details. Actuator expone solo `health`, con `liveness` y `readiness`; la disponibilidad depende de la base y nunca de RENAP, para que una caída del proveedor no saque la API de servicio.
+- **Demostración.** Pasos en el `README.md`: arranque desde la imagen, elección `GT-2026-DEMO` ya publicada y recorrido completo con la colección de Postman.
 
 ## 13. Pruebas y verificación de la arquitectura
-*(se completa con el código.)*
-- **Integración con Testcontainers (PostgreSQL 17):** 50 empadronamientos concurrentes sobre 10 lugares → exactamente 10; 10 votos simultáneos del mismo ciudadano → 1 participación y 1 papeleta; unicidad del nombre o siglas de un partido por restricción de BD.
-- **API con MockMvc:** validaciones, códigos HTTP, 401 y 403.
-- **ArchUnit:** dependencias entre capas y módulos, sin ciclos, `shared` sin depender de módulos.
-- **JaCoCo:** cobertura ≥ 50 % sobre dominio y casos de uso.
+`./mvnw verify` ejecuta 154 pruebas (unitarias, API e integración) y las reglas de ArchUnit y JaCoCo; falla si alguna no se cumple.
+
+| Tipo | Herramientas | Qué cubre |
+|---|---|---|
+| Unitarias | JUnit 5, Mockito, AssertJ | Dominio y casos de uso sin Spring; cada prueba verifica un resultado o un efecto |
+| API | `@WebMvcTest`, MockMvc | Validaciones, códigos HTTP, Problem Details, 401 y 403 |
+| Integración | Testcontainers con `postgres:17` y Flyway | Flujos completos por módulo contra una base real |
+| Arquitectura | ArchUnit | Capas hacia adentro, solo `moduleapi` entre módulos, sin ciclos, `shared` sin depender de módulos |
+
+**Las tres pruebas de integración del enunciado**
+- *Cupo concurrente:* `EnrollmentIntegrationTests.allocatesExactlyTheAvailableSeatsUnderConcurrentRequests`: 50 solicitudes sobre 10 lugares dejan exactamente 10 empadronados.
+- *Papeleta única concurrente:* `VotingIntegrationTests.acceptsOneBallotWhenTheSameCitizenVotesTenTimesAtOnce`: 10 votos simultáneos del mismo ciudadano dejan 1 participación y 1 papeleta.
+- *Restricción de integridad:* `PartidosIntegrationTests.protectsNamesAndReleasesRejectedParty`: la base rechaza nombre o siglas repetidos y los libera al rechazar; también `ElectionsIntegrationTests.databaseEnforcesUniqueElectionCode`.
+
+Además se prueban las reacciones entre módulos (normal, repetida y perdida) y que ni la respuesta ni los logs del voto revelen quién votó.
+
+**Cobertura (JaCoCo).** Medida sobre la lógica de negocio que define el enunciado: `domain` y `usecases/*/core`; se excluyen controladores, infraestructura, configuración y DTO. Resultado de la entrega: **90,6 % de líneas** (mínimo exigido 50 %). El reporte se genera en `target/site/jacoco/index.html`; la copia de la entrega está en [`docs/cobertura/index.html`](cobertura/index.html).
 
 ## 14. Decisiones de arquitectura (ADR)
 | ADR | Decisión |
@@ -223,5 +243,17 @@ reconciliar los objetos huérfanos con stored_files antes de borrarlos.
 ## 15. Evolución hacia el Proyecto 2
 - Cada módulo ya tiene contrato, esquema y eventos propios: pasar a servicio es cambiar llamadas en proceso por HTTP o mensajería.
 - Las consultas en vivo que hoy hace `voting` a `elections` y `padron` se reemplazarían por copias locales alimentadas por eventos.
-- Las reacciones idempotentes `AFTER_COMMIT` se trasladan tal cual a un broker.
+- Las reacciones idempotentes `AFTER_COMMIT` se trasladan tal cual a un broker; para no perder eventos entre el commit y el envío haría falta un *outbox*.
 - Votación, padrón y resultados tienen picos de demanda en momentos distintos: son los primeros candidatos a escalar por separado.
+
+## 16. Evidencia de funcionamiento
+| Evidencia | Dónde |
+|---|---|
+| Colección de peticiones por flujo, con casos negativos y entorno sin secretos | `postman/` (herramienta, orden y datos en [postman/README.md](../postman/README.md)) |
+| Correos recibidos | Mailpit en http://127.0.0.1:8025 |
+| Archivos en el almacenamiento | Filer de SeaweedFS en http://127.0.0.1:8888, carpeta `buckets/electoral` (o el bucket de `S3_BUCKET`) |
+| Registro de notificaciones con su estado | `GET /api/v1/notifications` con la cuenta del administrador (carpeta 08 de la colección) |
+| Fallos controlados de RENAP | CUI reservados en [renap-datos-demo.md](renap-datos-demo.md) |
+| Cobertura | [`docs/cobertura/index.html`](cobertura/index.html) |
+
+Las capturas de correos, archivos y registro de notificaciones se toman con la colección recién ejecutada contra RENAP real. El filer da acceso administrativo directo al contenido privado: por eso solo escucha en `127.0.0.1`, y en las capturas se ocultan las claves y se usan archivos ficticios.

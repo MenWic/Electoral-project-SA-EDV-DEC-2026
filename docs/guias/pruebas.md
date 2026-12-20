@@ -54,6 +54,8 @@ reacción normal, repetida y perdida.
 ## 5. Cobertura
 JaCoCo ≥ 50 % de líneas en `domain` y `usecases/*/core` (`./mvnw verify` falla si baja). Se llega con unitarias
 de dominio y de UseCase, no con pruebas de getters.
+Al cerrar una entrega se copia `target/site/jacoco` a `docs/cobertura` (sin `jacoco.xml` ni `jacoco.csv`): el
+enunciado pide el reporte dentro del repositorio. Entre entregas no se actualiza.
 
 ## 6. Cómo correr
 - Todo: `./mvnw verify` (Docker encendido).
