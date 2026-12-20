@@ -1,4 +1,5 @@
-FROM eclipse-temurin:25-jdk-alpine AS build
+# El JAR no depende de la arquitectura: se compila una vez en la nativa y solo la etapa final se arma por plataforma
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /build
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
