@@ -28,9 +28,10 @@ Solo 0901 llega a tres. Los CUI se usan como texto para conservar los ceros inic
 | 1805 | Los Amates | 2 | 8078580331805 (32), 8270936481805 (71) |
 | 0101 | Guatemala | 1 | 2884964280101 (71) |
 
-El centro C-0101-01 y los reportes de la colección usan Guatemala (01, 0101). El ejemplo anterior,
-2456789010901, reside en Quetzaltenango (09, 0901). Para empadronarlo hace falta un centro con mesa y
-cupo en 0901. La residencia del candidato no restringe el municipio de su candidatura.
+La colección usa el centro C-0901-01 en Quetzaltenango (09, 0901). El representante
+`2456789010901` y el segundo ciudadano `2500251980901` residen allí. Las candidaturas usan
+`2884964280101` para presidencia y `0010014620901` para alcaldía. La residencia del candidato
+no restringe el municipio de su candidatura.
 
 ## Casos especiales
 
@@ -41,3 +42,26 @@ cupo en 0901. La residencia del candidato no restringe el municipio de su candid
 | 9999999990001 | — | — | — | 503 inmediato |
 | 9999999990002 | — | — | — | 500 inmediato |
 | 9999999990003 | — | — | — | 503 tras 30 segundos |
+
+## Semilla del perfil demo
+
+`db/demo/R__demo_eleccion_publicada.sql` carga la elección `GT-2026-DEMO` ya PUBLICADA con los datos
+ficticios mínimos del enunciado. Solo se aplica una vez: si la elección ya existe, no hace nada.
+
+| Dato | Cantidad | Detalle |
+|---|---:|---|
+| Partidos | 6 | SOL, LUNA y RIO aprobados (RIO tras una observación); MONTE pendiente, AURORA observado y BRISA rechazado |
+| Candidaturas | 12 | 9 aprobadas (3 presidenciales y 6 alcaldías); una pendiente, una observada y una rechazada |
+| Departamentos y municipios | 2 y 3 | 01 (0101 Guatemala, 0102 Santa Catarina Pinula) y 09 (0901 Quetzaltenango) |
+| Centros y mesas | 6 y 12 | 2 centros por municipio, 2 mesas de 10 lugares por centro |
+| Cuentas de ciudadanos | 56 | 50 empadronados y 6 representantes |
+| Empadronados | 50 | 20 en 0101, 15 en 0102 y 15 en 0901 |
+| Papeletas aceptadas | 30 | 12, 9 y 9; incluye votos en blanco |
+
+- Representantes y candidatos usan CUI de las tablas anteriores, distintos de los de la colección de Postman.
+- Los 50 empadronados usan CUI ficticios `88` + número de 7 dígitos + municipio (por ejemplo `8800000010101`),
+  porque RENAP no tiene tantos adultos por municipio. No existen en RENAP: sirven para iniciar sesión y consultar,
+  no para registrarse de nuevo.
+- Todas las cuentas de ciudadanos entran con la contraseña de demostración `Demo-2026`. El historial de revisión
+  lo firma la cuenta `revisor-semilla`, cuya clave es aleatoria.
+- Logos, fotos y documentos solo tienen claves de ejemplo: no hay objetos en SeaweedFS para esta elección.
