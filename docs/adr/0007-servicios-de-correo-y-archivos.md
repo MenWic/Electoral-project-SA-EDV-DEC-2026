@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | Manual técnico: [D7](../manual-tecnico.md#d7--correo-y-archivos-servicios-en-contenedor-detrás-de-puertos) y [9.8 Correos](../manual-tecnico.md#98-correos-y-registro-de-notificaciones--08-correos) |
+| Detalle | Manual técnico: [D7](../manual-tecnico.md#d7--qué-servicios-envían-correos-y-guardan-archivos) y [9.8 Correos](../manual-tecnico.md#98-correos-y-registro-de-notificaciones--08-correos) |
 
 ## Contexto
 El enunciado exige correo y archivos con servicios externos al backend (contenedores locales o proveedores), cada uno detrás de una interfaz propia, sin consola ni respuestas simuladas en la demo, sin archivos en el disco del backend y con un ADR que compare al menos dos alternativas por servicio.

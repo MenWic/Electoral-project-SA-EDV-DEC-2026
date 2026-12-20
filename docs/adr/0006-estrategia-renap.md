@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | Manual técnico: [D6](../manual-tecnico.md#d6--renap-consulta-bajo-demanda-tras-una-capa-anticorrupción) y [9.1 Estrategia de integración](../manual-tecnico.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas) |
+| Detalle | Manual técnico: [D6](../manual-tecnico.md#d6--copiamos-renap-o-lo-consultamos) y [9.1 Estrategia de integración](../manual-tecnico.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas) |
 
 ## Contexto
 RENAP simulado: OAuth2 client_credentials (token 15 min, sin refresh, scope obligatorio), 60 req/min con ráfaga 20, fallos y demoras aleatorias y CUI con fallos deterministas. Se usa al crear cuenta, registrar candidatura y empadronarse, y para catálogos territoriales. El enunciado pide documentar duplicados, vigencia, errores de conexión y datos personales, y que ninguna operación quede incompleta.

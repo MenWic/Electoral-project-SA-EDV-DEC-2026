@@ -36,7 +36,7 @@ Quien escribe el código la recorre completa antes de entregar. Lo que no se cum
 
 ## Documentación
 - [ ] Si cambió una decisión: ADR nuevo o actualizado y el manual técnico al día.
-- [ ] Si cambió un flujo, un contrato o una tabla: su fuente en `docs/diagramas/src/` al día (con los nombres reales
-      de clases y paquetes) y el SVG regenerado con `scripts/diagramas.sh <nombre>`.
+- [ ] Si cambió un flujo, un contrato, una tabla o un mensaje de error: su fuente en `docs/diagramas/src/` al día (`.mmd`
+      o `tarjetas.json`, con los nombres reales de clases y paquetes) y el SVG regenerado con `scripts/diagramas.sh <nombre>`.
 - [ ] Si apareció una práctica nueva o un término nuevo: agregado a la guía que corresponde.
 - [ ] Al final: lista de archivos creados, modificados y eliminados, y desviaciones de las reglas.

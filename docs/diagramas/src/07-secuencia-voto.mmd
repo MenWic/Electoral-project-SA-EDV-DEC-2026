@@ -2,27 +2,24 @@
 title: Voto secreto · voting/usecases/castvote
 ---
 sequenceDiagram
+    %% Cuatro participantes; los contratos de otros módulos van juntos
     autonumber
-    actor C as Ciudadano
-    participant E as CastVoteEndpoint
-    participant U as CastVoteUseCase
-    participant G as IElectionGuard<br/>(elections · ElectionGuard)
-    participant P as IEnrollmentLookup<br/>(padron · EnrollmentQueryJdbcAdapter)
-    participant DB as PostgreSQL<br/>esquema voting
-
-    C->>E: POST /api/v1/elections/{electionCode}/votes · una opción por cargo
-    E->>U: execute(CastVoteCommand) · la cuenta sale del token
+    participant E as CastVote<br/>Endpoint
+    participant U as CastVote<br/>UseCase
+    participant M as otros módulos<br/>elections · padron
+    participant DB as voting<br/>PostgreSQL
+    Note over E: POST …/votes<br/>una opción por cargo
+    E->>U: execute(command)
     rect rgb(245, 243, 255)
         Note over U,DB: @Transactional · una sola transacción
-        U->>G: lockAndCheck(electionId, CAST_VOTE) · FOR SHARE (el cierre espera)
-        U->>P: findVoter(electionId, cuenta) · municipio y mesa (no empadronado → 422)
-        U->>DB: IParticipationRepository.exists · ya votó → 409
-        U->>U: BallotCopier.ensureCopied · papeleta congelada
-        U->>U: CastBallot.cast(UUID.randomUUID(), ...) valida un voto por cargo
-        U->>DB: INSERT participations · PK (election_id, citizen_account_id), sin hora
-        U->>DB: INSERT cast_ballots + ballot_selections · UUID v4, sin ciudadano ni hora
+        U->>M: lockAndCheck · FOR SHARE<br/>el cierre espera
+        U->>M: findVoter · municipio y mesa<br/>no empadronado → 422
+        U->>DB: participations.exists<br/>ya votó → 409
+        U->>DB: BallotCopier.ensureCopied
+        U->>U: CastBallot.cast(UUID.randomUUID())<br/>una opción por cargo
+        U->>DB: INSERT participations<br/>PK compuesta, sin hora
+        U->>DB: INSERT cast_ballots y selections<br/>UUID v4, sin ciudadano ni hora
     end
-    Note over DB: 10 votos simultáneos del mismo ciudadano:<br/>la PK deja pasar uno y los demás reciben 409
     U-->>E: sin resultado
-    E-->>C: 201 Created · sin id de papeleta ni Location
-    Note over U: Sin eventos, sin correo y sin logs con datos del voto.<br/>Al cerrar, BallotShuffler reescribe las papeletas en orden aleatorio.
+    Note over E: 201 Created<br/>sin id ni Location
+    Note over U,DB: diez votos a la vez del mismo ciudadano:<br/>la PK deja pasar uno y los demás, 409.<br/>Sin eventos, correos ni logs del voto
