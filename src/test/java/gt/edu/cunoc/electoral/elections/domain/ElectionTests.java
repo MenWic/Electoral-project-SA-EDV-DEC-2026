@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class ElectionTests {
@@ -26,6 +28,37 @@ class ElectionTests {
 
         assertThatThrownBy(() -> election.reschedule("Otro", CALENDAR))
                 .isInstanceOf(ElectionNotEditableException.class);
+    }
+
+    private static final Instant CANDIDACY_DEADLINE = STARTS.minusSeconds(200);
+    private static final ScheduleReadiness READY = new ScheduleReadiness(true, List.of(), true, Set.of());
+
+    @Test
+    void schedulesExactlyAtTheCandidacyDeadline() {
+        Election election = in(ElectionStatus.CONFIGURACION);
+
+        election.schedule(CANDIDACY_DEADLINE, READY);
+
+        assertThat(election.getStatus()).isEqualTo(ElectionStatus.PROGRAMADA);
+    }
+
+    @Test
+    void rejectsSchedulingBeforeTheCandidacyDeadline() {
+        Election election = in(ElectionStatus.CONFIGURACION);
+
+        assertThatThrownBy(() -> election.schedule(CANDIDACY_DEADLINE.minusSeconds(1), READY))
+                .isInstanceOf(InvalidElectionTransitionException.class);
+    }
+
+    @Test
+    void rejectsSchedulingAndNamesEverythingMissing() {
+        Election election = in(ElectionStatus.CONFIGURACION);
+        var incomplete = new ScheduleReadiness(true, List.of("C-2"), false, Set.of("0901"));
+
+        assertThatThrownBy(() -> election.schedule(CANDIDACY_DEADLINE, incomplete))
+                .isInstanceOf(InvalidElectionTransitionException.class)
+                .hasMessageContaining("C-2").hasMessageContaining("presidencial").hasMessageContaining("0901");
+        assertThat(election.getStatus()).isEqualTo(ElectionStatus.CONFIGURACION);
     }
 
     @Test
