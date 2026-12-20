@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso.
+// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso
 @RestController
 class InstallVotingTableEndpoint {
     private final InstallVotingTableUseCase useCase;

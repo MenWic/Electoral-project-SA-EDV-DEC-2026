@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.partidos.infrastructure.persistence;
 
 import gt.edu.cunoc.electoral.partidos.domain.StoredFile;
 
-// Traduce la fila sin trasladar dependencias de JPA al dominio.
+// Traduce la fila sin trasladar dependencias de JPA al dominio
 final class StoredFilePersistenceMapper {
     private StoredFilePersistenceMapper() { }
 

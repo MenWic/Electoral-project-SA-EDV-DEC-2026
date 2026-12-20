@@ -8,7 +8,7 @@ import gt.edu.cunoc.electoral.elections.domain.ElectionCalendar;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso "modificar elección": nombre y plazos, solo en CONFIGURACION y respetando el orden.
+// Caso de uso "modificar elección": nombre y plazos, solo en CONFIGURACION y respetando el orden
 @Service
 public class UpdateElectionUseCase {
     private final IElectionRepository elections;

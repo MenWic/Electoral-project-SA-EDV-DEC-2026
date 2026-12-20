@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso.
+// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso
 @RestController
 class UpdateElectionEndpoint {
     private final UpdateElectionUseCase useCase;
@@ -58,7 +58,7 @@ class UpdateElectionEndpoint {
             OffsetDateTime closesAt) {
     }
 
-    // Traduce entre el contrato HTTP y el contrato del caso de uso.
+    // Traduce entre el contrato HTTP y el contrato del caso de uso
     private static final class UpdateElectionWebMapper {
         private UpdateElectionWebMapper() { }
 

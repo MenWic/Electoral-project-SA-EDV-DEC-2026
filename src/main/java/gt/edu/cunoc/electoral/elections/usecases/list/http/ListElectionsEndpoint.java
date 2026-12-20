@@ -9,7 +9,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: listado público de elecciones, de la más reciente a la más antigua.
+// REPR: listado público de elecciones, de la más reciente a la más antigua
 @RestController
 class ListElectionsEndpoint {
     private final ListElectionsUseCase useCase;

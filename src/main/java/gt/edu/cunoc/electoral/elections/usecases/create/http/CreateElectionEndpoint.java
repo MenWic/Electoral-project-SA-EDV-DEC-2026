@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso.
-// Las fechas llegan sin zona y se interpretan en hora de Guatemala.
+// REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso
+// Las fechas llegan sin zona y se interpretan en hora de Guatemala
 @RestController
 class CreateElectionEndpoint {
     private final CreateElectionUseCase useCase;
@@ -67,7 +67,7 @@ class CreateElectionEndpoint {
             OffsetDateTime closesAt) {
     }
 
-    // Traduce entre el contrato HTTP y el contrato del caso de uso.
+    // Traduce entre el contrato HTTP y el contrato del caso de uso
     private static final class CreateElectionWebMapper {
         private CreateElectionWebMapper() { }
 

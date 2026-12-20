@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-// Verifica los atributos firmados y que los errores no revelen cuentas.
+// Verifica los atributos firmados y que los errores no revelen cuentas
 class LoginUseCaseTests {
     private final InMemoryAccounts accounts = new InMemoryAccounts();
     private final LoginUseCase login = new LoginUseCase(accounts, accounts, new RecordingIssuer());
@@ -33,7 +33,7 @@ class LoginUseCaseTests {
         assertThrows(InvalidCredentialsException.class, () -> login.execute(new LoginCommand("ausente", "incorrecta")));
     }
 
-    // Permite verificar exactamente qué atributos se enviaron a firmar.
+    // Permite verificar exactamente qué atributos se enviaron a firmar
     private static final class RecordingIssuer implements ITokenIssuer {
         @Override
         public String issue(String subject, String role, String cui) {

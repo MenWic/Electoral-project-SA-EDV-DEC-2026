@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-// Registro público de ciudadanos.
+// Registro público de ciudadanos
 @RestController
 class RegisterCitizenEndpoint {
     private final RegisterCitizenUseCase useCase;
@@ -52,7 +52,7 @@ class RegisterCitizenEndpoint {
 
     private record Response(Long id, String cui, String email) { }
 
-    // Traduce entre los contratos web y de aplicación.
+    // Traduce entre los contratos web y de aplicación
     private static final class WebMapper {
         private WebMapper() { }
 

@@ -11,7 +11,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Function;
 
-// Tabla fase × operación del enunciado en un solo lugar. Un plazo vale si now < límite; venció si now >= límite.
+// Tabla fase × operación del enunciado en un solo lugar. Un plazo vale si now < límite; venció si now >= límite
 final class ElectionOperationPolicy {
     private ElectionOperationPolicy() { }
 

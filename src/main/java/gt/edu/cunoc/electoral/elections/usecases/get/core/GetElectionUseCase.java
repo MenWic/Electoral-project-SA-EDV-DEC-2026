@@ -6,7 +6,7 @@ import gt.edu.cunoc.electoral.elections.core.readmodel.ElectionDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso "consultar elección": calendario, estado y estado de publicación (público).
+// Caso de uso "consultar elección": calendario, estado y estado de publicación (público)
 @Service
 public class GetElectionUseCase {
     private final IElectionRepository elections;

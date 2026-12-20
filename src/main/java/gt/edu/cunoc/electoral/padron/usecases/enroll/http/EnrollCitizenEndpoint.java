@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: el ciudadano se empadrona a sí mismo; no hay cuerpo porque todo sale del token y de RENAP.
+// REPR: el ciudadano se empadrona a sí mismo; no hay cuerpo porque todo sale del token y de RENAP
 @RestController
 class EnrollCitizenEndpoint {
     private final EnrollCitizenUseCase useCase;

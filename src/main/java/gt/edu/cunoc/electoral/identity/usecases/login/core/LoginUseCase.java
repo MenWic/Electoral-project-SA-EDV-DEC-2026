@@ -7,7 +7,7 @@ import gt.edu.cunoc.electoral.identity.core.port.out.ITokenIssuer;
 import gt.edu.cunoc.electoral.identity.domain.Account;
 import org.springframework.stereotype.Service;
 
-// Inicia sesión con CUI o usuario y toma los atributos del token de la cuenta.
+// Inicia sesión con CUI o usuario y toma los atributos del token de la cuenta
 @Service
 public class LoginUseCase {
     private final IAccountRepository accounts;

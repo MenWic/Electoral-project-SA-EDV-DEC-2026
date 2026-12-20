@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 
-// Fila de parties sin lógica de negocio.
+// Fila de parties sin lógica de negocio
 @Entity
 @Table(name = "parties", schema = "partidos")
 @Getter

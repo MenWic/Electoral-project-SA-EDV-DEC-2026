@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 // Centros y mesas solo cambian en CONFIGURACION. FOR UPDATE serializa el cambio con programar la elección
-// y con quien registra una alcaldía en el mismo municipio.
+// y con quien registra una alcaldía en el mismo municipio
 @Component
 public class StructureChangeGuard {
     private final IElectionRepository elections;

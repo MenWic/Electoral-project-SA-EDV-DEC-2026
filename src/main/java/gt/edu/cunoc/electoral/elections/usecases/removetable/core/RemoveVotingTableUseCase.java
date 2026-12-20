@@ -11,7 +11,7 @@ import gt.edu.cunoc.electoral.elections.domain.VotingTable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso "eliminar mesa", solo en CONFIGURACION.
+// Caso de uso "eliminar mesa", solo en CONFIGURACION
 @Service
 public class RemoveVotingTableUseCase {
     private final IVotingCenterRepository centers;

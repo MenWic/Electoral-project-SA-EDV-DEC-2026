@@ -4,8 +4,8 @@ import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
 import java.time.Instant;
 import java.time.LocalDate;
 
-// Empadronamiento: no tiene estados. Nace solo si el ciudadano es elegible y recibe un lugar en una mesa.
-// Conserva el municipio y la habilitación verificados para toda la elección.
+// Empadronamiento: no tiene estados. Nace solo si el ciudadano es elegible y recibe un lugar en una mesa
+// Conserva el municipio y la habilitación verificados para toda la elección
 public class Enrollment {
     private final Long id;
     private final Long electionId;
@@ -28,7 +28,7 @@ public class Enrollment {
         this.enrolledAt = enrolledAt;
     }
 
-    // Verifica la elegibilidad con los datos de RENAP; la mesa se asigna después, dentro de la transacción.
+    // Verifica la elegibilidad con los datos de RENAP; la mesa se asigna después, dentro de la transacción
     public static Enrollment request(Long electionId, Long citizenAccountId, String citizenCui,
             String municipalityCode, boolean enabled, LocalDate birthDate, Instant electionStartsAt, Instant now) {
         if (!enabled) {

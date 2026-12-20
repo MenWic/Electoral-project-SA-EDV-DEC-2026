@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: consulta pública de una elección por su código.
+// REPR: consulta pública de una elección por su código
 @RestController
 class GetElectionEndpoint {
     private final GetElectionUseCase useCase;
@@ -30,7 +30,7 @@ class GetElectionEndpoint {
             OffsetDateTime closesAt, String resultsPublication) {
     }
 
-    // Traduce el modelo de lectura al contrato HTTP.
+    // Traduce el modelo de lectura al contrato HTTP
     private static final class GetElectionWebMapper {
         private GetElectionWebMapper() { }
 

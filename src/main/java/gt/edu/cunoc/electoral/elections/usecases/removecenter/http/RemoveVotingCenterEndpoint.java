@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-// REPR: eliminar un centro responde 204 sin cuerpo.
+// REPR: eliminar un centro responde 204 sin cuerpo
 @RestController
 class RemoveVotingCenterEndpoint {
     private final RemoveVotingCenterUseCase useCase;

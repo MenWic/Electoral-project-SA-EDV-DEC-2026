@@ -13,7 +13,7 @@ import org.springframework.jdbc.core.simple.JdbcClient.StatementSpec;
 import org.springframework.stereotype.Component;
 
 // Lecturas del padrón con SQL propio. Los filtros opcionales viajan como parámetros con nombre
-// (CAST para que PostgreSQL conozca su tipo aunque sean null), nunca concatenados.
+// (CAST para que PostgreSQL conozca su tipo aunque sean null), nunca concatenados
 @Component
 class EnrollmentQueryJdbcAdapter implements IEnrollmentQueryRepository {
     private static final String FILTERS = """

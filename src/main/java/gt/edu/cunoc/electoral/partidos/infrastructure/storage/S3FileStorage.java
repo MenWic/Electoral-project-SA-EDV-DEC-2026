@@ -15,7 +15,7 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
-// Los objetos se sirven exclusivamente por las rutas autorizadas de la API.
+// Los objetos se sirven exclusivamente por las rutas autorizadas de la API
 @Component
 @Slf4j
 class S3FileStorage implements IFileStorage, ApplicationRunner, AutoCloseable {

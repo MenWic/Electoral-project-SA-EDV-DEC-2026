@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Import;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-// Verifica el arranque con los adaptadores reales sin realizar llamadas externas.
+// Verifica el arranque con los adaptadores reales sin realizar llamadas externas
 @SpringBootTest
 @Import(RealRegistryContextTests.Database.class)
 class RealRegistryContextTests {

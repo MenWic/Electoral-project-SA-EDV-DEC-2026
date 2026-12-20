@@ -1,6 +1,6 @@
 package gt.edu.cunoc.electoral.partidos.domain;
 
-// Cargos permitidos.
+// Cargos permitidos
 public enum Position {
     PRESIDENCIA, ALCALDIA
 }

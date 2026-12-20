@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import lombok.Getter;
 
-// Fila de stored_files sin lógica de negocio.
+// Fila de stored_files sin lógica de negocio
 @Entity
 @Table(name = "stored_files", schema = "partidos")
 @Getter

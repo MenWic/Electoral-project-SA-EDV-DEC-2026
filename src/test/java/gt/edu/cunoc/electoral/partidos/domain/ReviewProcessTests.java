@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// Pruebas de las reglas del dominio.
+// Pruebas de las reglas del dominio
 class ReviewProcessTests {
     private final Instant at = Instant.EPOCH;
     private final ReviewProcess process = new ReviewProcess(null);

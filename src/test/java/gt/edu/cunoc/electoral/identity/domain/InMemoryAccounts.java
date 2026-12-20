@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-// Doble de cuentas y contraseñas para comprobar efectos sin infraestructura.
+// Doble de cuentas y contraseñas para comprobar efectos sin infraestructura
 public final class InMemoryAccounts implements IAccountRepository, IPasswordHasher {
     private final List<Account> accounts = new ArrayList<>();
 

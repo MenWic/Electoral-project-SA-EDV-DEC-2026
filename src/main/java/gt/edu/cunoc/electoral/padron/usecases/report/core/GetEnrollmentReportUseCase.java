@@ -6,7 +6,7 @@ import gt.edu.cunoc.electoral.padron.core.readmodel.EnrollmentPage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso "reporte del padrón" (admin): totales y listado individual paginado con filtros territoriales.
+// Caso de uso "reporte del padrón" (admin): totales y listado individual paginado con filtros territoriales
 @Service
 public class GetEnrollmentReportUseCase {
     private final IElectionLookup elections;

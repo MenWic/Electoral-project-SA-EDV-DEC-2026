@@ -31,7 +31,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import tools.jackson.databind.ObjectMapper;
 
-// Rutas públicas aquí; el rol de cada operación se declara en su Endpoint con @PreAuthorize.
+// Rutas públicas aquí; el rol de cada operación se declara en su Endpoint con @PreAuthorize
 @Configuration(proxyBeanMethods = false)
 @EnableMethodSecurity
 class SecurityConfig {

@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.identity.domain;
 
 import java.time.Instant;
 
-// La identidad del ciudadano es su CUI y la del personal es su usuario.
+// La identidad del ciudadano es su CUI y la del personal es su usuario
 public record Account(Long id, Role role, String username, String cui, String email,
         String passwordHash, Instant createdAt) {
 

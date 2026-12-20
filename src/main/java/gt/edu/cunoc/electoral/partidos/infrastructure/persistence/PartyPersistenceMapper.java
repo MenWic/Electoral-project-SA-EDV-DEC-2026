@@ -3,7 +3,7 @@ package gt.edu.cunoc.electoral.partidos.infrastructure.persistence;
 import gt.edu.cunoc.electoral.partidos.domain.Party;
 import gt.edu.cunoc.electoral.partidos.domain.ReviewProcess;
 
-// Traduce la fila sin trasladar dependencias de JPA al dominio.
+// Traduce la fila sin trasladar dependencias de JPA al dominio
 final class PartyPersistenceMapper {
     private PartyPersistenceMapper() { }
 

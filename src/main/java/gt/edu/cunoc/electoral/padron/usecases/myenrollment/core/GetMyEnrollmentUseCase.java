@@ -7,7 +7,7 @@ import gt.edu.cunoc.electoral.padron.core.readmodel.EnrollmentPlacement;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso "mi empadronamiento": dónde vota el ciudadano autenticado.
+// Caso de uso "mi empadronamiento": dónde vota el ciudadano autenticado
 @Service
 public class GetMyEnrollmentUseCase {
     private final IElectionLookup elections;

@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-// Carga cada catálogo bajo demanda y conserva la última copia válida ante fallos.
+// Carga cada catálogo bajo demanda y conserva la última copia válida ante fallos
 @Component
 @Slf4j
 class RenapTerritoryCatalog implements ITerritoryCatalog {
@@ -41,7 +41,7 @@ class RenapTerritoryCatalog implements ITerritoryCatalog {
         return municipalities.values().stream().filter(m -> code.equals(m.code())).findFirst();
     }
 
-    // Cada recurso tiene vencimiento y exclusión mutua independientes.
+    // Cada recurso tiene vencimiento y exclusión mutua independientes
     private static final class Catalog<T> {
         private final Clock clock;
         private final Supplier<T[]> load;

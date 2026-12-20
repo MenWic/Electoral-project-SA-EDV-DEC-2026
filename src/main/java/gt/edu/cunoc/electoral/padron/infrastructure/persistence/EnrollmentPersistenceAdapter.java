@@ -8,7 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 // Adaptador de salida: empadronamientos con Spring Data JPA. La restricción gana la carrera de dos
-// solicitudes simultáneas del mismo ciudadano y se traduce a 409.
+// solicitudes simultáneas del mismo ciudadano y se traduce a 409
 @Component
 class EnrollmentPersistenceAdapter implements IEnrollmentRepository {
     private final EnrollmentJpaRepository enrollments;

@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.elections.core.moduleapi;
 
 import java.util.Set;
 
-// Hechos de candidaturas que necesita elections y proporciona partidos.
+// Hechos de candidaturas que necesita elections y proporciona partidos
 public interface ICandidacyFacts {
     boolean hasActiveMayorCandidacies(Long electionId, String municipalityCode);
 

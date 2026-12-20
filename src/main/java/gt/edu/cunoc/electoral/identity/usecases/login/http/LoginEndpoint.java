@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-// Acceso público de ciudadanos y personal.
+// Acceso público de ciudadanos y personal
 @RestController
 class LoginEndpoint {
     private final LoginUseCase useCase;
@@ -46,7 +46,7 @@ class LoginEndpoint {
 
     private record Response(String accessToken, String tokenType, long expiresIn, String role) { }
 
-    // Traduce entre los contratos web y de aplicación.
+    // Traduce entre los contratos web y de aplicación
     private static final class WebMapper {
         private WebMapper() { }
 

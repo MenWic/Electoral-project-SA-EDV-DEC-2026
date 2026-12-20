@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.identity.infrastructure.persistence;
 
 import gt.edu.cunoc.electoral.identity.domain.Account;
 
-// Traduce entre la cuenta de dominio y la fila persistida.
+// Traduce entre la cuenta de dominio y la fila persistida
 final class AccountPersistenceMapper {
     private AccountPersistenceMapper() { }
 

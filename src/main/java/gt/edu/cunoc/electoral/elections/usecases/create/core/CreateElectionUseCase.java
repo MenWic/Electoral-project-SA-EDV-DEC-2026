@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso "crear elección": nace en CONFIGURACION y solo puede haber una sin publicar.
+// Caso de uso "crear elección": nace en CONFIGURACION y solo puede haber una sin publicar
 @Service
 @Slf4j
 public class CreateElectionUseCase {

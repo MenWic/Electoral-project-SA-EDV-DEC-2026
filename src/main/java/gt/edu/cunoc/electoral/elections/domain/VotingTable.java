@@ -1,6 +1,6 @@
 package gt.edu.cunoc.electoral.elections.domain;
 
-// Mesa de un centro; la capacidad es la cantidad máxima de ciudadanos que puede recibir.
+// Mesa de un centro; la capacidad es la cantidad máxima de ciudadanos que puede recibir
 public class VotingTable {
     private final Long id;
     private final Long centerId;

@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 import lombok.Getter;
 
-// Fila de candidacies sin lógica de negocio.
+// Fila de candidacies sin lógica de negocio
 @Entity
 @Table(name = "candidacies", schema = "partidos")
 @Getter

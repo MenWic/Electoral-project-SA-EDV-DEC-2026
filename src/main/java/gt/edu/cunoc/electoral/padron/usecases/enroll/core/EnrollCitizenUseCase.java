@@ -22,8 +22,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-// Caso de uso "empadronarse". RENAP se consulta antes de abrir la transacción (no retiene bloqueos ni conexión).
-// Dentro: lugar en la mesa (UPDATE condicional) y empadronamiento se confirman juntos o ninguno.
+// Caso de uso "empadronarse". RENAP se consulta antes de abrir la transacción (no retiene bloqueos ni conexión)
+// Dentro: lugar en la mesa (UPDATE condicional) y empadronamiento se confirman juntos o ninguno
 @Service
 @Slf4j
 public class EnrollCitizenUseCase {
@@ -54,7 +54,7 @@ public class EnrollCitizenUseCase {
     public EnrollCitizenResult execute(EnrollCitizenCommand command) {
         ElectionSummary election = elections.getByCode(command.electionCode());
         guard.check(election.id(), ElectionOperation.ENROLL);
-        // Antes de gastar cuota de RENAP: un reintento recibe 409 de inmediato.
+        // Antes de gastar cuota de RENAP: un reintento recibe 409 de inmediato
         if (enrollments.existsFor(election.id(), command.citizenAccountId())) {
             throw new AlreadyEnrolledException();
         }
@@ -79,7 +79,7 @@ public class EnrollCitizenUseCase {
                 seat.centerAddress(), seat.tableCode());
     }
 
-    // Prueba las mesas en orden de asignación; la primera que acepte el UPDATE condicional gana.
+    // Prueba las mesas en orden de asignación; la primera que acepte el UPDATE condicional gana
     private TableSeat takeSeat(Long electionId, String municipalityCode) {
         if (!seats.existsIn(electionId, municipalityCode)) {
             throw new MunicipalityWithoutTablesException();

@@ -4,7 +4,7 @@ import java.util.Optional;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
-// Quién hace la petición, tomado siempre del token y nunca del cuerpo.
+// Quién hace la petición, tomado siempre del token y nunca del cuerpo
 public record Actor(Long accountId, String role, String cui) {
 
     public static Actor from(Authentication authentication) {

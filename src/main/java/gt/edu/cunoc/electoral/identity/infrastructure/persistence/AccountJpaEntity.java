@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import lombok.Getter;
 
-// Representación persistente de una cuenta.
+// Representación persistente de una cuenta
 @Entity
 @Table(name = "accounts", schema = "identity")
 @Getter

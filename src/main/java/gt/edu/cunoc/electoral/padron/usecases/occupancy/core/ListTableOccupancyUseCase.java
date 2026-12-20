@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 // Caso de uso "mesas disponibles y su ocupación". Existe desde que la elección se programa
-// (antes, la capacidad se consulta en la estructura de centros de elections).
+// (antes, la capacidad se consulta en la estructura de centros de elections)
 @Service
 public class ListTableOccupancyUseCase {
     private final IElectionLookup elections;

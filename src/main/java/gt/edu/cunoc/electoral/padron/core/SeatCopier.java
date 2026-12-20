@@ -7,7 +7,7 @@ import gt.edu.cunoc.electoral.padron.domain.TableSeat;
 import org.springframework.stereotype.Component;
 
 // Copia congelada de las mesas de una elección programada. Idempotente: la usan la reacción a
-// ElectionProgrammed y, como red de seguridad, el empadronamiento si la reacción se perdió.
+// ElectionProgrammed y, como red de seguridad, el empadronamiento si la reacción se perdió
 @Component
 public class SeatCopier {
     private final ITableSeatRepository seats;
