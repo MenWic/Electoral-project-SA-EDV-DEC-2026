@@ -45,6 +45,7 @@ Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salid
 | `scripts/seed.sh` | aplica también los datos de `db/demo` (lo mismo que el perfil demo al arrancar) |
 | `scripts/mail.sh` | envía un correo de prueba a Mailpit por SMTP |
 | `scripts/postman.sh` | corre la colección de Postman con Newman; acepta nombres de carpeta |
+| `scripts/diagramas.sh` | genera los SVG de `docs/diagramas` desde sus fuentes Mermaid; acepta nombres de diagrama |
 
 ## Pruebas
 

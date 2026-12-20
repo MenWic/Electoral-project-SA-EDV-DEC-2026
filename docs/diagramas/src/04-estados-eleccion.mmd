@@ -1,13 +1,46 @@
-stateDiagram-v2
-    direction LR
-    [*] --> CONFIGURACION: crear
-    CONFIGURACION --> PROGRAMADA: programar<br/>(plazo de candidaturas vencido,<br/>≥1 presidencial aprobada,<br/>alcaldía en cada municipio con centros,<br/>cada centro con ≥1 mesa)
-    PROGRAMADA --> ABIERTA: abrir (ahora ≥ inicio)
-    ABIERTA --> CERRADA: cerrar (ahora ≥ cierre)<br/>→ escrutinio
-    CERRADA --> PUBLICADA: publicar definitivos<br/>(requiere preliminares)
-    PUBLICADA --> [*]
+---
+title: Estados de la elección · elections/domain/Election
+---
+flowchart TB
+    %% Etiqueta de cada flecha: el método de Election que hace la transición
+    classDef state fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+    classDef closed fill:#e2e8f0,stroke:#475569,color:#0f172a
+    classDef info fill:#fff8e1,stroke:#d4a72c,color:#1f2933
+    classDef start fill:#1f2933,stroke:#1f2933,color:#ffffff
 
-    state CERRADA {
+    start(( )):::start
+    configuracion(["CONFIGURACION"]):::state
+    programada(["PROGRAMADA"]):::state
+    abierta(["ABIERTA"]):::state
+    subgraph cerrada["CERRADA · estado de publicación en publicationState()"]
         direction LR
-        SIN_PUBLICAR --> PRELIMINAR: publicar preliminares
-    }
+        sinPublicar(["SIN_PUBLICAR"]):::closed
+        preliminar(["PRELIMINAR"]):::closed
+    end
+    publicada(["PUBLICADA · DEFINITIVO"]):::closed
+
+    start -- "configure()" --> configuracion
+    configuracion -- "schedule(now, readiness)" --> programada
+    programada -- "open(now)
+    now ≥ startsAt" --> abierta
+    abierta -- "close(now)
+    now ≥ closesAt" --> sinPublicar
+    sinPublicar -- "publishPreliminaryResults
+    (now)" --> preliminar
+    preliminar -- "publishFinalResults()" --> publicada
+
+    schedule["`**Programar exige**
+    límite de candidaturas vencido
+    al menos 1 candidatura presidencial aprobada
+    alcaldía aprobada en cada municipio con centros
+    cada centro con al menos 1 mesa
+    _ScheduleReadiness, datos de ICandidacyFacts_`"]:::info
+    entry["`**Dónde entra**
+    POST /api/v1/elections/{code}/transitions
+    TransitionElectionEndpoint → TransitionElectionUseCase
+    la elección se lee con FOR UPDATE
+    al programar publica ElectionProgrammed
+    al cerrar publica ElectionClosed`"]:::info
+
+    configuracion ~~~ schedule
+    abierta ~~~ entry

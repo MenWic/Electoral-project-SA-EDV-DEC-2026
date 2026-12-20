@@ -1,33 +1,55 @@
 ---
+title: Módulos y contratos (paquete raíz gt.edu.cunoc.electoral)
 config:
   layout: elk
 ---
 flowchart TD
-    classDef upstream fill:#1168bd,stroke:#0b4884,color:#fff
-    classDef core fill:#438dd5,stroke:#2e6295,color:#fff
-    classDef leaf fill:#85bbf0,stroke:#5d82a8,color:#000
-    classDef acl fill:#999,stroke:#6b6b6b,color:#fff
+    %% Flecha A → B: A usa la interfaz de B.core.moduleapi indicada en la etiqueta
+    %% Entre corchetes, la clase que implementa el contrato dentro del módulo dueño
+    classDef acl fill:#e2e8f0,stroke:#475569,color:#0f172a
+    classDef elections fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+    classDef partidos fill:#fef3c7,stroke:#a16207,color:#0f172a
+    classDef padron fill:#dcfce7,stroke:#15803d,color:#0f172a
+    classDef voting fill:#f3e8ff,stroke:#7e22ce,color:#0f172a
+    classDef results fill:#cffafe,stroke:#0e7490,color:#0f172a
+    classDef identity fill:#fce7f3,stroke:#be185d,color:#0f172a
+    classDef notifications fill:#f5f5f4,stroke:#57534e,color:#0f172a
 
-    civilregistry["civilregistry<br/><i>ACL a RENAP</i>"]:::acl
-    elections["elections<br/><i>elección, calendario, fases,<br/>centros y mesas, publicación</i>"]:::upstream
-    partidos["partidos<br/><i>partidos, candidaturas,<br/>revisión, archivos</i>"]:::core
-    padron["padron<br/><i>empadronamiento,<br/>asignación de mesa</i>"]:::core
-    voting["voting<br/><i>participación, papeleta,<br/>conteos</i>"]:::core
-    results["results<br/><i>escrutinio, participación,<br/>reportes</i>"]:::leaf
-    identity["identity<br/><i>cuentas, login, JWT</i>"]:::core
-    notifications["notifications<br/><i>correo</i>"]:::leaf
+    identity["`**identity**
+cuentas, login, JWT
+[AccountPersistenceAdapter]`"]:::identity
+    notifications["`**notifications**
+correo y registro de envíos
+[NotificationsListener, EmailNotifier]`"]:::notifications
+    partidos["`**partidos**
+partidos, candidaturas, revisión, archivos
+[CandidacyFacts]`"]:::partidos
+    elections["`**elections**
+elección, calendario, fases, centros y mesas
+[ElectionGuard, ElectionLookup, VotingStructureQueryJdbcAdapter]`"]:::elections
+    padron["`**padron**
+empadronamiento y cupo de mesa
+[EnrollmentQueryJdbcAdapter]`"]:::padron
+    voting["`**voting**
+participación, papeleta, conteos
+[BallotTally]`"]:::voting
+    results["`**results**
+escrutinio, participación, reportes JSON y PDF`"]:::results
+    civilregistry["`**civilregistry**
+capa anticorrupción frente a RENAP
+[RenapCitizenRegistry, RenapTerritoryCatalog]`"]:::acl
 
-    identity --> civilregistry
-    elections --> civilregistry
-    partidos --> civilregistry
-    padron --> civilregistry
-    partidos --> elections
-    padron --> elections
-    voting --> elections
-    results --> elections
-    voting --> padron
-    voting --> partidos
-    results --> voting
-    results --> padron
-    notifications --> identity
-    partidos -. "implementa la SPI<br/>ICandidacyFacts" .-> elections
+    notifications -- "IAccountLookup" --> identity
+    identity -- "ICitizenRegistry" --> civilregistry
+    partidos -- "ICitizenRegistry" --> civilregistry
+    padron -- "ICitizenRegistry" --> civilregistry
+    elections -- "ITerritoryCatalog" --> civilregistry
+    partidos -- "IElectionGuard, IElectionLookup,<br/>IVotingStructureLookup" --> elections
+    padron -- "IElectionGuard, IElectionLookup,<br/>IVotingStructureLookup" --> elections
+    voting -- "IElectionGuard, IElectionLookup" --> elections
+    results -- "IElectionGuard, IElectionLookup" --> elections
+    voting -- "IEnrollmentLookup" --> padron
+    voting -- "ICandidacyLookup" --> partidos
+    results -- "IEnrollmentStats" --> padron
+    results -- "IBallotTally" --> voting
+    partidos -. "implementa la SPI ICandidacyFacts<br/>(rompe el ciclo elections ↔ partidos)" .-> elections
