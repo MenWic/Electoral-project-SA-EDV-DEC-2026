@@ -70,7 +70,7 @@ class EnrollmentQueryJdbcAdapter implements IEnrollmentQueryRepository {
                     rs.getString("municipality_code"), rs.getString("center_code"), rs.getString("table_code"),
                     rs.getTimestamp("enrolled_at").toInstant()))
             .list();
-        return new EnrollmentPage(totalEnrolled, totalCapacity, totalEnrolled, page, size, rows);
+        return new EnrollmentPage(totalEnrolled, totalCapacity, page, size, rows);
     }
 
     @Override

@@ -21,6 +21,13 @@ public class StructureChangeGuard {
         this.clock = clock;
     }
 
+    // Sin bloqueo, antes de llamar a RENAP: falla rápido si la elección no existe o ya no se configura
+    @Transactional(readOnly = true)
+    public void check(String electionCode) {
+        Election election = elections.findByCode(electionCode).orElseThrow(ElectionNotFoundException::new);
+        ElectionOperationPolicy.ensureAllowed(election, ElectionOperation.MANAGE_STRUCTURE, clock.instant());
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public Election lockForStructureChange(String electionCode) {
         Election election = elections.findByCodeForUpdate(electionCode).orElseThrow(ElectionNotFoundException::new);

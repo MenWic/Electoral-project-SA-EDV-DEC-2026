@@ -31,6 +31,7 @@ public class UpdateVotingCenterUseCase {
     }
 
     public UpdateVotingCenterResult execute(UpdateVotingCenterCommand command) {
+        structure.check(command.electionCode());
         territories.verify(command.departmentCode(), command.municipalityCode());
         return transactions.execute(status -> {
             Election election = structure.lockForStructureChange(command.electionCode());

@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.elections.usecases.list.core.ListElectionsUseCase;
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
 import java.time.OffsetDateTime;
 import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,6 +19,7 @@ class ListElectionsEndpoint {
     }
 
     @GetMapping("/api/v1/elections")
+    @PreAuthorize("permitAll()")
     public List<ElectionItem> list() {
         return useCase.execute().stream().map(ListElectionsEndpoint::toItem).toList();
     }

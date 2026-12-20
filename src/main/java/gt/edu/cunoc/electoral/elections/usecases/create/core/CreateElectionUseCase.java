@@ -5,11 +5,13 @@ import gt.edu.cunoc.electoral.elections.core.port.out.IElectionRepository;
 import gt.edu.cunoc.electoral.elections.core.readmodel.ElectionDetails;
 import gt.edu.cunoc.electoral.elections.domain.Election;
 import gt.edu.cunoc.electoral.elections.domain.ElectionCalendar;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 // Caso de uso "crear elección": nace en CONFIGURACION y solo puede haber una sin publicar.
 @Service
+@Slf4j
 public class CreateElectionUseCase {
     private final IElectionRepository elections;
 
@@ -25,6 +27,7 @@ public class CreateElectionUseCase {
         var calendar = new ElectionCalendar(command.partyDeadline(), command.candidacyDeadline(),
                 command.enrollmentDeadline(), command.startsAt(), command.closesAt());
         Election saved = elections.save(Election.configure(command.code(), command.name(), calendar));
+        log.info("Elección {} creada en CONFIGURACION", saved.getCode());
         return ElectionDetails.of(saved);
     }
 }

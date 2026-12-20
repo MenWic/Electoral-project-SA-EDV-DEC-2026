@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.elections.usecases.get.core.GetElectionQuery;
 import gt.edu.cunoc.electoral.elections.usecases.get.core.GetElectionUseCase;
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
 import java.time.OffsetDateTime;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,6 +20,7 @@ class GetElectionEndpoint {
     }
 
     @GetMapping("/api/v1/elections/{code}")
+    @PreAuthorize("permitAll()")
     public GetElectionResponse get(@PathVariable String code) {
         return GetElectionWebMapper.toResponse(useCase.execute(new GetElectionQuery(code)));
     }

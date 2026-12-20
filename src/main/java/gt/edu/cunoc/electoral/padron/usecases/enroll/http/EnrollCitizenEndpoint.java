@@ -1,8 +1,8 @@
 package gt.edu.cunoc.electoral.padron.usecases.enroll.http;
 
-import gt.edu.cunoc.electoral.padron.usecases.enroll.core.EnrollCommand;
-import gt.edu.cunoc.electoral.padron.usecases.enroll.core.EnrollResult;
-import gt.edu.cunoc.electoral.padron.usecases.enroll.core.EnrollUseCase;
+import gt.edu.cunoc.electoral.padron.usecases.enroll.core.EnrollCitizenCommand;
+import gt.edu.cunoc.electoral.padron.usecases.enroll.core.EnrollCitizenResult;
+import gt.edu.cunoc.electoral.padron.usecases.enroll.core.EnrollCitizenUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
@@ -14,24 +14,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 // REPR: el ciudadano se empadrona a sí mismo; no hay cuerpo porque todo sale del token y de RENAP.
 @RestController
-class EnrollEndpoint {
-    private final EnrollUseCase useCase;
+class EnrollCitizenEndpoint {
+    private final EnrollCitizenUseCase useCase;
 
-    EnrollEndpoint(EnrollUseCase useCase) {
+    EnrollCitizenEndpoint(EnrollCitizenUseCase useCase) {
         this.useCase = useCase;
     }
 
     @PostMapping("/api/v1/elections/{electionCode}/enrollments")
     @PreAuthorize("hasRole('CITIZEN')")
-    public ResponseEntity<EnrollResponse> enroll(@PathVariable String electionCode, Authentication authentication) {
+    public ResponseEntity<EnrollCitizenResponse> enroll(@PathVariable String electionCode, Authentication authentication) {
         Actor actor = Actor.from(authentication);
-        EnrollResult result = useCase.execute(new EnrollCommand(electionCode, actor.accountId(), actor.cui()));
+        EnrollCitizenResult result = useCase.execute(new EnrollCitizenCommand(electionCode, actor.accountId(), actor.cui()));
         return ResponseEntity.created(URI.create("/api/v1/elections/" + result.electionCode() + "/enrollments/me"))
-                .body(new EnrollResponse(result.municipalityCode(), result.centerCode(), result.centerName(),
+                .body(new EnrollCitizenResponse(result.municipalityCode(), result.centerCode(), result.centerName(),
                         result.centerAddress(), result.tableCode()));
     }
 
-    private record EnrollResponse(String municipalityCode, String centerCode, String centerName,
+    private record EnrollCitizenResponse(String municipalityCode, String centerCode, String centerName,
             String centerAddress, String tableCode) {
     }
 }

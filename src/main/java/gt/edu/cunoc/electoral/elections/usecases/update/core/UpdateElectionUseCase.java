@@ -20,6 +20,8 @@ public class UpdateElectionUseCase {
     @Transactional
     public ElectionDetails execute(UpdateElectionCommand command) {
         Election election = elections.findByCodeForUpdate(command.code()).orElseThrow(ElectionNotFoundException::new);
+        // Primero el estado (409) y después el calendario (422)
+        election.requireEditable();
         var calendar = new ElectionCalendar(command.partyDeadline(), command.candidacyDeadline(),
                 command.enrollmentDeadline(), command.startsAt(), command.closesAt());
         election.reschedule(command.name(), calendar);

@@ -11,8 +11,4 @@ public record TableSeat(Long id, Long electionId, Long tableId, String tableCode
         return new TableSeat(null, electionId, tableId, tableCode, centerId, centerCode, centerName, centerAddress,
                 departmentCode, municipalityCode, capacity, 0);
     }
-
-    public int available() {
-        return capacity - occupied;
-    }
 }

@@ -1,8 +1,8 @@
-package gt.edu.cunoc.electoral.elections.usecases.opencenter.http;
+package gt.edu.cunoc.electoral.elections.usecases.registercenter.http;
 
-import gt.edu.cunoc.electoral.elections.usecases.opencenter.core.OpenVotingCenterCommand;
-import gt.edu.cunoc.electoral.elections.usecases.opencenter.core.OpenVotingCenterResult;
-import gt.edu.cunoc.electoral.elections.usecases.opencenter.core.OpenVotingCenterUseCase;
+import gt.edu.cunoc.electoral.elections.usecases.registercenter.core.RegisterVotingCenterCommand;
+import gt.edu.cunoc.electoral.elections.usecases.registercenter.core.RegisterVotingCenterResult;
+import gt.edu.cunoc.electoral.elections.usecases.registercenter.core.RegisterVotingCenterUseCase;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -17,23 +17,23 @@ import org.springframework.web.bind.annotation.RestController;
 
 // REPR: un Endpoint por operación; solo traduce HTTP y delega en el caso de uso.
 @RestController
-class OpenVotingCenterEndpoint {
-    private final OpenVotingCenterUseCase useCase;
+class RegisterVotingCenterEndpoint {
+    private final RegisterVotingCenterUseCase useCase;
 
-    OpenVotingCenterEndpoint(OpenVotingCenterUseCase useCase) {
+    RegisterVotingCenterEndpoint(RegisterVotingCenterUseCase useCase) {
         this.useCase = useCase;
     }
 
     @PostMapping("/api/v1/elections/{electionCode}/centers")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<OpenVotingCenterResponse> open(@PathVariable String electionCode,
-            @Valid @RequestBody OpenVotingCenterRequest request) {
-        OpenVotingCenterResult result = useCase.execute(OpenVotingCenterWebMapper.toCommand(electionCode, request));
+    public ResponseEntity<RegisterVotingCenterResponse> register(@PathVariable String electionCode,
+            @Valid @RequestBody RegisterVotingCenterRequest request) {
+        RegisterVotingCenterResult result = useCase.execute(RegisterVotingCenterWebMapper.toCommand(electionCode, request));
         return ResponseEntity.created(URI.create("/api/v1/elections/" + electionCode + "/centers/" + result.code()))
-                .body(OpenVotingCenterWebMapper.toResponse(result));
+                .body(RegisterVotingCenterWebMapper.toResponse(result));
     }
 
-    private record OpenVotingCenterRequest(
+    private record RegisterVotingCenterRequest(
             @NotBlank(message = "El código es obligatorio")
             @Pattern(regexp = "[A-Za-z0-9-]{1,20}", message = "El código admite hasta 20 letras, números o guiones")
             String code,
@@ -55,21 +55,21 @@ class OpenVotingCenterEndpoint {
             String municipalityCode) {
     }
 
-    private record OpenVotingCenterResponse(String code, String name, String address, String departmentCode,
+    private record RegisterVotingCenterResponse(String code, String name, String address, String departmentCode,
             String municipalityCode) {
     }
 
     // Traduce entre el contrato HTTP y el contrato del caso de uso.
-    private static final class OpenVotingCenterWebMapper {
-        private OpenVotingCenterWebMapper() { }
+    private static final class RegisterVotingCenterWebMapper {
+        private RegisterVotingCenterWebMapper() { }
 
-        static OpenVotingCenterCommand toCommand(String electionCode, OpenVotingCenterRequest request) {
-            return new OpenVotingCenterCommand(electionCode, request.code(), request.name(), request.address(),
+        static RegisterVotingCenterCommand toCommand(String electionCode, RegisterVotingCenterRequest request) {
+            return new RegisterVotingCenterCommand(electionCode, request.code(), request.name(), request.address(),
                     request.departmentCode(), request.municipalityCode());
         }
 
-        static OpenVotingCenterResponse toResponse(OpenVotingCenterResult result) {
-            return new OpenVotingCenterResponse(result.code(), result.name(), result.address(),
+        static RegisterVotingCenterResponse toResponse(RegisterVotingCenterResult result) {
+            return new RegisterVotingCenterResponse(result.code(), result.name(), result.address(),
                     result.departmentCode(), result.municipalityCode());
         }
     }

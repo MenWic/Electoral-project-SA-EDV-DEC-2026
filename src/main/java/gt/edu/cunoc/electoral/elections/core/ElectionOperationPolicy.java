@@ -12,20 +12,20 @@ import java.util.Set;
 import java.util.function.Function;
 
 // Tabla fase × operación del enunciado en un solo lugar. Un plazo vale si now < límite; venció si now >= límite.
-public final class ElectionOperationPolicy {
+final class ElectionOperationPolicy {
     private ElectionOperationPolicy() { }
 
     public static void ensureAllowed(Election election, ElectionOperation operation, Instant now) {
         Rule rule = ruleFor(operation);
         if (!rule.phases().contains(election.getStatus())) {
-            throw new ElectionOperationNotAllowedException("No se puede " + operation.description()
+            throw new ElectionOperationNotAllowedException("No es posible " + operation.description()
                     + " con la elección en " + election.getStatus() + ".");
         }
         if (rule.deadline() != null) {
             Instant deadline = rule.deadline().apply(election.getCalendar());
             if (!now.isBefore(deadline)) {
                 throw new ElectionOperationNotAllowedException("El plazo para " + operation.description()
-                        + " venció el " + GuatemalaTime.readable(deadline) + ".");
+                        + " venció el " + GuatemalaTime.readable(deadline) + " (hora de Guatemala).");
             }
         }
         if (operation == ElectionOperation.VIEW_RESULTS && election.getPreliminaryPublishedAt() == null) {

@@ -27,10 +27,14 @@ public class Election {
         return new Election(null, Codes.normalize(code), name.strip(), calendar, ElectionStatus.CONFIGURACION, null);
     }
 
-    public void reschedule(String newName, ElectionCalendar newCalendar) {
+    public void requireEditable() {
         if (status != ElectionStatus.CONFIGURACION) {
             throw new ElectionNotEditableException(status);
         }
+    }
+
+    public void reschedule(String newName, ElectionCalendar newCalendar) {
+        requireEditable();
         this.name = newName.strip();
         this.calendar = newCalendar;
     }
