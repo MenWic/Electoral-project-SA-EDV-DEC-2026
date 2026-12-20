@@ -109,6 +109,14 @@ Content-Type: application/json
 
 { "action": "OPEN" }
 
+### Negativo: programar antes del límite de candidaturas o sin presidencial ni alcaldías aprobadas (409)
+# Con el plazo vencido y las candidaturas aprobadas (03-partidos.http) responde 200 y PROGRAMADA
+POST {{baseUrl}}/api/v1/elections/GT-2027/transitions
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "action": "SCHEDULE" }
+
 ### Eliminar mesa (204)
 DELETE {{baseUrl}}/api/v1/elections/GT-2027/centers/C-0101-01/tables/M-01
 Authorization: Bearer {{adminToken}}

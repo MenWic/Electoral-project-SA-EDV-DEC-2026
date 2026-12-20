@@ -42,7 +42,7 @@ En el cliente HTTP de IntelliJ selecciona el entorno `local` y ejecuta `http/00-
 - `docs/manual-tecnico.md`: manual técnico (arquitectura, C4, RENAP, consistencia y privacidad del voto).
 - `docs/adr/`: decisiones de arquitectura.
 - Swagger UI en http://localhost:8080/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
-- Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, y padrón. Faltan programar la elección, voto, resultados y correos.
+- Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón y programar la elección. Faltan voto, resultados y correos.
 
 ## Estructura
 
