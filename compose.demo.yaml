@@ -1,6 +1,6 @@
 services:
   api:
-    image: ${DOCKERHUB_USER:?}/electoral-api:1.0.0
+    image: ${DOCKERHUB_USER:-menwic}/electoral-api:1.0.0
     environment:
       SPRING_PROFILES_ACTIVE: docker,demo
       DB_URL: jdbc:postgresql://postgres:5432/electoral

@@ -4,7 +4,7 @@ Monolito modular en Java 25 y Spring Boot para simular un proceso electoral en G
 
 ## Demostración
 
-Usa Docker con Compose v2. Si ya corre el entorno local, detenlo con `docker compose stop` para liberar los puertos. Crea los archivos de configuración como se indica en [Desarrollo local](#desarrollo-local). En `.env`, completa las variables de [.env.example](.env.example), incluido `DOCKERHUB_USER` con el propietario de la imagen. Una vez publicada la versión 1.0.0, ejecuta desde la raíz del repositorio lo siguiente.
+Usa Docker con Compose v2. Si ya corre el entorno local, detenlo con `docker compose stop` para liberar los puertos. Crea los archivos de configuración como se indica en [Desarrollo local](#desarrollo-local). En `.env`, completa las variables de [.env.example](.env.example), `DOCKERHUB_USER` ya trae `menwic`, el propietario de la imagen publicada. Una vez publicada la versión 1.0.0, ejecuta desde la raíz del repositorio lo siguiente.
 
 ```sh
 docker compose -p electoral-demo -f compose.demo.yaml up -d --wait
@@ -23,10 +23,11 @@ El propietario puede construir y publicar la imagen con su usuario de Docker Hub
 
 ```sh
 DOCKERHUB_USER=$(sed -n 's/^DOCKERHUB_USER=//p' .env)
-docker build -t "$DOCKERHUB_USER/electoral-api:1.0.0" .
 docker login
-docker push "$DOCKERHUB_USER/electoral-api:1.0.0"
+docker buildx build --platform linux/amd64,linux/arm64 -t "$DOCKERHUB_USER/electoral-api:1.0.0" --push .
 ```
+
+La etiqueta es multiplataforma (Intel/AMD y ARM): Docker descarga la variante del equipo que la ejecuta.
 
 ## Desarrollo local
 
