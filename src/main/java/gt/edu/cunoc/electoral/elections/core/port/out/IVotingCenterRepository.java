@@ -9,5 +9,7 @@ public interface IVotingCenterRepository {
 
     Optional<VotingCenter> findByCode(Long electionId, String code);
 
+    long countInMunicipality(Long electionId, String municipalityCode);
+
     void delete(VotingCenter center);
 }

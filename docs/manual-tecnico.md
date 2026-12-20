@@ -158,6 +158,14 @@ Detalle en [ADR-0006](adr/0006-estrategia-renap.md).
 
 Detalle en [ADR-0003](adr/0003-consistencia-y-concurrencia.md) y [ADR-0004](adr/0004-privacidad-del-voto.md).
 
+### Partidos y candidaturas
+
+Se valida el plazo antes de consultar RENAP o subir objetos. La transacción vuelve a comprobar
+la elección bajo bloqueo compartido y verifica los centros municipales. El cambio de estructura
+toma el bloqueo exclusivo antes de contar centros y consultar las alcaldías activas. Los índices
+parciales liberan los nombres, representantes y cargos al rechazar. El historial se confirma
+con la solicitud. El revisor puede decidir fuera del plazo mientras siga en CONFIGURACION.
+
 ## 10. Seguridad
 - `REVIEWERS` contiene pares `usuario:contraseña` separados por comas. Los usuarios son únicos y se reservan los identificadores de 13 dígitos para ciudadanos. Al reiniciar se crean solo las cuentas que faltan. BCrypt admite hasta 72 bytes UTF-8 por contraseña.
 - En una base de desarrollo que ya aplicó V3 o V5, iniciar con un volumen nuevo para que Flyway ejecute V2 en orden. Conservar el volumen anterior si contiene datos de interés.
@@ -174,6 +182,17 @@ Detalle en [ADR-0003](adr/0003-consistencia-y-concurrencia.md) y [ADR-0004](adr/
 | Archivos | **SeaweedFS** con API S3 | MinIO Community (archivado a fines de 2025); AWS S3 o R2: cuenta y costo | Endpoint y credenciales S3 |
 
 El correo se envía después del commit: si falla, la notificación queda `FALLIDA` en el registro y el trámite no se revierte. Detalle en [ADR-0007](adr/0007-servicios-de-correo-y-archivos.md).
+
+### Evidencia de archivos
+
+En el equipo de desarrollo, abrir http://localhost:8888/ y navegar a **buckets → electoral**
+(o al bucket configurado en S3_BUCKET). Tras una inscripción, comprobar las carpetas de
+imágenes y documentos. Para la captura ocultar claves y usar archivos ficticios. El filer
+permite acceso administrativo local directo al contenido privado. Mantenerlo en loopback.
+Los clientes descargan desde la API por recurso. El PDF requiere autorización incluso tras
+la aprobación. Si falla la transacción se intenta eliminar la carga y, al reemplazar un
+archivo, el objeto anterior se elimina después del commit. Un fallo de limpieza requiere
+reconciliar los objetos huérfanos con stored_files antes de borrarlos.
 
 ## 12. Operación: configuración, contenedores y observabilidad
 *(se completa con el esqueleto del proyecto.)*

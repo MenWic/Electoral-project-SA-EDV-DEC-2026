@@ -80,6 +80,10 @@ class SecurityConfig {
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/elections", "/api/v1/elections/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/elections/*/parties",
+                                "/api/v1/elections/*/candidacies", "/api/v1/parties/*", "/api/v1/candidacies/*",
+                                "/api/v1/parties/*/logo", "/api/v1/candidacies/*/photo",
+                                "/api/v1/parties/*/legal-document", "/api/v1/candidacies/*/legal-document").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(unauthorized)
                         .accessDeniedHandler(forbidden))

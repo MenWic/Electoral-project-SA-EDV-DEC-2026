@@ -41,6 +41,8 @@ El objetivo es que cada regla viva en un solo lugar, con un nombre del negocio, 
 | Partido político, representante | `Party`, `representativeAccountId` |
 | Candidatura, cargo | `Candidacy`, `Position` (`PRESIDENCIA`, `ALCALDIA`) |
 | Solicitud, revisión, historial | `ReviewProcess`, `ReviewStatus`, `ReviewRecord` |
+| Tipo de solicitud, decisión | `RequestType`, `Decision` |
+| Archivo, clase de archivo | `StoredFile`, `FileKind` |
 | Empadronamiento, lugar en mesa | `Enrollment`, `TableSeat` |
 | Participación | `Participation` |
 | Papeleta emitida, selección, voto en blanco | `CastBallot`, `Selection`, `BLANK` |
