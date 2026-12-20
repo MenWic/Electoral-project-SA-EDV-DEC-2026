@@ -15,6 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -24,7 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-// Revisión real con PostgreSQL y transporte SMTP sustituido
+// Revisión real con PostgreSQL y transporte SMTP sustituido. El correo es asíncrono, por eso se espera su registro
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -75,8 +76,8 @@ class NotificationIntegrationTests {
         doThrow(new IllegalStateException("SMTP")).when(sender).send(anyString(), anyString(), anyString());
         approve();
         assertThat(jdbc.sql("SELECT status FROM partidos.parties").query(String.class).single()).isEqualTo("APROBADO");
-        assertThat(jdbc.sql("SELECT status FROM notifications.notifications").query(String.class).single())
-                .isEqualTo("FALLIDA");
+        await().untilAsserted(() -> assertThat(jdbc.sql("SELECT status FROM notifications.notifications")
+                .query(String.class).list()).containsExactly("FALLIDA"));
     }
 
     @Test
@@ -86,6 +87,8 @@ class NotificationIntegrationTests {
             return null;
         }).when(sender).send(anyString(), anyString(), anyString());
         approve();
+        await().until(() -> jdbc.sql("SELECT COUNT(*) FROM notifications.notifications WHERE status = 'ENVIADA'")
+                .query(Long.class).single() == 1);
         mvc.perform(get("/api/v1/notifications").with(TestTokens.admin(1))
                 .param("kind", "PARTY_REVIEW").param("status", "ENVIADA"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].recipient").value("avisos@example.org"))
