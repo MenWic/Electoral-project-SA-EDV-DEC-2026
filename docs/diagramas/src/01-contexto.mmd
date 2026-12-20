@@ -1,23 +1,50 @@
+---
+title: C4 · Nivel 1 · Contexto
+---
 flowchart TB
-    classDef person fill:#08427b,stroke:#052e56,color:#fff
-    classDef system fill:#1168bd,stroke:#0b4884,color:#fff
-    classDef external fill:#999,stroke:#6b6b6b,color:#fff
+    classDef person fill:#0b3d6b,stroke:#062a4a,color:#ffffff
+    classDef system fill:#1d6fb8,stroke:#0f4d85,color:#ffffff
+    classDef external fill:#8a94a3,stroke:#5c6675,color:#ffffff
 
-    admin["Administrador electoral<br/><i>[Persona]</i><br/>Configura la elección, centros y mesas,<br/>mueve las fases y publica resultados"]:::person
-    reviewer["Revisor electoral<br/><i>[Persona]</i><br/>Aprueba, observa o rechaza<br/>partidos y candidaturas"]:::person
-    citizen["Ciudadano / Representante<br/><i>[Persona]</i><br/>Se registra con su CUI, inscribe partidos<br/>y candidaturas, se empadrona y vota"]:::person
-    public["Público<br/><i>[Persona anónima]</i><br/>Consulta partidos, candidaturas,<br/>participación y resultados publicados"]:::person
+    admin["`**Administrador electoral**
+    _Persona_
+    Configura la elección, centros y mesas,
+    mueve las fases y publica resultados`"]:::person
+    reviewer["`**Revisor electoral**
+    _Persona_
+    Aprueba, observa o rechaza
+    partidos y candidaturas`"]:::person
+    citizen["`**Ciudadano · representante**
+    _Persona_
+    Se registra con su CUI, inscribe partidos
+    y candidaturas, se empadrona y vota`"]:::person
+    public["`**Público**
+    _Persona anónima_
+    Consulta partidos, candidaturas,
+    participación y resultados publicados`"]:::person
 
-    system["Sistema Electoral<br/><i>[Sistema de software]</i><br/>API REST: elecciones, partidos,<br/>padrón, votación y resultados"]:::system
+    system["`**Sistema Electoral · electoral-api**
+    _Sistema de software_
+    API REST: elecciones, partidos,
+    padrón, votación y resultados`"]:::system
 
-    renap["RENAP (simulador)<br/><i>[Sistema externo]</i><br/>Ciudadanos y territorio<br/>OAuth 2.0 client_credentials"]:::external
-    mail["Servidor de correo<br/><i>[Sistema externo]</i><br/>SMTP (Mailpit en la demo)"]:::external
-    storage["Almacenamiento de archivos<br/><i>[Sistema externo]</i><br/>S3 (SeaweedFS)"]:::external
+    renap["`**RENAP (simulador)**
+    _Sistema externo_
+    Ciudadanos y territorio
+    OAuth 2.0 client_credentials`"]:::external
+    mail["`**Servidor de correo**
+    _Sistema externo_
+    SMTP · Mailpit en la demo`"]:::external
+    storage["`**Almacenamiento de archivos**
+    _Sistema externo_
+    API S3 · SeaweedFS`"]:::external
 
     admin -- "HTTPS + JWT" --> system
     reviewer -- "HTTPS + JWT" --> system
     citizen -- "HTTPS + JWT" --> system
     public -- "HTTPS, rutas públicas" --> system
-    system -- "Valida CUI, edad, habilitación<br/>y municipio [HTTPS]" --> renap
-    system -- "Envía notificaciones [SMTP]" --> mail
-    system -- "Guarda logos y documentos [S3]" --> storage
+    system -- "Valida CUI, edad, habilitación
+    y municipio · HTTPS" --> renap
+    system -- "Envía notificaciones · SMTP" --> mail
+    system -- "Guarda logos, fotos y
+    documentos · S3" --> storage

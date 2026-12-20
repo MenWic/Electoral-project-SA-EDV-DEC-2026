@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegisterPartyUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.partidos.usecases.registerparty.core</a> &gt; <span class="el_source">RegisterPartyUseCase.java</span></div><h1>RegisterPartyUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.partidos.usecases.registerparty.core;
+
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionSummary;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
+import gt.edu.cunoc.electoral.partidos.core.RequestFiles;
+import gt.edu.cunoc.electoral.partidos.core.RequestFiles.NewFile;
+import gt.edu.cunoc.electoral.partidos.core.exception.DuplicateRequestException;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.RequestStatus;
+import gt.edu.cunoc.electoral.partidos.domain.FileKind;
+import gt.edu.cunoc.electoral.partidos.domain.Party;
+import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import java.time.Clock;
+import java.util.Arrays;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+// Caso de uso &quot;inscribir partido&quot;: un ciudadano lo inscribe con logo y documento legal y queda PENDIENTE
+// Sin @Transactional: sube los archivos primero y guarda en una transacción corta con la elección bloqueada
+@Service
+<span class="fc" id="L25">@Slf4j</span>
+public class RegisterPartyUseCase {
+    private final IElectionLookup elections;
+    private final IElectionGuard guard;
+    private final IPartyRepository parties;
+    private final IRequestQueryRepository queries;
+    private final IReviewRecordRepository reviews;
+    private final RequestFiles files;
+    private final Clock clock;
+
+    public RegisterPartyUseCase(IElectionLookup elections, IElectionGuard guard, IPartyRepository parties,
+<span class="fc" id="L36">            IRequestQueryRepository queries, IReviewRecordRepository reviews, RequestFiles files, Clock clock) {</span>
+<span class="fc" id="L37">        this.elections = elections;</span>
+<span class="fc" id="L38">        this.guard = guard;</span>
+<span class="fc" id="L39">        this.parties = parties;</span>
+<span class="fc" id="L40">        this.queries = queries;</span>
+<span class="fc" id="L41">        this.reviews = reviews;</span>
+<span class="fc" id="L42">        this.files = files;</span>
+<span class="fc" id="L43">        this.clock = clock;</span>
+<span class="fc" id="L44">    }</span>
+
+    public RequestStatus execute(RegisterPartyCommand command) {
+<span class="fc" id="L47">        ElectionSummary election = elections.getByCode(command.electionCode());</span>
+<span class="fc" id="L48">        guard.check(election.id(), ElectionOperation.REGISTER_PARTY);</span>
+<span class="fc" id="L49">        NewFile logo = files.prepare(FileKind.LOGO, command.logo());</span>
+<span class="fc" id="L50">        NewFile legalDocument = files.prepare(FileKind.LEGAL_DOCUMENT, command.legalDocument());</span>
+<span class="fc" id="L51">        Long representativeId = command.representative().accountId();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (queries.isPartyTaken(election.id(), null, command.name(), command.acronym(), representativeId)) {</span>
+<span class="fc" id="L53">            throw new DuplicateRequestException(&quot;Nombre, siglas o representante ya inscritos en esta elección.&quot;);</span>
+        }
+
+<span class="fc" id="L56">        Party saved = files.uploadThenSave(Arrays.asList(logo, legalDocument), uploaded -&gt; {</span>
+<span class="fc" id="L57">            guard.lockAndCheck(election.id(), ElectionOperation.REGISTER_PARTY);</span>
+<span class="fc" id="L58">            Party party = Party.register(election.id(), command.name(), command.acronym(), command.phone(),</span>
+<span class="fc" id="L59">                    representativeId, command.representative().cui(), uploaded.save(logo),</span>
+<span class="fc" id="L60">                    uploaded.save(legalDocument), clock.instant());</span>
+<span class="fc" id="L61">            Party stored = parties.save(party);</span>
+<span class="fc" id="L62">            reviews.append(RequestType.PARTY, stored.id(), party.review().pendingRecords());</span>
+<span class="fc" id="L63">            return stored;</span>
+        });
+<span class="fc" id="L65">        log.info(&quot;Partido {} inscrito en la elección {}&quot;, saved.id(), election.code());</span>
+<span class="fc" id="L66">        return new RequestStatus(saved.id(), saved.review().status());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

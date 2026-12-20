@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GetMyBallotUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.voting.usecases.getmyballot.core</a> &gt; <span class="el_source">GetMyBallotUseCase.java</span></div><h1>GetMyBallotUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.voting.usecases.getmyballot.core;
+
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionSummary;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.IEnrollmentLookup;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.VoterPlacement;
+import gt.edu.cunoc.electoral.voting.core.BallotCopier;
+import gt.edu.cunoc.electoral.voting.core.exception.VoterNotEnrolledException;
+import gt.edu.cunoc.electoral.voting.core.port.out.IBallotOptionRepository;
+import gt.edu.cunoc.electoral.voting.domain.BallotOption;
+import gt.edu.cunoc.electoral.voting.domain.Position;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;mi papeleta&quot;: lo que el ciudadano empadronado puede elegir en su municipio asignado
+@Service
+public class GetMyBallotUseCase {
+    private final IElectionLookup elections;
+    private final IEnrollmentLookup enrollments;
+    private final BallotCopier ballotCopier;
+    private final IBallotOptionRepository options;
+
+    public GetMyBallotUseCase(IElectionLookup elections, IEnrollmentLookup enrollments, BallotCopier ballotCopier,
+<span class="fc" id="L25">            IBallotOptionRepository options) {</span>
+<span class="fc" id="L26">        this.elections = elections;</span>
+<span class="fc" id="L27">        this.enrollments = enrollments;</span>
+<span class="fc" id="L28">        this.ballotCopier = ballotCopier;</span>
+<span class="fc" id="L29">        this.options = options;</span>
+<span class="fc" id="L30">    }</span>
+
+    // Escribe solo si la copia de la papeleta se perdió al programar
+    @Transactional
+    public MyBallotResult execute(GetMyBallotQuery query) {
+<span class="fc" id="L35">        ElectionSummary election = elections.getByCode(query.electionCode());</span>
+<span class="fc" id="L36">        VoterPlacement voter = enrollments.findVoter(election.id(), query.citizenAccountId())</span>
+<span class="fc" id="L37">                .orElseThrow(VoterNotEnrolledException::new);</span>
+<span class="fc" id="L38">        ballotCopier.ensureCopied(election.id());</span>
+<span class="fc" id="L39">        List&lt;BallotOption&gt; ballot = options.ballotOf(election.id(), voter.municipalityCode());</span>
+<span class="fc" id="L40">        return new MyBallotResult(election.code(), voter.municipalityCode(), optionsFor(ballot, Position.PRESIDENCIA),</span>
+<span class="fc" id="L41">                optionsFor(ballot, Position.ALCALDIA));</span>
+    }
+
+    private static List&lt;MyBallotResult.Option&gt; optionsFor(List&lt;BallotOption&gt; ballot, Position position) {
+<span class="fc" id="L45">        return ballot.stream()</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">                .filter(option -&gt; option.position() == position)</span>
+<span class="fc" id="L47">                .map(option -&gt; new MyBallotResult.Option(option.id(), option.candidateNames(), option.partyName(),</span>
+<span class="fc" id="L48">                        option.partyAcronym()))</span>
+<span class="fc" id="L49">                .toList();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

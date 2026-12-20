@@ -1,0 +1,43 @@
+{
+  "htmlLabels": false,
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Helvetica, Arial, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#eef4fb",
+    "primaryBorderColor": "#2f5d8a",
+    "primaryTextColor": "#1f2933",
+    "lineColor": "#52606d",
+    "secondaryColor": "#f5f7fa",
+    "tertiaryColor": "#ffffff",
+    "clusterBkg": "#f8fafc",
+    "clusterBorder": "#94a3b8",
+    "edgeLabelBackground": "#ffffff",
+    "actorBkg": "#eef4fb",
+    "actorBorder": "#2f5d8a",
+    "noteBkgColor": "#fff8e1",
+    "noteBorderColor": "#d4a72c",
+    "signalColor": "#334155",
+    "activationBkgColor": "#dbeafe"
+  },
+  "flowchart": {
+    "htmlLabels": false,
+    "wrappingWidth": 600,
+    "curve": "basis",
+    "padding": 12
+  },
+  "sequence": {
+    "mirrorActors": false,
+    "actorMargin": 40,
+    "messageMargin": 32,
+    "noteMargin": 10,
+    "wrap": false
+  },
+  "state": {
+    "htmlLabels": false
+  },
+  "er": {
+    "fontSize": 13
+  },
+  "themeCSS": ".edgeLabel rect { opacity: 0.9 !important; }"
+}

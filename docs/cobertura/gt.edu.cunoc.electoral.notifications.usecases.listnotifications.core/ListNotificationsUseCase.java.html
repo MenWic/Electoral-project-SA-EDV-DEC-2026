@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ListNotificationsUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.notifications.usecases.listnotifications.core</a> &gt; <span class="el_source">ListNotificationsUseCase.java</span></div><h1>ListNotificationsUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.notifications.usecases.listnotifications.core;
+
+import gt.edu.cunoc.electoral.notifications.usecases.listnotifications.core.port.out.INotificationQueryRepository;
+import gt.edu.cunoc.electoral.shared.errors.InvalidInputException;
+import java.util.List;
+import org.springframework.stereotype.Service;
+
+// Caso de uso &quot;listar notificaciones&quot;: filtra por estado y tipo; el orden solo admite la fecha de creación
+@Service
+public class ListNotificationsUseCase {
+    private final INotificationQueryRepository queries;
+
+<span class="fc" id="L13">    public ListNotificationsUseCase(INotificationQueryRepository queries) {</span>
+<span class="fc" id="L14">        this.queries = queries;</span>
+<span class="fc" id="L15">    }</span>
+
+    public List&lt;NotificationResult&gt; execute(ListNotificationsQuery query) {
+<span class="pc bpc" id="L18" title="1 of 3 branches missed.">        boolean ascending = switch (query.sort()) {</span>
+<span class="nc" id="L19">            case &quot;createdAt&quot;, &quot;createdAt,asc&quot; -&gt; true;</span>
+<span class="fc" id="L20">            case &quot;createdAt,desc&quot; -&gt; false;</span>
+<span class="fc" id="L21">            default -&gt; throw new InvalidInputException(&quot;Orden permitido: createdAt,asc o createdAt,desc&quot;);</span>
+        };
+<span class="fc" id="L23">        return queries.list(query, ascending);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

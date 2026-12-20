@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Candidacy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.partidos.domain</a> &gt; <span class="el_source">Candidacy.java</span></div><h1>Candidacy.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.partidos.domain;
+
+import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
+import java.time.Instant;
+import java.time.LocalDate;
+
+// Candidatura de un partido aprobado: guarda los datos del candidato verificados en RENAP
+<span class="fc" id="L8">public record Candidacy(Long id, Long partyId, Long electionId, Position position, String municipalityCode,</span>
+        String candidateCui, String candidateNames, LocalDate birthDate, Long photoFileId,
+        Long legalDocumentFileId, ReviewProcess review) {
+
+    // Se llama antes de subir archivos para fallar rápido y otra vez al crear o corregir
+    public static void validate(Party party, Position position, String municipalityCode, Candidate candidate,
+            Instant electionStartsAt) {
+<span class="fc" id="L15">        party.requireApproval();</span>
+<span class="fc bfc" id="L16" title="All 4 branches covered.">        if (position == Position.ALCALDIA &amp;&amp; municipalityCode == null) {</span>
+<span class="fc" id="L17">            throw new IneligibleException(&quot;La alcaldía requiere municipio.&quot;);</span>
+        }
+<span class="fc bfc" id="L19" title="All 4 branches covered.">        if (position == Position.PRESIDENCIA &amp;&amp; municipalityCode != null) {</span>
+<span class="fc" id="L20">            throw new IneligibleException(&quot;La presidencia no lleva municipio.&quot;);</span>
+        }
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (party.representativeCui().equals(candidate.cui())) {</span>
+<span class="fc" id="L23">            throw new IneligibleException(&quot;El representante no puede ser candidato de su partido.&quot;);</span>
+        }
+<span class="fc bfc" id="L25" title="All 4 branches covered.">        if (!candidate.enabled() || !GuatemalaTime.isAdultOn(candidate.birthDate(), electionStartsAt)) {</span>
+<span class="fc" id="L26">            throw new IneligibleException(&quot;El candidato debe estar habilitado y ser mayor de edad en la jornada.&quot;);</span>
+        }
+<span class="fc" id="L28">    }</span>
+
+    public static Candidacy register(Party party, Position position, String municipalityCode, Candidate candidate,
+            Instant electionStartsAt, Long photoFileId, Long legalDocumentFileId, Instant at) {
+<span class="fc" id="L32">        validate(party, position, municipalityCode, candidate, electionStartsAt);</span>
+<span class="fc" id="L33">        var review = new ReviewProcess(null);</span>
+<span class="fc" id="L34">        review.submit(party.representativeAccountId(), at);</span>
+<span class="fc" id="L35">        return new Candidacy(null, party.id(), party.electionId(), position, municipalityCode, candidate.cui(),</span>
+<span class="fc" id="L36">                candidate.names(), candidate.birthDate(), photoFileId, legalDocumentFileId, review);</span>
+    }
+
+    public Candidacy correct(Party party, Position position, String municipalityCode, Candidate candidate,
+            Instant electionStartsAt, Long photoFileId, Long legalDocumentFileId, Instant at) {
+<span class="nc" id="L41">        validate(party, position, municipalityCode, candidate, electionStartsAt);</span>
+<span class="nc" id="L42">        review.resubmit(party.representativeAccountId(), at);</span>
+<span class="nc" id="L43">        return new Candidacy(id, partyId, electionId, position, municipalityCode, candidate.cui(),</span>
+<span class="nc" id="L44">                candidate.names(), candidate.birthDate(), photoFileId, legalDocumentFileId, review);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

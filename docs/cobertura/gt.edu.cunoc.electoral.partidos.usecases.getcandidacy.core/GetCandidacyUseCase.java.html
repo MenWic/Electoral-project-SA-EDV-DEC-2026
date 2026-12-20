@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GetCandidacyUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.partidos.usecases.getcandidacy.core</a> &gt; <span class="el_source">GetCandidacyUseCase.java</span></div><h1>GetCandidacyUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.partidos.usecases.getcandidacy.core;
+
+import gt.edu.cunoc.electoral.partidos.core.RequestAccess;
+import gt.edu.cunoc.electoral.partidos.core.port.out.ICandidacyRepository;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyDetails;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyView;
+import gt.edu.cunoc.electoral.partidos.domain.Candidacy;
+import gt.edu.cunoc.electoral.partidos.domain.Party;
+import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;ver candidatura&quot;: el público ve solo aprobadas; representante y personal ven el historial
+@Service
+public class GetCandidacyUseCase {
+    private final IPartyRepository parties;
+    private final ICandidacyRepository candidacies;
+    private final IReviewRecordRepository reviews;
+
+    public GetCandidacyUseCase(IPartyRepository parties, ICandidacyRepository candidacies,
+<span class="fc" id="L23">            IReviewRecordRepository reviews) {</span>
+<span class="fc" id="L24">        this.parties = parties;</span>
+<span class="fc" id="L25">        this.candidacies = candidacies;</span>
+<span class="fc" id="L26">        this.reviews = reviews;</span>
+<span class="fc" id="L27">    }</span>
+
+    @Transactional(readOnly = true)
+    public CandidacyDetails execute(GetCandidacyQuery query) {
+<span class="fc" id="L31">        Candidacy candidacy = candidacies.get(query.candidacyId());</span>
+<span class="fc" id="L32">        Party party = parties.get(candidacy.partyId());</span>
+<span class="fc" id="L33">        RequestAccess.requireVisible(party, candidacy.review(), query.viewer());</span>
+<span class="fc" id="L34">        var view = new CandidacyView(candidacy.id(), candidacy.partyId(), candidacy.candidateNames(),</span>
+<span class="fc" id="L35">                candidacy.position().name(), candidacy.municipalityCode(), candidacy.review().status().name());</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (!RequestAccess.canSeePrivate(party, query.viewer())) {</span>
+<span class="fc" id="L37">            return new CandidacyDetails(view, null);</span>
+        }
+<span class="nc" id="L39">        return new CandidacyDetails(view, reviews.history(RequestType.CANDIDACY, candidacy.id()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

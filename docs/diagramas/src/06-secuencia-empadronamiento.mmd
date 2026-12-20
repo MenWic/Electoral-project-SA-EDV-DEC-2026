@@ -1,25 +1,35 @@
+---
+title: Empadronamiento · padron/usecases/enrollcitizen
+---
 sequenceDiagram
     autonumber
     actor C as Ciudadano
-    participant E as padron · EnrollEndpoint
-    participant U as padron · EnrollCitizenUseCase
-    participant G as elections · IElectionGuard
-    participant R as civilregistry · ICitizenRegistry
-    participant DB as PostgreSQL (esquema padron)
+    participant E as EnrollCitizenEndpoint
+    participant U as EnrollCitizenUseCase
+    participant G as IElectionGuard<br/>(elections · ElectionGuard)
+    participant R as ICitizenRegistry<br/>(civilregistry · RenapCitizenRegistry)
+    participant S as ITableSeatRepository<br/>(TableSeatJdbcAdapter)
+    participant DB as PostgreSQL<br/>esquema padron
 
-    C->>E: POST /api/v1/elections/{code}/enrollments (JWT)
-    E->>U: execute(EnrollCommand con la cuenta del token)
-    U->>G: check(elección, ENROLL) sin transacción
-    U->>R: find(cui): existe, habilitado, edad, municipio
-    R-->>U: datos de RENAP (o 503 si RENAP falla)
-    Note over U,DB: transactionTemplate.execute(...)
-    U->>G: lockAndCheck(elección, ENROLL) FOR SHARE
-    loop mesas candidatas del municipio (más lugares libres primero)
-        U->>DB: UPDATE table_seats SET occupied = occupied + 1<br/>WHERE id = ? AND occupied < capacity
-        DB-->>U: 1 fila (asignada) o 0 (probar la siguiente)
+    C->>E: POST /api/v1/elections/{electionCode}/enrollments
+    E->>U: execute(EnrollCitizenCommand) · cuenta y CUI salen del token
+    U->>G: check(electionId, ENROLL) sin transacción
+    U->>DB: IEnrollmentRepository.existsFor(...) · ya empadronado → 409
+    U->>R: findByCui(cui)
+    R-->>U: CitizenRecord · municipio, habilitación, nacimiento (RENAP falla → 503)
+    U->>U: Enrollment.request(...) valida habilitado y 18 años al inicio (422)
+    rect rgb(236, 253, 245)
+        Note over U,DB: transactionTemplate.execute(...) · todo o nada
+        U->>G: lockAndCheck(electionId, ENROLL) · FOR SHARE sobre la elección
+        U->>U: SeatCopier.ensureCopied(electionId) · red de seguridad
+        loop withRoomIn(elección, municipio) · más lugares libres primero
+            U->>S: occupy(seatId)
+            S->>DB: UPDATE table_seats SET occupied = occupied + 1<br/>WHERE id = :id AND occupied < capacity
+            DB-->>S: 1 fila: mesa asignada · 0 filas: probar la siguiente
+        end
+        U->>DB: IEnrollmentRepository.save · uk_enrollments_citizen
+        U->>U: publishEvent(CitizenEnrolled)
     end
-    U->>DB: INSERT enrollment (UNIQUE elección + ciudadano)
-    Note over U,DB: commit
-    U-->>E: EnrollResult (centro, mesa)
+    U-->>E: EnrollCitizenResult · centro y mesa
     E-->>C: 201 Created
-    Note over U: AFTER_COMMIT: CitizenEnrolled → notifications envía correo<br/>(si falla, queda FALLIDA y no revierte)
+    Note over U,DB: Después del commit: NotificationsListener (@Async) envía el correo.<br/>Si falla queda FALLIDA y el empadronamiento se conserva.

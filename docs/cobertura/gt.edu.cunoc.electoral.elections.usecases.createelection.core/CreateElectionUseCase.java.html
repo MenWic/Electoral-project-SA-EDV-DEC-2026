@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateElectionUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.elections.usecases.createelection.core</a> &gt; <span class="el_source">CreateElectionUseCase.java</span></div><h1>CreateElectionUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.elections.usecases.createelection.core;
+
+import gt.edu.cunoc.electoral.elections.core.exception.UnpublishedElectionExistsException;
+import gt.edu.cunoc.electoral.elections.core.port.out.IElectionRepository;
+import gt.edu.cunoc.electoral.elections.core.readmodel.ElectionDetails;
+import gt.edu.cunoc.electoral.elections.domain.Election;
+import gt.edu.cunoc.electoral.elections.domain.ElectionCalendar;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;crear elección&quot;: nace en CONFIGURACION y solo puede haber una sin publicar
+@Service
+<span class="fc" id="L14">@Slf4j</span>
+public class CreateElectionUseCase {
+    private final IElectionRepository elections;
+
+<span class="fc" id="L18">    public CreateElectionUseCase(IElectionRepository elections) {</span>
+<span class="fc" id="L19">        this.elections = elections;</span>
+<span class="fc" id="L20">    }</span>
+
+    @Transactional
+    public ElectionDetails execute(CreateElectionCommand command) {
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (elections.existsUnpublished()) {</span>
+<span class="fc" id="L25">            throw new UnpublishedElectionExistsException();</span>
+        }
+<span class="fc" id="L27">        var calendar = new ElectionCalendar(command.partyDeadline(), command.candidacyDeadline(),</span>
+<span class="fc" id="L28">                command.enrollmentDeadline(), command.startsAt(), command.closesAt());</span>
+<span class="fc" id="L29">        Election saved = elections.save(Election.configure(command.code(), command.name(), calendar));</span>
+<span class="fc" id="L30">        log.info(&quot;Elección {} creada en CONFIGURACION&quot;, saved.getCode());</span>
+<span class="fc" id="L31">        return ElectionDetails.of(saved);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

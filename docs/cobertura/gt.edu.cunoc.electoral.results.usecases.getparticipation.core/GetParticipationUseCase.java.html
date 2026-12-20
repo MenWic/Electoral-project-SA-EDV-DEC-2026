@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GetParticipationUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.results.usecases.getparticipation.core</a> &gt; <span class="el_source">GetParticipationUseCase.java</span></div><h1>GetParticipationUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.results.usecases.getparticipation.core;
+
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionSummary;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.IEnrollmentStats;
+import gt.edu.cunoc.electoral.padron.core.moduleapi.MunicipalityEnrollment;
+import gt.edu.cunoc.electoral.results.domain.ParticipationReport;
+import gt.edu.cunoc.electoral.voting.core.moduleapi.IBallotTally;
+import gt.edu.cunoc.electoral.voting.core.moduleapi.MunicipalityBallots;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;participación pública&quot;: empadronados, papeletas aceptadas, participación y abstención por
+// nivel, desde la apertura. No muestra preferencias de voto
+@Service
+public class GetParticipationUseCase {
+    private final IElectionLookup elections;
+    private final IElectionGuard guard;
+    private final IEnrollmentStats enrollment;
+    private final IBallotTally tally;
+
+    public GetParticipationUseCase(IElectionLookup elections, IElectionGuard guard, IEnrollmentStats enrollment,
+<span class="fc" id="L27">            IBallotTally tally) {</span>
+<span class="fc" id="L28">        this.elections = elections;</span>
+<span class="fc" id="L29">        this.guard = guard;</span>
+<span class="fc" id="L30">        this.enrollment = enrollment;</span>
+<span class="fc" id="L31">        this.tally = tally;</span>
+<span class="fc" id="L32">    }</span>
+
+    @Transactional(readOnly = true)
+    public ParticipationResult execute(GetParticipationQuery query) {
+<span class="fc" id="L36">        ElectionSummary election = elections.getByCode(query.electionCode());</span>
+<span class="fc" id="L37">        guard.check(election.id(), ElectionOperation.VIEW_PARTICIPATION);</span>
+<span class="fc" id="L38">        Map&lt;String, Long&gt; enrolled = enrollment.enrolledByMunicipality(election.id()).stream()</span>
+<span class="fc" id="L39">                .collect(Collectors.toMap(MunicipalityEnrollment::municipalityCode, MunicipalityEnrollment::enrolled));</span>
+<span class="fc" id="L40">        Map&lt;String, Long&gt; ballots = tally.ballotsByMunicipality(election.id()).stream()</span>
+<span class="fc" id="L41">                .collect(Collectors.toMap(MunicipalityBallots::municipalityCode, MunicipalityBallots::ballots));</span>
+<span class="fc" id="L42">        return new ParticipationResult(election.code(), election.status(),</span>
+<span class="fc" id="L43">                ParticipationReport.from(enrolled, ballots));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
