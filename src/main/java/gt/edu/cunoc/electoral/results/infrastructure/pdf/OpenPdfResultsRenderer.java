@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.results.infrastructure.pdf;
 
 import gt.edu.cunoc.electoral.results.domain.ElectionResults;
 import gt.edu.cunoc.electoral.results.domain.ScopeResult;
-import gt.edu.cunoc.electoral.results.usecases.exportresults.core.port.out.IResultsPdfRenderer;
+import gt.edu.cunoc.electoral.results.usecases.exportfinalresults.core.port.out.IResultsPdfRenderer;
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 import org.openpdf.text.Document;
@@ -40,12 +40,15 @@ class OpenPdfResultsRenderer implements IResultsPdfRenderer {
         document.add(new Paragraph(" "));
         document.add(new Paragraph(title, HEADING));
         for (ScopeResult scope : scopes) {
-            document.add(new Paragraph("Ámbito " + scope.scopeCode() + " · papeletas: " + scope.totalBallots(), TEXT));
+            String scopeTitle = "Ámbito " + scope.scopeCode() + " · papeletas: " + scope.totalBallots();
+            document.add(new Paragraph(scopeTitle, TEXT));
             var table = new PdfPTable(4);
             table.setWidthPercentage(100);
-            List.of("Candidatura", "Partido", "Votos", "%").forEach(header -> table.addCell(new Paragraph(header, HEADING)));
+            List.of("Candidatura", "Partido", "Votos", "%")
+                    .forEach(header -> table.addCell(new Paragraph(header, HEADING)));
             for (ScopeResult.OptionResult option : scope.options()) {
-                row(table, option.candidateNames(), option.partyAcronym(), option.votes(), option.percentage().toPlainString());
+                row(table, option.candidateNames(), option.partyAcronym(), option.votes(),
+                        option.percentage().toPlainString());
             }
             row(table, "En blanco", "", scope.blankVotes(), scope.blankPercentage().toPlainString());
             document.add(table);

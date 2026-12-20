@@ -11,7 +11,8 @@ El detalle y las plantillas de cada regla viven en `docs/guias/` (índice en `do
 una decisión y dónde somos flexibles (`criterios-de-arquitectura.md`),
 diseño con DDD y glosario (`diseno-con-ddd.md`), slice y capas con plantillas (`slice-y-capas.md`), estilo de código
 (`estilo-de-codigo.md`), persistencia y migraciones (`persistencia-y-migraciones.md`), pruebas (`pruebas.md`) y la
-checklist para cerrar un bloque (`checklist-de-bloque.md`). Arquitectura en `docs/manual-tecnico.md` y `docs/adr/`.
+checklist para cerrar un bloque (`checklist-de-bloque.md`). Toda PR se revisa con los roles de
+`revision-de-pr.md` antes del merge. Arquitectura en `docs/manual-tecnico.md` y `docs/adr/`.
 
 ## Módulos y dependencias (A → B = A usa `B.core.moduleapi`)
 - `civilregistry` (ACL a RENAP) ← `identity`, `elections`, `partidos`, `padron`.
@@ -24,7 +25,9 @@ checklist para cerrar un bloque (`checklist-de-bloque.md`). Arquitectura en `doc
 ## Reglas
 1. Un slice por caso de uso: `<modulo>/usecases/<caso>/http` (un solo archivo `<Caso>Endpoint` con Request,
    Response y WebMapper como tipos internos privados) y `<modulo>/usecases/<caso>/core` (Command o Query,
-   UseCase, Result y los puertos que solo usa ese caso). Un slice no llama a otro slice.
+   UseCase, Result y los puertos que solo usa ese caso). `<caso>` es el nombre de sus clases en minúsculas
+   (`registerparty` → `RegisterPartyUseCase`). Un slice no llama a otro slice. Nombres de puertos,
+   adaptadores, listeners (`<Modulo>Listener`) y piezas de `core`: tabla de `estilo-de-codigo.md`.
 2. Lo compartido del módulo vive en `domain` (Java puro), `core/moduleapi` (contrato para otros módulos:
    interfaces `I<X>`, records, enums y eventos propios del contrato, nunca tipos de `domain`), `core/port/out`
    (lo que el módulo necesita de afuera) e `infrastructure/<persistence|renap|email|storage|pdf>`. Los paquetes
@@ -110,9 +113,10 @@ checklist para cerrar un bloque (`checklist-de-bloque.md`). Arquitectura en `doc
     plantilla de concurrencia y `TestTokens`: `docs/guias/pruebas.md`.
 22. Código: nombres que se explican solos (código en inglés; mensajes, comentarios y migraciones en español;
     `partidos` y `padron` en español); guard clauses en lugar de `if/else` anidados; métodos cortos con un
-    propósito; una línea al inicio de cada clase con su papel y, dentro, comentarios solo para el porqué, cortos y
-    sin punto final. Sencillez primero: cada `UseCase` se lee de arriba abajo con su propia lógica (sin servicios
-    "comunes" que hagan el trabajo de varios casos), sin `null` como bandera y sin `Object` en firmas.
+    propósito; una línea al inicio de cada clase con comportamiento que diga su papel y, dentro, comentarios
+    solo para el porqué, cortos y sin punto final. Sencillez primero: cada `UseCase` se lee de arriba abajo con su
+    propia lógica (sin servicios "comunes" que hagan el trabajo de varios casos), sin `null` como bandera y sin
+    `Object` en firmas.
     OpenAPI con `@Operation`, `@Schema` y ejemplos en cada Endpoint.
     Constructores explícitos (como el repositorio de referencia); Lombok solo `@Getter` y `@Slf4j`; records para
     Command, Query, Result, VO, contratos y eventos. Visibilidad mínima: Endpoints, JpaEntity y adaptadores
