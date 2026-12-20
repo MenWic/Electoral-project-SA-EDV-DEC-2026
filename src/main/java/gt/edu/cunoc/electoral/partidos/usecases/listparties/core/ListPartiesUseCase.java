@@ -1,20 +1,26 @@
 package gt.edu.cunoc.electoral.partidos.usecases.listparties.core;
 
-import gt.edu.cunoc.electoral.partidos.core.RequestReader;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
+import gt.edu.cunoc.electoral.partidos.core.RequestAccess;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueries;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyView;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-// Caso de uso ListParties.
+// Caso de uso "listar partidos": el público solo ve aprobados; el personal filtra por cualquier estado
 @Service
 public class ListPartiesUseCase {
-    private final RequestReader service;
+    private final IElectionLookup elections;
+    private final IRequestQueries queries;
 
-    public ListPartiesUseCase(RequestReader service) {
-        this.service = service;
+    public ListPartiesUseCase(IElectionLookup elections, IRequestQueries queries) {
+        this.elections = elections;
+        this.queries = queries;
     }
 
-    public List<PartyView> execute(ListPartiesQuery input) {
-        return service.parties(input.code(), input.status(), input.actor(), input.page(), input.size());
+    public List<PartyView> execute(ListPartiesQuery query) {
+        Long electionId = elections.getByCode(query.electionCode()).id();
+        var status = RequestAccess.listableStatus(query.viewer(), query.status());
+        return queries.listParties(electionId, status, null, query.page(), query.size());
     }
 }

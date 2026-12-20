@@ -1,8 +1,7 @@
 package gt.edu.cunoc.electoral.partidos.usecases.registercandidacy.core;
 
-import gt.edu.cunoc.electoral.partidos.core.CandidateFields;
-import gt.edu.cunoc.electoral.partidos.core.Documents;
+import gt.edu.cunoc.electoral.partidos.domain.Position;
 import gt.edu.cunoc.electoral.shared.security.Actor;
 
-// Entrada de la operación RegisterCandidacy.
-public record RegisterCandidacyCommand(String code, Actor actor, CandidateFields fields, Documents documents) { }
+public record RegisterCandidacyCommand(String electionCode, Actor representative, String candidateCui,
+        Position position, String municipalityCode, byte[] photo, byte[] legalDocument) { }

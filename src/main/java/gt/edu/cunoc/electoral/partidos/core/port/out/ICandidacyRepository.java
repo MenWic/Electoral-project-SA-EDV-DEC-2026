@@ -2,13 +2,13 @@ package gt.edu.cunoc.electoral.partidos.core.port.out;
 
 import gt.edu.cunoc.electoral.partidos.domain.Candidacy;
 
-// Acceso a candidaturas de una elección.
+// Candidaturas de una elección; lock bloquea la fila para cambiar su estado
 public interface ICandidacyRepository {
-    Long candidateElection(Long id);
+    Long electionOf(Long candidacyId);
 
-    Candidacy getCandidate(Long id);
+    Candidacy get(Long id);
 
-    Candidacy lockCandidate(Long id);
+    Candidacy lock(Long id);
 
-    Candidacy save(Candidacy candidate);
+    Candidacy save(Candidacy candidacy);
 }

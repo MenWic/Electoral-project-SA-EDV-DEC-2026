@@ -2,5 +2,5 @@ package gt.edu.cunoc.electoral.partidos.core.readmodel;
 
 import java.util.List;
 
-// Trámites del representante en la elección.
-public record OwnRequests(List<RequestHistory> parties, List<RequestHistory> candidacies) { }
+// Solicitudes del representante en una elección, con su historial
+public record OwnRequests(List<PartyDetails> parties, List<CandidacyDetails> candidacies) { }

@@ -1,11 +1,11 @@
 package gt.edu.cunoc.electoral.partidos.infrastructure.persistence;
 
-import gt.edu.cunoc.electoral.partidos.core.CandidateFields;
-import gt.edu.cunoc.electoral.partidos.core.PartyFields;
 import gt.edu.cunoc.electoral.partidos.core.moduleapi.ApprovedCandidacy;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueries;
-import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidateView;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyView;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyView;
+import gt.edu.cunoc.electoral.partidos.domain.Position;
+import gt.edu.cunoc.electoral.partidos.domain.ReviewStatus;
 import java.util.List;
 import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -21,28 +21,31 @@ class RequestJdbcAdapter implements IRequestQueries {
     }
 
     @Override
-    public boolean partyConflict(Long election, Long except, PartyFields fields, Long owner) {
+    public boolean isPartyTaken(Long electionId, Long excludedId, String name, String acronym,
+            Long representativeAccountId) {
         return jdbc.sql("""
-                SELECT EXISTS (SELECT 1 FROM partidos.parties WHERE election_id=:e AND id<>:id
-                    AND status <> 'RECHAZADO' AND (lower(btrim(name))=lower(:name)
-                    OR lower(btrim(acronym))=lower(:acronym) OR representative_account_id=:owner))
-                """).param("e", election).param("id", except).param("name", fields.name().strip())
-                .param("acronym", fields.acronym().strip()).param("owner", owner).query(Boolean.class).single();
+                SELECT EXISTS (SELECT 1 FROM partidos.parties WHERE election_id = :election AND id <> :excluded
+                    AND status <> 'RECHAZADO' AND (lower(btrim(name)) = lower(:name)
+                    OR lower(btrim(acronym)) = lower(:acronym) OR representative_account_id = :representative))
+                """).param("election", electionId).param("excluded", excludedId == null ? 0L : excludedId)
+                .param("name", name.strip()).param("acronym", acronym.strip())
+                .param("representative", representativeAccountId).query(Boolean.class).single();
     }
 
     @Override
-    public boolean candidateConflict(Long election, Long except, CandidateFields fields, Long party) {
+    public boolean isCandidacyTaken(Long electionId, Long excludedId, String candidateCui, Position position,
+            String municipalityCode, Long partyId) {
         return jdbc.sql("""
-                SELECT EXISTS (SELECT 1 FROM partidos.candidacies WHERE election_id=:e AND id<>:id
-                    AND status <> 'RECHAZADO' AND (candidate_cui=:cui OR (party_id=:party AND position=:position
-                    AND (position='PRESIDENCIA' OR municipality_code=:municipality))))
-                """).param("e", election).param("id", except).param("cui", fields.candidateCui())
-                .param("party", party).param("position", fields.position().name())
-                .param("municipality", fields.municipalityCode()).query(Boolean.class).single();
+                SELECT EXISTS (SELECT 1 FROM partidos.candidacies WHERE election_id = :election AND id <> :excluded
+                    AND status <> 'RECHAZADO' AND (candidate_cui = :cui OR (party_id = :party
+                    AND position = :position AND (position = 'PRESIDENCIA' OR municipality_code = :municipality))))
+                """).param("election", electionId).param("excluded", excludedId == null ? 0L : excludedId)
+                .param("cui", candidateCui).param("party", partyId).param("position", position.name())
+                .param("municipality", municipalityCode).query(Boolean.class).single();
     }
 
     @Override
-    public boolean activeMayor(Long election, String municipality) {
+    public boolean hasActiveMayorCandidacy(Long election, String municipality) {
         return jdbc.sql("""
                 SELECT EXISTS (SELECT 1 FROM partidos.candidacies WHERE election_id=:e
                     AND position='ALCALDIA' AND municipality_code=:m AND status <> 'RECHAZADO')
@@ -50,7 +53,7 @@ class RequestJdbcAdapter implements IRequestQueries {
     }
 
     @Override
-    public boolean approvedPresident(Long election) {
+    public boolean hasApprovedPresidentialCandidacy(Long election) {
         return jdbc.sql("""
                 SELECT EXISTS (SELECT 1 FROM partidos.candidacies WHERE election_id=:e
                     AND position='PRESIDENCIA' AND status='APROBADO')
@@ -58,7 +61,7 @@ class RequestJdbcAdapter implements IRequestQueries {
     }
 
     @Override
-    public Set<String> approvedMunicipalities(Long election) {
+    public Set<String> municipalitiesWithApprovedMayor(Long election) {
         return jdbc.sql("""
                 SELECT DISTINCT municipality_code FROM partidos.candidacies
                 WHERE election_id=:e AND position='ALCALDIA' AND status='APROBADO'
@@ -66,7 +69,7 @@ class RequestJdbcAdapter implements IRequestQueries {
     }
 
     @Override
-    public List<ApprovedCandidacy> approved(Long election) {
+    public List<ApprovedCandidacy> approvedCandidacies(Long election) {
         return jdbc.sql("""
                 SELECT c.id AS candidacy_id, c.position, c.municipality_code, c.candidate_names, c.party_id,
                     p.name AS party_name, p.acronym AS party_acronym
@@ -76,18 +79,18 @@ class RequestJdbcAdapter implements IRequestQueries {
     }
 
     @Override
-    public List<PartyView> parties(Long election, String status, Long owner, int size, long offset) {
+    public List<PartyView> listParties(Long election, ReviewStatus status, Long owner, int page, int size) {
         return jdbc.sql("""
                 SELECT id,name,acronym,phone,status FROM partidos.parties WHERE election_id=:e
                 AND status=coalesce(:status,status) AND representative_account_id=coalesce(:owner,representative_account_id)
                 ORDER BY id LIMIT :size OFFSET :offset
-                """).param("e", election).param("status", status).param("owner", owner)
-                .param("size", size).param("offset", offset).query(PartyView.class).list();
+                """).param("e", election).param("status", name(status)).param("owner", owner)
+                .param("size", size).param("offset", (long) page * size).query(PartyView.class).list();
     }
 
     @Override
-    public List<CandidateView> candidates(Long election, String status, Long owner, String position,
-            String municipality, int size, long offset) {
+    public List<CandidacyView> listCandidacies(Long election, ReviewStatus status, Long owner, Position position,
+            String municipality, int page, int size) {
         return jdbc.sql("""
                 SELECT c.id,c.party_id,c.candidate_names,c.position,c.municipality_code,c.status
                 FROM partidos.candidacies c JOIN partidos.parties p ON p.id=c.party_id
@@ -96,8 +99,12 @@ class RequestJdbcAdapter implements IRequestQueries {
                 AND c.position=coalesce(:position,c.position)
                 AND (cast(:municipality AS varchar) IS NULL OR c.municipality_code=:municipality)
                 ORDER BY c.id LIMIT :size OFFSET :offset
-                """).param("e", election).param("status", status).param("owner", owner)
-                .param("position", position).param("municipality", municipality)
-                .param("size", size).param("offset", offset).query(CandidateView.class).list();
+                """).param("e", election).param("status", name(status)).param("owner", owner)
+                .param("position", name(position)).param("municipality", municipality)
+                .param("size", size).param("offset", (long) page * size).query(CandidacyView.class).list();
+    }
+
+    private static String name(Enum<?> value) {
+        return value == null ? null : value.name();
     }
 }

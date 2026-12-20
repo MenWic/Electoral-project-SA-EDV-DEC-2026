@@ -1,7 +1,7 @@
 package gt.edu.cunoc.electoral.partidos.domain;
 
-import gt.edu.cunoc.electoral.partidos.core.exception.InvalidReviewException;
-import gt.edu.cunoc.electoral.partidos.core.exception.ReasonRequiredException;
+import gt.edu.cunoc.electoral.partidos.domain.InvalidReviewException;
+import gt.edu.cunoc.electoral.partidos.domain.ReasonRequiredException;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;

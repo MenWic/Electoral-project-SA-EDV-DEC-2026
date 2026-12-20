@@ -7,4 +7,12 @@ public interface IElectionLookup {
     Optional<ElectionSummary> findByCode(String code);
 
     Optional<ElectionSummary> findById(Long id);
+
+    default ElectionSummary getByCode(String code) {
+        return findByCode(code).orElseThrow(ElectionNotFoundException::new);
+    }
+
+    default ElectionSummary getById(Long id) {
+        return findById(id).orElseThrow(ElectionNotFoundException::new);
+    }
 }

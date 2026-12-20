@@ -1,4 +1,4 @@
-package gt.edu.cunoc.electoral.partidos.core.exception;
+package gt.edu.cunoc.electoral.partidos.domain;
 
 import gt.edu.cunoc.electoral.shared.errors.BusinessRuleException;
 

@@ -1,21 +1,28 @@
 package gt.edu.cunoc.electoral.partidos.usecases.downloadpartydocument.core;
 
-import gt.edu.cunoc.electoral.partidos.core.Download;
-import gt.edu.cunoc.electoral.partidos.core.RequestReader;
+import gt.edu.cunoc.electoral.partidos.core.RequestAccess;
+import gt.edu.cunoc.electoral.partidos.core.RequestFiles;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.FileContent;
+
 import gt.edu.cunoc.electoral.partidos.domain.FileKind;
-import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import gt.edu.cunoc.electoral.partidos.domain.Party;
 import org.springframework.stereotype.Service;
 
-// Caso de uso DownloadPartyDocument.
+// Caso de uso "descargar documento legal del partido": solo representante, revisor y admin
 @Service
 public class DownloadPartyDocumentUseCase {
-    private final RequestReader service;
+    private final IPartyRepository parties;
+    private final RequestFiles files;
 
-    public DownloadPartyDocumentUseCase(RequestReader service) {
-        this.service = service;
+    public DownloadPartyDocumentUseCase(IPartyRepository parties, RequestFiles files) {
+        this.parties = parties;
+        this.files = files;
     }
 
-    public Download execute(DownloadPartyDocumentQuery input) {
-        return service.download(RequestType.PARTY, input.id(), FileKind.LEGAL_DOCUMENT, input.actor());
+    public FileContent execute(DownloadPartyDocumentQuery query) {
+        Party party = parties.get(query.partyId());
+        RequestAccess.requirePrivateAccess(party, query.viewer());
+        return files.download(party.legalDocumentFileId(), FileKind.LEGAL_DOCUMENT);
     }
 }

@@ -1,12 +1,10 @@
 package gt.edu.cunoc.electoral.partidos.domain;
 
-import gt.edu.cunoc.electoral.partidos.core.exception.InvalidReviewException;
-import gt.edu.cunoc.electoral.partidos.core.exception.ReasonRequiredException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-// Una única máquina de estados para ambas clases de solicitud.
+// Estados de revisión de un partido o una candidatura y los movimientos pendientes de guardar en el historial
 public final class ReviewProcess {
     private final List<ReviewRecord> pending = new ArrayList<>();
     private ReviewStatus status;
@@ -29,6 +27,12 @@ public final class ReviewProcess {
 
     public boolean isEditable() {
         return status == ReviewStatus.OBSERVADO;
+    }
+
+    public void requireEditable() {
+        if (!isEditable()) {
+            throw new InvalidReviewException();
+        }
     }
 
     public void submit(Long by, Instant at) {
