@@ -9,7 +9,7 @@ import gt.edu.cunoc.electoral.elections.core.moduleapi.IVotingStructureLookup;
 import gt.edu.cunoc.electoral.partidos.core.RequestFiles;
 import gt.edu.cunoc.electoral.partidos.core.port.out.ICandidacyRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
-import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueries;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
 import gt.edu.cunoc.electoral.partidos.domain.IneligibleException;
 import gt.edu.cunoc.electoral.partidos.domain.Party;
@@ -46,7 +46,7 @@ class RegisterCandidacyUseCaseTests {
                 "CONFIGURACION", null, Instant.parse("2027-06-20T14:00:00Z"), null, null));
         useCase = new RegisterCandidacyUseCase(elections, mock(IElectionGuard.class),
                 mock(IVotingStructureLookup.class), registry, parties, mock(ICandidacyRepository.class),
-                mock(IRequestQueries.class), mock(IReviewRecordRepository.class), files, Clock.systemUTC());
+                mock(IRequestQueryRepository.class), mock(IReviewRecordRepository.class), files, Clock.systemUTC());
     }
 
     @Test

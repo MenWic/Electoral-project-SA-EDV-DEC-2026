@@ -3,7 +3,7 @@ package gt.edu.cunoc.electoral.partidos.core;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ICandidacyFacts;
 import gt.edu.cunoc.electoral.partidos.core.moduleapi.ApprovedCandidacy;
 import gt.edu.cunoc.electoral.partidos.core.moduleapi.ICandidacyLookup;
-import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueries;
+import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import java.util.List;
 import java.util.Set;
 import org.springframework.stereotype.Component;
@@ -11,9 +11,9 @@ import org.springframework.stereotype.Component;
 // Responde a elections (SPI) y a voting sobre las candidaturas sin que dependan de partidos por dentro
 @Component
 class CandidacyFacts implements ICandidacyFacts, ICandidacyLookup {
-    private final IRequestQueries queries;
+    private final IRequestQueryRepository queries;
 
-    CandidacyFacts(IRequestQueries queries) {
+    CandidacyFacts(IRequestQueryRepository queries) {
         this.queries = queries;
     }
 

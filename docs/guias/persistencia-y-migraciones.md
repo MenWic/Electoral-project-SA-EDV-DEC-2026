@@ -10,7 +10,7 @@
 - Números reservados por bloque: V1 base, V2 identity, V3 elections, V4 partidos, V5 padron, V6 voting, V7 results y notifications. Si una base local ya aplicó un número mayor, se recrea con `docker compose down -v`.
 - Una migración aplicada **nunca se edita**: se agrega otra.
 - Comentarios en español al inicio de la migración: qué crea y qué regla del enunciado protege cada restricción.
-- Datos de demostración solo en `db/demo` (perfil `demo`), con números a partir de `V1000__`.
+- Datos de demostración solo en `db/demo` (perfil `demo`), como migración repetible `R__demo_<tema>.sql` que termina sin hacer nada si sus datos ya existen; ids resueltos por código (nunca fijos) y conteos calculados con `INSERT … SELECT`.
 - `ddl-auto=validate`: la entidad debe coincidir con la tabla (tipos, nulos, longitudes).
 
 ## 3. Convenciones de tablas

@@ -12,6 +12,7 @@ Si una guía y el código no coinciden, se corrige uno de los dos en el mismo PR
 | [persistencia-y-migraciones.md](persistencia-y-migraciones.md) | crear una tabla, una migración, una entidad JPA o una consulta con `JdbcClient` |
 | [pruebas.md](pruebas.md) | escribir pruebas unitarias, de API, de integración o de concurrencia |
 | [checklist-de-bloque.md](checklist-de-bloque.md) | cerrar un bloque o un PR: lo que se verifica antes de darlo por terminado |
+| [revision-de-pr.md](revision-de-pr.md) | revisar el PR de otro: cinco roles, fuentes para contrastar, severidad y formato del comentario |
 
 Referencia de estilo: el repositorio didáctico del curso (`banking-api-pre-developed`). Las plantillas de estas
 guías ya están adaptadas a nuestras reglas; donde el repositorio y `AGENTS.md` difieren, manda `AGENTS.md`.

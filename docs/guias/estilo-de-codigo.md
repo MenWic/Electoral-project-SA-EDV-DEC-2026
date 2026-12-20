@@ -21,17 +21,22 @@ El código se escribe para que otro dev lo lea una vez y lo entienda, como si lo
 ## 2. Nombres
 | Elemento | Forma | Ejemplo |
 |---|---|---|
-| Caso de uso (paquete) | verbo del negocio, minúsculas, una palabra si se puede | `usecases/register`, `usecases/review`, `usecases/enroll` |
+| Caso de uso (paquete) | el nombre de sus clases en minúsculas, sin separadores: del paquete se deduce la clase y al revés | `usecases/registerparty` → `RegisterPartyUseCase`, `usecases/getmyballot` → `GetMyBallotUseCase` |
 | Clases del slice | `<Verbo><Sustantivo>` + sufijo | `RegisterPartyCommand`, `RegisterPartyUseCase`, `RegisterPartyResult`, `RegisterPartyEndpoint` |
 | Consultas | `<Get/List/Find...>Query` y resultado o readmodel | `ListApprovedPartiesQuery`, `PartyDetails` |
 | Interfaces | prefijo `I`, solo en `port/out` y `moduleapi` | `IPartyRepository`, `IElectionGuard` |
-| Adaptadores | tecnología + rol | `PartyPersistenceAdapter`, `RenapCitizenRegistry`, `S3FileStorage`, `SmtpEmailSender` |
+| Puertos de datos | `I<X>Repository` para el agregado o la tabla; `I<X>QueryRepository` para lecturas armadas (readmodels) | `IPartyRepository`, `IRequestQueryRepository` |
+| Adaptadores de datos | JPA: `<X>PersistenceAdapter`; `JdbcClient`: `<X>JdbcAdapter`; lecturas armadas: `<X>QueryJdbcAdapter` | `PartyPersistenceAdapter`, `CastBallotJdbcAdapter`, `EnrollmentQueryJdbcAdapter` |
+| Otros adaptadores | tecnología + rol | `RenapCitizenRegistry`, `S3FileStorage`, `SmtpEmailSender`, `OpenPdfResultsRenderer` |
+| Listeners | `<Modulo>Listener`: uno por módulo que reacciona, en `core/event`, con un `on(Evento)` por evento | `PadronListener`, `VotingListener`, `ResultsListener`, `NotificationsListener` |
+| Piezas del módulo (`core/<X>`) | sustantivo de lo que hacen; métodos `ensure…` si son idempotentes | `ElectionGuard`, `SeatCopier.ensureCopied`, `Scrutiny.ensureConsolidated`, `EmailNotifier` |
 | Entidad JPA y mapper | `<X>JpaEntity`, `<X>PersistenceMapper` | `PartyJpaEntity` |
 | Eventos | hecho en pasado | `ElectionProgrammed`, `PartyReviewed` |
 | Excepciones | lo que pasó + `Exception` | `PartyNameAlreadyTakenException` |
 | Pruebas | clase + `Tests` / `IntegrationTests`; método en inglés que describe el comportamiento | `rejectsDuplicateNameWithoutSaving()` |
 
-Prohibido: `Impl`, `Manager`, `Helper`, `Utils`, `Data`, `Info`, `Dto` en nombres nuevos; abreviaturas (`elec`, `cand`).
+Prohibido: `Impl`, `Manager`, `Helper`, `Utils`, `Service`, `Reader`, `Data`, `Info`, `Dto` en nombres nuevos; abreviaturas (`elec`, `cand`)
+y nombres de una letra fuera de lambdas cortas.
 
 ## 3. Forma de una clase
 - Orden: constantes, campos, constructores, métodos públicos, métodos privados.
@@ -48,7 +53,7 @@ Prohibido: `Impl`, `Manager`, `Helper`, `Utils`, `Data`, `Info`, `Dto` en nombre
 
 ## 5. Comentarios
 - Cortos y directos, **sin punto final**: `// Solo el representante corrige su solicitud`.
-- Una línea al inicio de cada clase con su papel, como en la referencia: `// Caso de uso "registrar partido": ...`, `// Adaptador de salida: ...`. Nunca repetir el nombre (`// Caso de uso RegisterParty`).
+- Una línea al inicio de cada clase con comportamiento (UseCase, Endpoint, adaptador, listener, dominio, pieza de `core`) con su papel, como en la referencia: `// Caso de uso "registrar partido": ...`, `// REPR: ...`, `// Adaptador de salida: ...`. Nunca repetir el nombre (`// Caso de uso RegisterParty`). Los records `Command`/`Query`/`Result` y las excepciones cuyo nombre lo dice todo no lo necesitan, igual que en la referencia.
 - Dentro del código, solo el **porqué** que no se ve (una restricción del enunciado, una decisión de concurrencia o de privacidad). Nunca repetir lo que el código dice.
 - `package-info.java` solo en `core/moduleapi` (qué publica y para quién).
 
