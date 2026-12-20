@@ -4,6 +4,8 @@ import gt.edu.cunoc.electoral.identity.core.exception.InvalidCredentialsExceptio
 import gt.edu.cunoc.electoral.identity.usecases.login.core.LoginUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import gt.edu.cunoc.electoral.configuration.SecurityProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
@@ -18,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // Valida el contrato HTTP público, los errores de forma y la traza.
+@EnableConfigurationProperties(SecurityProperties.class)
 @WebMvcTest(controllers = LoginEndpoint.class, includeFilters = @ComponentScan.Filter(
         type = FilterType.REGEX, pattern = "gt[.]edu[.]cunoc[.]electoral[.]shared[.]security[.]SecurityConfig"))
 class LoginEndpointTests {
