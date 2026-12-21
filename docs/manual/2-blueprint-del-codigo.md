@@ -21,7 +21,7 @@ El mismo orden, visto como componentes (C4 nivel 3) en `padron`: quién llama a 
 Los colores son los mismos en todo el blueprint: azul para HTTP, verde para el núcleo del caso, amarillo para el dominio, gris para la infraestructura y violeta para el contrato que ven otros módulos.
 
 ## 5. Un caso de uso de punta a punta
-Todos los módulos se construyen igual, así que quien entiende un caso de uso entiende todos. La figura recorre el empadronamiento en el orden en que conviene leerlo en el IDE: los números siguen el camino de la petición, desde el Endpoint hasta el error que vuelve al cliente.
+La figura recorre el empadronamiento en el orden en que conviene leerlo en el IDE: los números siguen el camino de la petición, desde el Endpoint hasta el error que vuelve al cliente.
 
 ![Un caso de uso de punta a punta](../diagramas/10-anatomia-de-un-slice.svg)
 
