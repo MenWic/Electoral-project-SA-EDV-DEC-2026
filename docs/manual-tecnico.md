@@ -23,9 +23,11 @@ Todas las figuras son SVG generados con `scripts/diagramas.sh` desde `docs/diagr
 | Diagrama de arquitectura | [4.2 Módulos y contratos](manual/1-problema-y-decisiones.md#42-módulos-y-contratos) |
 | C4 de contexto y de contenedores | [1](manual/1-problema-y-decisiones.md#1-el-problema-en-una-página) y [4.1](manual/1-problema-y-decisiones.md#41-contenedores-c4-nivel-2) |
 | Diagrama de tablas (modelo físico) | [4.4 Datos: modelo físico](manual/1-problema-y-decisiones.md#44-datos-modelo-físico) |
-| ADR de límites y ADR de servicios externos | [D1](manual/1-problema-y-decisiones.md#d1--cómo-partimos-el-sistema) ([ADR-0001](adr/0001-limites-de-modulos.md)) y [D7](manual/1-problema-y-decisiones.md#d7--qué-servicios-envían-correos-y-guardan-archivos) ([ADR-0007](adr/0007-servicios-de-correo-y-archivos.md)) |
+| ADR de límites y ADR de servicios externos (ocho ADR en total, uno por decisión) | [D1](manual/1-problema-y-decisiones.md#d1--cómo-partimos-el-sistema) ([ADR-0001](adr/0001-limites-de-modulos.md)) y [D7](manual/1-problema-y-decisiones.md#d7--qué-servicios-envían-correos-y-guardan-archivos) ([ADR-0007](adr/0007-servicios-de-correo-y-archivos.md)) · [índice de ADR](adr/README.md) |
 | Estrategia de integración con RENAP | [9.1](manual/3-sistema-en-funcionamiento.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas) |
 | Modelo de consistencia y privacidad del voto | [9.5](manual/3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [9.6](manual/3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) |
+| Diagramas adicionales | Secuencias de [empadronamiento](manual/3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [voto](manual/3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto), estados de la elección y de las solicitudes, [eventos](manual/1-problema-y-decisiones.md#43-eventos-entre-módulos) y [blueprint del código](manual/2-blueprint-del-codigo.md) |
+| Evidencia de funcionamiento | [12 Evidencia](manual/4-operacion-y-evidencia.md#12-evidencia-de-funcionamiento): colección de Postman, capturas de cada flujo, correos, archivos y registro de notificaciones |
 
 **Vocabulario**
 

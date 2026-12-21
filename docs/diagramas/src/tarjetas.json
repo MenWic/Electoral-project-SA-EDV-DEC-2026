@@ -886,7 +886,7 @@
           "chosen": "dos niveles: el rol en cada Endpoint con @PreAuthorize y la propiedad del recurso en el caso de uso.",
           "because": "cada regla vive junto al caso que la necesita, y lo que alguien no puede ver responde 404 para no revelar que existe.",
           "accept": "escribir la comprobación de dueño en cada caso de uso que la necesita.",
-          "adr": "Decisión de diseño del manual"
+          "adr": "ADR-0008"
         }
       }
     ]

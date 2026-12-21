@@ -27,6 +27,8 @@ De esas frases salen cinco características de arquitectura. Son las que cambian
 | C4 | Resiliencia ante servicios externos | RENAP con fallos; el correo no revierte | Un único módulo frente a RENAP, timeouts, efectos después del commit |
 | C5 | Modularidad y evolución | API pública por módulo, sin ciclos; Proyecto 2 en servicios | Contratos `moduleapi`, esquema por módulo, ArchUnit |
 
+---
+
 ## 3. Las decisiones, enfrentadas
 El enunciado deja varias decisiones a nuestro criterio: el estilo y los límites, la comunicación entre módulos, la asignación de mesa, la estrategia frente a RENAP y los servicios de correo y archivos. Para cada una seguimos el mismo camino:
 
@@ -85,7 +87,9 @@ Si 50 personas piden a la vez los 10 lugares de una mesa, deben quedar exactamen
 
 ![D4 · Decisión](../diagramas/17-d4-decision.svg)
 
-**Dictamen.** Elegimos **que decida la base de datos**. El cupo se toma con un `UPDATE` que solo suma si queda lugar, la papeleta única la garantiza la clave primaria de la participación, y un bloqueo de la fila de la elección evita que una operación cruce un cambio de fase. El detalle está en [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón). [ADR-0003](../adr/0003-consistencia-y-concurrencia.md)
+**Dictamen.** Elegimos **que decida la base de datos**. El cupo se toma con un `UPDATE` que solo suma si queda lugar, la papeleta única la garantiza la clave primaria de la participación, y un bloqueo de la fila de la elección evita que una operación cruce un cambio de fase.
+
+El enunciado también deja a nuestro criterio **a qué mesa va cada ciudadano**. Elegimos la mesa de su municipio con más lugares libres, y después el orden por código de centro y de mesa. Así la carga se reparte y el resultado es predecible. El detalle está en [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón). [ADR-0003](../adr/0003-consistencia-y-concurrencia.md)
 
 **Cómo se ve.** Arriba, lo que falla al consultar y luego guardar. Abajo, cómo el `UPDATE` condicional deja pasar solo a una de las dos solicitudes.
 
@@ -137,7 +141,7 @@ El enunciado pide un servicio externo para cada cosa y deja la elección a nuest
 
 ![D8 · Decisión](../diagramas/21-d8-decision.svg)
 
-**Dictamen.** Elegimos **dos niveles**. El rol (`ADMIN`, `REVIEWER`, `CITIZEN`) se declara en cada Endpoint con `@PreAuthorize`. Si el recurso es de quien lo pide se comprueba en el caso de uso, con el actor que sale del token. Lo que alguien no puede ver responde 404 para no revelar que existe (`RequestAccess`).
+**Dictamen.** Elegimos **dos niveles**. El rol (`ADMIN`, `REVIEWER`, `CITIZEN`) se declara en cada Endpoint con `@PreAuthorize`. Si el recurso es de quien lo pide se comprueba en el caso de uso, con el actor que sale del token. Lo que alguien no puede ver responde 404 para no revelar que existe (`RequestAccess`). [ADR-0008](../adr/0008-autorizacion-por-rol-y-recurso.md)
 
 **Cómo se ve.** Cada control puede cortar la petición con su código. Solo lo que pasa los tres llega a la regla de negocio.
 
@@ -186,7 +190,7 @@ Las migraciones `V1` a `V8` (`src/main/resources/db/migration`) son la única fu
 
 ![Esquemas identity, results y notifications](../diagramas/09e-modelo-identity-results-notifications.svg)
 
-`padron.table_seats` y `voting.ballot_options` son las copias congeladas de D1 y D3: cada módulo protege su regla con datos propios y en su propia transacción.
+`padron.table_seats` y `voting.ballot_options` son las copias congeladas de D2 y D3: cada módulo protege su regla con datos propios y en su propia transacción.
 
 **Reglas del enunciado que protege la base**
 
