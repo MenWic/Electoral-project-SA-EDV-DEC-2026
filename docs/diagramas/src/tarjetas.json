@@ -2523,5 +2523,550 @@
         ]
       }
     ]
+  },
+  "06-secuencia-empadronamiento": {
+    "title": "Empadronamiento · padron/usecases/enrollcitizen",
+    "cards": [
+      {
+        "participants": [
+          {
+            "id": "E",
+            "name": "Endpoint",
+            "sub": "EnrollCitizenEndpoint",
+            "color": "client"
+          },
+          {
+            "id": "U",
+            "name": "UseCase",
+            "sub": "EnrollCitizenUseCase",
+            "color": "padron"
+          },
+          {
+            "id": "M",
+            "name": "Otros módulos",
+            "sub": "elections · civilregistry",
+            "color": "elections"
+          },
+          {
+            "id": "DB",
+            "name": "PostgreSQL",
+            "sub": "esquema padron",
+            "color": "db"
+          }
+        ],
+        "steps": [
+          {
+            "note": "POST /api/v1/elections/{code}/enrollments · la cuenta y el CUI salen del token",
+            "over": [
+              "E",
+              "U"
+            ]
+          },
+          {
+            "from": "E",
+            "to": "U",
+            "label": "execute(command)",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "M",
+            "label": "IElectionGuard.check\nsin bloqueo: falla rápido",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "existsFor\nya empadronado → 409",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "M",
+            "label": "ICitizenRegistry.findByCui\nRENAP caído → 503",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "U",
+            "label": "Enrollment.request\nhabilitado y 18 años → 422",
+            "kind": "call"
+          },
+          {
+            "group": "tx",
+            "label": "transactionTemplate · todo o nada"
+          },
+          {
+            "from": "U",
+            "to": "M",
+            "label": "lockAndCheck\nFOR SHARE sobre la elección",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "SeatCopier.ensureCopied\nlas mesas ya están copiadas",
+            "kind": "call"
+          },
+          {
+            "group": "loop",
+            "label": "mesas con más lugares libres primero"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "occupy\nUPDATE … WHERE occupied < capacity",
+            "kind": "call"
+          },
+          {
+            "from": "DB",
+            "to": "U",
+            "label": "1 fila: asignada\n0 filas: la siguiente mesa",
+            "kind": "return"
+          },
+          {
+            "end": true
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "save\nuk_enrollments_citizen → 409",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "U",
+            "label": "publishEvent(CitizenEnrolled)\nse entrega después del commit",
+            "kind": "call"
+          },
+          {
+            "end": true
+          },
+          {
+            "from": "U",
+            "to": "E",
+            "label": "EnrollCitizenResult\ncentro y mesa",
+            "kind": "return"
+          },
+          {
+            "note": "201 Created · después del commit NotificationsListener envía el correo; si falla queda FALLIDA y el empadronamiento se conserva"
+          }
+        ]
+      }
+    ]
+  },
+  "07-secuencia-voto": {
+    "title": "Voto secreto · voting/usecases/castvote",
+    "cards": [
+      {
+        "participants": [
+          {
+            "id": "E",
+            "name": "Endpoint",
+            "sub": "CastVoteEndpoint",
+            "color": "client"
+          },
+          {
+            "id": "U",
+            "name": "UseCase",
+            "sub": "CastVoteUseCase",
+            "color": "voting"
+          },
+          {
+            "id": "M",
+            "name": "Otros módulos",
+            "sub": "elections · padron",
+            "color": "elections"
+          },
+          {
+            "id": "DB",
+            "name": "PostgreSQL",
+            "sub": "esquema voting",
+            "color": "db"
+          }
+        ],
+        "steps": [
+          {
+            "note": "POST /api/v1/elections/{code}/votes · una opción por cargo",
+            "over": [
+              "E",
+              "U"
+            ]
+          },
+          {
+            "from": "E",
+            "to": "U",
+            "label": "execute(command)",
+            "kind": "call"
+          },
+          {
+            "group": "after",
+            "label": "@Transactional · una sola transacción"
+          },
+          {
+            "from": "U",
+            "to": "M",
+            "label": "lockAndCheck\nFOR SHARE: el cierre espera",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "M",
+            "label": "IEnrollmentLookup.findVoter\nno empadronado → 422",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "participations.exists\nya votó → 409",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "BallotCopier.ensureCopied\nla papeleta ya está copiada",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "U",
+            "label": "CastBallot.cast(UUID.randomUUID())\nuna opción por cargo → 422",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "INSERT participations\nPK compuesta, sin hora",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "INSERT cast_ballots y selections\nUUID v4, sin ciudadano ni hora",
+            "kind": "call"
+          },
+          {
+            "end": true
+          },
+          {
+            "from": "U",
+            "to": "E",
+            "label": "sin resultado",
+            "kind": "return"
+          },
+          {
+            "note": "201 Created sin cuerpo, id ni Location · diez votos a la vez: la PK deja pasar uno y el resto recibe 409 · sin eventos, correos ni logs del voto"
+          }
+        ]
+      }
+    ]
+  },
+  "08-secuencia-programar-cerrar": {
+    "title": "Programar y cerrar · reacciones después del commit",
+    "cards": [
+      {
+        "participants": [
+          {
+            "id": "EL",
+            "name": "elections",
+            "sub": "TransitionElectionUseCase",
+            "color": "elections"
+          },
+          {
+            "id": "PA",
+            "name": "padron",
+            "sub": "PadronListener",
+            "color": "padron"
+          },
+          {
+            "id": "VO",
+            "name": "voting",
+            "sub": "VotingListener",
+            "color": "voting"
+          },
+          {
+            "id": "RE",
+            "name": "results",
+            "sub": "ResultsListener",
+            "color": "results"
+          }
+        ],
+        "steps": [
+          {
+            "group": "tx",
+            "label": "POST …/transitions · SCHEDULE"
+          },
+          {
+            "from": "EL",
+            "to": "EL",
+            "label": "Election.schedule\nFOR UPDATE · CONFIGURACION → PROGRAMADA",
+            "kind": "call"
+          },
+          {
+            "from": "EL",
+            "to": "PA",
+            "label": "ElectionProgrammed\nSeatCopier.ensureCopied → table_seats",
+            "kind": "event"
+          },
+          {
+            "from": "EL",
+            "to": "VO",
+            "label": "ElectionProgrammed\nBallotCopier.ensureCopied → ballot_options",
+            "kind": "event"
+          },
+          {
+            "end": true
+          },
+          {
+            "group": "tx",
+            "label": "POST …/transitions · CLOSE"
+          },
+          {
+            "from": "EL",
+            "to": "EL",
+            "label": "Election.close\nFOR UPDATE espera los votos en curso · ABIERTA → CERRADA",
+            "kind": "call"
+          },
+          {
+            "from": "EL",
+            "to": "VO",
+            "label": "ElectionClosed\nBallotShuffler.ensureShuffled reordena papeletas",
+            "kind": "event"
+          },
+          {
+            "from": "EL",
+            "to": "RE",
+            "label": "ElectionClosed\nScrutiny.ensureConsolidated → tally_rows",
+            "kind": "event"
+          },
+          {
+            "end": true
+          },
+          {
+            "note": "Cada reacción es @TransactionalEventListener (AFTER_COMMIT) + REQUIRES_NEW e idempotente. Si una se perdió, el mismo ensure… corre la primera vez que se necesita el dato"
+          }
+        ]
+      }
+    ]
+  },
+  "17b-d4-resultado": {
+    "title": "D4 · Dos solicitudes por el último lugar de la mesa",
+    "cards": [
+      {
+        "participants": [
+          {
+            "id": "A",
+            "name": "Solicitud A",
+            "sub": "EnrollCitizenUseCase",
+            "color": "padron"
+          },
+          {
+            "id": "B",
+            "name": "Solicitud B",
+            "sub": "EnrollCitizenUseCase",
+            "color": "padron"
+          },
+          {
+            "id": "DB",
+            "name": "PostgreSQL",
+            "sub": "padron.table_seats",
+            "color": "db"
+          }
+        ],
+        "steps": [
+          {
+            "group": "bad",
+            "label": "✘ Descartado · consultar y luego guardar"
+          },
+          {
+            "from": "A",
+            "to": "DB",
+            "label": "SELECT occupied\nlee 9 de 10",
+            "kind": "call"
+          },
+          {
+            "from": "B",
+            "to": "DB",
+            "label": "SELECT occupied\nlee 9 de 10",
+            "kind": "call"
+          },
+          {
+            "from": "A",
+            "to": "DB",
+            "label": "UPDATE occupied = 10",
+            "kind": "call"
+          },
+          {
+            "from": "B",
+            "to": "DB",
+            "label": "UPDATE occupied = 10\npisa el valor de A",
+            "kind": "call"
+          },
+          {
+            "note": "dos empadronados y un solo lugar: actualización perdida"
+          },
+          {
+            "end": true
+          },
+          {
+            "group": "good",
+            "label": "✔ Elegido · UPDATE condicional en TableSeatJdbcAdapter.occupy"
+          },
+          {
+            "from": "A",
+            "to": "DB",
+            "label": "UPDATE … SET occupied = occupied + 1\nWHERE occupied < capacity",
+            "kind": "call"
+          },
+          {
+            "from": "DB",
+            "to": "A",
+            "label": "1 fila · lugar tomado",
+            "kind": "return"
+          },
+          {
+            "from": "B",
+            "to": "DB",
+            "label": "el mismo UPDATE\nespera el bloqueo de la fila",
+            "kind": "call"
+          },
+          {
+            "from": "DB",
+            "to": "B",
+            "label": "0 filas · prueba otra mesa\no 422 sin cupo",
+            "kind": "return"
+          },
+          {
+            "note": "CHECK (occupied <= capacity) respalda la regla en la base"
+          },
+          {
+            "end": true
+          }
+        ]
+      }
+    ]
+  },
+  "19b-d6-resultado": {
+    "title": "D6 · RENAP se consulta antes de abrir la transacción",
+    "cards": [
+      {
+        "participants": [
+          {
+            "id": "U",
+            "name": "UseCase",
+            "sub": "EnrollCitizenUseCase",
+            "color": "padron"
+          },
+          {
+            "id": "C",
+            "name": "Capa anticorrupción",
+            "sub": "ICitizenRegistry",
+            "color": "civilregistry"
+          },
+          {
+            "id": "R",
+            "name": "RENAP",
+            "sub": "simulador externo",
+            "color": "external"
+          },
+          {
+            "id": "DB",
+            "name": "PostgreSQL",
+            "sub": "esquema padron",
+            "color": "db"
+          }
+        ],
+        "steps": [
+          {
+            "from": "U",
+            "to": "U",
+            "label": "guard.check\nsin bloqueo",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "C",
+            "label": "findByCui(cui)",
+            "kind": "call"
+          },
+          {
+            "from": "C",
+            "to": "R",
+            "label": "QUERY /v1/citizens\nel CUI va en el cuerpo",
+            "kind": "call"
+          },
+          {
+            "group": "bad",
+            "label": "si RENAP falla o tarda más de 5 s"
+          },
+          {
+            "from": "R",
+            "to": "C",
+            "label": "503 · 500 · timeout",
+            "kind": "return"
+          },
+          {
+            "from": "C",
+            "to": "U",
+            "label": "ExternalServiceException\nla API responde 503",
+            "kind": "return"
+          },
+          {
+            "note": "no se abrió ninguna transacción: no hay nada que deshacer",
+            "over": [
+              "U",
+              "DB"
+            ]
+          },
+          {
+            "end": true
+          },
+          {
+            "group": "good",
+            "label": "si RENAP responde"
+          },
+          {
+            "from": "R",
+            "to": "C",
+            "label": "municipio y habilitación",
+            "kind": "return"
+          },
+          {
+            "from": "C",
+            "to": "U",
+            "label": "CitizenRecord\nnuestro modelo, no el de RENAP",
+            "kind": "return"
+          },
+          {
+            "group": "tx",
+            "label": "transactionTemplate · transacción corta"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "lockAndCheck\nFOR SHARE",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "occupy\nUPDATE condicional",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "save enrollment\ncommit",
+            "kind": "call"
+          },
+          {
+            "end": true
+          },
+          {
+            "end": true
+          }
+        ]
+      }
+    ]
   }
 }
