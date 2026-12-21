@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Genera los SVG de docs/diagramas: diagramas Mermaid (src/*.mmd) y tarjetas (src/tarjetas.json)
 # Sin argumentos todos, o solo los indicados por nombre
-# Uso: scripts/diagramas.sh | scripts/diagramas.sh 03-modulos 30-http-salud
+# Uso: scripts/diagramas.sh | scripts/diagramas.sh 04-estados-eleccion 30-http-salud-y-cuentas
 # Requiere Node y npx, y Python 3 para las tarjetas; en contenedores sin sandbox, PUPPETEER_CONFIG apunta a un JSON
 # con "args": ["--no-sandbox"]
 set -eo pipefail
