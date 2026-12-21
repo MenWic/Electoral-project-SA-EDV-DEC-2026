@@ -886,7 +886,7 @@
           "chosen": "dos niveles: el rol en cada Endpoint con @PreAuthorize y la propiedad del recurso en el caso de uso.",
           "because": "cada regla vive junto al caso que la necesita, y lo que alguien no puede ver responde 404 para no revelar que existe.",
           "accept": "escribir la comprobación de dueño en cada caso de uso que la necesita.",
-          "adr": "Decisión de diseño del manual"
+          "adr": "ADR-0008"
         }
       }
     ]
@@ -3066,6 +3066,182 @@
             "end": true
           }
         ]
+      }
+    ]
+  },
+  "14b-d1-resultado": {
+    "title": "D1 · Ocho capacidades, ocho módulos, un solo despliegue",
+    "cards": [
+      {
+        "columns": 4,
+        "head": "electoral-api · un despliegue · una base PostgreSQL con un esquema por módulo",
+        "tiles": [
+          {
+            "name": "elections",
+            "color": "elections",
+            "lines": [
+              "fases y calendario",
+              "centros y mesas",
+              "`IElectionGuard`"
+            ]
+          },
+          {
+            "name": "partidos",
+            "color": "partidos",
+            "lines": [
+              "partidos y candidaturas",
+              "revisión y archivos",
+              "`ICandidacyLookup`"
+            ]
+          },
+          {
+            "name": "padron",
+            "color": "padron",
+            "lines": [
+              "empadronamiento",
+              "cupo de mesa",
+              "`IEnrollmentLookup`"
+            ]
+          },
+          {
+            "name": "voting",
+            "color": "voting",
+            "lines": [
+              "participación",
+              "papeleta secreta",
+              "`IBallotTally`"
+            ]
+          },
+          {
+            "name": "identity",
+            "color": "identity",
+            "lines": [
+              "cuentas y login",
+              "JWT",
+              "`IAccountLookup`"
+            ]
+          },
+          {
+            "name": "civilregistry",
+            "color": "civilregistry",
+            "badge": "ACL",
+            "lines": [
+              "única puerta",
+              "hacia RENAP",
+              "`ICitizenRegistry`"
+            ]
+          },
+          {
+            "name": "results",
+            "color": "results",
+            "badge": "hoja",
+            "lines": [
+              "escrutinio",
+              "publicación y PDF",
+              "nadie depende de él"
+            ]
+          },
+          {
+            "name": "notifications",
+            "color": "notifications",
+            "badge": "hoja",
+            "lines": [
+              "correos",
+              "y su registro",
+              "nadie depende de él"
+            ]
+          }
+        ],
+        "foot": "▼ Proyecto 2 · cada módulo pasa a ser un servicio con su propia base: los contratos de hoy son las API de mañana"
+      }
+    ]
+  },
+  "16b-d3-resultado": {
+    "title": "D3 · Una base, siete esquemas, cada uno con un solo dueño",
+    "cards": [
+      {
+        "columns": 4,
+        "head": "PostgreSQL 17 · 7 esquemas · 19 tablas · migraciones V1 a V8",
+        "tiles": [
+          {
+            "name": "elections",
+            "color": "elections",
+            "badge": "3",
+            "lines": [
+              "`elections`",
+              "`voting_centers`",
+              "`voting_tables`"
+            ]
+          },
+          {
+            "name": "partidos",
+            "color": "partidos",
+            "badge": "4",
+            "lines": [
+              "`parties`",
+              "`candidacies`",
+              "`review_records`",
+              "`stored_files`"
+            ]
+          },
+          {
+            "name": "padron",
+            "color": "padron",
+            "badge": "2",
+            "dashed": true,
+            "lines": [
+              "`enrollments`",
+              "`table_seats` (copia)"
+            ]
+          },
+          {
+            "name": "voting",
+            "color": "voting",
+            "badge": "5",
+            "dashed": true,
+            "lines": [
+              "`participations`",
+              "`cast_ballots`",
+              "`ballot_selections`",
+              "`ballot_options` (copia)",
+              "`shuffled_elections`"
+            ]
+          },
+          {
+            "name": "identity",
+            "color": "identity",
+            "badge": "1",
+            "lines": [
+              "`accounts`"
+            ]
+          },
+          {
+            "name": "notifications",
+            "color": "notifications",
+            "badge": "1",
+            "lines": [
+              "`notifications`"
+            ]
+          },
+          {
+            "name": "results",
+            "color": "results",
+            "badge": "1",
+            "lines": [
+              "`tally_rows`"
+            ]
+          },
+          {
+            "name": "entre esquemas",
+            "color": "external",
+            "lines": [
+              "sin claves foráneas",
+              "solo ids",
+              "borde punteado = copia"
+            ]
+          }
+        ],
+        "foot": "Cada módulo escribe solo en su esquema; lo que necesita de otro lo pide a su contrato o lo copia al programar"
       }
     ]
   }

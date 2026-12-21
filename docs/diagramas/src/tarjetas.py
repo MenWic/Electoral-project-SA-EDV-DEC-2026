@@ -467,6 +467,53 @@ def sequence_card(card, y):
     return [ARROW_DEFS] + boxes + lifelines + parts + body, bottom - y
 
 
+def grid_card(card, y):
+    # Cuadrícula de módulos o esquemas: barra superior, mosaicos con el color de su módulo y barra inferior
+    columns = card.get("columns", 4)
+    inner = WIDTH - 2 * MARGIN
+    gap = 12
+    tile_w = (inner - gap * (columns - 1)) / columns
+    parts = []
+    cursor = y
+    if card.get("head"):
+        parts.append(f'<rect x="{MARGIN}" y="{cursor}" width="{inner}" height="44" rx="10" fill="#1e293b"/>')
+        parts.append(text(WIDTH / 2, cursor + 28, card["head"], size=14, weight="bold", color="#ffffff", anchor="middle"))
+        cursor += 44 + gap
+    tiles = card["tiles"]
+    rows = [tiles[i:i + columns] for i in range(0, len(tiles), columns)]
+    for row in rows:
+        height = 46 + max(len(tile.get("lines", [])) for tile in row) * 17
+        for index, tile in enumerate(row):
+            x = MARGIN + index * (tile_w + gap)
+            fill, stroke = MODULES[tile.get("color", "external")]
+            dash = ' stroke-dasharray="6 4"' if tile.get("dashed") else ""
+            parts.append(f'<rect x="{x}" y="{cursor}" width="{tile_w}" height="{height}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="1.8"{dash}/>')
+            parts.append(f'<rect x="{x}" y="{cursor}" width="{tile_w}" height="6" rx="3" fill="{stroke}"/>')
+            parts.append(text(x + 14, cursor + 28, tile["name"], size=14.5, weight="bold", color=stroke))
+            if tile.get("badge"):
+                badge_w = len(tile["badge"]) * 6.6 + 14
+                parts.append(f'<rect x="{x + tile_w - badge_w - 10}" y="{cursor + 14}" width="{badge_w}" height="20" rx="10" fill="{stroke}"/>')
+                parts.append(text(x + tile_w - badge_w / 2 - 10, cursor + 28, tile["badge"], size=11, weight="bold", color="#ffffff", anchor="middle"))
+            for line_index, line in enumerate(tile.get("lines", [])):
+                # `nombre` va en monoespaciada y el resto del renglón, como nota
+                mono = line.startswith("`")
+                name, _, note = line.strip("`").partition("` ") if mono else ("", "", line)
+                if mono:
+                    name = name.rstrip("`")
+                    parts.append(text(x + 14, cursor + 50 + line_index * 17, name, size=12, family=MONO))
+                    if note:
+                        parts.append(text(x + 20 + len(name) * MONO_CHAR, cursor + 50 + line_index * 17, note, size=12, color=MUTED))
+                else:
+                    parts.append(text(x + 14, cursor + 50 + line_index * 17, note, size=12.5, color=MUTED))
+        cursor += height + gap
+    if card.get("foot"):
+        fill, stroke = card.get("footColor", ("#fff8e1", "#d4a72c"))
+        parts.append(f'<rect x="{MARGIN}" y="{cursor}" width="{inner}" height="40" rx="10" fill="{fill}" stroke="{stroke}"/>')
+        parts.append(text(WIDTH / 2, cursor + 25, card["foot"], size=13, anchor="middle"))
+        cursor += 40
+    return parts, cursor - y
+
+
 def figure(name, spec):
     parts = [text(WIDTH / 2, 30, spec["title"], size=16, color="#1f2933", anchor="middle")] if spec.get("title") else []
     y = 50 if spec.get("title") else 10
@@ -481,6 +528,8 @@ def figure(name, spec):
             drawn, height = table_card(card, y)
         elif "links" in card:
             drawn, height = links_card(card, y)
+        elif "tiles" in card:
+            drawn, height = grid_card(card, y)
         elif "participants" in card:
             drawn, height = sequence_card(card, y)
         elif "options" in card:

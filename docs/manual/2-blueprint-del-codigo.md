@@ -101,7 +101,12 @@ Cada pieza se muestra con código real del módulo `elections` y, debajo, lo que
 - ✘ Tipos de `domain`, entidades o slices de otro módulo.
 
 ### 6.9 Cómo se relacionan
+Las piezas encajan siempre igual: la petición entra por el Endpoint, el UseCase decide con el dominio y pide lo de afuera por puertos, y solo el contrato y los eventos salen del módulo.
+
 ![Cómo se relacionan las piezas](../diagramas/28-relacion-de-las-piezas.svg)
+
+### 6.10 Nombres y acuerdos de estilo
+Con los nombres de esta tabla, el rol de cada clase se reconoce sin abrirla.
 
 | Pieza | Nombre | Ejemplo |
 |---|---|---|
@@ -116,7 +121,7 @@ Cada pieza se muestra con código real del módulo `elections` y, debajo, lo que
 Acuerdos de estilo de todo el código: interfaces solo en puertos y contratos (sin `Impl`), constructores explícitos, Lombok solo `@Getter` y `@Slf4j`, records para Command, Result, contratos y eventos, y una línea al inicio de cada clase con su papel. El código está en inglés; mensajes, comentarios y migraciones, en español. `partidos` y `padron` conservan su nombre porque son términos del proceso electoral guatemalteco. La guía completa está en [`docs/guias/`](../guias/README.md).
 
 
-### 6.10 Cómo se agrega un caso de uso nuevo
+### 6.11 Cómo se agrega un caso de uso nuevo
 Con las piezas claras, construir un caso nuevo es seguir siempre el mismo orden: primero las preguntas que ubican el caso y después las piezas, de adentro hacia afuera. El detalle está en [slice-y-capas.md](../guias/slice-y-capas.md) y [diseno-con-ddd.md](../guias/diseno-con-ddd.md).
 
 ![Cómo se desarrolla un caso de uso nuevo](../diagramas/40-desarrollar-un-slice.svg)

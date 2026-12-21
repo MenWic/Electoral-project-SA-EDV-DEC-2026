@@ -11,4 +11,5 @@ Formato: Fecha, Estado, Contexto, Alternativas, Decisión, Consecuencias positiv
 | [0005](0005-datos-esquemas-e-identificadores.md) | Esquema por módulo sin FK cruzadas; IDENTITY por defecto, UUID v4 en la papeleta | Aceptado |
 | [0006](0006-estrategia-renap.md) | RENAP bajo demanda con fotografía; catálogos en caché en memoria; ACL en `civilregistry` | Aceptado |
 | [0007](0007-servicios-de-correo-y-archivos.md) | Mailpit para correo; SeaweedFS (S3) para archivos | Aceptado |
+| [0008](0008-autorizacion-por-rol-y-recurso.md) | Rol con `@PreAuthorize` en el Endpoint; dueño del recurso en el caso de uso; 404 para lo que no se puede ver | Aceptado |
 
