@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1466" viewBox="0 0 960 1466" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Módulos y contratos · gt.edu.cunoc.electoral"><title>Módulos y contratos · gt.edu.cunoc.electoral</title><defs><marker id="tip" orient="auto" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker></defs>
+<rect x="0" y="0" width="960" height="1466" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+<rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Módulos y contratos · gt.edu.cunoc.electoral</text>
+<text x="936" y="43" text-anchor="end" font-size="14" font-weight="700" fill="#475569" font-style="normal">ELECTORAL-API    /    03</text>
+<rect x="185" y="76" width="590" height="96" rx="10" fill="#cffafe" stroke="#0e7490" stroke-width="1.5"/>
+<g transform="translate(196.0 88.0) scale(1.0833333333333333)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#0e7490" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="231" y="106" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">results</text>
+<text x="480.0" y="131" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="480.0" y="155" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Escrutinio, participación y reportes JSON y PDF</text>
+<rect x="285" y="258" width="390" height="116" rx="10" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
+<g transform="translate(296.0 270.0) scale(1.0833333333333333)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#7e22ce" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="331" y="288" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">voting</text>
+<text x="480.0" y="313" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="480.0" y="337" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Participación, papeleta y conteos</text>
+<text x="480.0" y="357" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">[BallotTally]</text>
+<polyline points="480,172 480,258" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="410.0" y="201.0" width="140" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="480.0" y="220.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IBallotTally</text>
+<rect x="60" y="504" width="344" height="121" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<g transform="translate(71.0 516.0) scale(1.0833333333333333)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="106" y="534" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">padron</text>
+<text x="232.0" y="559" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="232.0" y="583" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Empadronamiento y cupo de mesa</text>
+<text x="232.0" y="603" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">[EnrollmentQueryJdbcAdapter]</text>
+<rect x="556" y="504" width="344" height="121" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<g transform="translate(567.0 516.0) scale(1.0833333333333333)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#a16207" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="602" y="534" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">partidos</text>
+<text x="728.0" y="559" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="728.0" y="583" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Partidos, candidaturas, revisión y archivos</text>
+<text x="728.0" y="603" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">[CandidacyFacts]</text>
+<polyline points="197,172 197,504" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="120.0" y="292.0" width="154" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="197" y="311" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IEnrollmentStats</text>
+<polyline points="317,374 317,504" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="230.0" y="441.0" width="174" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="317" y="460" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IEnrollmentLookup</text>
+<polyline points="641,374 641,504" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="551.0" y="441.0" width="180" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="641" y="460" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">ICandidacyLookup</text>
+<rect x="122" y="830" width="716" height="136" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<g transform="translate(133.0 842.0) scale(1.0833333333333333)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="168" y="860" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">elections</text>
+<text x="480.0" y="885" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="480.0" y="909" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Elección, calendario, fases, centros y mesas</text>
+<text x="480.0" y="929" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">[ElectionGuard, ElectionLookup, VotingStructureQueryJdbcAdapter]</text>
+<polyline points="756,172 923,172 923,809 817,809 817,830" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="743.0" y="200.0" width="184" height="48" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="835" y="219" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IElectionGuard</text>
+<text x="835" y="239" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IElectionLookup</text>
+<polyline points="480,374 480,830" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="411.5" y="531.0" width="137" height="48" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="480" y="550" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IElectionGuard</text>
+<text x="480" y="570" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IElectionLookup</text>
+<polyline points="240,625 240,830" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="136.0" y="693.5" width="208" height="68" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="240.0" y="712.5" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IElectionGuard</text>
+<text x="240.0" y="732.5" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IElectionLookup</text>
+<text x="240.0" y="752.5" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IVotingStructureLookup</text>
+<polyline points="752,625 752,830" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="648.0" y="693.5" width="208" height="68" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="752.0" y="712.5" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IElectionGuard</text>
+<text x="752.0" y="732.5" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IElectionLookup</text>
+<text x="752.0" y="752.5" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IVotingStructureLookup</text>
+<polyline points="566,625 566,656 546,656 546,830" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<rect x="457.0" y="763.0" width="272" height="48" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="593" y="782" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">Implementa la SPI ICandidacyFacts</text>
+<text x="593" y="802" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">Rompe el ciclo elections ↔ partidos</text>
+<rect x="100" y="1052" width="295" height="122" rx="10" fill="#f5f5f4" stroke="#57534e" stroke-width="1.5"/>
+<g transform="translate(111.0 1064.0) scale(1.0833333333333333)"><path d="M2 5h20v14H2Z M2 6l10 8L22 6" fill="none" stroke="#57534e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="146" y="1082" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">notifications</text>
+<text x="247.5" y="1107" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="247.5" y="1131" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Correo y registro de envíos</text>
+<text x="247.5" y="1151" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">[NotificationsListener, EmailNotifier]</text>
+<rect x="571" y="1052" width="286" height="122" rx="10" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+<g transform="translate(582.0 1064.0) scale(1.0833333333333333)"><path fill="#000000" d="M10.2 0v6.456L12 8.928l1.8-2.472V0zm3.6 6.456v3.072l2.904-.96L20.52 3.36l-2.928-2.136zm2.904 2.112l-1.8 2.496 2.928.936 6.144-1.992-1.128-3.432zM17.832 12l-2.928.936 1.8 2.496 6.144 1.992 1.128-3.432zm-1.128 3.432l-2.904-.96v3.072l3.792 5.232 2.928-2.136zM13.8 17.544L12 15.072l-1.8 2.472V24h3.6zm-3.6 0v-3.072l-2.904.96L3.48 20.64l2.928 2.136zm-2.904-2.112l1.8-2.496L6.168 12 .024 13.992l1.128 3.432zM6.168 12l2.928-.936-1.8-2.496-6.144-1.992-1.128 3.432zm1.128-3.432l2.904.96V6.456L6.408 1.224 3.48 3.36Z"/></g>
+<text x="617" y="1082" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">identity</text>
+<text x="714.0" y="1107" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="714.0" y="1131" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Cuentas, login y JWT</text>
+<text x="714.0" y="1151" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">[AccountPersistenceAdapter]</text>
+<polyline points="395,1113 571,1113" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="421.0" y="1099.0" width="124" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="483.0" y="1118.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">IAccountLookup</text>
+<rect x="100" y="1240" width="757" height="108" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+<g transform="translate(111.0 1252.0) scale(1.0833333333333333)"><path d="M2 4h20v16H2Z M11 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M5 16q4-6 8 0 M15 9h4 M15 13h4" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="146" y="1270" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">civilregistry</text>
+<text x="478.5" y="1295" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo · Capa anticorrupción frente a RENAP</text>
+<text x="478.5" y="1319" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">[RenapCitizenRegistry, RenapTerritoryCatalog]</text>
+<polyline points="92,625 42,625 42,1292 100,1292" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="25.0" y="992.0" width="150" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="100" y="1011" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">ICitizenRegistry</text>
+<polyline points="865,625 893,625 893,1292 857,1292" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="771.0" y="992.0" width="154" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="848" y="1011" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">ICitizenRegistry</text>
+<path d="M520 966V1101" stroke="#334155" stroke-width="1.8"/>
+<polyline points="520,1128 520,1240" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="439.5" y="992.0" width="161" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="520" y="1011" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">ITerritoryCatalog</text>
+<polyline points="715,1174 715,1240" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<rect x="639.5" y="1193.0" width="151" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="715.0" y="1212.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">ICitizenRegistry</text>
+<text x="24" y="1391" text-anchor="start" font-size="14" font-weight="400" fill="#475569" font-style="normal">Cada flecha es una interfaz pública en &lt;módulo&gt;/core/moduleapi. ArchUnit prohíbe cualquier otro import entre módulos y cualquier ciclo.</text>
+<rect x="24" y="1410" width="912" height="1" rx="0" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="0"/>
+<text x="552" y="1441" text-anchor="end" font-size="14" font-weight="500" fill="#475569" font-style="normal">Capa anticorrupción</text>
+<rect x="387.55" y="1429" width="12" height="12" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+<text x="365.55" y="1441" text-anchor="end" font-size="14" font-weight="500" fill="#475569" font-style="normal">Módulos por color</text>
+<rect x="216.20000000000002" y="1429" width="12" height="12" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<polyline points="575,1436 612,1436" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<text x="622" y="1441" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Llamada</text>
+<polyline points="710,1436 747,1436" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<text x="757" y="1441" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Evento o implementación</text></svg>

@@ -14,6 +14,10 @@ Esta parte enseña a leer y a escribir el código. Empieza por el mapa: dónde e
 
 ![Un módulo completo](../diagramas/39-mapa-de-un-modulo.svg)
 
+El mismo orden, visto como componentes (C4 nivel 3) en `padron`: quién llama a quién dentro del módulo, qué puertos implementa la infraestructura y qué contrato ven los demás módulos.
+
+![C4 · Componentes del módulo padron](../diagramas/arquitectura/04-componentes-padron.svg)
+
 Los colores son los mismos en todo el blueprint: azul para HTTP, verde para el núcleo del caso, amarillo para el dominio, gris para la infraestructura y violeta para el contrato que ven otros módulos.
 
 ## 5. Un caso de uso de punta a punta

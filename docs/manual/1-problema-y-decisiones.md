@@ -11,7 +11,7 @@
 ## 1. El problema en una página
 El sistema lleva una elección por cinco fases: CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA y PUBLICADA. El administrador mueve las fases, el revisor decide sobre partidos y candidaturas, el ciudadano se registra, se empadrona y vota, y cualquiera consulta lo público. Tres servicios externos completan el cuadro: el simulador de RENAP valida personas y territorio, un servidor SMTP envía los avisos y un almacenamiento S3 guarda logos, fotos y documentos.
 
-![C4 · Contexto](../diagramas/01-contexto.svg)
+![C4 · Contexto](../diagramas/arquitectura/01-contexto.svg)
 
 Lo difícil no es la cantidad de pantallas. Son cinco frases del enunciado que obligan a decidir la estructura:
 - "No debe excederse la capacidad de una mesa, incluso ante solicitudes concurrentes."
@@ -166,16 +166,16 @@ El enunciado pide un servicio externo para cada cosa y deja la elección a nuest
 ## 4. La arquitectura resultante
 
 ### 4.1 Contenedores (C4 nivel 2)
-Una API, una base PostgreSQL y dos servicios de apoyo en Docker Compose. RENAP es el único sistema fuera de la red local.
+Una API, una base PostgreSQL y dos servicios de apoyo en Docker Compose. RENAP es el único sistema fuera de la red local. Cómo se despliega cada contenedor, con sus puertos y volúmenes, está en la [Parte IV](4-operacion-y-evidencia.md#10-levantar-y-configurar).
 
-![C4 · Contenedores](../diagramas/02-contenedores.svg)
+![C4 · Contenedores](../diagramas/arquitectura/02-contenedores.svg)
 
 ---
 
 ### 4.2 Módulos y contratos
 Cada flecha dice qué interfaz de `moduleapi` usa un módulo de otro. Entre corchetes aparece la clase que la implementa: es adonde lleva Cmd+clic desde la interfaz. El grafo no tiene ciclos y ArchUnit lo comprueba en cada `./mvnw verify`.
 
-![Módulos y contratos](../diagramas/03-modulos.svg)
+![Módulos y contratos](../diagramas/arquitectura/03-modulos-y-contratos.svg)
 
 - `civilregistry` es la capa anticorrupción: nadie más habla con RENAP, así el token y la cuota se comparten.
 - `elections` es el más consultado (fase y reloj), por eso su contrato es pequeño y estable.
@@ -187,7 +187,7 @@ Cada flecha dice qué interfaz de `moduleapi` usa un módulo de otro. Entre corc
 ### 4.3 Eventos entre módulos
 Las reacciones ocurren después del commit de quien publica. Cada flecha lleva el evento y llega al `<Modulo>Listener` del módulo que reacciona, junto con el método que este llama.
 
-![Eventos entre módulos](../diagramas/03b-eventos.svg)
+![Eventos entre módulos](../diagramas/arquitectura/03b-eventos.svg)
 
 ---
 
