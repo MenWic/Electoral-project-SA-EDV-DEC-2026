@@ -18,7 +18,7 @@ LINE = 18
 MONO_CHAR = 7.4
 SANS_CHAR = 7.2
 
-# Mismos colores por capa que los diagramas Mermaid (11-blueprint-por-capa)
+# Colores por capa, los mismos en todas las figuras del blueprint
 LAYERS = {
     "http": ("#e0f2fe", "#0369a1"),
     "core": ("#dcfce7", "#15803d"),
@@ -359,7 +359,7 @@ def tree_card(card, y):
     return parts, height
 
 
-# Colores por módulo, los mismos de 03-modulos; "client" y "db" para los extremos de una secuencia
+# Colores por módulo, los mismos de arquitectura/03-modulos-y-contratos; "client" y "db" para los extremos de una secuencia
 MODULES = {
     "client": ("#fff7ed", "#c2410c"),
     "db": ("#e0e7ff", "#4338ca"),

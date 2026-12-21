@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1010" viewBox="0 0 960 1010" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Eventos entre módulos · después del commit"><title>Eventos entre módulos · después del commit</title><defs><marker id="tip" orient="auto" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker></defs>
+<rect x="0" y="0" width="960" height="1010" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+<rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Eventos entre módulos · después del commit</text>
+<text x="936" y="43" text-anchor="end" font-size="14" font-weight="700" fill="#475569" font-style="normal">ELECTORAL-API    /    03B</text>
+<rect x="24" y="75" width="912" height="74" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+<g transform="translate(48.0 99.0) scale(1.0833333333333333)"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2" fill="none" stroke="#4338ca" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="94" y="105" text-anchor="start" font-size="15" font-weight="700" fill="#0f172a" font-style="normal">Se publican con @TransactionalEventListener(AFTER_COMMIT).</text>
+<text x="94" y="128" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Cada reacción es idempotente (ensure…, ON CONFLICT DO NOTHING).</text>
+<text x="24" y="193" text-anchor="start" font-size="14" font-weight="700" fill="#475569" font-style="normal">PUBLICADORES</text>
+<text x="578" y="193" text-anchor="start" font-size="14" font-weight="700" fill="#475569" font-style="normal">OYENTES</text>
+<rect x="24" y="220" width="282" height="375" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<g transform="translate(35.0 365.0) scale(1.0833333333333333)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="70" y="383" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">elections</text>
+<text x="165.0" y="408" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="165.0" y="432" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">TransitionElectionUseCase</text>
+<text x="165.0" y="452" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Cambia la fase de la elección.</text>
+<rect x="578" y="220" width="358" height="130" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<g transform="translate(589.0 232.0) scale(1.0833333333333333)"><path d="M3 18h18l-2-4V9A7 7 0 0 0 5 9v5Z M10 21h4" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="624" y="250" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">padron · PadronListener</text>
+<text x="757.0" y="275" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo · Oyente</text>
+<text x="757.0" y="299" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">SeatCopier.ensureCopied</text>
+<text x="757.0" y="319" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Copia las mesas a table_seats.</text>
+<rect x="578" y="375" width="358" height="130" rx="10" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
+<g transform="translate(589.0 387.0) scale(1.0833333333333333)"><path d="M3 18h18l-2-4V9A7 7 0 0 0 5 9v5Z M10 21h4" fill="none" stroke="#7e22ce" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="624" y="405" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">voting · VotingListener</text>
+<text x="757.0" y="430" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo · Oyente</text>
+<text x="757.0" y="454" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">BallotCopier.ensureCopied copia la papeleta.</text>
+<text x="757.0" y="474" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">BallotShuffler.ensureShuffled la reordena.</text>
+<rect x="578" y="530" width="358" height="130" rx="10" fill="#cffafe" stroke="#0e7490" stroke-width="1.5"/>
+<g transform="translate(589.0 542.0) scale(1.0833333333333333)"><path d="M3 18h18l-2-4V9A7 7 0 0 0 5 9v5Z M10 21h4" fill="none" stroke="#0e7490" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="624" y="560" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">results · ResultsListener</text>
+<text x="757.0" y="585" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo · Oyente</text>
+<text x="757.0" y="609" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Scrutiny.ensureConsolidated</text>
+<text x="757.0" y="629" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Guarda el escrutinio en tally_rows.</text>
+<rect x="24" y="704" width="282" height="117" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<g transform="translate(35.0 716.0) scale(1.0833333333333333)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#a16207" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="70" y="734" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">partidos</text>
+<text x="165.0" y="759" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="165.0" y="783" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">ReviewPartyUseCase</text>
+<text x="165.0" y="803" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">ReviewCandidacyUseCase</text>
+<rect x="24" y="840" width="282" height="96" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<g transform="translate(35.0 852.0) scale(1.0833333333333333)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="70" y="870" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">padron</text>
+<text x="165.0" y="895" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo</text>
+<text x="165.0" y="919" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">EnrollCitizenUseCase</text>
+<rect x="578" y="700" width="358" height="236" rx="10" fill="#f5f5f4" stroke="#57534e" stroke-width="1.5"/>
+<g transform="translate(589.0 776.0) scale(1.0833333333333333)"><path d="M2 5h20v14H2Z M2 6l10 8L22 6" fill="none" stroke="#57534e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="624" y="794" text-anchor="start" font-size="16" font-weight="700" fill="#0f172a" font-style="normal">notifications · NotificationsListener</text>
+<text x="757.0" y="819" text-anchor="middle" font-size="14" font-weight="400" fill="#475569" font-style="italic">Módulo · Oyente</text>
+<text x="757.0" y="843" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">EmailNotifier.send @Async</text>
+<text x="757.0" y="863" text-anchor="middle" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Registra el aviso y envía el correo.</text>
+<polyline points="306,285 578,285" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<rect x="343.0" y="271.0" width="198" height="28" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="442.0" y="290.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">ElectionProgrammed</text>
+<polyline points="306,412 578,412" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<rect x="343.0" y="398.0" width="198" height="28" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="442.0" y="417.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">ElectionProgrammed</text>
+<polyline points="306,467 578,467" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<rect x="343.0" y="453.0" width="198" height="28" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="442.0" y="472.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">ElectionClosed</text>
+<polyline points="306,578 578,578" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<rect x="343.0" y="564.0" width="198" height="28" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="442.0" y="583.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">ElectionClosed</text>
+<polyline points="306,734 578,734" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<rect x="343.0" y="720.0" width="198" height="28" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="442.0" y="739.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">PartyReviewed</text>
+<polyline points="306,789 578,789" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<rect x="343.0" y="775.0" width="198" height="28" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="442.0" y="794.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">CandidacyReviewed</text>
+<polyline points="306,885 578,885" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<rect x="343.0" y="871.0" width="198" height="28" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="1"/>
+<text x="442.0" y="890.0" text-anchor="middle" font-size="14" font-weight="600" fill="#334155" font-style="normal">CitizenEnrolled</text>
+<rect x="24" y="954" width="912" height="1" rx="0" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="0"/>
+<text x="552" y="985" text-anchor="end" font-size="14" font-weight="500" fill="#475569" font-style="normal">Resultados</text>
+<rect x="455.5" y="973" width="12" height="12" rx="3" fill="#cffafe" stroke="#0e7490" stroke-width="1.5"/>
+<text x="433.5" y="985" text-anchor="end" font-size="14" font-weight="500" fill="#475569" font-style="normal">Voto</text>
+<rect x="382.3" y="973" width="12" height="12" rx="3" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="360.3" y="985" text-anchor="end" font-size="14" font-weight="500" fill="#475569" font-style="normal">Padrón</text>
+<rect x="294.0" y="973" width="12" height="12" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="272.0" y="985" text-anchor="end" font-size="14" font-weight="500" fill="#475569" font-style="normal">Revisión</text>
+<rect x="190.6" y="973" width="12" height="12" rx="3" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="168.6" y="985" text-anchor="end" font-size="14" font-weight="500" fill="#475569" font-style="normal">Elección</text>
+<rect x="87.19999999999999" y="973" width="12" height="12" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<polyline points="575,980 612,980" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#tip)"/>
+<text x="622" y="985" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Llamada</text>
+<polyline points="710,980 747,980" fill="none" stroke="#334155" stroke-linejoin="round" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#tip)"/>
+<text x="757" y="985" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a" font-style="normal">Evento o implementación</text></svg>
