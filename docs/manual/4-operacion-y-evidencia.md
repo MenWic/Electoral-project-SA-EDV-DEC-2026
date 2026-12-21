@@ -10,8 +10,11 @@
 
 ## 10. Levantar y configurar
 Los pasos están en el [README](../../README.md): arranque desde la imagen publicada, desarrollo local, pruebas y scripts.
+
+![Despliegue con Docker Compose](../diagramas/arquitectura/05-despliegue.svg)
+
 - **Imagen.** `menwic/electoral-api:1.0.0` en Docker Hub, para amd64 y arm64. El `Dockerfile` compila en dos etapas y ejecuta con `eclipse-temurin:25-jre-alpine`, con un usuario sin privilegios y un `HEALTHCHECK` sobre la disponibilidad.
-- **Compose.** `compose.demo.yaml` levanta la imagen publicada, y `compose.yaml` es para desarrollo. Los dos traen `postgres:17`, `mailpit` y `seaweedfs` en la red `electoral-net`, con volúmenes para la base y los archivos, y puertos que solo escuchan en `127.0.0.1`.
+- **Compose.** `compose.demo.yaml` levanta la imagen publicada, y `compose.yaml` es para desarrollo. Los dos traen `postgres:17`, `mailpit` y `seaweedfs`, con volúmenes para la base y los archivos, y puertos que solo escuchan en `127.0.0.1` (API 8080, base 5432, Mailpit 8025, filer 8888 y S3 8333). `compose.yaml` declara la red `electoral-net`; `compose.demo.yaml` usa la red predeterminada del proyecto.
 - **Configuración externa.** Todo llega por variables de entorno (`.env.example` las lista sin secretos). Perfiles: por defecto para desarrollo, `docker` con los nombres de servicio de Compose y `demo`, que agrega la elección `GT-2026-DEMO` ya publicada con los datos mínimos del enunciado ([detalle](../renap-datos-demo.md#semilla-del-perfil-demo)).
 - **Observabilidad.** Logs de texto en stdout con un `traceId` por petición, el mismo que viaja en cada Problem Details. `info` registra hechos de negocio, `warn` fallos tolerados y `error` solo lo inesperado.
 
