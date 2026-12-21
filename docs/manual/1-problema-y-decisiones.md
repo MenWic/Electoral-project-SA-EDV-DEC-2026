@@ -50,7 +50,7 @@ Hoy se entrega un solo despliegue, pero en el Proyecto 2 cada parte será un ser
 
 **Dictamen.** Elegimos un **monolito modular de 8 módulos, uno por capacidad de negocio**. Con una sola base, el cupo de la mesa y la papeleta única se resuelven en una transacción local (C1 y C2). Como cada módulo tiene su contrato y su esquema, ya es el servicio que vamos a separar (C5). [ADR-0001](../adr/0001-limites-de-modulos.md)
 
-**Cómo se ve.** Ocho módulos dentro de un mismo despliegue. En azul, los que tienen reglas del negocio; en violeta, el que habla con RENAP; en verde, las hojas de las que nadie depende.
+**Cómo se ve.** Ocho módulos dentro de un mismo despliegue, cada uno con su color y el contrato principal que ofrece. `civilregistry` es la capa anticorrupción frente a RENAP (ACL), y `results` y `notifications` son hojas: nadie depende de ellos.
 
 ![D1 · Resultado](../diagramas/14b-d1-resultado.svg)
 
@@ -76,7 +76,7 @@ Si dos módulos escriben la misma tabla, separarlos después es imposible. La ba
 
 **Dictamen.** Elegimos **un esquema por módulo, con referencias solo por id y sin claves foráneas entre esquemas**. Donde un módulo necesita datos de otro para proteger su regla, guarda una copia congelada. Los ids son `IDENTITY`, salvo la papeleta, que usa UUID v4 (D5). [ADR-0005](../adr/0005-datos-esquemas-e-identificadores.md)
 
-**Cómo se ve.** Una base con siete esquemas. En amarillo, los que guardan copias congeladas.
+**Cómo se ve.** Una base con siete esquemas y el número de tablas de cada uno. Con borde punteado, los que guardan copias congeladas.
 
 ![D3 · Resultado](../diagramas/16b-d3-resultado.svg)
 
