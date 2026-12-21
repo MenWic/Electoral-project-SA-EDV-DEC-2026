@@ -25,6 +25,7 @@ Los pasos están en el [README](../../README.md): arranque desde la imagen publi
 |---|---|
 | Colección por flujo, con casos negativos y entorno sin secretos | `postman/` (herramienta, orden y datos en [postman/README.md](../../postman/README.md)). Corrida completa contra RENAP: 97 peticiones y 107 aserciones, sin fallos ([captura](../evidencia/01-newman-resumen.png)) |
 | Respuestas reales de cada flujo | Tarjetas de la [Parte III](3-sistema-en-funcionamiento.md#parte-iii--el-sistema-en-funcionamiento) |
+| Capturas de cada flujo en Postman | 46 capturas de las carpetas 00 a 08, en el orden de la Parte III ([índice](../evidencia/flujos/README.md)) |
 | Correos recibidos | Mailpit en http://127.0.0.1:8025 ([bandeja](../evidencia/02-mailpit-bandeja.png) y [confirmación de empadronamiento](../evidencia/03-mailpit-empadronamiento.png)) |
 | Archivos en el almacenamiento | Filer de SeaweedFS en http://127.0.0.1:8888, carpeta `buckets/electoral` ([captura](../evidencia/04-seaweedfs-filer.png)) |
 | Registro de notificaciones con su estado | `GET /api/v1/notifications` con el administrador (carpeta 08) ([captura](../evidencia/05-notificaciones.png)) |

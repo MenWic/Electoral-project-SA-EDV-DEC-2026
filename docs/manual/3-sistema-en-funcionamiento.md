@@ -15,6 +15,8 @@ Antes de la primera petición pasan tres cosas, en este orden:
 
 La carpeta 00 lo comprueba: salud en UP y una ruta protegida sin token que responde 401 con Problem Details, la misma forma que tiene cualquier error de la API.
 
+**Capturas en Postman:** 2 pasos de la carpeta, con su petición y su respuesta, en [evidencia/flujos · 00 Salud](../evidencia/flujos/README.md#00-salud).
+
 ---
 
 ## 9.1 Cuentas y estrategia de integración con RENAP · 01 Cuentas
@@ -35,6 +37,8 @@ Los casos negativos de la carpeta muestran la integración bajo fallo: los CUI r
 | Datos personales | Se guarda lo mínimo. El CUI viaja en el cuerpo de una petición `QUERY`, no en la URL, y no se escribe en los logs. Las credenciales solo llegan por variables de entorno |
 | Aislamiento | Solo `civilregistry` conoce RENAP: `RenapClient` hace la petición, `RenapTokenProvider` mantiene el token OAuth 2.0 en caché hasta 1 minuto antes de vencer, y `RenapCitizenRegistry` y `RenapTerritoryCatalog` traducen su modelo al nuestro |
 
+**Capturas en Postman:** 5 pasos de la carpeta, con su petición y su respuesta, en [evidencia/flujos · 01 Cuentas](../evidencia/flujos/README.md#01-cuentas).
+
 ---
 
 ## 9.2 Elección, centros y mesas · 02 Elección y centros
@@ -43,6 +47,8 @@ El administrador crea la elección con su calendario (`ElectionCalendar` valida 
 La fase y el reloj se evalúan en un solo lugar, `ElectionGuard`, detrás de `IElectionGuard`. Un plazo vale si `ahora < límite` y venció si `ahora >= límite`. Por eso "abrir" en CONFIGURACION responde 409 con un mensaje que dice qué falta. Los cambios de estructura pasan por `StructureChangeGuard`, que toma `FOR UPDATE` sobre la elección para no cruzarse con quien programa o registra una alcaldía.
 
 ![02 Elección y centros](../diagramas/31-http-eleccion-y-centros.svg)
+
+**Capturas en Postman:** 6 pasos de la carpeta, con su petición y su respuesta, en [evidencia/flujos · 02 Elección y centros](../evidencia/flujos/README.md#02-elección-y-centros).
 
 ---
 
@@ -57,6 +63,8 @@ La visibilidad la decide `RequestAccess`: el público solo ve lo aprobado y lo q
 
 ![03 Partidos](../diagramas/32-http-partidos.svg)
 
+**Capturas en Postman:** 9 pasos de la carpeta, con su petición y su respuesta, en [evidencia/flujos · 03 Partidos](../evidencia/flujos/README.md#03-partidos).
+
 ---
 
 ## 9.4 Candidaturas · 04 Candidaturas
@@ -65,6 +73,8 @@ La visibilidad la decide `RequestAccess`: el público solo ve lo aprobado y lo q
 Aquí se ve la inversión de dependencia de D1. Para programar, `elections` necesita saber si hay candidaturas aprobadas, pero no puede depender de `partidos`. Por eso declara la SPI `ICandidacyFacts` en su contrato y `partidos` la implementa. Por la misma razón, borrar el último centro de un municipio con una alcaldía activa responde 409.
 
 ![04 Candidaturas](../diagramas/33-http-candidaturas.svg)
+
+**Capturas en Postman:** 6 pasos de la carpeta, con su petición y su respuesta, en [evidencia/flujos · 04 Candidaturas](../evidencia/flujos/README.md#04-candidaturas).
 
 ---
 
@@ -101,6 +111,8 @@ Si devuelve 0 filas, se prueba la siguiente mesa; si ninguna tiene lugar, 422 "s
 
 Por qué no se tomó otro camino: `SKIP LOCKED` podía responder "sin cupo" con una sola mesa y lugares libres, y "consultar y luego guardar" pierde actualizaciones bajo Read Committed ([ADR-0003](../adr/0003-consistencia-y-concurrencia.md)).
 
+**Capturas en Postman:** 5 pasos de la carpeta, con su petición y su respuesta, en [evidencia/flujos · 05 Programación y padrón](../evidencia/flujos/README.md#05-programación-y-padrón).
+
 ---
 
 ## 9.6 Jornada y voto: privacidad del voto · 06 Jornada y voto
@@ -127,6 +139,8 @@ Con la elección ABIERTA, la participación es pública (empadronados, papeletas
 
 **Riesgo residual, documentado.** Mientras la elección está abierta, alguien con credenciales de la base podría intentar unir filas por el id de transacción. Es inherente a la atomicidad que exige el enunciado y desaparece al cerrar ([ADR-0004](../adr/0004-privacidad-del-voto.md)).
 
+**Capturas en Postman:** 5 pasos de la carpeta, con su petición y su respuesta, en [evidencia/flujos · 06 Jornada y voto](../evidencia/flujos/README.md#06-jornada-y-voto).
+
 ---
 
 ## 9.7 Cierre, escrutinio y publicación · 07 Cierre y resultados
@@ -136,6 +150,8 @@ Los resultados pasan por SIN_PUBLICAR, PRELIMINAR y DEFINITIVO sobre las mismas 
 
 ![07 Cierre y resultados](../diagramas/36-http-resultados.svg)
 
+**Capturas en Postman:** 6 pasos de la carpeta, con su petición y su respuesta, en [evidencia/flujos · 07 Cierre y resultados](../evidencia/flujos/README.md#07-cierre-y-resultados).
+
 ---
 
 ## 9.8 Correos y registro de notificaciones · 08 Correos
@@ -144,6 +160,8 @@ Los resultados pasan por SIN_PUBLICAR, PRELIMINAR y DEFINITIVO sobre las mismas 
 Cada aviso queda en `notifications.notifications` con destinatario, trámite, estado (PENDIENTE, ENVIADA o FALLIDA), intentos y fecha. Si el SMTP falla, queda FALLIDA y el trámite no se revierte (C4). El correo de empadronamiento dice centro y mesa, nunca preferencias. El administrador consulta el registro en `GET /api/v1/notifications` y los correos se ven en Mailpit.
 
 ![08 Correos](../diagramas/37-http-notificaciones.svg)
+
+**Capturas en Postman:** 2 pasos de la carpeta, con su petición y su respuesta, en [evidencia/flujos · 08 Correos en Mailpit](../evidencia/flujos/README.md#08-correos-en-mailpit).
 
 ---
 
