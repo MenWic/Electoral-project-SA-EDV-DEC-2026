@@ -21,6 +21,7 @@
 | [0005](../adr/0005-datos-esquemas-e-identificadores.md) | Propiedad de datos, esquemas e identificadores | [D3](1-problema-y-decisiones.md#d3--de-quién-es-cada-dato), [4.4](1-problema-y-decisiones.md#44-datos-modelo-físico) |
 | [0006](../adr/0006-estrategia-renap.md) | Estrategia de integración con RENAP | [D6](1-problema-y-decisiones.md#d6--copiamos-renap-o-lo-consultamos), [9.1](3-sistema-en-funcionamiento.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas) |
 | [0007](../adr/0007-servicios-de-correo-y-archivos.md) | Servicios externos de correo y archivos (**ADR de servicios externos**) | [D7](1-problema-y-decisiones.md#d7--qué-servicios-envían-correos-y-guardan-archivos), [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-correos) |
+| [0008](../adr/0008-autorizacion-por-rol-y-recurso.md) | Autorización por rol y por recurso | [D8](1-problema-y-decisiones.md#d8--dónde-se-decide-quién-puede-qué), [11](4-operacion-y-evidencia.md#11-seguridad) |
 
 ---
 
