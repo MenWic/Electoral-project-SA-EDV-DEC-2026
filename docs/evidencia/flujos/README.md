@@ -62,3 +62,13 @@
 | [05-03-empadronarse-otra-vez-409.png](05-03-empadronarse-otra-vez-409.png) | La API impide un segundo empadronamiento. | 9.5 |
 | [05-04-mi-empadronamiento-200.png](05-04-mi-empadronamiento-200.png) | El ciudadano consulta su asignación. | 9.5 |
 | [05-05-ocupacion-de-mesas-admin.png](05-05-ocupacion-de-mesas-admin.png) | El administrador comprueba la ocupación de las mesas. | 9.5 |
+
+## 06 Jornada y voto
+
+| Archivo | Qué demuestra | Manual |
+| --- | --- | --- |
+| [06-01-participacion-publica-200.png](06-01-participacion-publica-200.png) | La consulta pública muestra la participación de la jornada. | 9.6 |
+| [06-02-mi-papeleta-200.png](06-02-mi-papeleta-200.png) | La papeleta contiene las opciones disponibles para el municipio. | 9.6 |
+| [06-03-papeleta-sin-alcaldia-422.png](06-03-papeleta-sin-alcaldia-422.png) | La API exige una selección para la alcaldía. | 9.6 |
+| [06-04-votar-201-sin-cuerpo.png](06-04-votar-201-sin-cuerpo.png) | El voto se registra con una respuesta 201 sin cuerpo. | 9.6 |
+| [06-05-votar-otra-vez-409.png](06-05-votar-otra-vez-409.png) | La API rechaza un segundo voto del mismo ciudadano. | 9.6 |
