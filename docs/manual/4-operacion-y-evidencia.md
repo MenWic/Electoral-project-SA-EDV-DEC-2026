@@ -46,6 +46,8 @@ Los pasos están en el [README](../../README.md): arranque desde la imagen publi
 
 Cada captura está descrita, con el requisito que cubre, en [docs/evidencia/README.md](../evidencia/README.md).
 
+**Cómo se hacen las figuras.** Todas son SVG. Los diagramas de `docs/diagramas/arquitectura/` se dibujaron a mano con los logos de cada tecnología. El resto se genera con `scripts/diagramas.sh` desde `docs/diagramas/src/`: Mermaid para flujos y estados, y `tarjetas.json` para decisiones, código, tablas, secuencias y peticiones. Cada caja usa nombres reales de clases y métodos, así que se pueden buscar en el IDE.
+
 El filer da acceso administrativo directo al contenido privado: por eso solo escucha en `127.0.0.1`, y en las capturas se ocultan las claves y se usan archivos ficticios.
 
 ---
