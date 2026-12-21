@@ -72,3 +72,21 @@
 | [06-03-papeleta-sin-alcaldia-422.png](06-03-papeleta-sin-alcaldia-422.png) | La API exige una selección para la alcaldía. | 9.6 |
 | [06-04-votar-201-sin-cuerpo.png](06-04-votar-201-sin-cuerpo.png) | El voto se registra con una respuesta 201 sin cuerpo. | 9.6 |
 | [06-05-votar-otra-vez-409.png](06-05-votar-otra-vez-409.png) | La API rechaza un segundo voto del mismo ciudadano. | 9.6 |
+
+## 07 Cierre y resultados
+
+| Archivo | Qué demuestra | Manual |
+| --- | --- | --- |
+| [07-01-cerrar-jornada-200.png](07-01-cerrar-jornada-200.png) | El administrador cierra la jornada. | 9.7 |
+| [07-02-publicar-definitivos-antes-de-preliminares-409.png](07-02-publicar-definitivos-antes-de-preliminares-409.png) | La publicación definitiva requiere resultados preliminares. | 9.7 |
+| [07-03-resultados-preliminares-200.png](07-03-resultados-preliminares-200.png) | La consulta pública muestra el escrutinio preliminar. | 9.7 |
+| [07-04-pdf-antes-de-definitivos-409.png](07-04-pdf-antes-de-definitivos-409.png) | El PDF se habilita al publicar los resultados definitivos. | 9.7 |
+| [07-05-resultados-definitivos-200.png](07-05-resultados-definitivos-200.png) | La consulta muestra el escrutinio definitivo. | 9.7 |
+| [07-06-resultados-definitivos-en-pdf-200.png](07-06-resultados-definitivos-en-pdf-200.png) | La API entrega el informe definitivo en PDF. | 9.7 |
+
+## 08 Correos en Mailpit
+
+| Archivo | Qué demuestra | Manual |
+| --- | --- | --- |
+| [08-01-correos-recibidos.png](08-01-correos-recibidos.png) | Mailpit recibe las notificaciones de la elección. | 9.8 |
+| [08-02-registro-de-notificaciones-admin.png](08-02-registro-de-notificaciones-admin.png) | El administrador consulta el estado de los envíos. | 9.8 |
