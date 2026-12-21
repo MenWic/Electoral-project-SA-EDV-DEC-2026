@@ -7,3 +7,10 @@ target/
 *.log
 s3.json
 http/http-client.private.env.json
+logs/
+.postman/
+postman/
+src/test/
+docs/
+scripts/
+http/

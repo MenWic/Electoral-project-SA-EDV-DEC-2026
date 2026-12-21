@@ -1,0 +1,107 @@
+# Entorno local. citizenCui reside en el municipio 0101 del centro de prueba. Sustituir por un CUI habilitado sin cuenta.
+# Use http-client.private.env.json para sustituir las credenciales ficticias en su equipo.
+
+### Administrador (200)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"identifier":"{{adminUsername}}","password":"{{adminPassword}}"}
+
+> {%
+    client.test("Inicio de sesión", function () {
+        client.assert(response.status === 200 && response.body.tokenType === "Bearer", "Revise las credenciales");
+    });
+    if (response.status === 200) client.global.set("adminToken", response.body.accessToken);
+%}
+
+### Revisor (200)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"identifier":"{{reviewerUsername}}","password":"{{reviewerPassword}}"}
+
+> {%
+    client.test("Inicio de sesión", function () {
+        client.assert(response.status === 200 && response.body.tokenType === "Bearer", "Revise las credenciales");
+    });
+    if (response.status === 200) client.global.set("reviewerToken", response.body.accessToken);
+%}
+
+### Registro de ciudadano (201)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{"cui":"{{citizenCui}}","email":"{{citizenEmail}}","password":"{{citizenPassword}}"}
+
+> {%
+    client.test("Registro 201", function () {
+        client.assert(response.status === 201, "Estado inesperado");
+    });
+%}
+
+### Ciudadano (200)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"identifier":"{{citizenCui}}","password":"{{citizenPassword}}"}
+
+> {%
+    client.test("Inicio de sesión", function () {
+        client.assert(response.status === 200 && response.body.tokenType === "Bearer", "Revise las credenciales");
+    });
+    if (response.status === 200) client.global.set("citizenToken", response.body.accessToken);
+%}
+
+### CUI inválido (400)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{"cui":"12","email":"{{citizenEmail}}","password":"{{citizenPassword}}"}
+
+> {%
+    client.test("Registro 400", function () {
+        client.assert(response.status === 400, "Estado inesperado");
+    });
+%}
+
+### Cuenta duplicada (409)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{"cui":"{{citizenCui}}","email":"{{citizenEmail}}","password":"{{citizenPassword}}"}
+
+> {%
+    client.test("Registro 409", function () {
+        client.assert(response.status === 409, "Estado inesperado");
+    });
+%}
+
+### RENAP no disponible (503)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{"cui":"9999999990001","email":"{{citizenEmail}}","password":"{{citizenPassword}}"}
+
+> {%
+    client.test("Registro 503", function () {
+        client.assert(response.status === 503, "Estado inesperado");
+    });
+%}
+
+### RENAP lento, corte esperado en unos 5 segundos (503)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{"cui":"9999999990003","email":"{{citizenEmail}}","password":"{{citizenPassword}}"}
+
+> {%
+    client.test("Registro 503", function () {
+        client.assert(response.status === 503, "Estado inesperado");
+    });
+%}
+
+### Contraseña incorrecta (401)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"identifier":"{{adminUsername}}","password":"{{wrongPassword}}"}

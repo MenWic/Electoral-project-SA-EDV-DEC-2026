@@ -1,0 +1,63 @@
+package gt.edu.cunoc.electoral.partidos.usecases.reviewparty.http;
+
+import gt.edu.cunoc.electoral.partidos.core.readmodel.RequestStatus;
+import gt.edu.cunoc.electoral.partidos.domain.Decision;
+import gt.edu.cunoc.electoral.partidos.usecases.reviewparty.core.ReviewPartyCommand;
+import gt.edu.cunoc.electoral.partidos.usecases.reviewparty.core.ReviewPartyUseCase;
+import gt.edu.cunoc.electoral.shared.security.Actor;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+// REPR: decisión del revisor sobre una partido PENDIENTE
+@RestController
+@Tag(name = "Partidos y candidaturas")
+class ReviewPartyEndpoint {
+    private final ReviewPartyUseCase useCase;
+
+    ReviewPartyEndpoint(ReviewPartyUseCase useCase) {
+        this.useCase = useCase;
+    }
+
+    @PostMapping("/api/v1/parties/{partyId}/reviews")
+    @PreAuthorize("hasRole('REVIEWER')")
+    @SecurityRequirement(name = "bearer")
+    @Operation(summary = "Revisar partido", description = "El revisor aprueba (APPROVE), observa (OBSERVE) o "
+            + "rechaza (REJECT) una solicitud PENDIENTE. Observar y rechazar exigen motivo. Solo en CONFIGURACION.")
+    @ApiResponse(responseCode = "200", description = "Decisión registrada en el historial")
+    @ApiResponse(responseCode = "409", description = "La solicitud no está PENDIENTE o la elección ya no se configura")
+    @ApiResponse(responseCode = "422", description = "Falta el motivo")
+    public ResponseEntity<ReviewPartyResponse> review(@PathVariable Long partyId,
+            @Valid @RequestBody ReviewPartyRequest request, Authentication caller) {
+        var command = new ReviewPartyCommand(partyId, request.decision(), request.reason(), Actor.from(caller).accountId());
+        RequestStatus result = useCase.execute(command);
+        return ResponseEntity.ok(new ReviewPartyResponse(result.id(), result.status().name()));
+    }
+
+    private record ReviewPartyRequest(
+            @Schema(description = "Decisión", example = "OBSERVE")
+            @NotNull(message = "Indique una decisión")
+            Decision decision,
+
+            @Schema(description = "Motivo, obligatorio al observar o rechazar", example = "El teléfono no responde")
+            @Size(max = 500, message = "Máximo 500 caracteres")
+            String reason) {
+    }
+
+    private record ReviewPartyResponse(
+            @Schema(example = "12") Long id,
+            @Schema(example = "OBSERVADO") String status) {
+    }
+}

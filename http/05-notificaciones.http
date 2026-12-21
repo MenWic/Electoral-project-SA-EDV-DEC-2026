@@ -1,0 +1,53 @@
+# Iniciar sesiones con 01-auth, crear elección con 02-elections e inscribir un partido con 03-partidos.
+# Detenerse al obtener partyId en estado PENDIENTE. Ejecutar las solicitudes una por una.
+
+### Observar el partido con Mailpit disponible (200)
+POST {{baseUrl}}/api/v1/parties/{{partyId}}/reviews
+Authorization: Bearer {{reviewerToken}}
+Content-Type: application/json
+
+{"decision":"OBSERVE","reason":"Verificar teléfono"}
+
+### Abrir http://localhost:8025 (en Mac usar http://127.0.0.1:8025 si aparece otra bandeja) y comprobar el destinatario, partido, estado y motivo
+GET {{baseUrl}}/api/v1/notifications?kind=PARTY_REVIEW&status=ENVIADA&page=0&size=20&sort=createdAt,desc
+Authorization: Bearer {{adminToken}}
+
+### Corregir sin cambiar los archivos (200)
+PUT {{baseUrl}}/api/v1/parties/{{partyId}}
+Authorization: Bearer {{citizenToken}}
+Content-Type: multipart/form-data; boundary=B7
+
+--B7
+Content-Disposition: form-data; name="name"
+
+Horizonte
+--B7
+Content-Disposition: form-data; name="acronym"
+
+HZ
+--B7
+Content-Disposition: form-data; name="phone"
+
+55551235
+--B7--
+
+### Ejecutar docker compose stop mailpit antes de aprobar (200)
+POST {{baseUrl}}/api/v1/parties/{{partyId}}/reviews
+Authorization: Bearer {{reviewerToken}}
+Content-Type: application/json
+
+{"decision":"APPROVE"}
+
+### Comprobar APROBADO sin sesión
+GET {{baseUrl}}/api/v1/parties/{{partyId}}
+
+### Verificar FALLIDA con un intento para la misma referencia. Luego ejecutar docker compose start mailpit
+GET {{baseUrl}}/api/v1/notifications?kind=PARTY_REVIEW&status=FALLIDA&sort=createdAt,desc
+Authorization: Bearer {{adminToken}}
+
+### Sin sesión (401)
+GET {{baseUrl}}/api/v1/notifications
+
+### Sin rol de administrador (403)
+GET {{baseUrl}}/api/v1/notifications
+Authorization: Bearer {{reviewerToken}}

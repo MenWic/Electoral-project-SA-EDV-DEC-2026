@@ -1,206 +1,54 @@
 # Manual técnico · Sistema Electoral (Proyecto 1)
 
-> Software Avanzado · Proyecto 1 · Backend de un sistema electoral simulado.
-> Estado: **borrador**. Las secciones marcadas *(pendiente)* se completan con el código (modelo físico, endpoints y evidencia).
+> Software Avanzado · Proyecto 1 · versión de entrega 1.0.0 (21-dic-2026).
+> Backend de un proceso electoral simulado de Guatemala, construido como monolito modular en Java 25 y Spring Boot 4.
 
-## Contenido
-1. [Resumen y alcance](#1-resumen-y-alcance)
-2. [Características de arquitectura y estilo elegido](#2-características-de-arquitectura-y-estilo-elegido)
-3. [Diagrama de arquitectura](#3-diagrama-de-arquitectura)
-4. [C4 de contexto y de contenedores](#4-c4-de-contexto-y-de-contenedores)
-5. [Módulos, contratos y comunicación](#5-módulos-contratos-y-comunicación)
-6. [Ciclo de vida: elección y solicitudes](#6-ciclo-de-vida-elección-y-solicitudes)
-7. [Diagrama de tablas (modelo físico)](#7-diagrama-de-tablas-modelo-físico)
-8. [Estrategia de integración con RENAP](#8-estrategia-de-integración-con-renap)
-9. [Modelo de consistencia y privacidad del voto](#9-modelo-de-consistencia-y-privacidad-del-voto)
-10. [Seguridad](#10-seguridad)
-11. [Correo y almacenamiento de archivos](#11-correo-y-almacenamiento-de-archivos)
-12. [Operación: configuración, contenedores y observabilidad](#12-operación-configuración-contenedores-y-observabilidad)
-13. [Pruebas y verificación de la arquitectura](#13-pruebas-y-verificación-de-la-arquitectura)
-14. [Decisiones de arquitectura (ADR)](#14-decisiones-de-arquitectura-adr)
-15. [Evolución hacia el Proyecto 2](#15-evolución-hacia-el-proyecto-2)
+## Cómo recorrer este manual
+El manual se lee de principio a fin como una sola historia: **primero el problema, luego las decisiones que lo resuelven, después el código que las aplica y por último el sistema funcionando**. Cada parte vive en su propio archivo, abre con sus tres ideas clave y cierra con el enlace a la siguiente. Si solo tenés unos minutos, empezá por la parte que responde tu pregunta.
+
+### [Parte I · El problema y las decisiones](manual/1-problema-y-decisiones.md)
+**Por qué la arquitectura es esta.** Parte de las cinco frases del enunciado que obligan a decidir la estructura y enfrenta, para cada una, las alternativas posibles. Cada decisión termina en un **dictamen** destacado y en su ADR. Cierra con los diagramas C4, los módulos, los eventos y las tablas.
+<br>[1 · El problema](manual/1-problema-y-decisiones.md#1-el-problema-en-una-página) · [2 · Las características](manual/1-problema-y-decisiones.md#2-las-características-que-mandan) · [3 · Las decisiones D1–D8](manual/1-problema-y-decisiones.md#3-las-decisiones-enfrentadas) · [4 · La arquitectura resultante](manual/1-problema-y-decisiones.md#4-la-arquitectura-resultante)
+
+### [Parte II · El blueprint del código](manual/2-blueprint-del-codigo.md)
+**Cómo está construido el código.** Muestra el mapa del repositorio y un caso de uso de punta a punta, y presenta cada pieza (Endpoint, UseCase, dominio, puerto, adaptador y contrato) con código real y lo que debe y no debe tener. Termina con los errores HTTP y las pruebas.
+<br>[5 · Un caso de punta a punta](manual/2-blueprint-del-codigo.md#5-un-caso-de-uso-de-punta-a-punta) · [6 · Qué hace cada pieza](manual/2-blueprint-del-codigo.md#6-qué-hace-cada-pieza) · [7 · Errores](manual/2-blueprint-del-codigo.md#7-errores-y-respuestas) · [8 · Pruebas](manual/2-blueprint-del-codigo.md#8-cómo-se-prueba)
+
+### [Parte III · El sistema en funcionamiento](manual/3-sistema-en-funcionamiento.md)
+**La demostración, paso a paso.** Recorre la colección de Postman carpeta por carpeta, en el orden de vida de una elección. Cada sección dice qué demuestra, qué clase responde y muestra su captura. Aquí están la **estrategia frente a RENAP (9.1)**, el **modelo de consistencia (9.5)** y la **privacidad del voto (9.6)**.
+<br>[9.0 Salud](manual/3-sistema-en-funcionamiento.md#90-arranque-y-salud--00-salud) · [9.1 Cuentas y RENAP](manual/3-sistema-en-funcionamiento.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas) · [9.2 Elección](manual/3-sistema-en-funcionamiento.md#92-elección-centros-y-mesas--02-elección-y-centros) · [9.3 Partidos](manual/3-sistema-en-funcionamiento.md#93-partidos-y-revisión--03-partidos) · [9.4 Candidaturas](manual/3-sistema-en-funcionamiento.md#94-candidaturas--04-candidaturas) · [9.5 Padrón](manual/3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) · [9.6 Voto](manual/3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) · [9.7 Resultados](manual/3-sistema-en-funcionamiento.md#97-cierre-escrutinio-y-publicación--07-cierre-y-resultados) · [9.8 Correos](manual/3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-correos)
+
+### [Parte IV · Operación y evidencia](manual/4-operacion-y-evidencia.md)
+**Cómo se levanta y cómo se comprueba.** El despliegue con Docker Compose, la seguridad y la tabla de evidencia de cada requisito.
+<br>[10 · Levantar y configurar](manual/4-operacion-y-evidencia.md#10-levantar-y-configurar) · [11 · Seguridad](manual/4-operacion-y-evidencia.md#11-seguridad) · [12 · Evidencia](manual/4-operacion-y-evidencia.md#12-evidencia-de-funcionamiento)
+
+### [Parte V · Evolución y decisiones](manual/5-evolucion-y-decisiones.md)
+**Qué cambia en el Proyecto 2.** Muestra por qué los límites de hoy son los servicios de mañana y reúne los ocho ADR.
+<br>[13 · Hacia el Proyecto 2](manual/5-evolucion-y-decisiones.md#13-hacia-el-proyecto-2) · [14 · Registro de decisiones](manual/5-evolucion-y-decisiones.md#14-registro-de-decisiones-adr)
 
 ---
 
-## 1. Resumen y alcance
-API REST que cubre el ciclo de una elección: configuración (calendario, centros y mesas), inscripción y revisión de partidos y candidaturas, empadronamiento con asignación de mesa, votación secreta, escrutinio y publicación de resultados. Valida a las personas contra el simulador de RENAP, notifica por correo y guarda logos y documentos en un almacenamiento compatible con S3.
+## Entregables que pide el enunciado
 
-**Stack:** Java 25 · Spring Boot 4.2 · PostgreSQL 17 · Flyway · Spring Security (JWT) · springdoc OpenAPI · Testcontainers · ArchUnit · JaCoCo · Docker / Compose.
-
-**Actores:** administrador electoral, revisor electoral, ciudadano (que es representante cuando registra un partido) y público anónimo. *Representante* no es un rol: es una relación con un partido, por eso la autorización se resuelve en dos niveles (rol en la ruta y dueño del recurso en el caso de uso).
-
-## 2. Características de arquitectura y estilo elegido
-El enunciado revela cinco características que **cambian decisiones estructurales**. Las demás (escalabilidad, rendimiento, alta disponibilidad) no aparecen y se descartan a propósito: no hay caché distribuida, broker ni reintentos automáticos.
-
-| # | Característica | Evidencia en el enunciado | Qué decide |
-|---|---|---|---|
-| C1 | Integridad bajo concurrencia | "no se excede la capacidad ni con solicitudes concurrentes"; una papeleta por ciudadano "aun con solicitudes simultáneas" | Dueño único del cupo, UPDATE condicional, restricciones en BD, transacciones cortas |
-| C2 | Confidencialidad del voto | "ninguna tabla, evento, log, reporte ni correo puede relacionar ciudadano y selecciones" | Papeleta encapsulada en `voting`, contrato de solo agregados, UUID sin hora |
-| C3 | Autorización por rol y por recurso | roles, "solo los propios", 401/403 | Rol en rutas y dueño del recurso en el caso de uso |
-| C4 | Resiliencia ante servicios externos | RENAP "con fallos y demoras"; "un fallo de correo no revierte el trámite" | Un solo módulo dueño de RENAP, timeouts, correo después del commit |
-| C5 | Modularidad y evolutividad | monolito modular, API pública de módulos, sin ciclos; el Proyecto 2 pasa a servicios | Contratos `moduleapi`, esquema por módulo, ArchUnit |
-
-**Estilo: monolito modular** con *Vertical Slice Architecture* y REPR (un endpoint por caso de uso). Un solo despliegue y una sola base de datos dan consistencia transaccional simple (C1) sin el costo operativo de servicios distribuidos; los límites estrictos entre módulos (C5) preparan la separación del Proyecto 2. Detalle en [ADR-0001](adr/0001-limites-de-modulos.md).
-
-## 3. Diagrama de arquitectura
-Ocho módulos por capacidad de negocio. La flecha indica "usa el contrato `moduleapi` de". El grafo es acíclico y lo verifica ArchUnit.
-
-![Módulos y dependencias](diagramas/03-modulos.png)
-
-- `civilregistry` es la capa anticorrupción frente a RENAP: nadie más habla con RENAP.
-- `elections` es el proveedor más consultado (fase y reloj), por eso su contrato es pequeño y estable.
-- El posible ciclo `elections ↔ partidos` se rompe invirtiendo la dependencia: `elections` define la SPI `ICandidacyFacts` y `partidos` la implementa.
-- `results` y `notifications` son hojas: nadie depende de ellas.
-
-Estructura de cada módulo (slice por caso de uso):
-
-```text
-<modulo>/
-├── core/moduleapi/          contrato público para otros módulos (interfaces I<X>, records, enums, eventos)
-├── core/port/out/           lo que el módulo necesita de afuera
-├── domain/                  Java puro: agregados, value objects, reglas
-├── usecases/<caso>/http/    <Caso>Endpoint (Request, Response y mapeo como tipos internos)
-├── usecases/<caso>/core/    Command/Query, UseCase, Result
-└── infrastructure/          persistence (JPA/JdbcClient), renap, email, storage, pdf
-```
-
-## 4. C4 de contexto y de contenedores
-**Nivel 1 · Contexto**
-
-![C4 contexto](diagramas/01-contexto.png)
-
-**Nivel 2 · Contenedores**
-
-![C4 contenedores](diagramas/02-contenedores.png)
-
-## 5. Módulos, contratos y comunicación
-| Módulo | Responsabilidad | Expone (`moduleapi`) | Usado por |
-|---|---|---|---|
-| `elections` | Elección, calendario, fases, centros y mesas, publicación | `IElectionGuard`, `IElectionLookup`, `IVotingStructureLookup`; eventos `ElectionProgrammed`, `ElectionClosed`; SPI `ICandidacyFacts` | partidos, padron, voting, results |
-| `partidos` | Partidos, candidaturas, revisión, archivos | `ICandidacyLookup`; eventos `PartyReviewed`, `CandidacyReviewed` | voting, notifications |
-| `padron` | Empadronamiento y asignación de mesa | `IEnrollmentLookup`, `IEnrollmentStats`; evento `CitizenEnrolled` | voting, results, notifications |
-| `voting` | Participación, papeleta, conteos | `IBallotTally` (solo agregados) | results |
-| `results` | Escrutinio, participación, reportes PDF | — | — |
-| `identity` | Cuentas, login, JWT | `IAccountLookup` | notifications |
-| `civilregistry` | Capa anticorrupción a RENAP | `ICitizenRegistry`, `ITerritoryCatalog` | identity, elections, partidos, padron |
-| `notifications` | Correo y registro de notificaciones | — | — |
-
-**Regla de comunicación** ([ADR-0002](adr/0002-comunicacion-entre-modulos.md)):
-- Para **decidir ahora** con datos de otro módulo: llamada en proceso a su `moduleapi`.
-- Para **consecuencias de una transición** y **efectos secundarios**: evento publicado por el dueño y atendido **después del commit** (`AFTER_COMMIT` + `REQUIRES_NEW`). Cada reacción es idempotente y tiene una red de seguridad: si se perdió, el módulo la completa la primera vez que la necesita. Así cada transacción toca un solo módulo.
-
-![Eventos entre módulos](diagramas/03b-eventos.png)
-
-![Programar y cerrar](diagramas/08-secuencia-programar-cerrar.png)
-
-## 6. Ciclo de vida: elección y solicitudes
-**Elección.** La fase y el reloj se evalúan en un solo lugar (`IElectionGuard`). Un plazo vale si `ahora < límite` y venció si `ahora >= límite`. La publicación es un dato derivado del estado, no una segunda máquina de estados.
-
-![Estados de la elección](diagramas/04-estados-eleccion.png)
-
-**Partidos y candidaturas.** Comparten el mismo proceso de revisión (`ReviewProcess`, por composición). Cada transición queda en el historial con estado anterior, nuevo, motivo, fecha y usuario.
-
-![Estados de la solicitud](diagramas/05-estados-solicitud.png)
-
-## 7. Diagrama de tablas (modelo físico)
-*(pendiente: se genera desde las migraciones de Flyway cuando estén escritas.)*
-
-Un esquema por módulo y un solo usuario de base de datos. Sin claves foráneas, JOIN ni `@ManyToOne` entre esquemas: entre módulos solo viajan identificadores ([ADR-0005](adr/0005-datos-esquemas-e-identificadores.md)).
-
-| Esquema | Tablas |
+| Entregable | Sección |
 |---|---|
-| `elections` | `elections`, `voting_centers`, `voting_tables` |
-| `partidos` | `parties`, `candidacies`, `review_records`, `stored_files` |
-| `padron` | `table_seats` (copia de mesas), `enrollments` |
-| `voting` | `ballot_options` (copia de la papeleta), `participations`, `cast_ballots`, `ballot_selections` |
-| `results` | `tally_rows` |
-| `identity` | `accounts` |
-| `notifications` | `notifications` |
+| Diagrama de arquitectura | [4.2 Módulos y contratos](manual/1-problema-y-decisiones.md#42-módulos-y-contratos) |
+| C4 de contexto y de contenedores | [1](manual/1-problema-y-decisiones.md#1-el-problema-en-una-página) y [4.1](manual/1-problema-y-decisiones.md#41-contenedores-c4-nivel-2) |
+| Diagrama de tablas (modelo físico) | [4.4 Datos: modelo físico](manual/1-problema-y-decisiones.md#44-datos-modelo-físico) |
+| ADR de límites y ADR de servicios externos (ocho ADR en total, uno por decisión) | [D1](manual/1-problema-y-decisiones.md#d1--cómo-partimos-el-sistema) ([ADR-0001](adr/0001-limites-de-modulos.md)) y [D7](manual/1-problema-y-decisiones.md#d7--qué-servicios-envían-correos-y-guardan-archivos) ([ADR-0007](adr/0007-servicios-de-correo-y-archivos.md)) · [índice de ADR](adr/README.md) |
+| Estrategia de integración con RENAP | [9.1](manual/3-sistema-en-funcionamiento.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas) |
+| Modelo de consistencia y privacidad del voto | [9.5](manual/3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [9.6](manual/3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) |
+| Diagramas adicionales | Secuencias de [empadronamiento](manual/3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [voto](manual/3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto), estados de la elección y de las solicitudes, [componentes de un módulo](manual/2-blueprint-del-codigo.md), [despliegue](manual/4-operacion-y-evidencia.md#10-levantar-y-configurar), [eventos](manual/1-problema-y-decisiones.md#43-eventos-entre-módulos) y [blueprint del código](manual/2-blueprint-del-codigo.md) |
+| Evidencia de funcionamiento | [12 Evidencia](manual/4-operacion-y-evidencia.md#12-evidencia-de-funcionamiento): colección de Postman, capturas de cada flujo, correos, archivos y registro de notificaciones |
 
-## 8. Estrategia de integración con RENAP
-| Tema | Decisión |
+## Vocabulario
+
+| Término | Significado en el código |
 |---|---|
-| **Estrategia** | Consulta **bajo demanda** por CUI en el momento del trámite. El resultado se guarda solo donde una regla lo necesita (empadronamiento: municipio y habilitación; candidatura: nombre y fecha de nacimiento). Catálogos territoriales en memoria con vencimiento. Se descartan migración y sincronización: duplicarían datos personales y gastarían cuota sin necesidad |
-| **Duplicados** | Una cuenta por CUI, un empadronamiento por elección, una candidatura activa por ciudadano, todo con restricciones con nombre en BD. No hay copia del registro que pueda duplicarse |
-| **Vigencia** | Cuenta: al crearla. Candidatura: al registrar y al reenviar. Empadronamiento: al empadronarse; esa fotografía vale para toda la elección |
-| **Errores de conexión** | Timeout de conexión 2 s y de lectura configurable (5 s por defecto). 503, 500, timeout y 429 → **503 Problem Details** (429 con `Retry-After`). CUI inexistente → 422. Token vencido → se pide uno nuevo una vez. Sin reintentos automáticos y **nunca dentro de una transacción**: RENAP se consulta antes de abrirla, así no queda ninguna operación incompleta |
-| **Datos personales** | Se guarda lo mínimo. El CUI va en el cuerpo de la consulta (`QUERY`), no en la URL, y no se registra en logs. Credenciales solo por variables de entorno |
-| **Aislamiento** | Solo `civilregistry` conoce RENAP (capa anticorrupción): traduce su modelo al nuestro, mantiene el token OAuth 2.0 en caché y respeta el límite de 60 peticiones por minuto |
+| Módulo | Capacidad de negocio con paquete, esquema de base y contrato propios (`elections`, `partidos`, `padron`…) |
+| `moduleapi` | Lo único de un módulo que otro puede importar: interfaces `I<X>`, records y eventos |
+| Slice | Carpeta de un caso de uso: `usecases/<caso>/http` y `usecases/<caso>/core` |
+| Solicitud | Partido o candidatura en revisión (PENDIENTE, OBSERVADO, APROBADO, RECHAZADO) |
+| Copia congelada | Datos que un módulo copia de otro al programar la elección (mesas, papeleta) |
+| Participación / papeleta | Quién votó / qué votó. Viven separadas y sin vínculo |
 
-Detalle en [ADR-0006](adr/0006-estrategia-renap.md).
-
-## 9. Modelo de consistencia y privacidad del voto
-### 9.1 Una sola papeleta por ciudadano
-- La participación tiene **clave primaria `(election_id, citizen_account_id)`**: un segundo voto choca con la base de datos aunque lleguen 10 a la vez.
-- Participación y papeleta se insertan en **la misma transacción**: o existen las dos o ninguna.
-- El voto toma un bloqueo compartido sobre la fila de la elección (`FOR SHARE`) y el cierre uno exclusivo (`FOR UPDATE`): el cierre espera a los votos en curso y el escrutinio cuenta exactamente los votos confirmados.
-
-![Secuencia del voto](diagramas/07-secuencia-voto.png)
-
-### 9.2 Cupo de mesa sin sobrepasar la capacidad
-`UPDATE ... SET occupied = occupied + 1 WHERE id = ? AND occupied < capacity` sobre las mesas candidatas del municipio (más lugares libres primero). Si devuelve 0 filas se prueba la siguiente; si ninguna tiene lugar, 422 "sin cupo". La base de datos serializa cada fila, así que 50 solicitudes sobre 10 lugares dejan exactamente 10 empadronados. Se descartó `SKIP LOCKED` porque con una sola mesa podía responder "sin cupo" quedando lugares.
-
-![Secuencia del empadronamiento](diagramas/06-secuencia-empadronamiento.png)
-
-### 9.3 Cómo se evita relacionar ciudadano y selecciones
-| Vector de correlación | Medida |
-|---|---|
-| Columna o FK entre participación y papeleta | No existe. La papeleta solo tiene id, elección, municipio y selecciones |
-| Hora | Ninguna de las dos tablas guarda marca de tiempo |
-| Secuencia del id | Papeleta con UUID v4 (aleatorio). Nunca UUID v7 ni secuencias |
-| Orden físico e id de transacción (`xmin`) | Al cerrar la elección, las papeletas se reescriben en orden aleatorio |
-| Eventos y correos | Votar no publica eventos ni envía correos |
-| Logs | Ni el filtro HTTP ni `voting` registran usuario, cuerpo, id de papeleta o selecciones |
-| Respuesta HTTP | El voto responde 201 sin id de papeleta |
-| Reportes | Solo agregados por municipio o superior; `IBallotTally` nunca devuelve papeletas |
-
-**Riesgo residual (documentado):** mientras la elección está abierta, alguien con credenciales de la base podría intentar unir filas por el id de transacción. Es inherente a la atomicidad que exige el enunciado y desaparece al cerrar.
-
-Detalle en [ADR-0003](adr/0003-consistencia-y-concurrencia.md) y [ADR-0004](adr/0004-privacidad-del-voto.md).
-
-## 10. Seguridad
-- JWT HS256 sin estado; secreto de al menos 32 bytes por variable de entorno (la aplicación no arranca sin él).
-- Administrador y revisores se crean al arrancar desde configuración externa (usuario y contraseña); el ciudadano se registra con CUI validado en RENAP y entra con CUI. Contraseñas con BCrypt.
-- Rol de cada operación (`ADMIN`, `REVIEWER`, `CITIZEN`) declarado en su Endpoint con `@PreAuthorize`, y dueño del recurso en el caso de uso. El actor siempre sale del token, nunca del cuerpo.
-- 401 sin token o token inválido; 403 con rol o recurso ajeno. Ambos en Problem Details con `traceId`.
-- Rutas públicas explícitas: salud, documentación, login, registro y consultas públicas.
-
-## 11. Correo y almacenamiento de archivos
-| Servicio | Elección | Alternativas descartadas | Cómo se cambia |
-|---|---|---|---|
-| Correo | SMTP con **Mailpit** en contenedor (UI para la evidencia) | Proveedor en la nube: cuenta, secretos y cuotas | Variables `SPRING_MAIL_*` |
-| Archivos | **SeaweedFS** con API S3 | MinIO Community (archivado a fines de 2025); AWS S3 o R2: cuenta y costo | Endpoint y credenciales S3 |
-
-El correo se envía después del commit: si falla, la notificación queda `FALLIDA` en el registro y el trámite no se revierte. Detalle en [ADR-0007](adr/0007-servicios-de-correo-y-archivos.md).
-
-## 12. Operación: configuración, contenedores y observabilidad
-*(se completa con el esqueleto del proyecto.)*
-- Configuración externa por variables de entorno; `.env.example` sin secretos.
-- Perfiles: por defecto (desarrollo), `docker` (contenedor) y `demo` (agrega datos ficticios).
-- Compose: `api`, `postgres:17` (volumen y healthcheck), `mailpit`, `seaweedfs`, en la red `electoral-net`.
-- Imagen en Docker Hub: `<usuario>/electoral-api:1.0.0`, con arranque demostrado desde ella.
-- Logs de texto legible con `traceId` por petición; Actuator expone solo `health` (liveness y readiness, que depende solo de la base, nunca de RENAP).
-
-## 13. Pruebas y verificación de la arquitectura
-*(se completa con el código.)*
-- **Integración con Testcontainers (PostgreSQL 17):** 50 empadronamientos concurrentes sobre 10 lugares → exactamente 10; 10 votos simultáneos del mismo ciudadano → 1 participación y 1 papeleta; unicidad del nombre o siglas de un partido por restricción de BD.
-- **API con MockMvc:** validaciones, códigos HTTP, 401 y 403.
-- **ArchUnit:** dependencias entre capas y módulos, sin ciclos, `shared` sin depender de módulos.
-- **JaCoCo:** cobertura ≥ 50 % sobre dominio y casos de uso.
-
-## 14. Decisiones de arquitectura (ADR)
-| ADR | Decisión |
-|---|---|
-| [0001](adr/0001-limites-de-modulos.md) | Monolito modular y límites de módulos (**ADR de límites**) |
-| [0002](adr/0002-comunicacion-entre-modulos.md) | Comunicación entre módulos: llamadas a `moduleapi` y eventos después del commit |
-| [0003](adr/0003-consistencia-y-concurrencia.md) | Consistencia bajo concurrencia |
-| [0004](adr/0004-privacidad-del-voto.md) | Privacidad del voto |
-| [0005](adr/0005-datos-esquemas-e-identificadores.md) | Propiedad de datos, esquemas e identificadores |
-| [0006](adr/0006-estrategia-renap.md) | Estrategia de integración con RENAP |
-| [0007](adr/0007-servicios-de-correo-y-archivos.md) | Selección de servicios externos de correo y archivos (**ADR de servicios externos**) |
-
-## 15. Evolución hacia el Proyecto 2
-- Cada módulo ya tiene contrato, esquema y eventos propios: pasar a servicio es cambiar llamadas en proceso por HTTP o mensajería.
-- Las consultas en vivo que hoy hace `voting` a `elections` y `padron` se reemplazarían por copias locales alimentadas por eventos.
-- Las reacciones idempotentes `AFTER_COMMIT` se trasladan tal cual a un broker.
-- Votación, padrón y resultados tienen picos de demanda en momentos distintos: son los primeros candidatos a escalar por separado.

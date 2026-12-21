@@ -10,6 +10,9 @@
 | Arquitectura | capas, módulos, ciclos | ArchUnit (`ArchitectureTest`) | raíz |
 
 ## 2. Reglas
+- Pruebas con intención y escritas como lo haría un dev a mano: una situación, una acción, una verificación.
+  Sintaxis común (JUnit, AssertJ), sin utilidades ingeniosas ni capas de abstracción para "ahorrar" líneas.
+  Se prueba lo que importa (reglas, errores esperados, concurrencia); no cada getter ni cada rama trivial.
 - Cada prueba verifica **un resultado o efecto** concreto (lo guardado, lo publicado, el estado, el código HTTP y el `detail`). Nada de pruebas que solo ejecutan código.
 - Nombre del método en inglés que describe el comportamiento: `rejectsEnrollmentWhenNoSeatsAreLeft()`. Estructura dada / cuando / entonces separada por líneas en blanco.
 - Unitarias: **fakes a mano** (`FakePartyRepository`, `RecordingEventPublisher`) como clases internas privadas; Mockito solo cuando un fake sea más largo que la prueba.
@@ -51,8 +54,13 @@ reacción normal, repetida y perdida.
 ## 5. Cobertura
 JaCoCo ≥ 50 % de líneas en `domain` y `usecases/*/core` (`./mvnw verify` falla si baja). Se llega con unitarias
 de dominio y de UseCase, no con pruebas de getters.
+Al cerrar una entrega se copia `target/site/jacoco` a `docs/cobertura` (sin `jacoco.xml` ni `jacoco.csv`): el
+enunciado pide el reporte dentro del repositorio. Entre entregas no se actualiza.
 
 ## 6. Cómo correr
 - Todo: `./mvnw verify` (Docker encendido).
 - Una clase: `./mvnw -Dtest=RegisterPartyUseCaseTests test`.
 - Tras un fallo, se vuelve a correr solo lo que falló mientras se corrige.
+
+## 7. Integraciones externas
+Las pruebas funcionales usan `TestcontainersConfiguration` y su registro civil de prueba. Para comprobar el cableado de producción, `RealRegistryContextTests` importa únicamente su propia base PostgreSQL y comprueba ambos adaptadores. Las pruebas del protocolo usan `HttpServer` en loopback con puerto dinámico, sin credenciales reales ni contexto Spring.

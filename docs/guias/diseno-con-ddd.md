@@ -22,6 +22,7 @@ El objetivo es que cada regla viva en un solo lugar, con un nombre del negocio, 
 | ¿Es la fase o el plazo correcto? | `IElectionGuard` de `elections` |
 | ¿Es el dueño del recurso? | UseCase, comparando con el id del token |
 | ¿Tiene forma válida el JSON? | Bean Validation en el `Request` del Endpoint |
+| ¿Cómo se guarda un código o un nombre (mayúsculas, espacios)? | en la fábrica o el método del agregado (`Codes.normalize`); el adaptador normaliza igual al buscar |
 
 ## 3. Cómo nombrar
 - **Del enunciado al inglés, siempre igual:** usa el glosario de abajo. Si un término no está, agrégalo aquí en el mismo PR.
@@ -40,12 +41,14 @@ El objetivo es que cada regla viva en un solo lugar, con un nombre del negocio, 
 | Partido político, representante | `Party`, `representativeAccountId` |
 | Candidatura, cargo | `Candidacy`, `Position` (`PRESIDENCIA`, `ALCALDIA`) |
 | Solicitud, revisión, historial | `ReviewProcess`, `ReviewStatus`, `ReviewRecord` |
+| Tipo de solicitud, decisión | `RequestType`, `Decision` |
+| Archivo, clase de archivo | `StoredFile`, `FileKind` |
 | Empadronamiento, lugar en mesa | `Enrollment`, `TableSeat` |
 | Participación | `Participation` |
 | Papeleta emitida, selección, voto en blanco | `CastBallot`, `Selection`, `BLANK` |
 | Opción de la papeleta | `BallotOption` |
-| Escrutinio, fila de conteo, estado de publicación | `Tally`, `TallyRow`, `PublicationStatus` |
-| Notificación | `Notification`, `NotificationStatus` |
+| Escrutinio, fila de conteo, estado de publicación | `Tally`, `TallyRow`, `PublicationState` (`ResultsPublication` en el `moduleapi`) |
+| Notificación, estado y tipo de trámite | `Notification`, `NotificationStatus`, `NotificationKind` |
 | CUI, municipio, departamento | `Cui`, `MunicipalityCode`, `DepartmentCode` |
 | Cuenta, rol | `Account`, `Role` (`ADMIN`, `REVIEWER`, `CITIZEN`) |
 
