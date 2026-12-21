@@ -16,6 +16,21 @@ El manual está dividido en cinco partes, una por archivo, y sigue el camino que
 
 Todas las figuras son SVG generados con `scripts/diagramas.sh` desde `docs/diagramas/src/`: los diagramas de flujo y de estados desde fuentes Mermaid, y las tarjetas de decisión, código, tablas, secuencias y petición desde `tarjetas.json`. Cada caja usa los nombres reales de clases, paquetes y métodos, así que cualquier nombre que aparezca aquí se puede buscar en el IDE.
 
+## Guion para presentar el proyecto
+El manual está pensado para exponer siguiéndolo de arriba abajo. Cada paso tiene **un mensaje que defender** y la sección que lo respalda.
+
+| # | Qué mostrar | Mensaje que defender | Dónde |
+|---|---|---|---|
+| 1 | El problema y sus cinco exigencias | **Lo difícil no son las pantallas: son la concurrencia, el secreto del voto y la evolución a servicios** | [§1 y §2](manual/1-problema-y-decisiones.md#1-el-problema-en-una-página) |
+| 2 | El mapa de características a decisiones | **Cada decisión responde a una exigencia y tiene una prueba que la demuestra** | [§3](manual/1-problema-y-decisiones.md#3-las-decisiones-enfrentadas) |
+| 3 | D1 a D8, una por una | **Comparamos alternativas, elegimos con criterio y aceptamos un costo explícito** | [D1](manual/1-problema-y-decisiones.md#d1--cómo-partimos-el-sistema) a [D8](manual/1-problema-y-decisiones.md#d8--dónde-se-decide-quién-puede-qué) |
+| 4 | Contenedores, módulos, eventos y tablas | **Ocho módulos sin ciclos, un esquema por módulo y 19 tablas que protegen las reglas** | [§4](manual/1-problema-y-decisiones.md#4-la-arquitectura-resultante) |
+| 5 | Un caso de uso de punta a punta y sus piezas | **Todo el código se construye igual: quien entiende un slice entiende todos** | [§5 y §6](manual/2-blueprint-del-codigo.md#5-un-caso-de-uso-de-punta-a-punta) |
+| 6 | Errores y pruebas | **409 es estado, 422 es regla; 154 pruebas y 90,6 % de cobertura lo vigilan** | [§7 y §8](manual/2-blueprint-del-codigo.md#7-errores-y-respuestas) |
+| 7 | La demo en Postman, carpeta por carpeta | **El cupo nunca se excede y nadie puede relacionar al ciudadano con su voto** | [Parte III](manual/3-sistema-en-funcionamiento.md), sobre todo [9.5](manual/3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [9.6](manual/3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) |
+| 8 | Imagen, seguridad y evidencia | **Arranca con un comando y cada requisito tiene su evidencia** | [Parte IV](manual/4-operacion-y-evidencia.md) |
+| 9 | Hacia el Proyecto 2 | **Los límites de hoy son los servicios de mañana** | [Parte V](manual/5-evolucion-y-decisiones.md) |
+
 **Entregables del manual que pide el enunciado**
 
 | Entregable | Sección |

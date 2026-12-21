@@ -2,6 +2,12 @@
 
 > [Índice del manual](../manual-tecnico.md) · [Parte II · El blueprint del código →](2-blueprint-del-codigo.md)
 
+> [!TIP]
+> **En esta parte, en tres ideas**
+> - El enunciado esconde **cinco exigencias de arquitectura** (C1–C5): cupo concurrente, voto secreto, autorización por recurso, servicios que fallan y evolución a servicios.
+> - Cada exigencia se resolvió **comparando alternativas**: ocho decisiones (D1–D8), cada una con su dictamen y su ADR.
+> - El resultado es un **monolito modular de 8 módulos** con un esquema por módulo, contratos explícitos y eventos después del commit.
+
 ## 1. El problema en una página
 El sistema lleva una elección por cinco fases: CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA y PUBLICADA. El administrador mueve las fases, el revisor decide sobre partidos y candidaturas, el ciudadano se registra, se empadrona y vota, y cualquiera consulta lo público. Tres servicios externos completan el cuadro: el simulador de RENAP valida personas y territorio, un servidor SMTP envía los avisos y un almacenamiento S3 guarda logos, fotos y documentos.
 
@@ -48,7 +54,8 @@ Hoy se entrega un solo despliegue, pero en el Proyecto 2 cada parte será un ser
 
 ![D1 · Decisión](../diagramas/14-d1-decision.svg)
 
-**Dictamen.** Elegimos un **monolito modular de 8 módulos, uno por capacidad de negocio**. Con una sola base, el cupo de la mesa y la papeleta única se resuelven en una transacción local (C1 y C2). Como cada módulo tiene su contrato y su esquema, ya es el servicio que vamos a separar (C5). [ADR-0001](../adr/0001-limites-de-modulos.md)
+> [!IMPORTANT]
+> **Dictamen.** Elegimos un **monolito modular de 8 módulos, uno por capacidad de negocio**. Con una sola base, el cupo de la mesa y la papeleta única se resuelven en una transacción local (C1 y C2). Como cada módulo tiene su contrato y su esquema, ya es el servicio que vamos a separar (C5). [ADR-0001](../adr/0001-limites-de-modulos.md)
 
 **Cómo se ve.** Ocho módulos dentro de un mismo despliegue, cada uno con su color y el contrato principal que ofrece. `civilregistry` es la capa anticorrupción frente a RENAP (ACL), y `results` y `notifications` son hojas: nadie depende de ellos.
 
@@ -61,7 +68,8 @@ Al programar la elección, `padron` y `voting` necesitan su copia de mesas y pap
 
 ![D2 · Decisión](../diagramas/15-d2-decision.svg)
 
-**Dictamen.** Elegimos **llamar al contrato del otro módulo para decidir, y publicar eventos que se procesan después del commit para reaccionar**. Así cada transacción escribe en un solo módulo y no aparecen ciclos. Si una reacción se pierde, el módulo la completa la primera vez que necesita el dato. [ADR-0002](../adr/0002-comunicacion-entre-modulos.md)
+> [!IMPORTANT]
+> **Dictamen.** Elegimos **llamar al contrato del otro módulo para decidir, y publicar eventos que se procesan después del commit para reaccionar**. Así cada transacción escribe en un solo módulo y no aparecen ciclos. Si una reacción se pierde, el módulo la completa la primera vez que necesita el dato. [ADR-0002](../adr/0002-comunicacion-entre-modulos.md)
 
 **Cómo se ve.** Tres transacciones separadas, una por módulo, unidas por un evento. La red de seguridad cubre la reacción que no llegó.
 
@@ -74,7 +82,8 @@ Si dos módulos escriben la misma tabla, separarlos después es imposible. La ba
 
 ![D3 · Decisión](../diagramas/16-d3-decision.svg)
 
-**Dictamen.** Elegimos **un esquema por módulo, con referencias solo por id y sin claves foráneas entre esquemas**. Donde un módulo necesita datos de otro para proteger su regla, guarda una copia congelada. Los ids son `IDENTITY`, salvo la papeleta, que usa UUID v4 (D5). [ADR-0005](../adr/0005-datos-esquemas-e-identificadores.md)
+> [!IMPORTANT]
+> **Dictamen.** Elegimos **un esquema por módulo, con referencias solo por id y sin claves foráneas entre esquemas**. Donde un módulo necesita datos de otro para proteger su regla, guarda una copia congelada. Los ids son `IDENTITY`, salvo la papeleta, que usa UUID v4 (D5). [ADR-0005](../adr/0005-datos-esquemas-e-identificadores.md)
 
 **Cómo se ve.** Una base con siete esquemas y el número de tablas de cada uno. Con borde punteado, los que guardan copias congeladas.
 
@@ -87,9 +96,10 @@ Si 50 personas piden a la vez los 10 lugares de una mesa, deben quedar exactamen
 
 ![D4 · Decisión](../diagramas/17-d4-decision.svg)
 
-**Dictamen.** Elegimos **que decida la base de datos**. El cupo se toma con un `UPDATE` que solo suma si queda lugar, la papeleta única la garantiza la clave primaria de la participación, y un bloqueo de la fila de la elección evita que una operación cruce un cambio de fase.
-
-El enunciado también deja a nuestro criterio **a qué mesa va cada ciudadano**. Elegimos la mesa de su municipio con más lugares libres, y después el orden por código de centro y de mesa. Así la carga se reparte y el resultado es predecible. El detalle está en [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón). [ADR-0003](../adr/0003-consistencia-y-concurrencia.md)
+> [!IMPORTANT]
+> **Dictamen.** Elegimos **que decida la base de datos**. El cupo se toma con un `UPDATE` que solo suma si queda lugar, la papeleta única la garantiza la clave primaria de la participación, y un bloqueo de la fila de la elección evita que una operación cruce un cambio de fase.
+>
+> El enunciado también deja a nuestro criterio **a qué mesa va cada ciudadano**. Elegimos la mesa de su municipio con más lugares libres, y después el orden por código de centro y de mesa. Así la carga se reparte y el resultado es predecible. El detalle está en [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón). [ADR-0003](../adr/0003-consistencia-y-concurrencia.md)
 
 **Cómo se ve.** Arriba, lo que falla al consultar y luego guardar. Abajo, cómo el `UPDATE` condicional deja pasar solo a una de las dos solicitudes.
 
@@ -102,7 +112,8 @@ Separar en dos tablas quién votó y qué votó no alcanza. La hora, un id secue
 
 ![D5 · Decisión](../diagramas/18-d5-decision.svg)
 
-**Dictamen.** Elegimos **separar, encerrar la papeleta en `voting` y cerrar cada vector de correlación**. Hacia afuera solo salen conteos. El detalle está en [9.6](3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto). [ADR-0004](../adr/0004-privacidad-del-voto.md)
+> [!IMPORTANT]
+> **Dictamen.** Elegimos **separar, encerrar la papeleta en `voting` y cerrar cada vector de correlación**. Hacia afuera solo salen conteos. El detalle está en [9.6](3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto). [ADR-0004](../adr/0004-privacidad-del-voto.md)
 
 **Cómo se ve.** Entre la participación y la papeleta no queda ningún camino.
 
@@ -115,7 +126,8 @@ RENAP falla y se demora a propósito, y sus datos son personales. Hay que elegir
 
 ![D6 · Decisión](../diagramas/19-d6-decision.svg)
 
-**Dictamen.** Elegimos **consultar RENAP en el momento del trámite, siempre antes de abrir la transacción, y solo desde `civilregistry`**. No guardamos datos personales que no usamos, y si RENAP falla no queda nada a medias. El detalle está en [9.1](3-sistema-en-funcionamiento.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas). [ADR-0006](../adr/0006-estrategia-renap.md)
+> [!IMPORTANT]
+> **Dictamen.** Elegimos **consultar RENAP en el momento del trámite, siempre antes de abrir la transacción, y solo desde `civilregistry`**. No guardamos datos personales que no usamos, y si RENAP falla no queda nada a medias. El detalle está en [9.1](3-sistema-en-funcionamiento.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas). [ADR-0006](../adr/0006-estrategia-renap.md)
 
 **Cómo se ve.** Primero RENAP, después la transacción. Si RENAP no responde, el trámite devuelve 503 sin haber escrito nada.
 
@@ -128,7 +140,8 @@ El enunciado pide un servicio externo para cada cosa y deja la elección a nuest
 
 ![D7 · Decisión](../diagramas/20-d7-decision.svg)
 
-**Dictamen.** Elegimos **Mailpit para el correo y SeaweedFS para los archivos, en contenedores y cada uno detrás de su puerto**. Funcionan sin cuentas ni secretos y se pueden mostrar en la demo. Como hablan SMTP y S3, pasar a un proveedor real es cambiar variables de entorno. [ADR-0007](../adr/0007-servicios-de-correo-y-archivos.md)
+> [!IMPORTANT]
+> **Dictamen.** Elegimos **Mailpit para el correo y SeaweedFS para los archivos, en contenedores y cada uno detrás de su puerto**. Funcionan sin cuentas ni secretos y se pueden mostrar en la demo. Como hablan SMTP y S3, pasar a un proveedor real es cambiar variables de entorno. [ADR-0007](../adr/0007-servicios-de-correo-y-archivos.md)
 
 **Cómo se ve.** El caso de uso solo conoce el puerto. El proveedor de hoy y el de mañana se conectan al mismo adaptador.
 
@@ -141,7 +154,8 @@ El enunciado pide un servicio externo para cada cosa y deja la elección a nuest
 
 ![D8 · Decisión](../diagramas/21-d8-decision.svg)
 
-**Dictamen.** Elegimos **dos niveles**. El rol (`ADMIN`, `REVIEWER`, `CITIZEN`) se declara en cada Endpoint con `@PreAuthorize`. Si el recurso es de quien lo pide se comprueba en el caso de uso, con el actor que sale del token. Lo que alguien no puede ver responde 404 para no revelar que existe (`RequestAccess`). [ADR-0008](../adr/0008-autorizacion-por-rol-y-recurso.md)
+> [!IMPORTANT]
+> **Dictamen.** Elegimos **dos niveles**. El rol (`ADMIN`, `REVIEWER`, `CITIZEN`) se declara en cada Endpoint con `@PreAuthorize`. Si el recurso es de quien lo pide se comprueba en el caso de uso, con el actor que sale del token. Lo que alguien no puede ver responde 404 para no revelar que existe (`RequestAccess`). [ADR-0008](../adr/0008-autorizacion-por-rol-y-recurso.md)
 
 **Cómo se ve.** Cada control puede cortar la petición con su código. Solo lo que pasa los tres llega a la regla de negocio.
 

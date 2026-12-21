@@ -2,6 +2,12 @@
 
 > [← Parte I · El problema y las decisiones](1-problema-y-decisiones.md) · [Índice del manual](../manual-tecnico.md) · [Parte III · El sistema en funcionamiento →](3-sistema-en-funcionamiento.md)
 
+> [!TIP]
+> **En esta parte, en tres ideas**
+> - **Todos los casos de uso se construyen igual**: un slice por operación (VSA + REPR), con las dependencias apuntando hacia adentro.
+> - Cada pieza tiene **una sola responsabilidad**: el Endpoint traduce HTTP, el UseCase orquesta, el dominio decide y el adaptador habla con afuera.
+> - Las reglas se **comprueban solas**: ArchUnit vigila los límites y `./mvnw verify` corre 154 pruebas con 90,6 % de cobertura.
+
 Esta parte enseña a leer y a escribir el código. Empieza por el mapa: dónde está cada cosa en el repositorio y cómo se ve un módulo completo por dentro.
 
 ![Cómo está organizado el repositorio](../diagramas/38-mapa-del-repositorio.svg)
