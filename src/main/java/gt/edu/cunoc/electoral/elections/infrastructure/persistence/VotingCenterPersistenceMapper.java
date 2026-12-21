@@ -1,0 +1,18 @@
+package gt.edu.cunoc.electoral.elections.infrastructure.persistence;
+
+import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
+
+// Traduce entre el dominio y la entidad JPA de centros
+final class VotingCenterPersistenceMapper {
+    private VotingCenterPersistenceMapper() { }
+
+    static VotingCenterJpaEntity toEntity(VotingCenter center) {
+        return new VotingCenterJpaEntity(center.getId(), center.getElectionId(), center.getCode(),
+                center.getName(), center.getAddress(), center.getDepartmentCode(), center.getMunicipalityCode());
+    }
+
+    static VotingCenter toDomain(VotingCenterJpaEntity entity) {
+        return new VotingCenter(entity.getId(), entity.getElectionId(), entity.getCode(), entity.getName(),
+                entity.getAddress(), entity.getDepartmentCode(), entity.getMunicipalityCode());
+    }
+}

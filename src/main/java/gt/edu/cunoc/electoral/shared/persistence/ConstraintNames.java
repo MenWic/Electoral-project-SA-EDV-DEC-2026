@@ -3,7 +3,7 @@ package gt.edu.cunoc.electoral.shared.persistence;
 import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
 
-// Permite traducir la violación de una restricción con nombre a la excepción del negocio que le corresponde.
+// Permite traducir la violación de una restricción con nombre a la excepción del negocio que le corresponde
 public final class ConstraintNames {
     private ConstraintNames() { }
 

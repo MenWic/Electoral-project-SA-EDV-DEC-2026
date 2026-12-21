@@ -1,0 +1,43 @@
+### Votación: mi papeleta y voto (B6)
+# {{citizenToken}} y {{adminToken}} salen de 01-auth.http. La elección debe estar ABIERTA y el ciudadano
+# empadronado (04-padron.http). Los optionId salen de "Mi papeleta"
+
+### Mi papeleta (presidenciales y alcaldías de mi municipio)
+GET {{baseUrl}}/api/v1/elections/GT-2027/ballot
+Authorization: Bearer {{citizenToken}}
+
+### Negativo: papeleta sin el cargo ALCALDIA (422)
+POST {{baseUrl}}/api/v1/elections/GT-2027/votes
+Authorization: Bearer {{citizenToken}}
+Content-Type: application/json
+
+{ "selections": [ { "position": "PRESIDENCIA", "optionId": 1 } ] }
+
+### Negativo: opción y voto en blanco en la misma selección (400)
+POST {{baseUrl}}/api/v1/elections/GT-2027/votes
+Authorization: Bearer {{citizenToken}}
+Content-Type: application/json
+
+{ "selections": [ { "position": "PRESIDENCIA", "optionId": 1, "blank": true },
+                  { "position": "ALCALDIA", "blank": true } ] }
+
+### Votar (201 sin cuerpo ni Location)
+POST {{baseUrl}}/api/v1/elections/GT-2027/votes
+Authorization: Bearer {{citizenToken}}
+Content-Type: application/json
+
+{ "selections": [ { "position": "PRESIDENCIA", "optionId": 1 }, { "position": "ALCALDIA", "blank": true } ] }
+
+### Negativo: votar otra vez (409, ya votó)
+POST {{baseUrl}}/api/v1/elections/GT-2027/votes
+Authorization: Bearer {{citizenToken}}
+Content-Type: application/json
+
+{ "selections": [ { "position": "PRESIDENCIA", "blank": true }, { "position": "ALCALDIA", "blank": true } ] }
+
+### Negativo: el administrador no vota (403)
+POST {{baseUrl}}/api/v1/elections/GT-2027/votes
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "selections": [ { "position": "PRESIDENCIA", "blank": true }, { "position": "ALCALDIA", "blank": true } ] }

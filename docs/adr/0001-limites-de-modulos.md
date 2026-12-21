@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | [Manual técnico](../manual-tecnico.md) §2 y §3 |
+| Detalle | Manual técnico: [D1](../manual/1-problema-y-decisiones.md#d1--cómo-partimos-el-sistema) y [4.2 Módulos y contratos](../manual/1-problema-y-decisiones.md#42-módulos-y-contratos) |
 
 ## Contexto
 El sistema gobierna una elección por fases. Las características que conducen la arquitectura son integridad bajo concurrencia, confidencialidad del voto, autorización por recurso, resiliencia ante servicios externos y modularidad. El enunciado pide un monolito modular con API pública por módulo, dependencias acíclicas y sin acceso a repositorios ajenos; el Proyecto 2 evolucionará hacia servicios.
@@ -30,7 +30,7 @@ La alternativa 3 se rechaza porque `shared` no debe contener integración de neg
 - Transacciones locales para las dos garantías concurrentes (cupo y papeleta única).
 - La papeleta individual nunca sale de un módulo: menor superficie de correlación.
 - Grafo acíclico con módulos hoja (`results`, `notifications`) que se cambian sin afectar a nadie.
-- Cada módulo es un servicio candidato para el Proyecto 2 (capacidad → contexto → módulo → servicio, clase #25).
+- Cada módulo es un servicio candidato para el Proyecto 2 (capacidad → contexto → módulo → servicio).
 
 ## Consecuencias negativas
 - Copias de datos congelados (mesas en `padron`, papeleta en `voting`): más tablas y una transición de programación más pesada.
@@ -42,5 +42,5 @@ La alternativa 3 se rechaza porque `shared` no debe contener integración de neg
 Al iniciar el Proyecto 2, o si una regla nueva obliga a tocar más de dos módulos a la vez.
 
 ## Cumplimiento
-- ArchUnit: un módulo solo importa `..<otro>.core.moduleapi..`; sin ciclos entre módulos (EST-05, EST-06).
+- ArchUnit: un módulo solo importa `..<otro>.core.moduleapi..`; sin ciclos entre módulos.
 - Prueba de esquema: ninguna FK entre esquemas de distintos módulos.

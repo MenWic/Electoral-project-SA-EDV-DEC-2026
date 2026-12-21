@@ -1,0 +1,30 @@
+### Padrón: empadronamiento, mesas y reporte (B5)
+# {{citizenToken}} y {{adminToken}} salen de 01-auth.http. La elección debe estar PROGRAMADA
+# y antes de su límite de empadronamiento. El ciudadano y su municipio salen del token y de RENAP.
+
+### Empadronarse (201 con centro y mesa asignados)
+POST {{baseUrl}}/api/v1/elections/GT-2027/enrollments
+Authorization: Bearer {{citizenToken}}
+
+### Negativo: repetir el empadronamiento (409)
+POST {{baseUrl}}/api/v1/elections/GT-2027/enrollments
+Authorization: Bearer {{citizenToken}}
+
+### Negativo: sin token (401)
+POST {{baseUrl}}/api/v1/elections/GT-2027/enrollments
+
+### Negativo: el administrador no se empadrona (403)
+POST {{baseUrl}}/api/v1/elections/GT-2027/enrollments
+Authorization: Bearer {{adminToken}}
+
+### Mi empadronamiento
+GET {{baseUrl}}/api/v1/elections/GT-2027/enrollments/me
+Authorization: Bearer {{citizenToken}}
+
+### Reporte del padrón (admin): totales y listado paginado con filtros
+GET {{baseUrl}}/api/v1/elections/GT-2027/enrollments?departmentCode=01&municipalityCode=0101&page=0&size=20
+Authorization: Bearer {{adminToken}}
+
+### Mesas y su ocupación (admin)
+GET {{baseUrl}}/api/v1/elections/GT-2027/table-occupancy?municipalityCode=0101
+Authorization: Bearer {{adminToken}}

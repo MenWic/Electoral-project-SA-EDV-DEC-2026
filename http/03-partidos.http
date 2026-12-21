@@ -1,0 +1,450 @@
+# Primero 01-auth (tres sesiones) y 02-elections (solo crear elección y centro, sin mesas).
+# En el entorno privado indicar dos CUI habilitados distintos del representante y entre sí.
+# otherCitizenToken corresponde al login de un segundo ciudadano. No guardar secretos en Git.
+# Para el caso 413 crear el archivo temporal con mkfile 3m /tmp/b4-grande.png
+
+### PDF presentado como PNG (422)
+POST {{baseUrl}}/api/v1/elections/{{electionCode}}/parties
+Authorization: Bearer {{citizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="name"
+
+Horizonte
+--B4
+Content-Disposition: form-data; name="acronym"
+
+HZ
+--B4
+Content-Disposition: form-data; name="phone"
+
+55551234
+--B4
+Content-Disposition: form-data; name="logo"; filename="logo.png"
+Content-Type: image/png
+
+< ./files/constancia.pdf
+--B4
+Content-Disposition: form-data; name="legalDocument"; filename="constancia.pdf"
+Content-Type: application/pdf
+
+< ./files/constancia.pdf
+--B4--
+
+> {%
+    client.test("HTTP 422", function () { client.assert(response.status === 422); });
+%}
+
+### Logo de tres MB (413)
+POST {{baseUrl}}/api/v1/elections/{{electionCode}}/parties
+Authorization: Bearer {{citizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="name"
+
+Horizonte
+--B4
+Content-Disposition: form-data; name="acronym"
+
+HZ
+--B4
+Content-Disposition: form-data; name="phone"
+
+55551234
+--B4
+Content-Disposition: form-data; name="logo"; filename="logo.png"
+Content-Type: image/png
+
+< /tmp/b4-grande.png
+--B4
+Content-Disposition: form-data; name="legalDocument"; filename="constancia.pdf"
+Content-Type: application/pdf
+
+< ./files/constancia.pdf
+--B4--
+
+> {%
+    client.test("HTTP 413", function () { client.assert(response.status === 413); });
+%}
+
+### Inscribir partido (201)
+POST {{baseUrl}}/api/v1/elections/{{electionCode}}/parties
+Authorization: Bearer {{citizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="name"
+
+Horizonte
+--B4
+Content-Disposition: form-data; name="acronym"
+
+HZ
+--B4
+Content-Disposition: form-data; name="phone"
+
+55551234
+--B4
+Content-Disposition: form-data; name="logo"; filename="logo.png"
+Content-Type: image/png
+
+< ./files/logo.png
+--B4
+Content-Disposition: form-data; name="legalDocument"; filename="constancia.pdf"
+Content-Type: application/pdf
+
+< ./files/constancia.pdf
+--B4--
+
+> {%
+    client.test("HTTP 201", function () { client.assert(response.status === 201); });
+    if (response.status === 201) client.global.set("partyId", response.body.id);
+%}
+
+### Pendiente oculto (404)
+GET {{baseUrl}}/api/v1/parties/{{partyId}}
+
+> {%
+    client.test("HTTP 404", function () { client.assert(response.status === 404); });
+%}
+
+### Nombre duplicado (409)
+POST {{baseUrl}}/api/v1/elections/{{electionCode}}/parties
+Authorization: Bearer {{otherCitizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="name"
+
+  HORIZONTE
+--B4
+Content-Disposition: form-data; name="acronym"
+
+OT
+--B4
+Content-Disposition: form-data; name="phone"
+
+55551234
+--B4
+Content-Disposition: form-data; name="logo"; filename="logo.png"
+Content-Type: image/png
+
+< ./files/logo.png
+--B4
+Content-Disposition: form-data; name="legalDocument"; filename="constancia.pdf"
+Content-Type: application/pdf
+
+< ./files/constancia.pdf
+--B4--
+
+> {%
+    client.test("HTTP 409", function () { client.assert(response.status === 409); });
+%}
+
+### Observar (200)
+POST {{baseUrl}}/api/v1/parties/{{partyId}}/reviews
+Authorization: Bearer {{reviewerToken}}
+Content-Type: application/json
+
+{"decision": "OBSERVE", "reason": "Verificar tel\u00e9fono"}
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Corrección ajena (403)
+PUT {{baseUrl}}/api/v1/parties/{{partyId}}
+Authorization: Bearer {{otherCitizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="name"
+
+Horizonte
+--B4
+Content-Disposition: form-data; name="acronym"
+
+HZ
+--B4
+Content-Disposition: form-data; name="phone"
+
+55551235
+--B4--
+
+> {%
+    client.test("HTTP 403", function () { client.assert(response.status === 403); });
+%}
+
+### Corregir (200)
+PUT {{baseUrl}}/api/v1/parties/{{partyId}}
+Authorization: Bearer {{citizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="name"
+
+Horizonte
+--B4
+Content-Disposition: form-data; name="acronym"
+
+HZ
+--B4
+Content-Disposition: form-data; name="phone"
+
+55551235
+--B4--
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Aprobar parties/{{partyId}} (200)
+POST {{baseUrl}}/api/v1/parties/{{partyId}}/reviews
+Authorization: Bearer {{reviewerToken}}
+Content-Type: application/json
+
+{"decision": "APPROVE"}
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Cuatro movimientos (200)
+GET {{baseUrl}}/api/v1/parties/{{partyId}}
+Authorization: Bearer {{citizenToken}}
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Logo (200)
+GET {{baseUrl}}/api/v1/parties/{{partyId}}/logo
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Documento privado (404)
+GET {{baseUrl}}/api/v1/parties/{{partyId}}/legal-document
+
+> {%
+    client.test("HTTP 404", function () { client.assert(response.status === 404); });
+%}
+
+### Descarga autorizada (200)
+GET {{baseUrl}}/api/v1/parties/{{partyId}}/legal-document
+Authorization: Bearer {{reviewerToken}}
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Municipio sin centros (422)
+POST {{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies
+Authorization: Bearer {{citizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="candidateCui"
+
+{{mayorCui}}
+--B4
+Content-Disposition: form-data; name="position"
+
+ALCALDIA
+--B4
+Content-Disposition: form-data; name="photo"; filename="logo.png"
+Content-Type: image/png
+
+< ./files/logo.png
+--B4
+Content-Disposition: form-data; name="legalDocument"; filename="constancia.pdf"
+Content-Type: application/pdf
+
+< ./files/constancia.pdf
+--B4
+Content-Disposition: form-data; name="municipalityCode"
+
+0901
+--B4--
+
+> {%
+    client.test("HTTP 422", function () { client.assert(response.status === 422); });
+%}
+
+### Presidencia (201)
+POST {{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies
+Authorization: Bearer {{citizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="candidateCui"
+
+{{presidentCui}}
+--B4
+Content-Disposition: form-data; name="position"
+
+PRESIDENCIA
+--B4
+Content-Disposition: form-data; name="photo"; filename="logo.png"
+Content-Type: image/png
+
+< ./files/logo.png
+--B4
+Content-Disposition: form-data; name="legalDocument"; filename="constancia.pdf"
+Content-Type: application/pdf
+
+< ./files/constancia.pdf
+--B4--
+
+> {%
+    client.test("HTTP 201", function () { client.assert(response.status === 201); });
+    if (response.status === 201) client.global.set("presidentId", response.body.id);
+%}
+
+### Otra presidencia (409)
+POST {{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies
+Authorization: Bearer {{citizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="candidateCui"
+
+{{mayorCui}}
+--B4
+Content-Disposition: form-data; name="position"
+
+PRESIDENCIA
+--B4
+Content-Disposition: form-data; name="photo"; filename="logo.png"
+Content-Type: image/png
+
+< ./files/logo.png
+--B4
+Content-Disposition: form-data; name="legalDocument"; filename="constancia.pdf"
+Content-Type: application/pdf
+
+< ./files/constancia.pdf
+--B4--
+
+> {%
+    client.test("HTTP 409", function () { client.assert(response.status === 409); });
+%}
+
+### Alcaldía (201)
+POST {{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies
+Authorization: Bearer {{citizenToken}}
+Content-Type: multipart/form-data; boundary=B4
+
+--B4
+Content-Disposition: form-data; name="candidateCui"
+
+{{mayorCui}}
+--B4
+Content-Disposition: form-data; name="position"
+
+ALCALDIA
+--B4
+Content-Disposition: form-data; name="photo"; filename="logo.png"
+Content-Type: image/png
+
+< ./files/logo.png
+--B4
+Content-Disposition: form-data; name="legalDocument"; filename="constancia.pdf"
+Content-Type: application/pdf
+
+< ./files/constancia.pdf
+--B4
+Content-Disposition: form-data; name="municipalityCode"
+
+{{municipalityCode}}
+--B4--
+
+> {%
+    client.test("HTTP 201", function () { client.assert(response.status === 201); });
+    if (response.status === 201) client.global.set("mayorId", response.body.id);
+%}
+
+### Conservar último centro sin mesas (409)
+DELETE {{baseUrl}}/api/v1/elections/{{electionCode}}/centers/C-0101-01
+Authorization: Bearer {{adminToken}}
+
+> {%
+    client.test("HTTP 409", function () { client.assert(response.status === 409); });
+%}
+
+### Centros conservados (200)
+GET {{baseUrl}}/api/v1/elections/{{electionCode}}/centers
+Authorization: Bearer {{adminToken}}
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Aprobar candidacies/{{presidentId}} (200)
+POST {{baseUrl}}/api/v1/candidacies/{{presidentId}}/reviews
+Authorization: Bearer {{reviewerToken}}
+Content-Type: application/json
+
+{"decision": "APPROVE"}
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Aprobar candidacies/{{mayorId}} (200)
+POST {{baseUrl}}/api/v1/candidacies/{{mayorId}}/reviews
+Authorization: Bearer {{reviewerToken}}
+Content-Type: application/json
+
+{"decision": "APPROVE"}
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Foto pública (200)
+GET {{baseUrl}}/api/v1/candidacies/{{presidentId}}/photo
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### PDF privado (404)
+GET {{baseUrl}}/api/v1/candidacies/{{mayorId}}/legal-document
+
+> {%
+    client.test("HTTP 404", function () { client.assert(response.status === 404); });
+%}
+
+### PDF del representante (200)
+GET {{baseUrl}}/api/v1/candidacies/{{mayorId}}/legal-document
+Authorization: Bearer {{citizenToken}}
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Partidos públicos (200)
+GET {{baseUrl}}/api/v1/elections/{{electionCode}}/parties
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Candidaturas públicas (200)
+GET {{baseUrl}}/api/v1/elections/{{electionCode}}/candidacies
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}
+
+### Solicitudes propias (200)
+GET {{baseUrl}}/api/v1/elections/{{electionCode}}/my-requests
+Authorization: Bearer {{citizenToken}}
+
+> {%
+    client.test("HTTP 200", function () { client.assert(response.status === 200); });
+%}

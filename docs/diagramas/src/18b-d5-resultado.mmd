@@ -1,0 +1,30 @@
+---
+title: D5 · Ningún camino lleva del ciudadano a sus selecciones
+---
+flowchart TB
+    %% Cada caja roja es un vector de correlación y cómo se cierra
+    classDef who fill:#e0f2fe,stroke:#0369a1,color:#0f172a
+    classDef what fill:#dcfce7,stroke:#15803d,color:#0f172a
+    classDef cut fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+    classDef out fill:#fef9c3,stroke:#a16207,color:#0f172a
+
+    p["`**voting.participations**
+    election_id · citizen_account_id
+    _quién votó_`"]:::who
+    vectors["`**Vectores cerrados**
+    ✘ FK o columna común
+    ✘ hora del voto
+    ✘ id secuencial → UUID v4
+    ✘ orden físico → BallotShuffler al cerrar
+    ✘ eventos y correos al votar
+    ✘ logs con usuario, cuerpo o id
+    ✘ id o Location en la respuesta`"]:::cut
+    b["`**voting.cast_ballots + ballot_selections**
+    id UUID · election_id · municipality
+    _qué se votó_`"]:::what
+    t["`**IBallotTally**
+    solo conteos por ámbito
+    → results.tally_rows`"]:::out
+
+    p x-.-x vectors x-.-x b
+    b --> t

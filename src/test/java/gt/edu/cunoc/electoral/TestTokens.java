@@ -5,7 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-// Tokens para MockMvc con los mismos claims que emite JwtTokenIssuer (sub = id de cuenta, role, cui).
+// Tokens para MockMvc con los mismos claims que emite JwtTokenIssuer (sub = id de cuenta, role, cui)
 public final class TestTokens {
     private TestTokens() { }
 

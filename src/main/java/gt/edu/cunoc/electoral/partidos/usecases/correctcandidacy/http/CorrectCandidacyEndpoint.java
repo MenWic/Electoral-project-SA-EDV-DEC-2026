@@ -1,0 +1,90 @@
+package gt.edu.cunoc.electoral.partidos.usecases.correctcandidacy.http;
+
+import gt.edu.cunoc.electoral.partidos.core.readmodel.RequestStatus;
+import gt.edu.cunoc.electoral.partidos.domain.Position;
+import gt.edu.cunoc.electoral.partidos.usecases.correctcandidacy.core.CorrectCandidacyCommand;
+import gt.edu.cunoc.electoral.partidos.usecases.correctcandidacy.core.CorrectCandidacyUseCase;
+import gt.edu.cunoc.electoral.shared.security.Actor;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import java.io.IOException;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+// REPR: corregir una candidatura OBSERVADA; los archivos que no se envían se conservan
+@RestController
+@Tag(name = "Partidos y candidaturas")
+class CorrectCandidacyEndpoint {
+    private final CorrectCandidacyUseCase useCase;
+
+    CorrectCandidacyEndpoint(CorrectCandidacyUseCase useCase) {
+        this.useCase = useCase;
+    }
+
+    @PutMapping(path = "/api/v1/candidacies/{candidacyId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('CITIZEN')")
+    @SecurityRequirement(name = "bearer")
+    @Operation(summary = "Corregir candidatura", description = "Solo el representante y solo con la candidatura "
+            + "OBSERVADA. Se vuelve a validar el candidato en RENAP. Fotografía y documento son opcionales.")
+    @ApiResponse(responseCode = "200", description = "Corrección enviada a revisión")
+    @ApiResponse(responseCode = "403", description = "No es el representante del partido")
+    @ApiResponse(responseCode = "409", description = "La candidatura no está OBSERVADA o el plazo venció")
+    public ResponseEntity<CorrectCandidacyResponse> correct(@PathVariable Long candidacyId,
+            @Valid @ModelAttribute CorrectCandidacyRequest request, Authentication caller) throws IOException {
+        RequestStatus result = useCase.execute(CorrectCandidacyWebMapper.toCommand(candidacyId, request, caller));
+        return ResponseEntity.ok(new CorrectCandidacyResponse(result.id(), result.status().name()));
+    }
+
+    private record CorrectCandidacyRequest(
+            @Schema(description = "CUI del candidato, 13 dígitos", example = "1234567890101")
+            @NotNull(message = "Indique el CUI") @Pattern(regexp = "[0-9]{13}", message = "Se requieren trece dígitos")
+            String candidateCui,
+
+            @Schema(description = "Cargo", example = "PRESIDENCIA")
+            @NotNull(message = "Indique el cargo")
+            Position position,
+
+            @Schema(description = "Municipio RENAP, solo para alcaldía", example = "0101")
+            @Pattern(regexp = "[0-9]{4}", message = "Se requieren cuatro dígitos")
+            String municipalityCode,
+
+            @Schema(description = "Nueva fotografía PNG o JPEG (opcional)")
+            MultipartFile photo,
+
+            @Schema(description = "Nuevo documento legal en PDF (opcional)")
+            MultipartFile legalDocument) {
+    }
+
+    private record CorrectCandidacyResponse(
+            @Schema(example = "31") Long id,
+            @Schema(example = "PENDIENTE") String status) {
+    }
+
+    private static final class CorrectCandidacyWebMapper {
+        private CorrectCandidacyWebMapper() { }
+
+        static CorrectCandidacyCommand toCommand(Long candidacyId, CorrectCandidacyRequest request,
+                Authentication caller) throws IOException {
+            return new CorrectCandidacyCommand(candidacyId, Actor.from(caller), request.candidateCui(),
+                    request.position(), request.municipalityCode(), bytesOrNull(request.photo()),
+                    bytesOrNull(request.legalDocument()));
+        }
+
+        private static byte[] bytesOrNull(MultipartFile file) throws IOException {
+            return file == null ? null : file.getBytes();
+        }
+    }
+}

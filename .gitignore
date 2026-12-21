@@ -8,3 +8,4 @@ http/http-client.private.env.json
 .vscode/
 .DS_Store
 *.log
+logs/
