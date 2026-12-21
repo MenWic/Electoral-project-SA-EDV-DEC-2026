@@ -2,6 +2,12 @@
 
 > [← Parte III · El sistema en funcionamiento](3-sistema-en-funcionamiento.md) · [Índice del manual](../manual-tecnico.md) · [Parte V · Evolución y decisiones →](5-evolucion-y-decisiones.md)
 
+> [!TIP]
+> **En esta parte, en tres ideas**
+> - El sistema **arranca con un comando** desde la imagen publicada en Docker Hub, para amd64 y arm64.
+> - La seguridad se resume en **JWT sin estado, rol en el Endpoint y dueño en el caso de uso**, con secretos fuera de Git.
+> - Cada requisito tiene **evidencia enlazada**: colección, 46 capturas de flujos, correos, archivos, notificaciones y cobertura.
+
 ## 10. Levantar y configurar
 Los pasos están en el [README](../../README.md): arranque desde la imagen publicada, desarrollo local, pruebas y scripts.
 - **Imagen.** `menwic/electoral-api:1.0.0` en Docker Hub, para amd64 y arm64. El `Dockerfile` compila en dos etapas y ejecuta con `eclipse-temurin:25-jre-alpine`, con un usuario sin privilegios y un `HEALTHCHECK` sobre la disponibilidad.
