@@ -2,6 +2,12 @@
 
 > [← Parte IV · Operación y evidencia](4-operacion-y-evidencia.md) · [Índice del manual](../manual-tecnico.md)
 
+> [!TIP]
+> **En esta parte, en tres ideas**
+> - Los límites de hoy **son los cortes del Proyecto 2**: cada módulo ya tiene contrato, esquema y eventos propios.
+> - Pasar a servicios es **cambiar el transporte**, no el diseño: llamadas en proceso por HTTP y eventos por un broker con outbox.
+> - Las **ocho decisiones** quedan registradas como ADR, enlazadas a la sección del manual que las explica.
+
 ## 13. Hacia el Proyecto 2
 - Cada módulo ya tiene contrato, esquema y eventos propios: pasar a servicio es cambiar llamadas en proceso por HTTP o mensajería.
 - Las consultas en vivo de `voting` a `elections` y `padron` se reemplazan por copias locales alimentadas por eventos, como ya ocurre con mesas y papeleta.
