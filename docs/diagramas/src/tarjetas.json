@@ -2149,5 +2149,379 @@
         ]
       }
     ]
+  },
+  "38-mapa-del-repositorio": {
+    "title": "Cómo está organizado el repositorio",
+    "cards": [
+      {
+        "tree": [
+          [
+            0,
+            "electoral-api/",
+            "",
+            "",
+            ""
+          ],
+          [
+            1,
+            "src/main/java/gt/edu/cunoc/electoral/",
+            "",
+            "",
+            ""
+          ],
+          [
+            2,
+            "elections/ partidos/ padron/ voting/",
+            "core",
+            "",
+            "un paquete por módulo, con su contrato"
+          ],
+          [
+            2,
+            "results/ identity/ notifications/",
+            "core",
+            "",
+            ""
+          ],
+          [
+            2,
+            "civilregistry/",
+            "infra",
+            "",
+            "capa anticorrupción frente a RENAP"
+          ],
+          [
+            2,
+            "shared/",
+            "contract",
+            "",
+            "errores, seguridad, trazas, hora"
+          ],
+          [
+            2,
+            "configuration/",
+            "infra",
+            "",
+            "propiedades y beans transversales: reloj, async, OpenAPI"
+          ],
+          [
+            1,
+            "src/main/resources/db/migration/",
+            "infra",
+            "",
+            "V1–V8: un esquema por módulo"
+          ],
+          [
+            1,
+            "src/main/resources/db/demo/",
+            "infra",
+            "",
+            "semilla del perfil demo"
+          ],
+          [
+            1,
+            "src/test/java/…",
+            "core",
+            "",
+            "unitarias, MockMvc, Testcontainers, ArchUnit"
+          ],
+          [
+            1,
+            "postman/",
+            "http",
+            "",
+            "colección 00–08 y entorno sin secretos"
+          ],
+          [
+            1,
+            "http/",
+            "http",
+            "",
+            "peticiones .http por módulo"
+          ],
+          [
+            1,
+            "docs/",
+            "domain",
+            "",
+            "manual, ADR, guías, diagramas, evidencia"
+          ],
+          [
+            1,
+            "scripts/",
+            "infra",
+            "",
+            "up, run, test, postman, diagramas"
+          ],
+          [
+            1,
+            "compose.yaml · compose.demo.yaml",
+            "infra",
+            "",
+            "desarrollo e imagen publicada"
+          ],
+          [
+            1,
+            "Dockerfile · pom.xml · AGENTS.md",
+            "infra",
+            "",
+            "imagen, dependencias y reglas"
+          ]
+        ]
+      }
+    ]
+  },
+  "39-mapa-de-un-modulo": {
+    "title": "Un módulo completo · elections",
+    "cards": [
+      {
+        "tree": [
+          [
+            0,
+            "elections/",
+            "",
+            "",
+            ""
+          ],
+          [
+            1,
+            "usecases/",
+            "",
+            "",
+            "un slice por operación (12)"
+          ],
+          [
+            2,
+            "createelection/http/CreateElectionEndpoint",
+            "http",
+            "",
+            "POST /api/v1/elections"
+          ],
+          [
+            2,
+            "createelection/core/CreateElectionCommand",
+            "core",
+            "",
+            "lo que entra al caso"
+          ],
+          [
+            2,
+            "createelection/core/CreateElectionUseCase",
+            "core",
+            "",
+            "orquesta y escribe"
+          ],
+          [
+            2,
+            "installvotingtable/…  transitionelection/…",
+            "core",
+            "",
+            "… y 9 slices más, misma forma"
+          ],
+          [
+            1,
+            "domain/",
+            "",
+            "",
+            "Java puro"
+          ],
+          [
+            2,
+            "Election · ElectionCalendar · ElectionStatus",
+            "domain",
+            "",
+            "agregado, value object y estados"
+          ],
+          [
+            2,
+            "VotingCenter · VotingTable · Codes",
+            "domain",
+            "",
+            "estructura y formato de códigos"
+          ],
+          [
+            1,
+            "core/",
+            "",
+            "",
+            ""
+          ],
+          [
+            2,
+            "ElectionGuard · StructureChangeGuard",
+            "core",
+            "",
+            "fase, reloj y bloqueos"
+          ],
+          [
+            2,
+            "exception/UnpublishedElectionExists…",
+            "core",
+            "",
+            "una excepción por regla"
+          ],
+          [
+            2,
+            "port/out/IElectionRepository …",
+            "core",
+            "",
+            "lo que el módulo necesita de afuera"
+          ],
+          [
+            2,
+            "readmodel/ElectionDetails",
+            "core",
+            "",
+            "lo que devuelven las consultas"
+          ],
+          [
+            2,
+            "moduleapi/IElectionGuard · IElectionLookup",
+            "contract",
+            "",
+            "lo único que ven otros módulos"
+          ],
+          [
+            2,
+            "moduleapi/ElectionProgrammed · ElectionClosed",
+            "contract",
+            "",
+            "eventos en pasado, solo ids"
+          ],
+          [
+            2,
+            "moduleapi/ICandidacyFacts",
+            "contract",
+            "",
+            "SPI que implementa partidos"
+          ],
+          [
+            1,
+            "infrastructure/persistence/",
+            "",
+            "",
+            ""
+          ],
+          [
+            2,
+            "ElectionJpaEntity · ElectionJpaRepository",
+            "infra",
+            "",
+            "tabla elections.elections"
+          ],
+          [
+            2,
+            "ElectionPersistenceAdapter · …Mapper",
+            "infra",
+            "",
+            "implementa el puerto"
+          ],
+          [
+            2,
+            "VotingStructureQueryJdbcAdapter",
+            "infra",
+            "",
+            "consultas de lectura con JdbcClient"
+          ]
+        ]
+      }
+    ]
+  },
+  "22b-codigo-command-result": {
+    "cards": [
+      {
+        "file": "elections/usecases/…/core/CreateElectionCommand.java · InstallVotingTableResult.java",
+        "layer": "core",
+        "role": "COMMAND Y RESULT · core",
+        "lines": [
+          "// Lo que entra al caso: ya traducido del HTTP, con tipos del negocio (Instant, no texto)",
+          "public record CreateElectionCommand(String code, String name, Instant partyDeadline, Instant candidacyDeadline,",
+          "        Instant enrollmentDeadline, Instant startsAt, Instant closesAt) {",
+          "}",
+          "",
+          "// Lo que sale del caso: solo los datos que el Endpoint necesita para responder",
+          "public record InstallVotingTableResult(String centerCode, String code, int capacity) {",
+          "}"
+        ]
+      }
+    ]
+  },
+  "26b-codigo-entidad-mapper": {
+    "cards": [
+      {
+        "file": "elections/infrastructure/persistence/ElectionJpaEntity.java · ElectionPersistenceMapper.java",
+        "layer": "infra",
+        "role": "ENTIDAD Y MAPPER · infraestructura",
+        "lines": [
+          "// La entidad refleja la tabla; no tiene reglas ni es visible fuera del paquete",
+          "@Entity",
+          "@Table(name = \"elections\", schema = \"elections\")",
+          "@Getter",
+          "class ElectionJpaEntity {",
+          "    @Id",
+          "    @GeneratedValue(strategy = GenerationType.IDENTITY)",
+          "    private Long id;",
+          "",
+          "    @Column(nullable = false, length = 20, updatable = false)",
+          "    private String code;",
+          "",
+          "    @Enumerated(EnumType.STRING)",
+          "    @Column(nullable = false, length = 20)",
+          "    private ElectionStatus status;",
+          "    // name, plazos del calendario y preliminary_published_at",
+          "",
+          "    protected ElectionJpaEntity() { }",
+          "}",
+          "",
+          "// Traduce entre el dominio y la entidad (el calendario es un value object en el dominio)",
+          "final class ElectionPersistenceMapper {",
+          "    private ElectionPersistenceMapper() { }",
+          "",
+          "    static Election toDomain(ElectionJpaEntity entity) {",
+          "        ElectionCalendar calendar = new ElectionCalendar(entity.getPartyDeadline(), entity.getCandidacyDeadline(),",
+          "                entity.getEnrollmentDeadline(), entity.getStartsAt(), entity.getClosesAt());",
+          "        return new Election(entity.getId(), entity.getCode(), entity.getName(), calendar, entity.getStatus(),",
+          "                entity.getPreliminaryPublishedAt());",
+          "    }",
+          "    // toEntity hace el camino inverso",
+          "}"
+        ]
+      }
+    ]
+  },
+  "29-codigo-excepcion": {
+    "cards": [
+      {
+        "file": "elections/core/exception · shared/errors",
+        "layer": "core",
+        "role": "EXCEPCIÓN Y TRADUCCIÓN · core y shared",
+        "lines": [
+          "// elections/core/exception: una excepción por regla, con el mensaje para el usuario",
+          "public class UnpublishedElectionExistsException extends ConflictException {",
+          "    public UnpublishedElectionExistsException() {",
+          "        super(\"Ya existe una elección que no ha sido publicada; solo puede haber una a la vez.\");",
+          "    }",
+          "}",
+          "",
+          "// shared/errors: la familia decide el código HTTP, no el módulo",
+          "public class ConflictException extends ApplicationException { /* … */ }",
+          "public abstract class ApplicationException extends RuntimeException { /* … */ }",
+          "",
+          "// shared/errors/GlobalExceptionHandler.java: el único lugar que conoce HTTP",
+          "ProblemDetail application(ApplicationException ex, HttpServletRequest request) {",
+          "    int status = switch (ex) {",
+          "        case InvalidInputException ignored -> 400;",
+          "        case NotFoundException ignored -> 404;",
+          "        case ConflictException ignored -> 409;",
+          "        case BusinessRuleException ignored -> 422;",
+          "        case ExternalServiceException ignored -> 503;",
+          "        // 401, 403 y 413 siguen la misma forma",
+          "        default -> 500;",
+          "    };",
+          "    return Problems.create(status, ex.getMessage(), request.getRequestURI());",
+          "}"
+        ]
+      }
+    ]
   }
 }
