@@ -2,11 +2,19 @@
 
 > [← Parte II · El blueprint del código](2-blueprint-del-codigo.md) · [Índice del manual](../manual-tecnico.md) · [Parte IV · Operación y evidencia →](4-operacion-y-evidencia.md)
 
+> [!TIP]
+> **En esta parte, en tres ideas**
+> - La demo sigue la colección de Postman **carpeta por carpeta (00 a 08)**, en el mismo orden que la vida de una elección.
+> - Cada sección dice **qué demuestra**, qué clase responde y **qué decisión de la Parte I** se ve en acción.
+> - Las dos garantías críticas se demuestran aquí: **el cupo nunca se excede (9.5)** y **nadie puede relacionar al ciudadano con su voto (9.6)**.
+
 Esta parte sigue la colección de Postman en el orden en que se ejecuta (`postman/`, instrucciones en [postman/README.md](../../postman/README.md)). Cada sección dice qué demuestra la carpeta, qué clases responden y qué decisión de la Parte I se ve en acción. Las tarjetas de petición y respuesta son respuestas reales de una corrida completa contra RENAP: se leen como en el cliente HTTP y terminan con la clase que responde.
 
 ![Recorrido de la demostración](../diagramas/12-recorrido-de-la-demo.svg)
 
 ## 9.0 Arranque y salud · 00 Salud
+**Qué demuestra:** la API arranca sola, se declara lista solo cuando la base responde y todos los errores tienen la misma forma.
+
 Antes de la primera petición pasan tres cosas, en este orden:
 
 1. **Flyway crea los esquemas.** Aplica `V1` a `V8` sobre los siete esquemas de `spring.flyway.schemas`. Con el perfil `demo` agrega `db/demo`, que siembra la elección `GT-2026-DEMO` ya publicada. Si una migración falla, la aplicación no arranca: nunca queda una base a medias.
@@ -20,6 +28,8 @@ La carpeta 00 lo comprueba: salud en UP y una ruta protegida sin token que respo
 ---
 
 ## 9.1 Cuentas y estrategia de integración con RENAP · 01 Cuentas
+**Qué demuestra:** RENAP se consulta bajo demanda, detrás de una capa anticorrupción, y sus fallos se convierten en 503 sin dejar nada a medias (D6).
+
 El ciudadano se registra con CUI, correo y contraseña: `RegisterCitizenUseCase` consulta RENAP por medio de `ICitizenRegistry` y solo crea la cuenta si el CUI existe y está habilitado. El login no llama a RENAP.
 
 Los casos negativos de la carpeta muestran la integración bajo fallo: los CUI reservados `9999999990001`, `9999999990002` y `9999999990003` producen un 503 inmediato, un 500 inmediato y un 503 tras 30 segundos en RENAP. La API responde siempre 503 en Problem Details, dentro de su propio tiempo de espera, y sin registrar nada.
@@ -42,6 +52,8 @@ Los casos negativos de la carpeta muestran la integración bajo fallo: los CUI r
 ---
 
 ## 9.2 Elección, centros y mesas · 02 Elección y centros
+**Qué demuestra:** la fase y el reloj se evalúan en un solo lugar, y la base impide datos inconsistentes aunque dos administradores actúen a la vez.
+
 El administrador crea la elección con su calendario (`ElectionCalendar` valida el orden de los plazos) y arma la estructura de centros y mesas. `TerritoryVerifier` comprueba contra el catálogo de RENAP que el municipio pertenezca al departamento. La base impide una segunda elección sin publicar (409) y los códigos repetidos.
 
 La fase y el reloj se evalúan en un solo lugar, `ElectionGuard`, detrás de `IElectionGuard`. Un plazo vale si `ahora < límite` y venció si `ahora >= límite`. Por eso "abrir" en CONFIGURACION responde 409 con un mensaje que dice qué falta. Los cambios de estructura pasan por `StructureChangeGuard`, que toma `FOR UPDATE` sobre la elección para no cruzarse con quien programa o registra una alcaldía.
@@ -53,6 +65,8 @@ La fase y el reloj se evalúan en un solo lugar, `ElectionGuard`, detrás de `IE
 ---
 
 ## 9.3 Partidos y revisión · 03 Partidos
+**Qué demuestra:** los archivos viven fuera del backend, se validan por su contenido real y lo privado no se revela ni siquiera con un 403 (D7 y D8).
+
 `RegisterPartyUseCase` recibe el formulario con logo y documento. `FileKind.detect` valida el tipo real por la firma de los bytes y el tamaño. `RequestFiles` sube los archivos a S3 antes de la transacción y los borra si la escritura falla. El plazo se valida antes de subir y otra vez dentro de la transacción, bajo `FOR SHARE`.
 
 Partidos y candidaturas comparten un mismo proceso de revisión, `ReviewProcess`, por composición. Cada transición queda en `review_records`.
@@ -68,6 +82,8 @@ La visibilidad la decide `RequestAccess`: el público solo ve lo aprobado y lo q
 ---
 
 ## 9.4 Candidaturas · 04 Candidaturas
+**Qué demuestra:** las reglas de la candidatura viven en el dominio y la inversión de dependencia rompe el ciclo entre `elections` y `partidos` (D1).
+
 `RegisterCandidacyUseCase` exige un partido aprobado del representante, valida al candidato en RENAP (habilitado y con 18 años al inicio de la jornada, una regla que vive en un solo lugar) y rechaza al propio representante como candidato. La alcaldía exige que el municipio tenga centros.
 
 Aquí se ve la inversión de dependencia de D1. Para programar, `elections` necesita saber si hay candidaturas aprobadas, pero no puede depender de `partidos`. Por eso declara la SPI `ICandidacyFacts` en su contrato y `partidos` la implementa. Por la misma razón, borrar el último centro de un municipio con una alcaldía activa responde 409.
@@ -79,6 +95,8 @@ Aquí se ve la inversión de dependencia de D1. Para programar, `elections` nece
 ---
 
 ## 9.5 Programar y empadronarse: modelo de consistencia · 05 Programación y padrón
+**Qué demuestra:** con 50 solicitudes sobre 10 lugares quedan exactamente 10 empadronados: decide la base, no el código (D4).
+
 **Programar.** `TransitionElectionUseCase` lee la elección con `FOR UPDATE` y llama a `Election.schedule`, que verifica las condiciones del enunciado. Después del commit publica `ElectionProgrammed`: `PadronListener` copia las mesas a `table_seats` y `VotingListener` copia las candidaturas aprobadas a `ballot_options`. Lo PENDIENTE u OBSERVADO queda fuera.
 
 ![Estados de la elección](../diagramas/04-estados-eleccion.svg)
@@ -116,6 +134,8 @@ Por qué no se tomó otro camino: `SKIP LOCKED` podía responder "sin cupo" con 
 ---
 
 ## 9.6 Jornada y voto: privacidad del voto · 06 Jornada y voto
+**Qué demuestra:** una sola papeleta por ciudadano y ningún camino entre quién votó y qué votó (D5).
+
 Con la elección ABIERTA, la participación es pública (empadronados, papeletas, participación y abstención por nación, departamento y municipio), sin preferencias. El ciudadano consulta su papeleta: la presidencial y la alcaldía de su municipio. `CastBallot.cast` exige una opción por cargo, una candidatura o el blanco; omitir un cargo da 422.
 
 ![Secuencia del voto](../diagramas/07-secuencia-voto.svg)
@@ -144,6 +164,8 @@ Con la elección ABIERTA, la participación es pública (empadronados, papeletas
 ---
 
 ## 9.7 Cierre, escrutinio y publicación · 07 Cierre y resultados
+**Qué demuestra:** el escrutinio cuenta exactamente lo confirmado y los resultados se publican en orden, en JSON o PDF.
+
 Cerrar toma `FOR UPDATE` sobre la elección y espera a los votos en curso, que tienen `FOR SHARE`: el escrutinio cuenta exactamente lo confirmado. Después del commit, `ElectionClosed` dispara dos reacciones: `BallotShuffler` reordena las papeletas y `Scrutiny` consolida los conteos de `IBallotTally` en `results.tally_rows`, con los ceros y los blancos.
 
 Los resultados pasan por SIN_PUBLICAR, PRELIMINAR y DEFINITIVO sobre las mismas filas: preliminares y definitivos son el mismo conteo y solo cambia su estado de publicación. Publicar los definitivos antes de los preliminares responde 409. `Percentage` calcula sobre las papeletas del ámbito, incluido el blanco, con dos decimales. El mismo endpoint responde JSON o PDF (`OpenPdfResultsRenderer`) según el `Accept`, y el PDF solo existe con resultados definitivos.
@@ -155,6 +177,8 @@ Los resultados pasan por SIN_PUBLICAR, PRELIMINAR y DEFINITIVO sobre las mismas 
 ---
 
 ## 9.8 Correos y registro de notificaciones · 08 Correos
+**Qué demuestra:** el correo sale después del commit, queda registrado con su estado y, si falla, el trámite no se revierte (D7).
+
 `NotificationsListener` atiende `PartyReviewed`, `CandidacyReviewed` y `CitizenEnrolled` después del commit y en otro hilo (`@Async`), para no retener la conexión del trámite: sin esto, 50 empadronamientos concurrentes agotaban el pool. `EmailNotifier` busca el correo de la cuenta con `IAccountLookup`, registra el aviso y lo envía por `SmtpEmailSender`.
 
 Cada aviso queda en `notifications.notifications` con destinatario, trámite, estado (PENDIENTE, ENVIADA o FALLIDA), intentos y fecha. Si el SMTP falla, queda FALLIDA y el trámite no se revierte (C4). El correo de empadronamiento dice centro y mesa, nunca preferencias. El administrador consulta el registro en `GET /api/v1/notifications` y los correos se ven en Mailpit.
