@@ -92,13 +92,13 @@ Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salid
 
 ## Evidencia
 
-La evidencia de funcionamiento es la colección de Postman en `postman/`: carpetas por flujo del enunciado, en orden, con casos negativos y un entorno local sin secretos. Herramienta, orden de ejecución y datos en [postman/README.md](postman/README.md). Las peticiones de `http/` (cliente HTTP de IntelliJ) se conservan como apoyo y sus archivos de prueba (`http/files`) los usa también Postman.
+La evidencia de funcionamiento es la colección de Postman en `postman/`: carpetas por flujo del enunciado, en orden, con casos negativos y un entorno local sin secretos. Herramienta, orden de ejecución y datos en [postman/README.md](postman/README.md). Las peticiones de `http/` (cliente HTTP de IntelliJ) se conservan como apoyo y sus archivos de prueba (`http/files`) los usa también Postman. Las capturas de cada flujo, de los correos, de los archivos y del registro de notificaciones están en [docs/evidencia](docs/evidencia/README.md).
 
 ## Documentación
 
 - `AGENTS.md`: reglas de desarrollo; `docs/guias/`: criterios, plantillas y checklist.
 - `docs/manual-tecnico.md`: índice del manual técnico, con sus cinco partes en `docs/manual/` (problema, decisiones enfrentadas, blueprint del código, recorrido de la demo, RENAP, consistencia y privacidad del voto).
-- `docs/adr/`: decisiones de arquitectura.
+- `docs/adr/`: ocho decisiones de arquitectura, una por decisión del manual ([índice](docs/adr/README.md)).
 - Swagger UI en http://127.0.0.1:8080/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
 - Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón, programar la elección, voto, correos y resultados (JSON y PDF).
 
