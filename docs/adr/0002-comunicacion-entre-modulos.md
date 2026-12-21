@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | Manual técnico: [D2](../manual-tecnico.md#d2--cómo-se-hablan-los-módulos) y [4.3 Eventos](../manual-tecnico.md#43-eventos-entre-módulos) |
+| Detalle | Manual técnico: [D2](../manual/1-problema-y-decisiones.md#d2--cómo-se-hablan-los-módulos) y [4.3 Eventos](../manual/1-problema-y-decisiones.md#43-eventos-entre-módulos) |
 
 ## Contexto
 Los módulos se consultan para decidir, y dos transiciones de la elección tienen consecuencias en otros módulos: al programar, `padron` y `voting` necesitan su copia de lo congelado (mesas, opciones de la papeleta); al cerrar, `voting` reordena las papeletas y `results` consolida el escrutinio. Los correos no deben revertir un trámite. El material del curso (#21, #22) enseña: **una transacción ACID dentro de un módulo; entre módulos, AFTER_COMMIT**. El enunciado pide que los datos queden congelados y que el escrutinio se ejecute al cerrar, pero no que esas escrituras compartan la transacción de la transición.
