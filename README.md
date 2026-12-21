@@ -97,7 +97,7 @@ La evidencia de funcionamiento es la colección de Postman en `postman/`: carpet
 ## Documentación
 
 - `AGENTS.md`: reglas de desarrollo; `docs/guias/`: criterios, plantillas y checklist.
-- `docs/manual-tecnico.md`: manual técnico (problema, decisiones enfrentadas, blueprint del código, recorrido de la demo, RENAP, consistencia y privacidad del voto).
+- `docs/manual-tecnico.md`: índice del manual técnico, con sus cinco partes en `docs/manual/` (problema, decisiones enfrentadas, blueprint del código, recorrido de la demo, RENAP, consistencia y privacidad del voto).
 - `docs/adr/`: decisiones de arquitectura.
 - Swagger UI en http://127.0.0.1:8080/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
 - Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón, programar la elección, voto, correos y resultados (JSON y PDF).

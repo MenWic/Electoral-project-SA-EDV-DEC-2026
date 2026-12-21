@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Dibuja en SVG las tarjetas de objeto (Parte II) y de petición y respuesta (Parte III) del manual
+# Dibuja en SVG las tarjetas del manual: decisiones, código, tablas, árboles, secuencias y petición y respuesta
 # Lee tarjetas.json y escribe un SVG por figura en docs/diagramas; sin argumentos todas, o solo las indicadas
 import json
 import re
@@ -359,6 +359,114 @@ def tree_card(card, y):
     return parts, height
 
 
+# Colores por módulo, los mismos de 03-modulos; "client" y "db" para los extremos de una secuencia
+MODULES = {
+    "client": ("#fff7ed", "#c2410c"),
+    "db": ("#e0e7ff", "#4338ca"),
+    "external": ("#f1f5f9", "#64748b"),
+    "elections": ("#dbeafe", "#1d4ed8"),
+    "partidos": ("#fef3c7", "#a16207"),
+    "padron": ("#dcfce7", "#15803d"),
+    "voting": ("#f3e8ff", "#7e22ce"),
+    "results": ("#cffafe", "#0e7490"),
+    "identity": ("#fce7f3", "#be185d"),
+    "notifications": ("#f5f5f4", "#57534e"),
+    "civilregistry": ("#e2e8f0", "#475569"),
+}
+GROUPS = {"tx": ("#ecfdf5", "#15803d"), "bad": ("#fef2f2", "#b91c1c"), "good": ("#ecfdf5", "#15803d"),
+          "loop": ("#f8fafc", "#64748b"), "after": ("#f5f3ff", "#7e22ce")}
+ARROW_DEFS = ('<defs><marker id="seq-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" '
+              'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>')
+
+
+def sequence_card(card, y):
+    # Diagrama de secuencia con el estilo de las tarjetas: cabeceras por módulo, pasos numerados,
+    # etiquetas sobre fondo blanco, grupos (transacción, bucle, alternativa) y notas
+    people = card["participants"]
+    inner = WIDTH - 2 * MARGIN
+    column = inner / len(people)
+    xs = {person["id"]: MARGIN + column * (index + 0.5) for index, person in enumerate(people)}
+    head_w = min(column - 14, 190)
+    parts = []
+    head_h = 58
+    for person in people:
+        fill, stroke = MODULES[person.get("color", "external")]
+        x = xs[person["id"]]
+        parts.append(f'<rect x="{x - head_w / 2}" y="{y}" width="{head_w}" height="{head_h}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>')
+        parts.append(text(x, y + 24, person["name"], size=13.5, weight="bold", anchor="middle"))
+        if person.get("sub"):
+            parts.append(text(x, y + 43, person["sub"], size=11.5, color=MUTED, anchor="middle", family=MONO))
+    cursor = y + head_h + 22
+    body = []
+    boxes = []
+    open_groups = []
+    step = 0
+    for item in card["steps"]:
+        if "group" in item:
+            open_groups.append((item, cursor))
+            cursor += 30
+            continue
+        if "end" in item:
+            group, start = open_groups.pop()
+            cursor += 6
+            fill, stroke = GROUPS[group["group"]]
+            depth = len(open_groups)
+            left, right = MARGIN + 4 + depth * 10, WIDTH - MARGIN - 4 - depth * 10
+            dash = ' stroke-dasharray="5 4"' if group["group"] == "loop" else ""
+            boxes.insert(0, f'<rect x="{left}" y="{start}" width="{right - left}" height="{cursor - start}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="1.2"{dash}/>')
+            label_w = len(group["label"]) * SANS_CHAR + 20
+            body.append(f'<rect x="{left}" y="{start}" width="{label_w}" height="22" rx="8" fill="{stroke}"/>')
+            body.append(text(left + 10, start + 15, group["label"], size=12, weight="bold", color="#ffffff"))
+            cursor += 14
+            continue
+        if "note" in item:
+            over = item.get("over") or [people[0]["id"], people[-1]["id"]]
+            left = min(xs[o] for o in over) - head_w / 2
+            right = max(xs[o] for o in over) + head_w / 2
+            lines = wrap(item["note"], right - left - 24, SANS_CHAR)
+            height = 14 + len(lines) * LINE
+            body.append(f'<rect x="{left}" y="{cursor}" width="{right - left}" height="{height}" rx="6" fill="#fff8e1" stroke="#d4a72c"/>')
+            for index, line in enumerate(lines):
+                body.append(text((left + right) / 2, cursor + 21 + index * LINE, line, size=12.5, anchor="middle"))
+            cursor += height + 14
+            continue
+        step += 1
+        source, target = xs[item["from"]], xs[item["to"]]
+        kind = item.get("kind", "call")
+        lines = item["label"].split("\n")
+        label_h = len(lines) * 16
+        if source == target:
+            top = cursor
+            loop_w = 34
+            body.append(f'<path d="M{source},{top + label_h} h{loop_w} v18 h-{loop_w - 2}" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#seq-arrow)"/>')
+            for index, line in enumerate(lines):
+                body.append(text(source + loop_w + 8, top + 12 + index * 16 + label_h / 2, line, size=12.5,
+                                 family=MONO if index == 0 else SANS, color=INK if index == 0 else MUTED))
+            arrow_y = top + label_h
+            cursor = top + label_h + 34
+        else:
+            arrow_y = cursor + label_h + 6
+            dash = ' stroke-dasharray="5 4"' if kind in ("return", "event") else ""
+            body.append(f'<line x1="{source}" y1="{arrow_y}" x2="{target}" y2="{arrow_y}" stroke="#334155" stroke-width="1.5"{dash} marker-end="url(#seq-arrow)"/>')
+            middle = (source + target) / 2
+            widest = max(len(line) for line in lines) * 7.0 + 12
+            body.append(f'<rect x="{middle - widest / 2}" y="{cursor - 2}" width="{widest}" height="{label_h + 4}" rx="3" fill="#ffffff" fill-opacity="0.92"/>')
+            for index, line in enumerate(lines):
+                body.append(text(middle, cursor + 12 + index * 16, line, size=12.5, anchor="middle",
+                                 family=MONO if index == 0 and kind == "call" else SANS,
+                                 weight="bold" if kind == "event" and index == 0 else "normal",
+                                 color=INK if index == 0 else MUTED))
+            cursor = arrow_y + 18
+        body.append(f'<circle cx="{source}" cy="{arrow_y}" r="9" fill="#1e293b"/>')
+        body.append(text(source, arrow_y + 4, str(step), size=10.5, weight="bold", color="#ffffff", anchor="middle"))
+    bottom = cursor + 6
+    lifelines = []
+    for person in people:
+        x = xs[person["id"]]
+        lifelines.append(f'<line x1="{x}" y1="{y + head_h}" x2="{x}" y2="{bottom}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4"/>')
+    return [ARROW_DEFS] + boxes + lifelines + parts + body, bottom - y
+
+
 def figure(name, spec):
     parts = [text(WIDTH / 2, 30, spec["title"], size=16, color="#1f2933", anchor="middle")] if spec.get("title") else []
     y = 50 if spec.get("title") else 10
@@ -373,6 +481,8 @@ def figure(name, spec):
             drawn, height = table_card(card, y)
         elif "links" in card:
             drawn, height = links_card(card, y)
+        elif "participants" in card:
+            drawn, height = sequence_card(card, y)
         elif "options" in card:
             drawn, height = decision_card(card, y)
         else:
