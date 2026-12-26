@@ -30,6 +30,8 @@ El manual se lee de principio a fin como una sola historia: **primero el problem
 
 ## Entregables que pide el enunciado
 
+El documento completo está en [enunciado-1.pdf](enunciados/enunciado-1.pdf).
+
 | Entregable | Sección |
 |---|---|
 | Diagrama de arquitectura | [4.2 Módulos y contratos](manual/1-problema-y-decisiones.md#42-módulos-y-contratos) |
