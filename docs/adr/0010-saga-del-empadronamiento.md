@@ -15,9 +15,12 @@ Reservar el lugar ocurre en el monolito y registrar el padrón, en empadronamien
 
 Para responder al ciudadano: **respuesta directa con tiempo máximo**, o 202 con consulta posterior, que agrega un paso al caso normal.
 
+Para consultar RENAP: **adaptador propio en empadronamiento**, o pasar por el monolito, que expondría datos personales en un endpoint interno y haría que un RENAP lento pareciera un monolito lento.
+
 ## Decisión
 Orquestación con respuesta directa.
-- **Pasos:** validar elección y plazo con la copia local → RENAP → reservar → registrar en el padrón. RENAP va antes porque es lo que más puede fallar y no modifica nada. Lo llama empadronamiento con su propio adaptador.
+- **Pasos:** validar elección y plazo con la copia local → RENAP → reservar → registrar en el padrón. RENAP va antes porque es lo que más puede fallar y no modifica nada.
+- **RENAP:** empadronamiento lo llama directo y pide solo el permiso `citizens:read`.
 - **Estados:** INICIADA → COMPLETADA, FALLIDA o COMPENSANDO → COMPENSADA, con pasos y motivo. Una sola SAGA viva por ciudadano y elección; tras FALLIDA o COMPENSADA se puede volver a intentar.
 - **Registrar** el padrón, marcar COMPLETADA y guardar el evento ocurre en una transacción local, con la fila de la SAGA bloqueada.
 - **Reservar y liberar** son idempotentes por el id de la SAGA. Liberar algo que nunca llegó deja una marca que rechaza la reserva tardía.
@@ -40,6 +43,7 @@ Orquestación con respuesta directa.
 ## Consecuencias negativas
 - Empadronamiento depende del contrato de reserva y de que el monolito responda.
 - Existe una ventana en la que un lugar está ocupado sin empadronamiento confirmado; la ocupación la incluye.
+- El adaptador de RENAP se repite en dos servicios, que comparten su cuota por minuto.
 - Una solicitud ocupa un hilo mientras espera, nunca una transacción.
 
 ## Revisión
