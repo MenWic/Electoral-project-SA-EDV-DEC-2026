@@ -96,6 +96,7 @@ La evidencia de funcionamiento es la colección de Postman en `postman/`: carpet
 
 ## Documentación
 
+- `docs/enunciados/`: lo que pide el curso en cada etapa ([Proyecto 1](docs/enunciados/enunciado-1.pdf)). La etiqueta `v1.0.0` conserva el código y la documentación de esa entrega.
 - `AGENTS.md`: reglas de desarrollo; `docs/guias/`: criterios, plantillas y checklist.
 - `docs/manual-tecnico.md`: índice del manual técnico, con sus cinco partes en `docs/manual/` (problema, decisiones enfrentadas, blueprint del código, recorrido de la demo, RENAP, consistencia y privacidad del voto).
 - `docs/adr/`: ocho decisiones de arquitectura, una por decisión del manual ([índice](docs/adr/README.md)).

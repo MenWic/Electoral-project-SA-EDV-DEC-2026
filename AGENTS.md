@@ -4,7 +4,7 @@ Backend de un proceso electoral simulado: Java 25, Spring Boot 4.x, Spring MVC, 
 PostgreSQL 17 con Flyway, Spring Security con JWT. Monolito modular con Vertical Slice Architecture y REPR
 dentro de cada módulo. Paquete raíz: `gt.edu.cunoc.electoral`. Pruebas: `./mvnw test` (Docker encendido:
 las de integración usan Testcontainers). Decisiones de arquitectura en `docs/adr/` (ADR-0001 a 0007).
-Si una regla de aquí choca con el enunciado del proyecto, manda el enunciado: avisar en lugar de elegir.
+Si una regla de aquí choca con el enunciado del proyecto (`docs/enunciados/`), manda el enunciado: avisar en lugar de elegir.
 
 ## Guías (léelas antes de escribir el primer archivo del bloque)
 El detalle y las plantillas de cada regla viven en `docs/guias/` (índice en `docs/guias/README.md`): cómo razonar
