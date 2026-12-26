@@ -1,16 +1,20 @@
 # Persistencia y migraciones
 
-## 1. Esquemas y propiedad
-- Un esquema por módulo (`elections`, `partidos`, `padron`, `voting`, `results`, `identity`, `notifications`). `civilregistry` no tiene tablas.
+## 1. Bases, esquemas y propiedad
+- **Una base por servicio**, con un usuario que solo puede conectarse a ella y Flyway propio. Pueden compartir el servidor PostgreSQL, nunca la base: separar por esquemas no basta.
+- Dentro de cada base, un esquema por módulo. Al extraer un módulo conserva el nombre de su esquema, así las entidades se mudan sin editar. `civilregistry` no tiene tablas.
+- `outbox_events` y `processed_events` viven en el esquema `messaging` de cada servicio que las usa.
 - Un módulo **solo lee y escribe su esquema**. Entre esquemas viajan ids (`election_id`, `citizen_account_id`), sin FK, JOIN ni `@ManyToOne`.
 - La entidad JPA declara su esquema: `@Table(name = "parties", schema = "partidos")`.
 
 ## 2. Migraciones Flyway
 - Archivo `src/main/resources/db/migration/V<n>__<modulo>_<descripcion>.sql`, por ejemplo `V3__elections_crear_tablas.sql`.
-- Números reservados por bloque: V1 base, V2 identity, V3 elections, V4 partidos, V5 padron, V6 voting, V7 results y notifications. Si una base local ya aplicó un número mayor, se recrea con `docker compose down -v`.
+- Cada servicio numera desde V1 en su propia carpeta. El monolito continúa después de V8. Si una base local ya aplicó un número mayor, se recrea con `docker compose down -v`.
 - Una migración aplicada **nunca se edita**: se agrega otra.
+- Al extraer un módulo, el monolito retira su esquema con una migración nueva, en el mismo bloque: ninguna tabla queda con dos dueños y las papeletas dejan de estar en la base de las cuentas.
 - Comentarios en español al inicio de la migración: qué crea y qué regla del enunciado protege cada restricción.
-- Datos de demostración solo en `db/demo` (perfil `demo`), como migración repetible `R__demo_<tema>.sql` que termina sin hacer nada si sus datos ya existen; ids resueltos por código (nunca fijos) y conteos calculados con `INSERT … SELECT`.
+- Datos de demostración solo en `db/demo` (perfil `demo`), como migración repetible `R__demo_<tema>.sql` que termina sin hacer nada si sus datos ya existen; ids resueltos por código y conteos calculados con `INSERT … SELECT`.
+- Flyway no emite eventos: la semilla de cada servicio incluye sus copias locales. Los ids que cruzan servicios (cuenta, elección, mesa) son los únicos fijos, iguales en todas las semillas.
 - `ddl-auto=validate`: la entidad debe coincidir con la tabla (tipos, nulos, longitudes).
 
 ## 3. Convenciones de tablas
@@ -91,6 +95,7 @@ return jdbc.sql("""
 Paginación: `LIMIT :size OFFSET :offset` con `size` ≤ 100 y orden de una lista permitida, desempate por `id`.
 
 ## 7. Concurrencia
-Las reglas de la regla 12 de `AGENTS.md` no se cambian sin ADR: UPDATE condicional para el cupo, PK compuesta
-para la participación, `FOR SHARE` / `FOR UPDATE` sobre la fila de la elección. Nada de "consultar y luego guardar"
+Las reglas de la regla 12 de `AGENTS.md` no se cambian sin ADR: mesas bloqueadas en orden de id para el cupo (el
+mismo orden siempre evita interbloqueos), PK compuesta para la participación, `FOR SHARE` / `FOR UPDATE` sobre la fila
+de la elección, que en votación es su copia local. Nada de "consultar y luego guardar"
 sin restricción que lo respalde, ni `synchronized`.

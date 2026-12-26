@@ -28,10 +28,11 @@ El código se escribe para que otro dev lo lea una vez y lo entienda, como si lo
 | Puertos de datos | `I<X>Repository` para el agregado o la tabla; `I<X>QueryRepository` para lecturas armadas (readmodels) | `IPartyRepository`, `IRequestQueryRepository` |
 | Adaptadores de datos | JPA: `<X>PersistenceAdapter`; `JdbcClient`: `<X>JdbcAdapter`; lecturas armadas: `<X>QueryJdbcAdapter` | `PartyPersistenceAdapter`, `CastBallotJdbcAdapter`, `EnrollmentQueryJdbcAdapter` |
 | Otros adaptadores | tecnología + rol | `RenapCitizenRegistry`, `S3FileStorage`, `SmtpEmailSender`, `OpenPdfResultsRenderer` |
-| Listeners | `<Modulo>Listener`: uno por módulo que reacciona, en `core/event`, con un `on(Evento)` por evento | `PadronListener`, `VotingListener`, `ResultsListener`, `NotificationsListener` |
+| Llamada a otro servicio | cliente declarado `I<X>Client` (package-private, junto a su adaptador) y adaptador `<X>HttpAdapter` | `ISeatReservationsClient`, `SeatReservationsHttpAdapter` |
+| Listeners | `<Modulo>Listener`: uno por módulo que reacciona, con un `on(Evento)` por evento: en `core/event` si escucha a otro módulo, en `infrastructure/messaging` si escucha una cola | `PadronListener`, `VotingListener`, `ResultsListener`, `NotificationsListener` |
 | Piezas del módulo (`core/<X>`) | sustantivo de lo que hacen; métodos `ensure…` si son idempotentes | `ElectionGuard`, `SeatCopier.ensureCopied`, `Scrutiny.ensureConsolidated`, `EmailNotifier` |
 | Entidad JPA y mapper | `<X>JpaEntity`, `<X>PersistenceMapper` | `PartyJpaEntity` |
-| Eventos | hecho en pasado | `ElectionProgrammed`, `PartyReviewed` |
+| Eventos | hecho en pasado; entre servicios, el `type` que viaja es el nombre del enunciado | `ElectionProgrammed` → `EleccionProgramada` |
 | Excepciones | lo que pasó + `Exception` | `PartyNameAlreadyTakenException` |
 | Pruebas | clase + `Tests` / `IntegrationTests`; método en inglés que describe el comportamiento | `rejectsDuplicateNameWithoutSaving()` |
 
@@ -58,12 +59,12 @@ y nombres de una letra fuera de lambdas cortas.
 - `package-info.java` solo en `core/moduleapi` (qué publica y para quién).
 
 ## 6. Excepciones y errores
-- Cada error del negocio es una clase que hereda de la base de `shared/errors` según el código HTTP que corresponde (tabla en `AGENTS.md`, regla 10). El mensaje en español, listo para el usuario, sin datos personales ni del voto.
+- Cada error del negocio es una clase que hereda de la base de `shared/errors` según el código HTTP que corresponde (tabla en `AGENTS.md`, regla 10). Un error de otro servicio se traduce a uno propio: su detalle va al log, no al usuario. El mensaje en español, listo para el usuario, sin datos personales ni del voto.
 - Excepciones que lanza el dominio: en `<modulo>/domain` (el dominio puede usar `shared.errors` y `shared.time`, nunca `core`). Las que lanza solo el core: `<modulo>/core/exception`. Las que otro módulo necesita: en su `moduleapi`.
 - Nunca capturar `Exception` para ocultarla. Se captura solo para traducir (por ejemplo la violación de una restricción con nombre a `PartyNameAlreadyTakenException`) o en un listener de correo para marcar FALLIDA.
 
 ## 7. Logs
-`@Slf4j`. `info` para hechos de negocio (`"Partido {} registrado"` con id, nunca CUI ni correo completo), `warn` para fallos tolerados (RENAP caído, correo fallido), `error` solo para lo inesperado. En `voting` no se registra nada que identifique al votante o su elección.
+`@Slf4j`. `info` para hechos de negocio (`"Partido {} registrado"` con id, nunca CUI ni correo completo), `warn` para fallos tolerados (RENAP caído, correo fallido), `error` solo para lo inesperado. En `voting` no se registra nada que identifique al votante o su elección, ni que se aceptó una papeleta: la hora y el orden de los logs, junto al orden de las filas, podrían unirlas.
 
 ## 8. Formato
 - Indentación de 4 espacios; líneas de hasta ~120 columnas; continuación con 8 espacios.
