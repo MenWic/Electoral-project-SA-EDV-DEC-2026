@@ -1,6 +1,6 @@
 #!/bin/sh
-# Una base y un usuario por servicio extraído, en el mismo servidor PostgreSQL. Corre en cada arranque y no cambia nada
-# si ya existen, así que también sirve con un volumen creado antes de separar los servicios
+# Una base y un usuario común por servicio, en el mismo servidor PostgreSQL. Corre en cada arranque con el administrador
+# y no cambia nada si ya existen
 set -eu
 
 create_database() {   # nombre (de la base y del usuario) y contraseña
@@ -15,9 +15,10 @@ SELECT format('REVOKE CONNECT ON DATABASE %I FROM PUBLIC', :'name') \gexec
 SQL
 }
 
-# La base del monolito también se cierra a los usuarios de los demás servicios
-psql -q -v ON_ERROR_STOP=1 -c "REVOKE CONNECT ON DATABASE $PGDATABASE FROM PUBLIC"
+# Las bases propias del servidor también se cierran: un servicio solo se conecta a la suya
+psql -q -v ON_ERROR_STOP=1 -c "REVOKE CONNECT ON DATABASE postgres, template1 FROM PUBLIC"
 
+create_database electoral "$DB_PASSWORD"
 create_database notifications "$NOTIFICATIONS_DB_PASSWORD"
 create_database enrollment "$ENROLLMENT_DB_PASSWORD"
 create_database voting "$VOTING_DB_PASSWORD"

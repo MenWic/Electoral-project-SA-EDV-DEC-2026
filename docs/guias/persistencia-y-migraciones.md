@@ -10,7 +10,7 @@
 ## 2. Migraciones Flyway
 - Archivo `src/main/resources/db/migration/V<n>__<modulo>_<descripcion>.sql`, por ejemplo `V3__elections_crear_tablas.sql`.
 - Cada servicio numera desde V1 en su propia carpeta. El monolito continúa después de V8. Si una base local ya aplicó un número mayor, se recrea con `docker compose down -v`.
-- La base y el usuario de cada servicio los crea `docker/postgres/create-databases.sh`, que corre en cada arranque de Compose.
+- La base y el usuario de cada servicio los crea `docker/postgres/create-databases.sh`, que corre en cada arranque de Compose con el administrador de PostgreSQL. Ningún servicio usa el administrador: entraría a las bases de los demás.
 - Una migración aplicada **nunca se edita**: se agrega otra.
 - Al extraer un módulo, el monolito retira su esquema con una migración nueva, en el mismo bloque: ninguna tabla queda con dos dueños y las papeletas dejan de estar en la base de las cuentas.
 - Comentarios en español al inicio de la migración: qué crea y qué regla del enunciado protege cada restricción.

@@ -45,7 +45,7 @@ curl http://127.0.0.1:8080/actuator/health/readiness
 
 Termina cuando todos los servicios están sanos. Durante los primeros segundos el Gateway puede responder 503: Eureka todavía no le entregó la lista de instancias. Para detener el sistema conservando los datos, `docker compose down`; con `down -v` se borran también los volúmenes. Las direcciones están en la [sección 4](#4-desarrollo-local).
 
-Los datos de demostración necesitan una base nueva, porque las cuatro bases comparten ids. Si `electoral-api` no arranca y su log lo pide, ejecuta `docker compose down -v` y vuelve a levantar.
+Una base creada con una versión anterior no sirve: cambió el administrador de PostgreSQL y las cuatro bases de la demostración comparten ids. Si el contenedor `databases` termina con error, agrega `POSTGRES_PASSWORD` a tu `.env`, ejecuta `docker compose down -v` (borra los datos locales) y vuelve a levantar.
 
 La entrega del Proyecto 1, un solo servicio sin Gateway, se conserva en la etiqueta `v1.0.0`.
 
@@ -79,7 +79,7 @@ scripts/run.sh gateway
 | http://127.0.0.1:15672 | Consola de RabbitMQ, con `RABBIT_USER` y `RABBIT_PASSWORD` |
 | http://127.0.0.1:8025 | Mailpit: los correos recibidos |
 
-Entre las dos formas de arrancar, ejecuta antes `scripts/down.sh`: usan los mismos puertos. PostgreSQL tiene una base por servicio, cada una con su usuario; el contenedor `databases` las crea y termina. `docker compose down` detiene el entorno y conserva los volúmenes.
+Entre las dos formas de arrancar, ejecuta antes `scripts/down.sh`: usan los mismos puertos. PostgreSQL tiene una base por servicio, cada una con un usuario que solo entra a la suya; el contenedor `databases` las crea con el administrador y termina. `docker compose down` detiene el entorno y conserva los volúmenes.
 
 ## 5. Pruebas
 
