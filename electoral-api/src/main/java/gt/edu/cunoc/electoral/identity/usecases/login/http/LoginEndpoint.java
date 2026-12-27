@@ -29,7 +29,7 @@ class LoginEndpoint {
     }
 
     @PostMapping("/api/v1/auth/login")
-    @Operation(summary = "Iniciar sesión", 
+    @Operation(summary = "Iniciar sesión",
             description = "Ciudadano con CUI o personal con usuario. Devuelve el accessToken para Authorize.")
     @ApiResponse(responseCode = "200", description = "Token de acceso")
     @ApiResponse(responseCode = "400", description = "Datos inválidos")
@@ -43,7 +43,7 @@ class LoginEndpoint {
     private record LoginRequest(
             @Schema(description = "CUI del ciudadano o usuario del personal", example = "admin")
             @NotBlank(message = "El identificador es obligatorio") String identifier,
-            @Schema(example = "Secreta123")
+            @Schema(description = "Contraseña de la cuenta", example = "Secreta123")
             @NotBlank(message = "La contraseña es obligatoria")
             @Size(max = 72, message = "La contraseña admite hasta 72 caracteres") String password) {
 
@@ -59,7 +59,12 @@ class LoginEndpoint {
         }
     }
 
-    private record LoginResponse(String accessToken, String tokenType, long expiresIn, String role) { }
+    private record LoginResponse(
+            @Schema(description = "JWT para el encabezado Authorization", example = "eyJhbGciOiJIUzI1NiJ9...")
+            String accessToken,
+            @Schema(description = "Tipo de token", example = "Bearer") String tokenType,
+            @Schema(description = "Segundos de validez del token", example = "3600") long expiresIn,
+            @Schema(description = "Rol de la cuenta: CITIZEN, REVIEWER o ADMIN", example = "CITIZEN") String role) { }
 
     // Traduce entre los contratos web y de aplicación
     private static final class WebMapper {

@@ -8,6 +8,8 @@ import gt.edu.cunoc.electoral.shared.security.Actor;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -32,11 +34,20 @@ class ListPartiesEndpoint {
 
     @GetMapping("/api/v1/elections/{electionCode}/parties")
     @PreAuthorize("permitAll()")
+    @SecurityRequirement(name = "bearer")
     @Operation(summary = "Listar partidos", description = "Sin token solo aparecen los APROBADOS. Revisores y "
             + "administrador pueden filtrar por cualquier estado.")
-    public ResponseEntity<List<PartyRow>> list(@PathVariable String electionCode,
-            @Parameter(example = "PENDIENTE") @RequestParam(required = false) ReviewStatus status,
+    @ApiResponse(responseCode = "200", description = "Partidos de la página")
+    @ApiResponse(responseCode = "403", description = "Solo revisores y administrador consultan otros estados")
+    @ApiResponse(responseCode = "404", description = "La elección no existe")
+    public ResponseEntity<List<PartyRow>> list(
+            @Parameter(description = "Código de la elección", example = "GT-2027") @PathVariable String electionCode,
+            @Parameter(description = "Estado; solo revisores y administrador ven otros además de APROBADO",
+                    example = "PENDIENTE")
+            @RequestParam(required = false) ReviewStatus status,
+            @Parameter(description = "Página, desde 0")
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "La página empieza en 0") int page,
+            @Parameter(description = "Elementos por página, de 1 a 100")
             @RequestParam(defaultValue = "20") @Min(value = 1, message = "Mínimo 1")
             @Max(value = 100, message = "Máximo 100") int size,
             Authentication caller) {
@@ -49,10 +60,11 @@ class ListPartiesEndpoint {
     }
 
     private record PartyRow(
-            @Schema(example = "12") Long id,
-            @Schema(example = "Partido Horizonte") String name,
-            @Schema(example = "HZ") String acronym,
-            @Schema(example = "55551234") String phone,
-            @Schema(example = "APROBADO") String status) {
+            @Schema(description = "Id del partido", example = "12") Long id,
+            @Schema(description = "Nombre del partido", example = "Partido Horizonte") String name,
+            @Schema(description = "Siglas del partido", example = "HZ") String acronym,
+            @Schema(description = "Teléfono de contacto, 8 dígitos", example = "55551234") String phone,
+            @Schema(description = "Estado: PENDIENTE, OBSERVADO, APROBADO o RECHAZADO", example = "APROBADO")
+            String status) {
     }
 }

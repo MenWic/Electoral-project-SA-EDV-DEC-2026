@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.partidos.usecases.registerparty.core.RegisterParty
 import gt.edu.cunoc.electoral.partidos.usecases.registerparty.core.RegisterPartyUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -43,11 +44,15 @@ class RegisterPartyEndpoint {
             + "hasta 2 MB) y documento legal (PDF, hasta 5 MB). Queda PENDIENTE. Solo en CONFIGURACION y antes del "
             + "plazo de inscripción de partidos.")
     @ApiResponse(responseCode = "201", description = "Partido inscrito y pendiente de revisión")
+    @ApiResponse(responseCode = "404", description = "La elección no existe")
     @ApiResponse(responseCode = "409", description = "Fuera de plazo o nombre, siglas o representante repetidos")
     @ApiResponse(responseCode = "413", description = "Archivo demasiado grande")
     @ApiResponse(responseCode = "422", description = "El archivo no es del tipo pedido")
-    public ResponseEntity<RegisterPartyResponse> register(@PathVariable String electionCode,
-            @Valid @ModelAttribute RegisterPartyRequest request, Authentication caller) throws IOException {
+    @ApiResponse(responseCode = "503", description = "Almacenamiento no disponible")
+    public ResponseEntity<RegisterPartyResponse> register(
+            @Parameter(description = "Código de la elección", example = "GT-2027") @PathVariable String electionCode,
+            @Valid @ModelAttribute RegisterPartyRequest request,
+            Authentication caller) throws IOException {
         RequestStatus result = useCase.execute(RegisterPartyWebMapper.toCommand(electionCode, request, caller));
         return ResponseEntity.created(URI.create("/api/v1/parties/" + result.id()))
                 .body(new RegisterPartyResponse(result.id(), result.status().name()));
@@ -63,7 +68,8 @@ class RegisterPartyEndpoint {
             String acronym,
 
             @Schema(description = "Teléfono de contacto, 8 dígitos", example = "55551234")
-            @NotNull(message = "Indique el teléfono") @Pattern(regexp = "[0-9]{8}", message = "Se requieren ocho dígitos")
+            @NotNull(message = "Indique el teléfono")
+            @Pattern(regexp = "[0-9]{8}", message = "Se requieren ocho dígitos")
             String phone,
 
             @Schema(description = "Logo PNG o JPEG, hasta 2 MB")
@@ -76,8 +82,8 @@ class RegisterPartyEndpoint {
     }
 
     private record RegisterPartyResponse(
-            @Schema(example = "12") Long id,
-            @Schema(example = "PENDIENTE") String status) {
+            @Schema(description = "Id del partido", example = "12") Long id,
+            @Schema(description = "Estado en que quedó la solicitud", example = "PENDIENTE") String status) {
     }
 
     private static final class RegisterPartyWebMapper {

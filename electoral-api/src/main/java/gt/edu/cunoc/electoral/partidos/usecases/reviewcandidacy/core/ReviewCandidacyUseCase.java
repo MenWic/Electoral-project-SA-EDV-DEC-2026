@@ -40,6 +40,7 @@ public class ReviewCandidacyUseCase {
 
     @Transactional
     public RequestStatus execute(ReviewCandidacyCommand command) {
+        // La elección se bloquea antes que la candidatura: con el mismo orden en todos los casos no hay interbloqueo
         guard.lockAndCheck(candidacies.electionOf(command.candidacyId()), ElectionOperation.REVIEW_REQUEST);
         Candidacy candidacy = candidacies.lock(command.candidacyId());
         candidacy.review().decide(command.decision(), command.reason(), command.reviewerAccountId(),

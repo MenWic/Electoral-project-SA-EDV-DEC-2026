@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
+// Clave y emisor de los tokens. HS256 exige una clave de 32 bytes o más: con menos, el servicio no arranca
 @Validated
 @ConfigurationProperties("electoral.security")
 public record SecurityProperties(

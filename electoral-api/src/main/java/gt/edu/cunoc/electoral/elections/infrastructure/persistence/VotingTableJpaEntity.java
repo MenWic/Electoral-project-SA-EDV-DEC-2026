@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 
+// Fila de una mesa con su cupo
 @Entity
 @Table(name = "voting_tables", schema = "elections")
 @Getter

@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 
+// Fila de un centro de votación
 @Entity
 @Table(name = "voting_centers", schema = "elections")
 @Getter

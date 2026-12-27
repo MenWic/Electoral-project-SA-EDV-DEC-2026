@@ -22,7 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 // Caso de uso "ejecutar transición": el agregado valida condición y calendario
-// FOR UPDATE hace que programar no se cruce con una revisión o un cambio de estructura (ambos toman FOR SHARE)
+// El bloqueo exclusivo espera a las revisiones e inscripciones en curso (toman FOR SHARE) y a los cambios de
+// estructura (toman el mismo bloqueo): programar valida datos que ya no cambian
 // Los demás servicios se enteran por el Outbox, que se confirma junto con la transición
 @Service
 @Slf4j

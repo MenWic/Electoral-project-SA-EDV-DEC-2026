@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.voting.core.port.out;
 import gt.edu.cunoc.electoral.voting.domain.BallotOption;
 import java.util.List;
 
+// Papeleta de cada elección, congelada al programarla
 public interface IBallotOptionRepository {
 
     void insertMissing(List<BallotOption> options);

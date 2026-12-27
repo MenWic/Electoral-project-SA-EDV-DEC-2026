@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.partidos.domain;
 
 import gt.edu.cunoc.electoral.shared.errors.PayloadTooLargeException;
 
-// El contenido determina el tipo real y la extensión de almacenamiento
+// El tipo sale de los primeros bytes del archivo: la extensión y el Content-Type los elige quien lo envía
 public enum FileKind {
     LOGO, PHOTO, LEGAL_DOCUMENT;
 

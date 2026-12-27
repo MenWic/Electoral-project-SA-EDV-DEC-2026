@@ -6,6 +6,7 @@ import gt.edu.cunoc.electoral.partidos.usecases.reviewcandidacy.core.ReviewCandi
 import gt.edu.cunoc.electoral.partidos.usecases.reviewcandidacy.core.ReviewCandidacyUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -37,11 +38,15 @@ class ReviewCandidacyEndpoint {
     @Operation(summary = "Revisar candidatura", description = "El revisor aprueba (APPROVE), observa (OBSERVE) o "
             + "rechaza (REJECT) una solicitud PENDIENTE. Observar y rechazar exigen motivo. Solo en CONFIGURACION.")
     @ApiResponse(responseCode = "200", description = "Decisión registrada en el historial")
+    @ApiResponse(responseCode = "404", description = "La candidatura no existe")
     @ApiResponse(responseCode = "409", description = "La solicitud no está PENDIENTE o la elección ya no se configura")
     @ApiResponse(responseCode = "422", description = "Falta el motivo")
-    public ResponseEntity<ReviewCandidacyResponse> review(@PathVariable Long candidacyId,
-            @Valid @RequestBody ReviewCandidacyRequest request, Authentication caller) {
-        var command = new ReviewCandidacyCommand(candidacyId, request.decision(), request.reason(), Actor.from(caller).accountId());
+    public ResponseEntity<ReviewCandidacyResponse> review(
+            @Parameter(description = "Id de la candidatura", example = "31") @PathVariable Long candidacyId,
+            @Valid @RequestBody ReviewCandidacyRequest request,
+            Authentication caller) {
+        var command = new ReviewCandidacyCommand(candidacyId, request.decision(), request.reason(),
+                Actor.from(caller).accountId());
         RequestStatus result = useCase.execute(command);
         return ResponseEntity.ok(new ReviewCandidacyResponse(result.id(), result.status().name()));
     }
@@ -51,13 +56,13 @@ class ReviewCandidacyEndpoint {
             @NotNull(message = "Indique una decisión")
             Decision decision,
 
-            @Schema(description = "Motivo, obligatorio al observar o rechazar", example = "El teléfono no responde")
+            @Schema(description = "Motivo, obligatorio al observar o rechazar", example = "La fotografía no es legible")
             @Size(max = 500, message = "Máximo 500 caracteres")
             String reason) {
     }
 
     private record ReviewCandidacyResponse(
-            @Schema(example = "12") Long id,
-            @Schema(example = "OBSERVADO") String status) {
+            @Schema(description = "Id de la candidatura", example = "12") Long id,
+            @Schema(description = "Estado en que quedó la solicitud", example = "OBSERVADO") String status) {
     }
 }

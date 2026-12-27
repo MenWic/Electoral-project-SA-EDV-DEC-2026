@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.voting.domain.EnrolledVoter;
 import java.util.List;
 import java.util.Optional;
 
+// Copia del padrón que envía enrollment-service, sin CUI
 public interface IEnrolledVoterRepository {
 
     void saveIfAbsent(EnrolledVoter voter);

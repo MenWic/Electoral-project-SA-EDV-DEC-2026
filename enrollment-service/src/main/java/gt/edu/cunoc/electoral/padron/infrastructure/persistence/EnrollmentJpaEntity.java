@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import lombok.Getter;
 
+// Fila del padrón con la mesa asignada
 @Entity
 @Table(name = "enrollments", schema = "padron")
 @Getter

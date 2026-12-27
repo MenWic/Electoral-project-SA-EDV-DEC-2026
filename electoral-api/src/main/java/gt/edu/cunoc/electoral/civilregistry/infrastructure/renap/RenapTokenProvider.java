@@ -46,6 +46,7 @@ class RenapTokenProvider {
             if (current == null || !now.isBefore(refreshAt)) {
                 Token response = requestToken();
                 current = response.access_token();
+                // Un minuto antes de vencer, para que no expire con una consulta en camino
                 refreshAt = now.plusSeconds(response.expires_in() - 60);
             }
             return current;

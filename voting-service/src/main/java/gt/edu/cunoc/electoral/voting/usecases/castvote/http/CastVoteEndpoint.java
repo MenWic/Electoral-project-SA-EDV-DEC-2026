@@ -6,6 +6,7 @@ import gt.edu.cunoc.electoral.voting.domain.Selection;
 import gt.edu.cunoc.electoral.voting.usecases.castvote.core.CastVoteCommand;
 import gt.edu.cunoc.electoral.voting.usecases.castvote.core.CastVoteUseCase;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -46,7 +47,9 @@ class CastVoteEndpoint {
     @ApiResponse(responseCode = "422", description = "No está empadronado o la papeleta no es válida")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('CITIZEN')")
-    public void vote(@PathVariable String electionCode, @Valid @RequestBody CastVoteRequest request,
+    public void vote(
+            @Parameter(description = "Código de la elección", example = "GT-2027") @PathVariable String electionCode,
+            @Valid @RequestBody CastVoteRequest request,
             Authentication authentication) {
         Actor actor = Actor.from(authentication);
         useCase.execute(new CastVoteCommand(electionCode, actor.accountId(),
@@ -54,20 +57,19 @@ class CastVoteEndpoint {
     }
 
     private record CastVoteRequest(
-            @Schema(example = """
+            @Schema(description = "Exactamente una selección por cargo", example = """
                     [{"position": "PRESIDENCIA", "optionId": 12}, {"position": "ALCALDIA", "blank": true}]""")
             @NotEmpty(message = "Las selecciones son obligatorias: una por cargo")
             List<@Valid @NotNull(message = "Una selección no puede ir vacía") SelectionRequest> selections) {
     }
 
     private record SelectionRequest(
-            @Schema(example = "PRESIDENCIA")
+            @Schema(description = "Cargo: PRESIDENCIA o ALCALDIA", example = "PRESIDENCIA")
             @NotNull(message = "El cargo es obligatorio: PRESIDENCIA o ALCALDIA")
             Position position,
-            @Schema(example = "12", description = "Id de la opción en mi papeleta; se omite si es voto en blanco")
+            @Schema(description = "Id de la opción en mi papeleta; se omite si es voto en blanco", example = "12")
             Long optionId,
-            @Schema(example = "false", description = "true para votar en blanco en este cargo")
-            Boolean blank) {
+            @Schema(description = "true para votar en blanco en este cargo", example = "false") Boolean blank) {
 
         @AssertTrue(message = "Cada selección lleva una opción (optionId) o el voto en blanco (blank), no ambos")
         private boolean isOptionOrBlank() {

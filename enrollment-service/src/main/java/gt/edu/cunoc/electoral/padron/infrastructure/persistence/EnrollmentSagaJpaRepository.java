@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+// Acceso JPA a las SAGA de empadronamiento
 interface EnrollmentSagaJpaRepository extends JpaRepository<EnrollmentSagaJpaEntity, UUID> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

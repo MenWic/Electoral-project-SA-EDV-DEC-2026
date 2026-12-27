@@ -68,6 +68,7 @@ public class CorrectCandidacyUseCase {
         guard.check(election.id(), ElectionOperation.REGISTER_CANDIDACY);
         NewFile photo = files.prepare(FileKind.PHOTO, command.photo());
         NewFile legalDocument = files.prepare(FileKind.LEGAL_DOCUMENT, command.legalDocument());
+        // Evita consultar RENAP y subir archivos en vano; si dos llegan a la vez, decide la restricción de la base
         if (queries.isCandidacyTaken(election.id(), current.id(), command.candidateCui(), command.position(),
                 command.municipalityCode(), party.id())) {
             throw new DuplicateRequestException("El ciudadano o el cargo ya tiene una candidatura activa.");
@@ -79,6 +80,7 @@ public class CorrectCandidacyUseCase {
         Candidacy saved = files.uploadThenSave(Arrays.asList(photo, legalDocument), uploaded -> {
             guard.lockAndCheck(election.id(), ElectionOperation.REGISTER_CANDIDACY);
             requireCentersForMayor(election.id(), command.position(), command.municipalityCode());
+            // La fecha de la elección pudo cambiar mientras se subían los archivos, y con ella la edad requerida
             ElectionSummary refreshed = elections.getById(election.id());
             Candidacy locked = candidacies.lock(current.id());
             Candidacy corrected = locked.correct(party, command.position(), municipality, candidate,

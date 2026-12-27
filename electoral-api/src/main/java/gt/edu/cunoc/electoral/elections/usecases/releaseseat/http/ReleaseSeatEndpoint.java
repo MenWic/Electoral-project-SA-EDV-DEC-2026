@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.elections.usecases.releaseseat.http;
 import gt.edu.cunoc.electoral.elections.usecases.releaseseat.core.ReleaseSeatCommand;
 import gt.edu.cunoc.electoral.elections.usecases.releaseseat.core.ReleaseSeatUseCase;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,7 +31,10 @@ class ReleaseSeatEndpoint {
     @ApiResponse(responseCode = "204", description = "Lugar libre")
     @SecurityRequirement(name = "service")
     @PreAuthorize("hasRole('SERVICE')")
-    public ResponseEntity<Void> release(@PathVariable UUID sagaId) {
+    public ResponseEntity<Void> release(
+            @Parameter(description = "Id de la SAGA de empadronamiento; identifica también la reserva",
+                    example = "0f8c2b1e-6a4d-4c3b-9e57-1d2f3a4b5c6d")
+            @PathVariable UUID sagaId) {
         useCase.execute(new ReleaseSeatCommand(sagaId));
         return ResponseEntity.noContent().build();
     }

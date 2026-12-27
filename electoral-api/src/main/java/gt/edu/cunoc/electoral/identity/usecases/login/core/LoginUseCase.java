@@ -9,6 +9,7 @@ import gt.edu.cunoc.electoral.shared.values.Cui;
 import org.springframework.stereotype.Service;
 
 // Inicia sesión con CUI o usuario y toma los atributos del token de la cuenta
+// Cuenta inexistente y contraseña equivocada dan el mismo error, para no revelar qué cuentas existen
 @Service
 public class LoginUseCase {
     private final IAccountRepository accounts;
