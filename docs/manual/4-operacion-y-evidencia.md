@@ -94,7 +94,7 @@ Las pruebas automatizadas dicen que una regla se cumple. Estas mediciones muestr
 
 | Qué se comprobó | Condiciones | Dónde se explica |
 |---|---|---|
-| Tiempos de respuesta | De 100 a 1000 peticiones por operación, salvo empadronarse, con 12. Los servicios ya habían atendido peticiones antes. Votar, participación y elecciones se midieron más de una vez y se muestra la corrida más lenta | [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [9.6](3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) |
+| Tiempos de respuesta | De 100 a 1000 peticiones por operación, salvo empadronarse, con 12. Los servicios ya habían atendido peticiones antes. Votar a la vez, la participación, las elecciones y el inicio de sesión se midieron más de una vez, y se muestra la corrida más lenta | [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [9.6](3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) |
 | Cupo y papeleta única | Solicitudes enviadas en el mismo instante y conteo directo en las bases | [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [9.6](3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) |
 | Una sola decisión por solicitud | Prueba de integración con PostgreSQL real: `PartidosIntegrationTests` | [9.3](3-sistema-en-funcionamiento.md#93-partidos-y-revisión--03-partidos) |
 | Evento repetido | El mismo mensaje publicado dos veces en RabbitMQ, en la carpeta 08 de la colección | [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
@@ -104,7 +104,7 @@ Las pruebas automatizadas dicen que una regla se cumple. Estas mediciones muestr
 Los tiempos, la carga y las caídas se midieron en una sola máquina de 4 núcleos y 15 GB, con una instancia por servicio y las peticiones por el Gateway. Ahí, RENAP se reemplazó por un simulador local que responde en 170 ms, para no cargar el servicio del curso. La colección completa sí usa el RENAP real, y ahí empadronarse tomó 259 ms.
 
 > [!WARNING]
-> **Hasta dónde sirven estos números.** Comparan opciones y comprueban reglas, no dicen cuántos votantes soporta el sistema en producción. También mostraron un límite: en una de las dos corridas de 120 empadronamientos, con `enrollment-service` recién iniciado, 17 solicitudes esperaron más de 2 s una conexión del Gateway y recibieron 503. El cupo de 40 se respetó igual, y quien recibió 503 puede intentar de nuevo.
+> **Hasta dónde sirven estos números.** Comparan opciones y comprueban reglas, no dicen cuántos votantes soporta el sistema en producción. También mostraron un límite: en la primera corrida de 120 empadronamientos, con los servicios recién iniciados, 26 solicitudes esperaron más de 2 s una conexión del Gateway y recibieron 503. En la segunda no hubo ninguna. El cupo de 40 se respetó igual, y quien recibió 503 puede intentar de nuevo.
 
 **Cómo se hacen las figuras.** Todas son SVG y salen de `docs/diagramas/src/` con `scripts/diagramas.sh`: `arquitectura.py` para los diagramas C4, de estados y de despliegue, `conceptos.py` para las ideas de arquitectura, `secuencias.json` para las secuencias, `tarjetas.json` para decisiones, código, tablas y peticiones, y Mermaid para los flujos. Cada caja usa nombres reales de clases y métodos, así que se pueden buscar en el IDE.
 

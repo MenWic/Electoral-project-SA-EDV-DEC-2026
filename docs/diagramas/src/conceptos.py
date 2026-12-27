@@ -290,11 +290,11 @@ def measurements():
     c.text(24, 88, "Tiempo de respuesta por el Gateway", 15, 700)
     c.text(24, 108, "Barra: la mitad responde antes. Raya: 95 de cada 100 responden antes", 13, 400, MUTED)
     # Operación, condición, mediana y percentil 95 en milisegundos
-    times = [("Votar", "de uno en uno", 7, 12), ("Votar", "50 a la vez", 136, 242),
-             ("Ver mi papeleta", "50 a la vez", 45, 102), ("Ver la participación", "50 a la vez", 79, 160),
-             ("Listar elecciones", "50 a la vez", 124, 279), ("Iniciar sesión", "10 a la vez", 215, 380),
-             ("Empadronarse", "de uno en uno", 229, 261)]
-    left, scale = 300, 1.2
+    times = [("Votar", "de uno en uno", 5, 8), ("Votar", "50 a la vez", 145, 294),
+             ("Ver mi papeleta", "50 a la vez", 50, 95), ("Ver la participación", "50 a la vez", 81, 158),
+             ("Listar elecciones", "50 a la vez", 111, 312), ("Iniciar sesión", "10 a la vez", 276, 405),
+             ("Empadronarse", "de uno en uno", 217, 228)]
+    left, scale = 300, 1.15
     c.rect(left, 122, 1, 206, "#cbd5e1", "#cbd5e1", radius=0, width=0)
     for index, (name, condition, half, most) in enumerate(times):
         y = 126 + index * 29
@@ -321,8 +321,8 @@ def measurements():
 
     c.text(24, 522, "Con una parte caída o lenta: lo demás sigue", 15, 700)
     failures = [("RabbitMQ detenido", "wait", ["10 de 10 se empadronan", "200 de 200 votan",
-                                              "La copia de votación queda al día", "6.5 s después de reiniciarlo"]),
-                ("electoral-api no contesta", "wait", ["300 de 300 votan", "Empadronarse falla en 1.9 s y,",
+                                              "La copia de votación queda al día", "6.7 s después de reiniciarlo"]),
+                ("electoral-api no contesta", "wait", ["300 de 300 votan", "Empadronarse falla en 1.4 s y,",
                                                       "con el circuito abierto, en 0.2 s", "Ningún lugar queda perdido"]),
                 ("Un servicio tarda 1 s", "wait", ["100 solicitudes juntas al Gateway", "Con 5 conexiones: 20.1 s",
                                                   "Con 50 conexiones: 2.2 s"])]

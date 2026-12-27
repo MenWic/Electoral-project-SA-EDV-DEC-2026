@@ -205,12 +205,12 @@ Se eligió contar de más y no de menos: el error posible es rechazar a alguien 
 
 | Dónde se cuenta | Resultado |
 |---|---|
-| Respuestas | 40 con 201 y 80 con 422 por falta de cupo, todas en 2.2 s |
+| Respuestas | 40 con 201 y 80 con 422 por falta de cupo, todas en 2.1 s |
 | Lugares ocupados en `electoral-api` | 40 |
 | Empadronados en `enrollment-service` | 40 |
 | Copia del padrón en `voting-service` | 40 |
 
-Sin competencia, empadronarse tarda unos 230 ms, y la mayor parte es la consulta a RENAP.
+Sin competencia, empadronarse tarda unos 220 ms, y la mayor parte es la consulta a RENAP.
 
 **Modelo de consistencia en una tabla**
 
@@ -272,7 +272,8 @@ El 422 del final también es una buena respuesta: la mesa de la demo ya estaba l
 | Qué se provocó | Qué pasó |
 |---|---|
 | `electoral-api` detenido y encendido de nuevo durante la colección | El circuito estuvo abierto 12 s, probó y se cerró solo |
-| `electoral-api` encendido pero sin contestar, con 6 solicitudes a la vez | Las 6 reciben 504 en 1.9 s. Las 6 siguientes, con el circuito abierto, 503 en 0.2 s. Al volver a contestar, las 6 reservas dudosas quedaron COMPENSADAS y ningún lugar se perdió |
+| `electoral-api` encendido pero sin contestar, con 6 solicitudes a la vez | Las 6 reciben 504 en 1.4 s y abren el circuito. Las 6 siguientes reciben 503 en 0.2 s, casi todo de la consulta a RENAP. Al volver a contestar, las 6 reservas dudosas quedaron COMPENSADAS y ningún lugar se perdió |
+| Lo mismo, con solicitudes una tras otra | La primera gasta sus tres intentos y recibe 504 en 3.8 s, la segunda abre el circuito y la tercera recibe 503 en 0.2 s |
 | 300 votos mientras `electoral-api` no contesta | 300 aceptados: votar no depende de él |
 | 100 solicitudes a la vez por el Gateway a un servicio que tarda 1 s | 20.1 s con las 5 conexiones que abre la biblioteca y 2.2 s con 50 |
 
@@ -288,7 +289,7 @@ El 422 del final también es una buena respuesta: la mesa de la demo ya estaba l
 
 **Una sola papeleta.** Participación y papeleta se insertan en la misma transacción. Un segundo envío choca con la clave primaria de participación y responde 409.
 
-**Medido.** La misma cuenta envía 50 papeletas a la vez: una recibe 201 y 49 reciben 409. Con 1000 votantes distintos, 50 a la vez, entran los 1000 en 2.9 s, con tantas participaciones como papeletas ([condiciones](4-operacion-y-evidencia.md#121-lo-que-se-midió)).
+**Medido.** La misma cuenta envía 50 papeletas a la vez: una recibe 201 y 49 reciben 409. Con 1000 votantes distintos, 50 a la vez, entran los 1000 en 3.1 s, con tantas participaciones como papeletas ([condiciones](4-operacion-y-evidencia.md#121-lo-que-se-midió)).
 
 **Votar a tiempo.** Manda la hora de cierre de la copia: si `EleccionCerrada` se atrasa, desde `closesAt` tampoco se acepta un voto.
 
@@ -364,7 +365,7 @@ La revisión guarda su cambio y el evento `RevisionResuelta` en la misma transac
 
 ![Un mensaje espera en la cola de notifications-service](../evidencia/09-rabbitmq-cola-en-espera.png)
 
-**Medido.** Con RabbitMQ detenido, 10 ciudadanos se empadronan y 200 votan sin un solo error. Los 10 eventos esperan en el Outbox, y 6.5 s después de reiniciar RabbitMQ los 10 ya están en la copia de `voting-service` ([condiciones](4-operacion-y-evidencia.md#121-lo-que-se-midió)).
+**Medido.** Con RabbitMQ detenido, 10 ciudadanos se empadronan y 200 votan sin un solo error. Los 10 eventos esperan en el Outbox, y 6.7 s después de reiniciar RabbitMQ los 10 ya están en la copia de `voting-service` ([condiciones](4-operacion-y-evidencia.md#121-lo-que-se-midió)).
 
 **Si el correo no sale**, el aviso sigue PENDIENTE y se reintenta a los 10, 20, 40 y 80 segundos. Al quinto intento fallido queda FALLIDA. Esta respuesta de `GET /api/v1/notifications` se tomó apagando y encendiendo Mailpit, y muestra los tres estados: uno que todavía se reintenta, uno que se entregó al quinto intento y uno que los agotó.
 

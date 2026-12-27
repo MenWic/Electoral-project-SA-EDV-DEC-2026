@@ -191,7 +191,7 @@ Dos fronteras deliberadas:
 | Servicio | Pruebas | Líneas cubiertas en dominio y casos de uso |
 |---|---|---|
 | `electoral-api` | 156 | 89.2 % |
-| `enrollment-service` | 61 | 95.7 % |
+| `enrollment-service` | 66 | 95.7 % |
 | `voting-service` | 45 | 99.6 % |
 | `notifications-service` | 30 | 96.6 % |
 | `gateway` | 37 | No aplica: no tiene dominio |
