@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: gateway
+  config:
+    import:                               # .env vive en la raíz del repositorio, común a todos los servicios
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: electoral-api
+              uri: lb://electoral-api     # nombre lógico en Eureka, nunca host y puerto
+              predicates:
+                - Path=/api/**            # /internal, Swagger y Actuator de los servicios no se publican
+    loadbalancer:
+      cache:
+        ttl: 5s                           # por defecto, 35 s: tardaría en notar que un servicio volvió
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: ${GATEWAY_READ_TIMEOUT:15s}
+  servlet:
+    multipart:
+      enabled: false                      # los archivos pasan sin abrirse: su tamaño lo valida cada servicio
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    hostname: localhost
+    instance-id: ${spring.application.name}:${server.port}
+
+electoral:
+  security:
+    jwt-secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:electoral-api}
+
+logging:
+  pattern:
+    level: "%5p [%X{traceId:-}]"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: true

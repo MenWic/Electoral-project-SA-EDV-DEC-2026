@@ -240,7 +240,7 @@ Las reacciones ocurren después del commit de quien publica. Cada flecha lleva e
 ---
 
 ### 4.4 Datos: modelo físico
-Las migraciones `V1` a `V8` (`src/main/resources/db/migration`) son la única fuente del esquema; Hibernate solo valida (`ddl-auto=validate`). Quedan **19 tablas en 7 esquemas**, uno por módulo con datos (D3). Hay una figura por esquema para que se pueda leer. En cada una, las claves foráneas (línea continua) unen tablas del mismo esquema, y las referencias a otros esquemas (línea punteada) son solo ids.
+Las migraciones `V1` a `V8` (`electoral-api/src/main/resources/db/migration`) son la única fuente del esquema; Hibernate solo valida (`ddl-auto=validate`). Quedan **19 tablas en 7 esquemas**, uno por módulo con datos (D3). Hay una figura por esquema para que se pueda leer. En cada una, las claves foráneas (línea continua) unen tablas del mismo esquema, y las referencias a otros esquemas (línea punteada) son solo ids.
 
 ![Esquema elections](../diagramas/09a-modelo-elections.svg)
 

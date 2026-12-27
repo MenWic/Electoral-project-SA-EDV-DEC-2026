@@ -1,7 +1,29 @@
+# Sistema completo. Los clientes entran solo por el Gateway (8080); los demás puertos son para revisar cada pieza en
+# el equipo local: el panel de Eureka y la API directa, con su Swagger y sus propios 401 y 403
 services:
-  api:
-    build: .
+  discovery-server:
+    build: ./discovery-server
+    mem_limit: 384m
+    ports:
+      - "127.0.0.1:8761:8761"
+  gateway:
+    build: ./gateway
+    mem_limit: 384m
     environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_ISSUER: ${JWT_ISSUER:?}
+      GATEWAY_READ_TIMEOUT: ${GATEWAY_READ_TIMEOUT:-15s}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+  electoral-api:
+    build: ./electoral-api
+    mem_limit: 768m
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker,demo
       DB_URL: jdbc:postgresql://postgres:5432/electoral
       MAIL_HOST: mailpit
@@ -27,8 +49,10 @@ services:
       S3_REGION: ${S3_REGION:-us-east-1}
       S3_PATH_STYLE: "${S3_PATH_STYLE:-true}"
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
     depends_on:
+      discovery-server:
+        condition: service_healthy
       postgres:
         condition: service_healthy
   postgres:
@@ -71,7 +95,7 @@ services:
       # Mismos esquemas que spring.flyway.schemas para compartir el historial con la API
       FLYWAY_SCHEMAS: elections,partidos,padron,voting,results,identity,notifications
     volumes:
-      - ./src/main/resources/db:/flyway/db:ro
+      - ./electoral-api/src/main/resources/db:/flyway/db:ro
     depends_on:
       postgres:
         condition: service_healthy

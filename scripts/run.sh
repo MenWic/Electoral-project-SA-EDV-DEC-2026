@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# API en local con Maven y sus servicios en Docker; la salida queda también en logs/
-# Uso: scripts/run.sh | scripts/run.sh demo
+# Un servicio en local con Maven y lo que necesita en Docker; la salida queda también en logs/
+# Uso: scripts/run.sh | scripts/run.sh electoral-api demo | scripts/run.sh gateway
 set -eo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p logs
-log="logs/run-$(date +%Y%m%d-%H%M%S).log"
+service="${1:-electoral-api}"
+log="$PWD/logs/run-$service-$(date +%Y%m%d-%H%M%S).log"
 
-docker compose up -d --wait postgres mailpit seaweedfs
+docker compose up -d --wait discovery-server postgres mailpit seaweedfs
 echo "Log: $log"
-./mvnw spring-boot:run ${1:+-Dspring-boot.run.profiles=$1} 2>&1 | tee "$log"
+cd "$service"
+./mvnw spring-boot:run ${2:+-Dspring-boot.run.profiles=$2} 2>&1 | tee "$log"

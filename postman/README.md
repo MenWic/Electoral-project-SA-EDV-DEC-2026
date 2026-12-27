@@ -9,7 +9,8 @@ Evidencia ejecutable del enunciado: cada carpeta es un flujo, en el orden en que
 
 ## Antes de empezar
 
-1. API arriba (`scripts/up.sh` o `scripts/run.sh`) y readiness en 200.
+1. Sistema arriba (`scripts/up.sh`) y readiness en 200. `baseUrl` apunta al Gateway: ninguna petición va directa a un servicio.
+   Justo después de arrancar, un 503 significa que el servicio aún se está registrando en Eureka: repite en unos segundos.
 2. Si cambiaste usuarios o contraseñas en tu `.env`, cámbialos también en el entorno. No guardes ahí credenciales reales.
 3. Solo puede haber una elección sin publicar: corre la colección completa sobre una base sin otra elección activa.
 
@@ -37,7 +38,7 @@ Usa Newman con `npx` (necesita Node) y guarda la salida en `logs/postman-*.log`.
 | 00 Salud | health, readiness | ruta protegida sin token (401) |
 | 01 Cuentas | login de administrador y revisor, registro y login de dos ciudadanos | CUI inválido (400), duplicado (409), inhabilitado (422), RENAP 503, 500 y lento (503), contraseña incorrecta (401) |
 | 02 Elección y centros | elección con plazos a `phaseMinutes`, centro, mesas, capacidad | segunda elección (409), sin token (401), ciudadano (403), municipio ajeno al departamento (422), capacidad 0 (400), abrir en CONFIGURACION (409) |
-| 03 Partidos | inscribir, observar, corregir, aprobar, rechazar, historial, descargas | PDF como logo (422), 3 MB (413), pendiente oculto (404), nombre duplicado (409), dos partidos (409), sin motivo (422), ciudadano revisa (403), corrección ajena (403), aprobado final (409), documento sin sesión (404) |
+| 03 Partidos | inscribir, observar, corregir, aprobar, rechazar, historial, descargas | PDF como logo (422), 3 MB (413), pendiente oculto (404), nombre duplicado (409), dos partidos (409), sin motivo (422), ciudadano revisa (403), corrección ajena (403), aprobado final (409), documento sin sesión (401, lo rechaza el Gateway) |
 | 04 Candidaturas | presidencia y alcaldía, aprobar, foto, listados públicos, mis solicitudes | municipio sin centros, menor de edad, el representante, partido rechazado (422), otra presidencia (409), borrar el último centro (409) |
 | 05 Programación y padrón | programar, empadronar dos ciudadanos, reporte y ocupación | repetir (409), sin token (401), administrador (403), reporte como ciudadano (403) |
 | 06 Jornada y voto | abrir, participación pública, mi papeleta, votar y voto en blanco del segundo ciudadano | papeleta sin un cargo (422), administrador (403), votar otra vez (409) |
