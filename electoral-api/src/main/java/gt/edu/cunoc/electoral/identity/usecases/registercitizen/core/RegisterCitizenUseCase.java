@@ -9,6 +9,7 @@ import gt.edu.cunoc.electoral.identity.core.moduleapi.AccountRegistered;
 import gt.edu.cunoc.electoral.identity.core.port.out.IAccountRepository;
 import gt.edu.cunoc.electoral.identity.core.port.out.IPasswordHasher;
 import gt.edu.cunoc.electoral.identity.domain.Account;
+import gt.edu.cunoc.electoral.shared.values.Cui;
 import java.time.Clock;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -46,7 +47,7 @@ public class RegisterCitizenUseCase {
         if (!citizen.enabled()) {
             throw new CitizenNotEnabledException();
         }
-        Account account = Account.citizen(command.cui(), command.email(), passwords.hash(command.password()),
+        Account account = Account.citizen(new Cui(command.cui()), command.email(), passwords.hash(command.password()),
                 clock.instant());
         Account saved = transactions.execute(status -> {
             Account registered = accounts.register(account);
@@ -54,6 +55,6 @@ public class RegisterCitizenUseCase {
             return registered;
         });
         log.info("Cuenta ciudadana {} registrada", saved.id());
-        return new RegisterCitizenResult(saved.id(), saved.cui(), saved.email());
+        return new RegisterCitizenResult(saved.id(), saved.cui().value(), saved.email());
     }
 }

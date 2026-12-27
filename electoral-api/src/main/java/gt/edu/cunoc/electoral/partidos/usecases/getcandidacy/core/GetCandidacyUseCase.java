@@ -31,8 +31,9 @@ public class GetCandidacyUseCase {
         Candidacy candidacy = candidacies.get(query.candidacyId());
         Party party = parties.get(candidacy.partyId());
         RequestAccess.requireVisible(party, candidacy.review(), query.viewer());
+        String municipality = candidacy.municipalityCode() == null ? null : candidacy.municipalityCode().value();
         var view = new CandidacyView(candidacy.id(), candidacy.partyId(), candidacy.candidateNames(),
-                candidacy.position().name(), candidacy.municipalityCode(), candidacy.review().status().name());
+                candidacy.position().name(), municipality, candidacy.review().status().name());
         if (!RequestAccess.canSeePrivate(party, query.viewer())) {
             return new CandidacyDetails(view, null);
         }

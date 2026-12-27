@@ -10,6 +10,7 @@ import gt.edu.cunoc.electoral.padron.domain.EnrollmentClosedException;
 import gt.edu.cunoc.electoral.padron.infrastructure.http.ISeatReservationsClient.ReservedSeat;
 import gt.edu.cunoc.electoral.padron.infrastructure.http.ISeatReservationsClient.SeatRequest;
 import gt.edu.cunoc.electoral.shared.errors.ApplicationException;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
@@ -104,6 +105,6 @@ class SeatReservationsHttpAdapter implements ISeatReservations {
 
     private static AssignedTable toTable(ReservedSeat seat) {
         return new AssignedTable(seat.tableId(), seat.tableCode(), seat.centerCode(), seat.centerName(),
-                seat.centerAddress(), seat.departmentCode(), seat.municipalityCode());
+                seat.centerAddress(), seat.departmentCode(), new MunicipalityCode(seat.municipalityCode()));
     }
 }

@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -86,13 +87,13 @@ class SeatReservationsHttpAdapterTests {
 
     @ParameterizedTest
     @EnumSource(names = {"UNAVAILABLE", "SLOW_AFTER_RESERVING", "CUT_AFTER_RESERVING"})
-    void repeatsOnceAndLeavesTheResultInDoubt(Failure failure, CapturedOutput output) {
+    void retriesTwiceAndLeavesTheResultInDoubt(Failure failure, CapturedOutput output) {
         ElectoralApiStub.failOnReserve(failure);
 
         assertThatThrownBy(this::reserve).isInstanceOf(UncertainSeatReservationException.class);
 
-        assertThat(ElectoralApiStub.calls("PUT")).hasSize(2);
-        assertThat(circuit.getMetrics().getNumberOfFailedCalls()).isEqualTo(2);
+        assertThat(ElectoralApiStub.calls("PUT")).hasSize(3);
+        assertThat(circuit.getMetrics().getNumberOfFailedCalls()).isEqualTo(3);
         assertThat(output.getAll()).contains("electoral-api no reservó").doesNotContain("/internal/v1");
     }
 
@@ -105,14 +106,27 @@ class SeatReservationsHttpAdapterTests {
         assertThat(ElectoralApiStub.calls("PUT")).hasSize(1);
     }
 
-    @Test
-    void stopsCallingWithTheCircuitOpenAndRecovers() {
+    // Una solicitud, con todos sus intentos, no le cierra el paso a las demás; dos seguidas, sí. Se cumple con cualquier
+    // cantidad de llamadas buenas antes: recién arrancado (0), con pocas y con la ventana llena
+    @ParameterizedTest
+    @ValueSource(ints = {0, 2, 3, 10})
+    void opensWithTheSecondFailedRequest(int served) {
+        ElectoralApiStub.reset(served);
+        for (int call = 0; call < served; call++) {
+            seats.reserve(UUID.randomUUID(), 27L, "0101");
+        }
         ElectoralApiStub.failOnReserve(Failure.UNAVAILABLE);
+
         assertThatThrownBy(this::reserve).isInstanceOf(UncertainSeatReservationException.class);
+        assertThat(circuit.getState()).isEqualTo(State.CLOSED);
+
         assertThatThrownBy(this::reserve).isInstanceOf(UncertainSeatReservationException.class);
         assertThat(circuit.getState()).isEqualTo(State.OPEN);
+    }
 
-        ElectoralApiStub.reset(1);
+    @Test
+    void stopsCallingWithTheCircuitOpenAndRecovers() {
+        circuit.transitionToOpenState();
         assertThatThrownBy(this::reserve).isInstanceOf(SeatNotReservedException.class);
         assertThat(ElectoralApiStub.calls("PUT")).isEmpty();
 
@@ -138,7 +152,7 @@ class SeatReservationsHttpAdapterTests {
 
         assertThatThrownBy(() -> seats.release(SAGA)).isInstanceOf(SeatNotReleasedException.class);
 
-        assertThat(ElectoralApiStub.calls("DELETE")).hasSize(2);
+        assertThat(ElectoralApiStub.calls("DELETE")).hasSize(3);
     }
 
     private AssignedTable reserve() {

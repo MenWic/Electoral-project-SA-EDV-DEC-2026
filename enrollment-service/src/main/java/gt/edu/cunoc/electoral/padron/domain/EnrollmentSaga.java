@@ -56,6 +56,9 @@ public class EnrollmentSaga {
 
     public void complete(Instant now) {
         requireStarted();
+        if (!reached(SagaStep.Name.LUGAR_RESERVADO)) {
+            throw new IllegalStateException("Sin un lugar reservado la SAGA no se completa");
+        }
         reach(SagaStep.Name.PADRON_REGISTRADO, now);
         status = SagaStatus.COMPLETADA;
     }

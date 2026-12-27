@@ -29,7 +29,7 @@ Alternativa 2. Cuatro servicios de negocio, cada uno con su base y sus credencia
 - `voting` y `results` se unen: contar es la consecuencia del cierre y ambos necesitan la misma copia de la elección.
 
 ## Consecuencias positivas
-- Cada servicio se opera, escala o detiene en su etapa. Con la sesión iniciada, se puede votar aunque caiga el monolito.
+- Cada servicio se opera, configura o detiene en su etapa. Hoy corre una instancia de cada uno; Eureka y el balanceo por nombre permiten sumar otras. Con la sesión iniciada, se puede votar aunque caiga el monolito.
 - El CUI queda en una base distinta de la de papeletas.
 
 ## Consecuencias negativas

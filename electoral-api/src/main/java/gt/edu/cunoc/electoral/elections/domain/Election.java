@@ -44,6 +44,10 @@ public class Election {
             throw new InvalidElectionTransitionException("La elección no puede programarse antes del límite de "
                     + "candidaturas (" + GuatemalaTime.readable(calendar.candidacyDeadline()) + ").");
         }
+        // Se abre al programar y vence en su límite: programada tarde, nadie alcanzaría a empadronarse
+        if (!now.isBefore(calendar.enrollmentDeadline())) {
+            throw new EnrollmentPeriodEndedException(calendar.enrollmentDeadline());
+        }
         List<String> missing = readiness.missing();
         if (!missing.isEmpty()) {
             throw new InvalidElectionTransitionException("La elección no puede programarse: "

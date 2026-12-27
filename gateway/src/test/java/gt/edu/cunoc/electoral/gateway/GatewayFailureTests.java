@@ -96,6 +96,33 @@ class GatewayFailureTests {
         }
     }
 
+    // El servicio responde, pero todas sus conexiones están ocupadas: esta petición nunca salió
+    @Nested
+    @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+            "electoral.connections.max-per-service=1", "electoral.connections.wait-limit=200ms",
+            "spring.http.clients.read-timeout=2s"})
+    @ActiveProfiles("test")
+    class ConnectionsExhausted {
+        private static final ServerSocket SILENT = openSilentServer();
+
+        @DynamicPropertySource
+        static void instances(DynamicPropertyRegistry registry) {
+            registry.add(INSTANCE, () -> "http://127.0.0.1:" + SILENT.getLocalPort());
+        }
+
+        @Test
+        void answers503WithoutWaitingForTheSlowOne(@Value("${local.server.port}") int port) throws Exception {
+            var uri = URI.create("http://127.0.0.1:" + port + "/api/v1/elections");
+            var slow = HttpClient.newHttpClient().sendAsync(HttpRequest.newBuilder(uri).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            SILENT.accept();
+
+            assertProblem(port, 503);
+
+            assertThat(slow).isNotDone();
+        }
+    }
+
     private static void assertProblem(int port, int status) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/elections")).build();
 

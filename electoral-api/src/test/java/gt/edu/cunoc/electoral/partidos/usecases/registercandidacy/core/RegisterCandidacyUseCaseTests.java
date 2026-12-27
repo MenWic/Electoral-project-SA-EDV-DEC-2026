@@ -17,6 +17,7 @@ import gt.edu.cunoc.electoral.partidos.domain.Position;
 import gt.edu.cunoc.electoral.partidos.domain.ReviewProcess;
 import gt.edu.cunoc.electoral.partidos.domain.ReviewStatus;
 import gt.edu.cunoc.electoral.shared.security.Actor;
+import gt.edu.cunoc.electoral.shared.values.Cui;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -69,7 +70,7 @@ class RegisterCandidacyUseCaseTests {
     }
 
     private Party party(ReviewStatus status) {
-        return new Party(2L, 1L, "Sur", "S", "55551111", 7L, representative.cui(), 3L, 4L,
+        return new Party(2L, 1L, "Sur", "S", "55551111", 7L, new Cui(representative.cui()), 3L, 4L,
                 new ReviewProcess(status));
     }
 

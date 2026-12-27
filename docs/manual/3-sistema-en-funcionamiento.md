@@ -47,10 +47,10 @@ Los casos negativos de la carpeta muestran la integración bajo fallo: los CUI r
 
 | Tema | Cómo se resuelve |
 |---|---|
-| Estrategia | Consulta bajo demanda por CUI en el momento del trámite. Se guarda solo lo que una regla necesita: municipio y habilitación al empadronarse, nombre y fecha de nacimiento en la candidatura. Los catálogos territoriales se cargan al primer uso y vencen en 24 horas; si la renovación falla, se usa la última copia y se registra una advertencia |
+| Estrategia | Consulta bajo demanda por CUI en el momento del trámite. Se guarda solo lo que una regla necesita: municipio y habilitación al empadronarse, nombre y fecha de nacimiento en la candidatura. Los catálogos territoriales se cargan al primer uso y vencen en 24 horas; si la renovación falla, se usa la última copia, se registra una advertencia y se vuelve a pedir en un minuto |
 | Duplicados | No hay copia del registro que pueda duplicarse. Las reglas de unicidad (una cuenta por CUI, un empadronamiento por elección, una candidatura activa por ciudadano) las imponen restricciones con nombre en la base |
 | Vigencia | Cuenta: al crearla. Candidatura: al registrar y al reenviar. Empadronamiento: al empadronarse, y esa fotografía vale para toda la elección, como pide el enunciado |
-| Errores de conexión | Tiempos de espera configurables: 2 s de conexión y 5 s de lectura en `electoral-api`; 1 s y 4 s en `enrollment-service`, para que el empadronamiento quepa en su límite de 12 s. 403, 429, 500, 503, red y timeout → 503. CUI inexistente → 422. Token vencido → se pide uno nuevo una sola vez. Sin reintentos automáticos y nunca dentro de una transacción: RENAP se consulta antes de abrirla, así un RENAP lento no retiene conexiones ni bloqueos |
+| Errores de conexión | Tiempos de espera configurables: 2 s de conexión y 5 s de lectura en `electoral-api`; 1 s y 4 s en `enrollment-service`, para que el empadronamiento quepa en su límite de 12 s. Quien espera el token que renueva otra solicitud renuncia a los 2 s. 403, 429, 500, 503, red y timeout → 503. CUI inexistente → 422. Token vencido → se pide uno nuevo una sola vez. Sin reintentos automáticos y nunca dentro de una transacción: RENAP se consulta antes de abrirla, así un RENAP lento no retiene conexiones ni bloqueos |
 | Datos personales | Se guarda lo mínimo. El CUI viaja en el cuerpo de una petición `QUERY`, no en la URL, y no se escribe en los logs. Las credenciales solo llegan por variables de entorno |
 | Aislamiento | Solo `civilregistry` conoce RENAP: `RenapClient` hace la petición, `RenapTokenProvider` mantiene el token OAuth 2.0 en caché hasta 1 minuto antes de vencer, y `RenapCitizenRegistry` y `RenapTerritoryCatalog` (este, solo en `electoral-api`) traducen su modelo al nuestro |
 
@@ -220,21 +220,33 @@ Dentro de un servicio la consistencia es inmediata. Entre servicios es **eventua
 > [!NOTE]
 > **Qué demuestra:** un servicio caído se detecta, se deja de llamar y se vuelve a usar solo cuando responde ([D14](1-problema-y-decisiones.md#d14--qué-hacer-cuando-el-otro-no-responde)).
 
-Se detiene `electoral-api` con la elección PROGRAMADA. Solo se protege la llamada que lo necesita: `SeatReservationsHttpAdapter` lleva por fuera un reintento y por dentro el circuito, así que cada intento cuenta.
+Se detiene `electoral-api` con la elección PROGRAMADA. Solo se protege la llamada que lo necesita: `SeatReservationsHttpAdapter` lleva por fuera los reintentos y por dentro el circuito, así que cada intento cuenta.
 
 ![Estados del circuito](../diagramas/arquitectura/07-circuito.svg)
 
 | Qué | Valor | Por qué |
 |---|---|---|
-| Tiempo máximo por llamada | 500 ms para conectar y 1.5 s para leer | Reservar toma milisegundos: esperar más no ayuda |
-| Reintento | 1, tras 200 ms, solo ante 503, tiempo agotado o conexión rechazada | Cubre un fallo de un instante. Un 400, 401, 403, 404 o 409 daría lo mismo otra vez |
-| Se abre | Con la mitad o más de fallos en las últimas 6 llamadas, desde la cuarta | Dos solicitudes seguidas sin respuesta bastan |
+| Tiempo máximo por llamada | 500 ms para conectar y 1 s para leer | Reservar toma milisegundos: esperar más no ayuda |
+| Reintentos | 2, tras 200 y 400 ms, solo ante 503, tiempo agotado o conexión rechazada | Cubre un fallo de un instante. Un 400, 401, 403, 404 o 409 daría lo mismo otra vez |
+| Se abre | Con 60 % o más de fallos en las últimas 10 llamadas, desde la sexta | Una solicitud gasta hasta tres intentos: una sola nunca cierra el paso a las demás, y dos seguidas sin respuesta siempre lo abren |
 | Espera abierto | 10 s | Da tiempo a reiniciar sin que nadie espere |
 | Prueba | 2 llamadas reales | Si las dos responden, se cierra |
 
 ![05b Circuito abierto](../diagramas/34b-http-circuito.svg)
 
 Con el circuito abierto el empadronamiento responde 503 sin llamar: `electoral-api` no recibe carga mientras se recupera. La SAGA queda FALLIDA y no compensada, porque ningún intento llegó a salir o a conectarse y no hay nada que devolver.
+
+**Todos los límites, en un solo lugar.** Cada servicio reúne los suyos en una sección de su configuración, con el porqué al lado. Se ajustan desde `.env`, sin compilar; [`.env.example`](../../.env.example) los lista todos.
+
+| Límite | Valor | Por qué |
+|---|---|---|
+| Conexiones del Gateway | 50 por servicio, 200 en total | La biblioteca abre 5 y atendería de cinco en cinco. Con un cupo por servicio, uno lento no deja sin conexiones a los demás ([ADR-0015](../adr/0015-conexiones-del-gateway.md)) |
+| Espera por una conexión libre | 2 s | Con el cupo lleno conviene un 503 pronto que una fila que no avanza |
+| Respuesta en el Gateway | 15 s | Más que los 12 s de empadronarse: el que decide rendirse es el servicio, que sabe qué quedó hecho. Excepción: una candidatura consulta RENAP y sube dos archivos; con ambos al límite, el Gateway responde 504 antes |
+| Empadronarse, completo | 12 s | Lo que ya no cabe no se inicia: la reserva aparta 5.2 s y a RENAP le quedan 6.8 s. Si tarda más, 503 sin pedir el lugar |
+| Reservar o liberar, con reintentos | 5.2 s | Tres intentos de hasta 1.5 s y sus dos pausas suman 5.1 s |
+| Token de RENAP renovado por otra solicitud | 2 s | Sin tope, la espera ajena se sumaría a la propia |
+| Subir o leer un archivo | 6 s | Una solicitud sube hasta dos: 12 s en total |
 
 El **segundo patrón** es el *fallback* del reporte del padrón. Los empadronados son de `enrollment-service` y se entregan siempre; la ocupación es de `electoral-api` y, si no responde, va vacía con `occupancyKnown: false`. El reporte avisa que le falta un dato y no lo inventa.
 
@@ -296,7 +308,7 @@ Repartir el sistema agrega lugares por donde se podría filtrar un voto: otras b
 > - **Después del cierre** las filas anteriores ya no aparecen en ninguna consulta, pero sus bytes pueden seguir en los archivos de la base hasta que otros datos los sobrescriban, y en el registro de transacciones hasta que PostgreSQL lo recicla. Limpiar la tabla con `VACUUM` no los borra.
 > - **Con muy pocos votantes** en un municipio, el resultado publicado puede revelar un voto. Lo produce el nivel de detalle que pide el enunciado, no el diseño.
 
-El porqué está en [ADR-0004](../adr/0004-privacidad-del-voto.md). Las pruebas lo vigilan: esquema sin columnas de ciudadano, logs sin rastro del voto, ningún evento al votar y ningún `xmin` común después del cierre.
+El porqué está en [ADR-0004](../adr/0004-privacidad-del-voto.md) y, para el rastro tras el cierre, en [ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md). Las pruebas lo vigilan: esquema sin columnas de ciudadano, logs sin rastro del voto, ningún evento al votar y ningún `xmin` común después del cierre.
 
 ---
 

@@ -1973,7 +1973,7 @@
               "Si queda la duda, 504 con el id para consultarla"
             ],
             "loses": [
-              "Ocupa un hilo por solicitud, hasta 12 s"
+              "Mantiene la conexión abierta, hasta 12 s"
             ]
           }
         ],
@@ -2183,7 +2183,7 @@
           }
         ],
         "verdict": {
-          "chosen": "tiempos máximos, un reintento, Circuit Breaker al reservar y fallback en el reporte del padrón.",
+          "chosen": "tiempos máximos, dos reintentos, Circuit Breaker al reservar y fallback en el reporte del padrón.",
           "because": "si algo está caído no tiene sentido seguir llamándolo; se responde claro y se prueba cada 10 segundos.",
           "accept": "que durante el corte nadie se empadrone: sin lugar confirmado no hay empadronamiento.",
           "adr": "ADR-0013"

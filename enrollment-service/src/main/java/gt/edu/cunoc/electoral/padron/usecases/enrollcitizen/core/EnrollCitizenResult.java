@@ -6,7 +6,7 @@ public record EnrollCitizenResult(String electionCode, String municipalityCode, 
         String centerAddress, String tableCode) {
 
     static EnrollCitizenResult of(String electionCode, AssignedTable table) {
-        return new EnrollCitizenResult(electionCode, table.municipalityCode(), table.centerCode(), table.centerName(),
-                table.centerAddress(), table.tableCode());
+        return new EnrollCitizenResult(electionCode, table.municipalityCode().value(), table.centerCode(),
+                table.centerName(), table.centerAddress(), table.tableCode());
     }
 }

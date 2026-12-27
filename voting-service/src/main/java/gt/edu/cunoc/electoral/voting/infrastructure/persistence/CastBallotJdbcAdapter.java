@@ -26,7 +26,7 @@ class CastBallotJdbcAdapter implements ICastBallotRepository {
                 """)
             .param("id", ballot.getId())
             .param("electionId", ballot.getElectionId())
-            .param("municipalityCode", ballot.getMunicipalityCode())
+            .param("municipalityCode", ballot.getMunicipalityCode().value())
             .update();
         for (Selection selection : ballot.getSelections()) {
             jdbc.sql("INSERT INTO voting.ballot_selections (ballot_id, position, option_id) "

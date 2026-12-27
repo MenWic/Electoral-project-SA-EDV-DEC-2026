@@ -26,6 +26,7 @@ import org.springframework.context.ApplicationEventPublisher;
 
 class TransitionElectionUseCaseTests {
     private static final Instant STARTS = Instant.parse("2027-06-01T14:00:00Z");
+    private static final Instant CANDIDACY_DEADLINE = STARTS.minusSeconds(200);
     private static final Instant CLOSES = STARTS.plusSeconds(3600);
     private static final ApprovedCandidacy MAYOR = new ApprovedCandidacy(1L, "ALCALDIA", "0101", "Luis Pérez",
             "Partido Azul", "PAZ");
@@ -49,7 +50,8 @@ class TransitionElectionUseCaseTests {
         Election election = givenElection(ElectionStatus.CONFIGURACION);
         centers.add(center("C-1", "0101", true));
 
-        var result = useCaseAt(STARTS).execute(new TransitionElectionCommand("GT-2027", ElectionTransition.SCHEDULE));
+        var result = useCaseAt(CANDIDACY_DEADLINE)
+                .execute(new TransitionElectionCommand("GT-2027", ElectionTransition.SCHEDULE));
 
         assertThat(result.status()).isEqualTo("PROGRAMADA");
         assertThat(events.published).containsExactly(new ElectionProgrammed(election.getId(), "GT-2027",
@@ -61,7 +63,7 @@ class TransitionElectionUseCaseTests {
         givenElection(ElectionStatus.CONFIGURACION);
         centers.add(center("C-1", "0101", false));
 
-        assertThatThrownBy(() -> useCaseAt(STARTS)
+        assertThatThrownBy(() -> useCaseAt(CANDIDACY_DEADLINE)
                 .execute(new TransitionElectionCommand("GT-2027", ElectionTransition.SCHEDULE)))
                 .isInstanceOf(InvalidElectionTransitionException.class).hasMessageContaining("C-1");
         assertThat(events.published).isEmpty();
@@ -89,7 +91,7 @@ class TransitionElectionUseCaseTests {
     }
 
     private Election givenElection(ElectionStatus status) {
-        var calendar = new ElectionCalendar(STARTS.minusSeconds(300), STARTS.minusSeconds(200),
+        var calendar = new ElectionCalendar(STARTS.minusSeconds(300), CANDIDACY_DEADLINE,
                 STARTS.minusSeconds(100), STARTS, CLOSES);
         return elections.save(new Election(null, "GT-2027", "Generales 2027", calendar, status));
     }

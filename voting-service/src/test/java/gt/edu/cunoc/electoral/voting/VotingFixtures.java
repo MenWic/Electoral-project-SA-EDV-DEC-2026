@@ -1,5 +1,6 @@
 package gt.edu.cunoc.electoral.voting;
 
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import gt.edu.cunoc.electoral.voting.core.VotingDay;
 import gt.edu.cunoc.electoral.voting.core.port.out.IEnrolledVoterRepository;
 import gt.edu.cunoc.electoral.voting.domain.BallotOption;
@@ -52,7 +53,8 @@ public class VotingFixtures {
                 candidacy(3L, Position.ALCALDIA, "0101", "Luis Pérez", "PAZ"));
         transactions.executeWithoutResult(status -> votingDay.prepare(election, ballot));
         for (int n = 1; n <= enrolled; n++) {
-            voters.saveIfAbsent(new EnrolledVoter(ELECTION_ID, account(n), 1L, "0101"));
+            voters.saveIfAbsent(new EnrolledVoter(ELECTION_ID, account(n), 1L,
+                    new MunicipalityCode("0101")));
         }
     }
 
@@ -87,6 +89,7 @@ public class VotingFixtures {
 
     private static BallotOption candidacy(Long id, Position position, String municipalityCode, String names,
             String acronym) {
-        return BallotOption.copyOf(ELECTION_ID, id, position, municipalityCode, names, "Partido " + acronym, acronym);
+        return BallotOption.copyOf(ELECTION_ID, id, position,
+                MunicipalityCode.ofNullable(municipalityCode), names, "Partido " + acronym, acronym);
     }
 }

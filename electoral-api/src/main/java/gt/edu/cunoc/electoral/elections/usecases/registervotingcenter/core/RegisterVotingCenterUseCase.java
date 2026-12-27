@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.elections.core.TerritoryVerifier;
 import gt.edu.cunoc.electoral.elections.core.port.out.IVotingCenterRepository;
 import gt.edu.cunoc.electoral.elections.domain.Election;
 import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -32,10 +33,10 @@ public class RegisterVotingCenterUseCase {
         return transactions.execute(status -> {
             Election election = structure.lockForStructureChange(command.electionCode());
             VotingCenter saved = centers.save(VotingCenter.register(election.getId(), command.code(), command.name(),
-                    command.address(), command.departmentCode(), command.municipalityCode()));
+                    command.address(), command.departmentCode(), new MunicipalityCode(command.municipalityCode())));
             log.info("Centro {} registrado en la elección {}", saved.getCode(), command.electionCode());
             return new RegisterVotingCenterResult(saved.getCode(), saved.getName(), saved.getAddress(),
-                    saved.getDepartmentCode(), saved.getMunicipalityCode());
+                    saved.getDepartmentCode(), saved.getMunicipalityCode().value());
         });
     }
 }

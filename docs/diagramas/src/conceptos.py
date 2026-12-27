@@ -31,7 +31,7 @@ def mind_map():
         ("broker", "rabbit", "Avisar hechos sin perderlos", "D11 y D12 · 9.8",
          ["Outbox: el evento nace con el cambio", "Consumidor que descarta repetidos", "Copia local en lugar de preguntar"]),
         ("wait", "radar", "Fallar sin arrastrar a otros", "D14 · 9.5b",
-         ["Tiempo máximo y un reintento", "Circuit Breaker al reservar", "Respuesta a medias, y lo dice"]),
+         ["Tiempo máximo y reintentos", "Circuit Breaker al reservar", "Respuesta a medias, y lo dice"]),
         ("partidos", "jwt", "No confiar en la red", "D13 · sección 11",
          ["Cada servicio valida el token", "Una credencial propia entre servicios", "Rutas internas sin publicar"]),
         ("voting-service", "lock", "Proteger el secreto del voto", "D5 · 9.6",

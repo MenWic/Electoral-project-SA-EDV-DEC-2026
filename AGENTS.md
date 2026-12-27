@@ -4,8 +4,9 @@ Backend de un proceso electoral simulado: Java 25, Spring Boot 4.x, Spring MVC, 
 PostgreSQL 17 con Flyway, Spring Security con JWT, Spring Cloud (Gateway y Eureka) y RabbitMQ. Un monolito modular y
 tres servicios extraídos de él, todos con Vertical Slice Architecture y REPR dentro de cada módulo. Paquete raíz en
 todos: `gt.edu.cunoc.electoral`. Pruebas: `./mvnw test` dentro de la carpeta del servicio (Docker encendido: las de
-integración usan Testcontainers). Decisiones de arquitectura en `docs/adr/`: 0001 a 0008 rigen dentro del monolito,
-salvo lo que cambian 0009 a 0014.
+integración usan Testcontainers). Decisiones de arquitectura en `docs/adr/`: 0001 a 0008 son del Proyecto 1, no se editan
+y rigen dentro del monolito salvo lo que indica el índice; desde la 0009 son del Proyecto 2, muestran solo la decisión
+vigente y se corrigen en su mismo archivo.
 Si una regla de aquí choca con el enunciado del proyecto (`docs/enunciados/`), manda el enunciado: avisar en lugar de
 elegir. El del Proyecto 1 sigue vigente en lo que el del Proyecto 2 no modifica.
 
@@ -68,7 +69,8 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
    `Candidacy`, `CastBallot`, `VotingTable`, `EnrollmentSaga`, `Notification`; en esos seis lo exige el enunciado):
    métodos con nombre de negocio, sin setters. Estados como `enum` en español (`CONFIGURACION`, `PENDIENTE`…);
    transiciones como métodos que lanzan excepción si no aplican. Value objects solo si validan algo (`Cui`,
-   `MunicipalityCode`, `ElectionCalendar`).
+   `MunicipalityCode`, `ElectionCalendar`): el dominio los recibe ya construidos y el texto se convierte en el UseCase o
+   el mapper; su `FORMAT` es la única expresión del formato y la usa el `@Pattern` del Request.
 9. Tiempo: `Clock` inyectado; `now` se pasa al dominio. Una operación con límite vale si `now < límite`; venció
    si `now >= límite`. Edad: `birthDate.plusYears(18)` no posterior a la fecha local (`America/Guatemala`) del
    inicio de la jornada. Ambas reglas existen en un solo lugar.
@@ -95,7 +97,8 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
     agregados; `JdbcClient` con parámetros con nombre para lecturas y SQL específico. Restricciones con nombre (`pk_`,
     `uk_`, `ck_`, `ix_`). Flyway `V<n>__<descripcion>.sql`, nunca editar una aplicada, `ddl-auto=validate`. Datos demo
     solo en `db/demo` con el perfil `demo`.
-12. Concurrencia (no cambiar sin ADR): reservar un lugar bloquea **una sola mesa** `FOR UPDATE`, nunca el municipio;
+12. Concurrencia (no cambiar sin ADR): reservar un lugar bloquea **una sola mesa** `FOR NO KEY UPDATE`, nunca el
+    municipio;
     `VotingTable` decide y `CHECK (occupied <= capacity)` lo respalda; si se llenó, se prueba la siguiente en otra
     transacción corta. Reservar y liberar son idempotentes por el id de la SAGA. Papeleta única por la PK de
     participación y la misma transacción. En el monolito, `lockAndCheck` toma `FOR SHARE` sobre la elección y las
@@ -155,7 +158,8 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
     `infrastructure/http`, directa y por nombre lógico de Eureka, sin host ni puerto. Siempre con tiempo máximo y fuera
     de la transacción. Se reintentan solo 503, tiempo agotado o conexión rechazada, y solo si la operación es
     idempotente; los reintentos propios del cliente HTTP van desactivados. Circuit Breaker al reservar; si falta la
-    ocupación, el reporte lo declara y no inventa el dato.
+    ocupación, el reporte lo declara y no inventa el dato. Todo límite (conexiones, tiempos, intentos) es una propiedad
+    ajustable por entorno, reunida en la sección de límites de su servicio, con su porqué al lado y en el manual.
 25. `/internal/v1/**` solo acepta el rol `SERVICE` del servicio autorizado y no tiene ruta en el Gateway. Quien llama
     firma un token de un minuto con una clave propia, distinta de `JWT_SECRET`. Las rutas de usuario rechazan ese token.
     Las internas también se documentan en OpenAPI.

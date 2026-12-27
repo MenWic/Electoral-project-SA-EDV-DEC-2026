@@ -40,7 +40,7 @@
 <text x="680" y="286" text-anchor="start" font-size="15" font-weight="700" fill="#a16207" font-style="normal">Fallar sin arrastrar a otros</text>
 <text x="680" y="305" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">D14 · 9.5b</text>
 <circle cx="656" cy="330" r="3.5" fill="#a16207"/>
-<text x="668" y="335" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Tiempo máximo y un reintento</text>
+<text x="668" y="335" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Tiempo máximo y reintentos</text>
 <circle cx="656" cy="354" r="3.5" fill="#a16207"/>
 <text x="668" y="359" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Circuit Breaker al reservar</text>
 <circle cx="656" cy="378" r="3.5" fill="#a16207"/>

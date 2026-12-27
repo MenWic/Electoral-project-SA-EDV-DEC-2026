@@ -29,10 +29,6 @@ spring:
     loadbalancer:
       cache:
         ttl: 5s                           # por defecto, 35 s: tardaría en notar que un servicio volvió
-  http:
-    clients:
-      connect-timeout: 2s
-      read-timeout: ${GATEWAY_READ_TIMEOUT:15s}
   servlet:
     multipart:
       enabled: false                      # los archivos pasan sin abrirse: su tamaño lo valida cada servicio
@@ -69,3 +65,22 @@ management:
       show-components: never
       probes:
         enabled: true
+
+---
+# Límites de comunicación: cada valor se ajusta por entorno, desde .env, sin compilar
+spring:
+  threads:
+    virtual:
+      enabled: true                       # esperar a un servicio no ocupa un hilo del sistema: limita el pool de abajo
+  http:
+    clients:
+      connect-timeout: ${GATEWAY_CONNECT_TIMEOUT:2s}
+      read-timeout: ${GATEWAY_READ_TIMEOUT:15s}      # más que los 12 s que enrollment-service se da para responder
+
+electoral:
+  connections:
+    # Por defecto, la biblioteca abre 5 por servicio. RENAP admite unas 60 consultas por minuto y una solicitud lenta
+    # dura hasta 12 s: son unas 12 en curso, y 50 deja margen para un pico sin que electoral-api reciba de más
+    max-per-service: ${GATEWAY_MAX_CONNECTIONS_PER_SERVICE:50}
+    max-total: ${GATEWAY_MAX_CONNECTIONS:200}        # cuatro servicios con su cupo completo: ninguno le quita al otro
+    wait-limit: ${GATEWAY_CONNECTION_WAIT:2s}        # con el pool lleno, 503 pronto en vez de una fila que no avanza

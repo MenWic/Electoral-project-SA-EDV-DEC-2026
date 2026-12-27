@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.elections.usecases.reserveseat.http;
 import gt.edu.cunoc.electoral.elections.usecases.reserveseat.core.ReserveSeatCommand;
 import gt.edu.cunoc.electoral.elections.usecases.reserveseat.core.ReserveSeatResult;
 import gt.edu.cunoc.electoral.elections.usecases.reserveseat.core.ReserveSeatUseCase;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -47,7 +48,7 @@ class ReserveSeatEndpoint {
             Long electionId,
             @Schema(description = "Municipio de residencia según RENAP", example = "0901")
             @NotNull(message = "El municipio es obligatorio")
-            @Pattern(regexp = "\\d{4}", message = "El municipio es un código de 4 dígitos")
+            @Pattern(regexp = MunicipalityCode.FORMAT, message = "El municipio es un código de 4 dígitos")
             String municipalityCode) {
     }
 

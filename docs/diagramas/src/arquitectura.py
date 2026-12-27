@@ -322,7 +322,7 @@ def components():
     part(430, 566, 210, "Enrollment", ["habilitado y 18 años"], domain)
     part(680, 566, 220, "ElectionCopy", ["plazo de empadronamiento"], domain)
     adapters = [(60, 150, "RenapCitizenRegistry", ["token OAuth", "en caché"]),
-                (222, 184, "SeatReservationsHttp…", ["reintento por fuera,", "circuito por dentro"]),
+                (222, 184, "SeatReservationsHttp…", ["reintentos por fuera,", "circuito por dentro"]),
                 (418, 176, "…PersistenceAdapter", ["JPA y JdbcClient"]),
                 (606, 144, "OutboxRelay", ["envía pendientes", "cada segundo"]),
                 (762, 142, "PadronListener", ["EleccionProgramada"])]
@@ -429,7 +429,7 @@ def saga_states():
 
 def circuit_states():
     c = Canvas("07-circuito", "Circuit Breaker al reservar un lugar", 470, "ENROLLMENT-SERVICE / 07")
-    states = [(24, "good", "CLOSED", ["Todas las llamadas pasan.", "Cuenta los fallos de las", "últimas 6 llamadas."]),
+    states = [(24, "good", "CLOSED", ["Todas las llamadas pasan.", "Cuenta los fallos de las", "últimas 10 llamadas."]),
               (362, "bad", "OPEN", ["No llama: responde 503", "de inmediato. Así espera", "10 segundos."]),
               (700, "wait", "HALF_OPEN", ["Deja pasar 2 llamadas", "reales y decide con", "su resultado."])]
     for x, kind, name, lines in states:
@@ -439,7 +439,7 @@ def circuit_states():
         for index, line in enumerate(lines):
             c.text(x + 118, 203 + index * 19, line, 13, anchor="middle")
     c.arrow([(260, 200), (362, 200)])
-    c.label(311, 172, "4 o más\ny 50 %\nfallan", 12)
+    c.label(311, 172, "60 % falla,\ndesde la\nsexta", 12)
     c.arrow([(598, 200), (700, 200)])
     c.label(649, 188, "10 s", 12)
     c.arrow([(780, 268), (780, 310), (480, 310), (480, 268)])
@@ -453,13 +453,13 @@ def circuit_states():
 
 
 def election_states():
-    c = Canvas("08-estados-eleccion", "Estados de la elección · Election", 480, "ELECTORAL-API / 08")
+    c = Canvas("08-estados-eleccion", "Estados de la elección · Election", 498, "ELECTORAL-API / 08")
     states = [("external", "CONFIGURACION", ["Centros, mesas,", "partidos y", "candidaturas"]),
               ("enrollment-service", "PROGRAMADA", ["Papeleta fija.", "Los ciudadanos", "se empadronan"]),
               ("voting-service", "ABIERTA", ["Se vota hasta", "closesAt"]),
               ("wait", "CERRADA", ["Se cuenta y se", "publican los", "preliminares"]),
               ("good", "PUBLICADA", ["Resultados", "definitivos,", "sin retorno"])]
-    changes = [("schedule", "SCHEDULE", ["Venció el plazo de candidaturas", "Hay una presidencial aprobada",
+    changes = [("schedule", "SCHEDULE", ["Venció el plazo de candidaturas", "Sigue abierto el de empadronamiento", "Hay una presidencial aprobada",
                                          "Cada municipio con centros tiene", "alcaldía aprobada", "Cada centro tiene una mesa"], "EleccionProgramada"),
                ("open", "OPEN", ["Llegó startsAt"], "EleccionAbierta"),
                ("close", "CLOSE", ["Llegó closesAt"], "EleccionCerrada"),
@@ -477,15 +477,15 @@ def election_states():
             c.text(x + 166, 143, str(index + 1), 11.5, 700, "#ffffff", "middle")
     columns = [(24, 252), (292, 140), (448, 140), (604, 332)]
     for index, ((method, action, rules, event), (x, w)) in enumerate(zip(changes, columns)):
-        c.rect(x, 222, w, 174, "#ffffff", "#94a3b8")
+        c.rect(x, 222, w, 192, "#ffffff", "#94a3b8")
         c.text(x + 14, 247, f"{index + 1} · {method}()", 14, 700)
         c.text(x + 14, 266, action, 12.5, 500, MUTED)
         for row, rule in enumerate(rules):
             c.text(x + 14, 290 + row * 18, rule, 12.5)
-        c.text(x + 14, 384, event, 12.5 if index else 13, 700, EVENT)
-    c.text(24, 424, "El administrador pide los cambios 1 a 3 en POST /api/v1/elections/{code}/transitions. "
+        c.text(x + 14, 402, event, 12.5 if index else 13, 700, EVENT)
+    c.text(24, 442, "El administrador pide los cambios 1 a 3 en POST /api/v1/elections/{code}/transitions. "
            "TransitionElectionUseCase guarda", 13, color=MUTED)
-    c.text(24, 443, "el nuevo estado y su evento en la misma transacción. Ninguna fase se salta ni vuelve atrás. "
+    c.text(24, 461, "el nuevo estado y su evento en la misma transacción. Ninguna fase se salta ni vuelve atrás. "
            "En naranja, el evento de cada cambio", 13, color=MUTED)
     c.save()
 

@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.voting.infrastructure.messaging;
 import gt.edu.cunoc.electoral.shared.messaging.EventEnvelope;
 import gt.edu.cunoc.electoral.shared.messaging.EventTopology;
 import gt.edu.cunoc.electoral.shared.messaging.IncomingEvents;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import gt.edu.cunoc.electoral.voting.core.VotingDay;
 import gt.edu.cunoc.electoral.voting.core.event.CitizenEnrolled;
 import gt.edu.cunoc.electoral.voting.core.event.ElectionClosed;
@@ -59,12 +60,12 @@ class VotingListener {
 
     private void copy(CitizenEnrolled enrolled) {
         voters.saveIfAbsent(new EnrolledVoter(enrolled.electionId(), enrolled.citizenAccountId(),
-                enrolled.tableId(), enrolled.municipalityCode()));
+                enrolled.tableId(), new MunicipalityCode(enrolled.municipalityCode())));
     }
 
     private static BallotOption toBallotOption(Long electionId, ElectionProgrammed.Candidacy candidacy) {
         return BallotOption.copyOf(electionId, candidacy.candidacyId(), candidacy.position(),
-                candidacy.municipalityCode(), candidacy.candidateNames(), candidacy.partyName(),
-                candidacy.partyAcronym());
+                MunicipalityCode.ofNullable(candidacy.municipalityCode()), candidacy.candidateNames(),
+                candidacy.partyName(), candidacy.partyAcronym());
     }
 }

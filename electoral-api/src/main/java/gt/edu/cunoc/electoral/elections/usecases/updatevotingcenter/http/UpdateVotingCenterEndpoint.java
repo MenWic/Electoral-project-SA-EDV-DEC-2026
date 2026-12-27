@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.elections.usecases.updatevotingcenter.http;
 import gt.edu.cunoc.electoral.elections.usecases.updatevotingcenter.core.UpdateVotingCenterCommand;
 import gt.edu.cunoc.electoral.elections.usecases.updatevotingcenter.core.UpdateVotingCenterResult;
 import gt.edu.cunoc.electoral.elections.usecases.updatevotingcenter.core.UpdateVotingCenterUseCase;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -58,7 +59,7 @@ class UpdateVotingCenterEndpoint {
 
             @Schema(example = "0101")
             @NotBlank(message = "El municipio es obligatorio")
-            @Pattern(regexp = "\\d{4}", message = "El municipio es un código de 4 dígitos de RENAP")
+            @Pattern(regexp = MunicipalityCode.FORMAT, message = "El municipio es un código de 4 dígitos de RENAP")
             String municipalityCode) {
     }
 

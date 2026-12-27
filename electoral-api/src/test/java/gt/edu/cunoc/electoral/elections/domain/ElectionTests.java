@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.elections.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import gt.edu.cunoc.electoral.shared.errors.ConflictException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -47,6 +48,16 @@ class ElectionTests {
 
         assertThatThrownBy(() -> election.schedule(CANDIDACY_DEADLINE.minusSeconds(1), READY))
                 .isInstanceOf(InvalidElectionTransitionException.class);
+    }
+
+    // Programada con el plazo vencido, nadie podría empadronarse y la jornada quedaría sin votantes
+    @Test
+    void rejectsSchedulingOnceEnrollmentHasEnded() {
+        Election election = in(ElectionStatus.CONFIGURACION);
+
+        assertThatThrownBy(() -> election.schedule(CALENDAR.enrollmentDeadline(), READY))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("empadronamiento");
+        assertThat(election.getStatus()).isEqualTo(ElectionStatus.CONFIGURACION);
     }
 
     @Test

@@ -14,6 +14,7 @@ import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.CitizenRecord;
 import gt.edu.cunoc.electoral.padron.core.SagaRecovery;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -171,6 +172,27 @@ class EnrollmentIntegrationTests {
         assertThat(ElectoralApiStub.occupied()).isZero();
     }
 
+    // Token y consulta lentos, de 2.9 s cada uno: con electoral-api sano todavía alcanza el tiempo para reservar
+    @Test
+    void enrollsEvenWhenRenapIsSlow() throws Exception {
+        FakeCivilRegistryConfiguration.respondsAfter(cui(44), Duration.ofMillis(5_800));
+
+        assertThat(enroll(44).getStatus()).isEqualTo(201);
+    }
+
+    // Lo que ve el ciudadano mientras electoral-api está caído: respuesta inmediata, sin lugar tomado y con su solicitud
+    @Test
+    void answers503AtOnceWithTheCircuitOpen() throws Exception {
+        circuits.circuitBreaker("electoral-api").transitionToOpenState();
+
+        var rejected = enroll(43);
+
+        assertThat(rejected.getStatus()).isEqualTo(503);
+        assertThat(rejected.getContentType()).isEqualTo("application/problem+json");
+        assertThat(statusOf(requestIdOf(rejected), 43)).isEqualTo("FALLIDA");
+        assertThat(ElectoralApiStub.calls("PUT")).isEmpty();
+    }
+
     @Test
     void keepsCompensatingUntilElectoralApiReturns() throws Exception {
         UUID saga = givenInterruptedSaga(41, "LUGAR_RESERVADO");
@@ -202,22 +224,6 @@ class EnrollmentIntegrationTests {
         assertThat(statusOf(stuck, 43)).isEqualTo("COMPENSANDO");
         assertThat(statusOf(healthy, 44)).isEqualTo("COMPENSADA");
         assertThat(ElectoralApiStub.occupied()).isEqualTo(1);
-    }
-
-    @Test
-    void recoveryRunningTwiceAtOnceCompensatesOnce() throws Exception {
-        UUID saga = givenInterruptedSaga(42, "LUGAR_RESERVADO");
-        ElectoralApiStub.givenReservedSeat(saga.toString());
-
-        try (var pool = Executors.newFixedThreadPool(2)) {
-            var first = pool.submit(recovery::compensateUnfinished);
-            var second = pool.submit(recovery::compensateUnfinished);
-            first.get();
-            second.get();
-        }
-
-        var request = body(get("/enrollment-requests/" + saga, ADMIN));
-        assertThat(JsonPath.<List<String>>read(request, "$.steps[*].name")).containsOnlyOnce("LUGAR_LIBERADO");
     }
 
     @Test

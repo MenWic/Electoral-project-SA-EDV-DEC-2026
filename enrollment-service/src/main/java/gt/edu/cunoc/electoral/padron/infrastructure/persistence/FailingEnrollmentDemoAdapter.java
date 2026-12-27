@@ -24,7 +24,7 @@ class FailingEnrollmentDemoAdapter implements IEnrollmentRepository {
 
     @Override
     public Enrollment save(Enrollment enrollment) {
-        if (failingCui.equals(enrollment.getCitizenCui())) {
+        if (failingCui.equals(enrollment.getCitizenCui().value())) {
             throw new IllegalStateException("Fallo provocado por el perfil demo");
         }
         return enrollments.save(enrollment);

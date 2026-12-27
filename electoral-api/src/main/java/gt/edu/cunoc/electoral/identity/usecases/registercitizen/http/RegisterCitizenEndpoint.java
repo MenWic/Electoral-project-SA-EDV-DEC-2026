@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.identity.usecases.registercitizen.http;
 import gt.edu.cunoc.electoral.identity.usecases.registercitizen.core.RegisterCitizenCommand;
 import gt.edu.cunoc.electoral.identity.usecases.registercitizen.core.RegisterCitizenResult;
 import gt.edu.cunoc.electoral.identity.usecases.registercitizen.core.RegisterCitizenUseCase;
+import gt.edu.cunoc.electoral.shared.values.Cui;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -42,7 +43,7 @@ class RegisterCitizenEndpoint {
     private record RegisterCitizenRequest(
             @Schema(example = "1234567890101")
             @NotBlank(message = "El CUI es obligatorio")
-            @Pattern(regexp = "[0-9]{13}", message = "El CUI debe tener 13 dígitos") String cui,
+            @Pattern(regexp = Cui.FORMAT, message = "El CUI debe tener 13 dígitos") String cui,
             @Schema(example = "ana@example.com")
             @NotBlank(message = "El correo es obligatorio")
             @Email(message = "El correo no es válido")

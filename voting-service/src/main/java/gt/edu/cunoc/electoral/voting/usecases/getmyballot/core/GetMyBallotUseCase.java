@@ -33,8 +33,8 @@ public class GetMyBallotUseCase {
                 .orElseThrow(ElectionNotFoundException::new);
         EnrolledVoter voter = voters.findVoter(election.getElectionId(), query.citizenAccountId())
                 .orElseThrow(VoterNotEnrolledException::new);
-        List<BallotOption> ballot = options.ballotOf(election.getElectionId(), voter.municipalityCode());
-        return new MyBallotResult(election.getCode(), voter.municipalityCode(),
+        List<BallotOption> ballot = options.ballotOf(election.getElectionId(), voter.municipalityCode().value());
+        return new MyBallotResult(election.getCode(), voter.municipalityCode().value(),
                 optionsFor(ballot, Position.PRESIDENCIA), optionsFor(ballot, Position.ALCALDIA));
     }
 

@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.configuration.RenapProperties;
 import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -37,8 +38,9 @@ class RenapTokenProvider {
         return client;
     }
 
+    // Con RENAP lento, hacer fila detrás de quien renueva sumaría su espera a la propia y agotaría toda la solicitud
     String token() {
-        lock.lock();
+        waitForRenewal();
         try {
             Instant now = clock.instant();
             if (current == null || !now.isBefore(refreshAt)) {
@@ -50,6 +52,18 @@ class RenapTokenProvider {
         } finally {
             lock.unlock();
         }
+    }
+
+    private void waitForRenewal() {
+        try {
+            if (lock.tryLock(properties.tokenWait().toNanos(), TimeUnit.NANOSECONDS)) {
+                return;
+            }
+            log.warn("El token de RENAP no se renovó a tiempo");
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
+        throw new RegistryUnavailableException();
     }
 
     void invalidate(String rejected) {

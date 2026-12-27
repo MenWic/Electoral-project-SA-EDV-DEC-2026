@@ -13,14 +13,17 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,6 +37,7 @@ class RenapAdapterTests {
     private RenapCitizenRegistry registry;
     private volatile int status = 200;
     private volatile boolean slow;
+    private volatile boolean slowToken;
     private volatile boolean empty;
     private volatile boolean rejectFirst;
 
@@ -45,7 +49,7 @@ class RenapAdapterTests {
         server.start();
         var uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/api");
         var properties = new RenapProperties(uri, "test", "test", "citizens:read",
-                Duration.ofSeconds(2), Duration.ofMillis(300));
+                Duration.ofSeconds(2), Duration.ofMillis(300), Duration.ofMillis(100));
         var client = new RenapClient(new RenapTokenProvider(properties, clock));
         registry = new RenapCitizenRegistry(client);
     }
@@ -112,7 +116,26 @@ class RenapAdapterTests {
         assertTrue(Duration.ofNanos(System.nanoTime() - start).toMillis() < 1400);
     }
 
+    // Con RENAP lento al renovar, los demás no hacen fila detrás de quien renueva: responden 503 pronto
+    @Test
+    void doesNotQueueBehindASlowTokenRenewal() throws Exception {
+        slowToken = true;
+        try (var pool = Executors.newFixedThreadPool(5)) {
+            long start = System.nanoTime();
+            var requests = IntStream.range(0, 5)
+                    .mapToObj(citizen -> pool.submit(() -> registry.findByCui(CUI))).toList();
+            for (var request : requests) {
+                var failure = assertThrows(ExecutionException.class, request::get);
+                assertInstanceOf(RegistryUnavailableException.class, failure.getCause());
+            }
+            assertTrue(Duration.ofNanos(System.nanoTime() - start).toMillis() < 900);
+        }
+    }
+
     private void token(HttpExchange exchange) throws IOException {
+        if (slowToken) {
+            sleep();
+        }
         String form = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         if (!exchange.getRequestMethod().equals("POST")
                 || !"Basic dGVzdDp0ZXN0".equals(exchange.getRequestHeaders().getFirst("Authorization"))
@@ -130,11 +153,7 @@ class RenapAdapterTests {
         int call = calls.incrementAndGet();
         String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         if (slow) {
-            try {
-                Thread.sleep(1600);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-            }
+            sleep();
         }
         if (rejectFirst && call == 1 || !("Bearer sample" + tokens.get())
                 .equals(exchange.getRequestHeaders().getFirst("Authorization"))) {
@@ -152,6 +171,14 @@ class RenapAdapterTests {
             default -> "{}";
         };
         respond(exchange, status, response);
+    }
+
+    private static void sleep() {
+        try {
+            Thread.sleep(1600);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private void respond(HttpExchange exchange, int code, String body) throws IOException {

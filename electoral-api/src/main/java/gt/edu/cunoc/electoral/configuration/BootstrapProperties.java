@@ -1,5 +1,6 @@
 package gt.edu.cunoc.electoral.configuration;
 
+import gt.edu.cunoc.electoral.shared.values.Cui;
 import java.util.List;
 import java.util.HashSet;
 import java.nio.charset.StandardCharsets;
@@ -32,7 +33,7 @@ public record BootstrapProperties(
     }
 
     private boolean validUsername(String name) {
-        return name != null && name.matches("[^:,\\s]{1,100}") && !name.matches("[0-9]{13}");
+        return name != null && name.matches("[^:,\\s]{1,100}") && !Cui.isValid(name);
     }
 
     private boolean validPassword(String password) {
