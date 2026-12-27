@@ -15,7 +15,7 @@ Si una guía y el código no coinciden, se corrige uno de los dos en el mismo PR
 | [llamadas-entre-servicios.md](llamadas-entre-servicios.md) | llamar por HTTP a otro servicio o publicar un endpoint interno |
 | [eventos-entre-servicios.md](eventos-entre-servicios.md) | publicar o consumir un evento por RabbitMQ |
 | [checklist-de-bloque.md](checklist-de-bloque.md) | cerrar un bloque o un PR: lo que se verifica antes de darlo por terminado |
-| [revision-de-pr.md](revision-de-pr.md) | revisar el PR de otro: cinco roles, fuentes para contrastar, severidad y formato del comentario |
+| [revision-de-pr.md](revision-de-pr.md) | revisar el PR de otro: cinco roles, fuentes para contrastar, severidad y cómo se redactan PR, comentarios y commits |
 
 Referencia de estilo: el repositorio didáctico del curso (`banking-api-pre-developed`). Las plantillas de estas
 guías ya están adaptadas a nuestras reglas; donde el repositorio y `AGENTS.md` difieren, manda `AGENTS.md`.
