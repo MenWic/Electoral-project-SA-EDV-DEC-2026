@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.elections.core.port.out;
 import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
 import java.util.Optional;
 
+// Centros de votación de una elección
 public interface IVotingCenterRepository {
 
     VotingCenter save(VotingCenter center);

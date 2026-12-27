@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-// Centros y mesas solo cambian en CONFIGURACION. FOR UPDATE serializa el cambio con programar la elección
+// Centros y mesas solo cambian en CONFIGURACION. El bloqueo exclusivo serializa el cambio con programar la elección
 // y con quien registra una alcaldía en el mismo municipio
 @Component
 public class StructureChangeGuard {
@@ -28,6 +28,7 @@ public class StructureChangeGuard {
         ElectionOperationPolicy.ensureAllowed(election, ElectionOperation.MANAGE_STRUCTURE, clock.instant());
     }
 
+    // MANDATORY: sin la transacción de quien llama, el bloqueo se soltaría al volver de aquí
     @Transactional(propagation = Propagation.MANDATORY)
     public Election lockForStructureChange(String electionCode) {
         Election election = elections.findByCodeForUpdate(electionCode).orElseThrow(ElectionNotFoundException::new);

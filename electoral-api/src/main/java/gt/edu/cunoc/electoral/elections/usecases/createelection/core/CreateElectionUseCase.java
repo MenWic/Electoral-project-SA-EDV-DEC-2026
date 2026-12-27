@@ -21,6 +21,7 @@ public class CreateElectionUseCase {
 
     @Transactional
     public ElectionDetails execute(CreateElectionCommand command) {
+        // Da un mensaje claro sin intentar guardar; si dos llegan a la vez, decide el índice único de la base
         if (elections.existsUnpublished()) {
             throw new UnpublishedElectionExistsException();
         }

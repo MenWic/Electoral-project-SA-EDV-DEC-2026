@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import lombok.Getter;
 
+// Fila de una elección con su calendario y su estado
 @Entity
 @Table(name = "elections", schema = "elections")
 @Getter

@@ -10,6 +10,8 @@ import jakarta.validation.constraints.NotEmpty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
+// Cuentas del personal que se crean al arrancar. Un usuario no puede parecer un CUI, porque el inicio de sesión los
+// distingue por su forma, ni llevar los separadores : y , de la lista de revisores
 @Validated
 @ConfigurationProperties("electoral.bootstrap")
 public record BootstrapProperties(
@@ -36,6 +38,7 @@ public record BootstrapProperties(
         return name != null && name.matches("[^:,\\s]{1,100}") && !Cui.isValid(name);
     }
 
+    // BCrypt solo usa los primeros 72 bytes: una contraseña más larga perdería el resto sin avisar
     private boolean validPassword(String password) {
         return password != null && !password.isBlank() && password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }

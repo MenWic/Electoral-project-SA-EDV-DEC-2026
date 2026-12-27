@@ -32,6 +32,7 @@ class S3FileStorage implements IFileStorage, ApplicationRunner, AutoCloseable {
     }
 
     @Override
+    // Sin S3 el servicio arranca igual: solo fallan las operaciones con archivos
     public void run(ApplicationArguments args) {
         try {
             ensureBucket();

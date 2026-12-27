@@ -20,6 +20,7 @@ class RenapClient {
         this.tokens = tokens;
     }
 
+    // NEVER: con una transacción abierta, un RENAP lento retendría conexiones de la base
     @Transactional(propagation = Propagation.NEVER)
     public <T> T request(String path, Object body, Class<T> type) {
         try {
@@ -35,6 +36,7 @@ class RenapClient {
     }
 
     private <T> T send(String path, Object body, Class<T> type, boolean retry) {
+        // QUERY es una lectura con cuerpo: así el CUI no queda en la URL ni en los logs de acceso
         String token = tokens.token();
         var request = tokens.client().method(body == null ? HttpMethod.GET : HttpMethod.valueOf("QUERY"))
                 .uri(path).headers(h -> h.setBearerAuth(token));

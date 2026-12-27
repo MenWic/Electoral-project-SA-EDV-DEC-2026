@@ -4,6 +4,7 @@ import gt.edu.cunoc.electoral.elections.domain.SeatReservation;
 import java.util.Optional;
 import java.util.UUID;
 
+// Reservas de lugar por SAGA: repetir la misma solicitud no ocupa otro lugar
 public interface ISeatReservationRepository {
 
     // Falso si esa SAGA ya tiene su fila. Si otra transacción la está guardando, espera a que termine

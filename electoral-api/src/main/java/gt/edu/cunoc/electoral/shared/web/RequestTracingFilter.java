@@ -15,6 +15,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+// Registra cada petición con el traceId que asignó el Gateway, para seguirla entre servicios
+// Un valor con otro formato se reemplaza: iría tal cual al log y permitiría falsificar líneas
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @Slf4j

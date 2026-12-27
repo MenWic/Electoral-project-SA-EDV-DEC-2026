@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Component;
 
+// Firma los tokens que validan el Gateway y los demás servicios: cuenta, rol y, si es ciudadano, su CUI
 @Component
 public class JwtTokenIssuer {
     private final JwtEncoder encoder;

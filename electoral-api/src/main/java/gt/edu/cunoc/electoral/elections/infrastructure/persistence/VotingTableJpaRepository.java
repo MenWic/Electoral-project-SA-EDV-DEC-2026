@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+// Acceso JPA a las mesas
 interface VotingTableJpaRepository extends JpaRepository<VotingTableJpaEntity, Long> {
 
     Optional<VotingTableJpaEntity> findByCenterIdAndCode(Long centerId, String code);

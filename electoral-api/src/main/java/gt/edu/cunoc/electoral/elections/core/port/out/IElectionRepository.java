@@ -16,7 +16,7 @@ public interface IElectionRepository {
     // FOR SHARE: las operaciones de otros módulos no se esperan entre sí, pero sí esperan a una transición
     Optional<Election> findByIdForShare(Long id);
 
-    // FOR UPDATE: transiciones y cambios de estructura
+    // Bloqueo exclusivo: transiciones y cambios de estructura
     Optional<Election> findByCodeForUpdate(String code);
 
     Optional<Election> findByIdForUpdate(Long id);
