@@ -7,10 +7,12 @@ final class VotingTablePersistenceMapper {
     private VotingTablePersistenceMapper() { }
 
     static VotingTableJpaEntity toEntity(VotingTable table) {
-        return new VotingTableJpaEntity(table.getId(), table.getCenterId(), table.getCode(), table.getCapacity());
+        return new VotingTableJpaEntity(table.getId(), table.getCenterId(), table.getCode(), table.getCapacity(),
+                table.getOccupied());
     }
 
     static VotingTable toDomain(VotingTableJpaEntity entity) {
-        return new VotingTable(entity.getId(), entity.getCenterId(), entity.getCode(), entity.getCapacity());
+        return new VotingTable(entity.getId(), entity.getCenterId(), entity.getCode(), entity.getCapacity(),
+                entity.getOccupied());
     }
 }

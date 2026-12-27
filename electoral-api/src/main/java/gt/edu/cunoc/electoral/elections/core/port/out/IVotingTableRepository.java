@@ -9,5 +9,8 @@ public interface IVotingTableRepository {
 
     Optional<VotingTable> findByCode(Long centerId, String code);
 
+    // FOR UPDATE: quien reserva o libera en esta mesa espera su turno; las demás mesas siguen libres
+    Optional<VotingTable> findByIdForUpdate(Long id);
+
     void delete(VotingTable table);
 }

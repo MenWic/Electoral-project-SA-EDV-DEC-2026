@@ -25,12 +25,16 @@ class VotingTableJpaEntity {
     @Column(nullable = false)
     private int capacity;
 
+    @Column(nullable = false)
+    private int occupied;
+
     protected VotingTableJpaEntity() { }
 
-    VotingTableJpaEntity(Long id, Long centerId, String code, int capacity) {
+    VotingTableJpaEntity(Long id, Long centerId, String code, int capacity, int occupied) {
         this.id = id;
         this.centerId = centerId;
         this.code = code;
         this.capacity = capacity;
+        this.occupied = occupied;
     }
 }

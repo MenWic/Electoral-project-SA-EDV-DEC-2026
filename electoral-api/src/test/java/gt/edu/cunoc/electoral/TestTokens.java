@@ -21,6 +21,11 @@ public final class TestTokens {
         return token(accountId, "CITIZEN", cui);
     }
 
+    public static RequestPostProcessor service() {
+        return jwt().jwt(claims -> claims.subject("enrollment-service").claim("role", "SERVICE"))
+                .authorities(new SimpleGrantedAuthority("ROLE_SERVICE"));
+    }
+
     private static RequestPostProcessor token(long accountId, String role, String cui) {
         return jwt().jwt(claims -> {
             claims.subject(String.valueOf(accountId)).claim("role", role);
