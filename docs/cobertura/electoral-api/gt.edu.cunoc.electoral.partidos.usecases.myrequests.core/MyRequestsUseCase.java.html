@@ -4,8 +4,10 @@ import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyDetails;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyView;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.OwnRequests;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyDetails;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyView;
 import gt.edu.cunoc.electoral.partidos.domain.RequestType;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -22,25 +24,34 @@ public class MyRequestsUseCase {
     private final IReviewRecordRepository reviews;
 
     public MyRequestsUseCase(IElectionLookup elections, IRequestQueryRepository queries,
-<span class="fc" id="L25">            IReviewRecordRepository reviews) {</span>
-<span class="fc" id="L26">        this.elections = elections;</span>
-<span class="fc" id="L27">        this.queries = queries;</span>
-<span class="fc" id="L28">        this.reviews = reviews;</span>
-<span class="fc" id="L29">    }</span>
+<span class="fc" id="L27">            IReviewRecordRepository reviews) {</span>
+<span class="fc" id="L28">        this.elections = elections;</span>
+<span class="fc" id="L29">        this.queries = queries;</span>
+<span class="fc" id="L30">        this.reviews = reviews;</span>
+<span class="fc" id="L31">    }</span>
 
     @Transactional(readOnly = true)
     public OwnRequests execute(MyRequestsQuery query) {
-<span class="fc" id="L33">        Long electionId = elections.getByCode(query.electionCode()).id();</span>
-<span class="fc" id="L34">        Long owner = query.representativeAccountId();</span>
-<span class="fc" id="L35">        List&lt;PartyDetails&gt; parties = queries.listParties(electionId, null, owner, 0, MAX_OWN_REQUESTS).stream()</span>
-<span class="fc" id="L36">                .map(party -&gt; new PartyDetails(party, reviews.history(RequestType.PARTY, party.id())))</span>
-<span class="fc" id="L37">                .toList();</span>
-<span class="fc" id="L38">        List&lt;CandidacyDetails&gt; candidacies = queries</span>
-<span class="fc" id="L39">                .listCandidacies(electionId, null, owner, null, null, 0, MAX_OWN_REQUESTS).stream()</span>
-<span class="pc" id="L40">                .map(candidacy -&gt; new CandidacyDetails(candidacy,</span>
-<span class="nc" id="L41">                        reviews.history(RequestType.CANDIDACY, candidacy.id())))</span>
-<span class="fc" id="L42">                .toList();</span>
-<span class="fc" id="L43">        return new OwnRequests(parties, candidacies);</span>
+<span class="fc" id="L35">        Long electionId = elections.getByCode(query.electionCode()).id();</span>
+<span class="fc" id="L36">        Long owner = query.representativeAccountId();</span>
+<span class="fc" id="L37">        return new OwnRequests(partiesOf(electionId, owner), candidaciesOf(electionId, owner));</span>
+    }
+
+    private List&lt;PartyDetails&gt; partiesOf(Long electionId, Long owner) {
+<span class="fc" id="L41">        var parties = queries.listParties(electionId, null, owner, 0, MAX_OWN_REQUESTS);</span>
+<span class="fc" id="L42">        var histories = reviews.histories(RequestType.PARTY, parties.stream().map(PartyView::id).toList());</span>
+<span class="fc" id="L43">        return parties.stream()</span>
+<span class="fc" id="L44">                .map(party -&gt; new PartyDetails(party, histories.getOrDefault(party.id(), List.of())))</span>
+<span class="fc" id="L45">                .toList();</span>
+    }
+
+    private List&lt;CandidacyDetails&gt; candidaciesOf(Long electionId, Long owner) {
+<span class="fc" id="L49">        var candidacies = queries.listCandidacies(electionId, null, owner, null, null, 0, MAX_OWN_REQUESTS);</span>
+<span class="fc" id="L50">        var histories = reviews.histories(RequestType.CANDIDACY,</span>
+<span class="fc" id="L51">                candidacies.stream().map(CandidacyView::id).toList());</span>
+<span class="fc" id="L52">        return candidacies.stream()</span>
+<span class="pc" id="L53">                .map(candidacy -&gt; new CandidacyDetails(candidacy, histories.getOrDefault(candidacy.id(), List.of())))</span>
+<span class="fc" id="L54">                .toList();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

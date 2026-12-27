@@ -9,6 +9,7 @@ import gt.edu.cunoc.electoral.identity.core.moduleapi.AccountRegistered;
 import gt.edu.cunoc.electoral.identity.core.port.out.IAccountRepository;
 import gt.edu.cunoc.electoral.identity.core.port.out.IPasswordHasher;
 import gt.edu.cunoc.electoral.identity.domain.Account;
+import gt.edu.cunoc.electoral.shared.values.Cui;
 import java.time.Clock;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -18,7 +19,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 // Caso de uso &quot;registrar ciudadano&quot;. RENAP se consulta antes de abrir la transacción
 // Dentro: la cuenta y su evento se confirman juntos o ninguno
 @Service
-<span class="fc" id="L21">@Slf4j</span>
+<span class="fc" id="L22">@Slf4j</span>
 public class RegisterCitizenUseCase {
     private final IAccountRepository accounts;
     private final ICitizenRegistry registry;
@@ -29,32 +30,32 @@ public class RegisterCitizenUseCase {
 
     public RegisterCitizenUseCase(IAccountRepository accounts, ICitizenRegistry registry,
             IPasswordHasher passwords, ApplicationEventPublisher events, TransactionTemplate transactions,
-<span class="fc" id="L32">            Clock clock) {</span>
-<span class="fc" id="L33">        this.accounts = accounts;</span>
-<span class="fc" id="L34">        this.registry = registry;</span>
-<span class="fc" id="L35">        this.passwords = passwords;</span>
-<span class="fc" id="L36">        this.events = events;</span>
-<span class="fc" id="L37">        this.transactions = transactions;</span>
-<span class="fc" id="L38">        this.clock = clock;</span>
-<span class="fc" id="L39">    }</span>
+<span class="fc" id="L33">            Clock clock) {</span>
+<span class="fc" id="L34">        this.accounts = accounts;</span>
+<span class="fc" id="L35">        this.registry = registry;</span>
+<span class="fc" id="L36">        this.passwords = passwords;</span>
+<span class="fc" id="L37">        this.events = events;</span>
+<span class="fc" id="L38">        this.transactions = transactions;</span>
+<span class="fc" id="L39">        this.clock = clock;</span>
+<span class="fc" id="L40">    }</span>
 
     public RegisterCitizenResult execute(RegisterCitizenCommand command) {
-<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (accounts.findByCui(command.cui()).isPresent()) {</span>
-<span class="fc" id="L43">            throw new CitizenAlreadyRegisteredException();</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (accounts.findByCui(command.cui()).isPresent()) {</span>
+<span class="fc" id="L44">            throw new CitizenAlreadyRegisteredException();</span>
         }
-<span class="fc" id="L45">        CitizenRecord citizen = registry.findByCui(command.cui()).orElseThrow(CitizenNotInRegistryException::new);</span>
-<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (!citizen.enabled()) {</span>
-<span class="fc" id="L47">            throw new CitizenNotEnabledException();</span>
+<span class="fc" id="L46">        CitizenRecord citizen = registry.findByCui(command.cui()).orElseThrow(CitizenNotInRegistryException::new);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (!citizen.enabled()) {</span>
+<span class="fc" id="L48">            throw new CitizenNotEnabledException();</span>
         }
-<span class="fc" id="L49">        Account account = Account.citizen(command.cui(), command.email(), passwords.hash(command.password()),</span>
-<span class="fc" id="L50">                clock.instant());</span>
-<span class="fc" id="L51">        Account saved = transactions.execute(status -&gt; {</span>
-<span class="fc" id="L52">            Account registered = accounts.register(account);</span>
-<span class="fc" id="L53">            events.publishEvent(new AccountRegistered(registered.id(), registered.email()));</span>
-<span class="fc" id="L54">            return registered;</span>
+<span class="fc" id="L50">        Account account = Account.citizen(new Cui(command.cui()), command.email(), passwords.hash(command.password()),</span>
+<span class="fc" id="L51">                clock.instant());</span>
+<span class="fc" id="L52">        Account saved = transactions.execute(status -&gt; {</span>
+<span class="fc" id="L53">            Account registered = accounts.register(account);</span>
+<span class="fc" id="L54">            events.publishEvent(new AccountRegistered(registered.id(), registered.email()));</span>
+<span class="fc" id="L55">            return registered;</span>
         });
-<span class="fc" id="L56">        log.info(&quot;Cuenta ciudadana {} registrada&quot;, saved.id());</span>
-<span class="fc" id="L57">        return new RegisterCitizenResult(saved.id(), saved.cui(), saved.email());</span>
+<span class="fc" id="L57">        log.info(&quot;Cuenta ciudadana {} registrada&quot;, saved.id());</span>
+<span class="fc" id="L58">        return new RegisterCitizenResult(saved.id(), saved.cui().value(), saved.email());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -29,11 +29,12 @@ public class RemoveVotingCenterUseCase {
 <span class="fc" id="L29">        Election election = structure.lockForStructureChange(command.electionCode());</span>
 <span class="fc" id="L30">        VotingCenter center = centers.findByCode(election.getId(), command.centerCode())</span>
 <span class="fc" id="L31">                .orElseThrow(VotingCenterNotFoundException::new);</span>
-<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        if (centers.countInMunicipality(election.getId(), center.getMunicipalityCode()) == 1</span>
-<span class="fc bfc" id="L33" title="All 2 branches covered.">                &amp;&amp; facts.hasActiveMayorCandidacies(election.getId(), center.getMunicipalityCode())) {</span>
-<span class="fc" id="L34">            throw new LastCenterRequiredException();</span>
+<span class="fc" id="L32">        String municipality = center.getMunicipalityCode().value();</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        if (centers.countInMunicipality(election.getId(), municipality) == 1</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">                &amp;&amp; facts.hasActiveMayorCandidacies(election.getId(), municipality)) {</span>
+<span class="fc" id="L35">            throw new LastCenterRequiredException();</span>
         }
-<span class="fc" id="L36">        centers.delete(center);</span>
-<span class="fc" id="L37">    }</span>
+<span class="fc" id="L37">        centers.delete(center);</span>
+<span class="fc" id="L38">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

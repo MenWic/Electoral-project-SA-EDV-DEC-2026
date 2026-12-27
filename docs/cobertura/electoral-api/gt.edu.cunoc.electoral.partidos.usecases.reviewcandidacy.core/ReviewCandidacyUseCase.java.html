@@ -40,19 +40,20 @@ public class ReviewCandidacyUseCase {
 
     @Transactional
     public RequestStatus execute(ReviewCandidacyCommand command) {
-<span class="fc" id="L43">        guard.lockAndCheck(candidacies.electionOf(command.candidacyId()), ElectionOperation.REVIEW_REQUEST);</span>
-<span class="fc" id="L44">        Candidacy candidacy = candidacies.lock(command.candidacyId());</span>
-<span class="fc" id="L45">        candidacy.review().decide(command.decision(), command.reason(), command.reviewerAccountId(),</span>
-<span class="fc" id="L46">                clock.instant());</span>
-<span class="fc" id="L47">        candidacies.save(candidacy);</span>
-<span class="fc" id="L48">        ReviewRecord decision = candidacy.review().pendingRecords().getFirst();</span>
-<span class="fc" id="L49">        reviews.append(RequestType.CANDIDACY, candidacy.id(), candidacy.review().pendingRecords());</span>
-<span class="fc" id="L50">        Party party = parties.get(candidacy.partyId());</span>
-<span class="fc" id="L51">        events.publishEvent(ReviewResolved.ofCandidacy(candidacy.id(), party.representativeAccountId(),</span>
-<span class="fc" id="L52">                candidacy.candidateNames(), candidacy.position().name(), decision.toStatus().name(),</span>
-<span class="fc" id="L53">                decision.reason()));</span>
-<span class="fc" id="L54">        log.info(&quot;Candidatura {} revisada: {}&quot;, candidacy.id(), decision.toStatus());</span>
-<span class="fc" id="L55">        return new RequestStatus(candidacy.id(), candidacy.review().status());</span>
+        // La elección se bloquea antes que la candidatura: con el mismo orden en todos los casos no hay interbloqueo
+<span class="fc" id="L44">        guard.lockAndCheck(candidacies.electionOf(command.candidacyId()), ElectionOperation.REVIEW_REQUEST);</span>
+<span class="fc" id="L45">        Candidacy candidacy = candidacies.lock(command.candidacyId());</span>
+<span class="fc" id="L46">        candidacy.review().decide(command.decision(), command.reason(), command.reviewerAccountId(),</span>
+<span class="fc" id="L47">                clock.instant());</span>
+<span class="fc" id="L48">        candidacies.save(candidacy);</span>
+<span class="fc" id="L49">        ReviewRecord decision = candidacy.review().pendingRecords().getFirst();</span>
+<span class="fc" id="L50">        reviews.append(RequestType.CANDIDACY, candidacy.id(), candidacy.review().pendingRecords());</span>
+<span class="fc" id="L51">        Party party = parties.get(candidacy.partyId());</span>
+<span class="fc" id="L52">        events.publishEvent(ReviewResolved.ofCandidacy(candidacy.id(), party.representativeAccountId(),</span>
+<span class="fc" id="L53">                candidacy.candidateNames(), candidacy.position().name(), decision.toStatus().name(),</span>
+<span class="fc" id="L54">                decision.reason()));</span>
+<span class="fc" id="L55">        log.info(&quot;Candidatura {} revisada: {}&quot;, candidacy.id(), decision.toStatus());</span>
+<span class="fc" id="L56">        return new RequestStatus(candidacy.id(), candidacy.review().status());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
