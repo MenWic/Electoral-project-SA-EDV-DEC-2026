@@ -237,6 +237,18 @@ class EnrollmentIntegrationTests {
     }
 
     @Test
+    void listsEachRequestWithItsOwnSteps() throws Exception {
+        enroll(61);
+        enroll(62);
+
+        var requests = body(get("/enrollment-requests", ADMIN));
+
+        assertThat(JsonPath.<List<Integer>>read(requests, "$[*].citizenAccountId")).containsExactlyInAnyOrder(61, 62);
+        assertThat(JsonPath.<List<String>>read(requests, "$[0].steps[*].name")).isEqualTo(STEPS);
+        assertThat(JsonPath.<List<String>>read(requests, "$[1].steps[*].name")).isEqualTo(STEPS);
+    }
+
+    @Test
     void reportsTotalsAndDeclaresWhenTheOccupancyIsMissing() throws Exception {
         enroll(61);
         enroll(62);
