@@ -37,6 +37,9 @@ por dentro, así cada intento cuenta para el circuito.
 - **Presupuesto:** llamadas, reintentos y pausas caben en los 12 s de la operación, y esta en los 15 s del Gateway. No se inicia una llamada que ya no cabe.
 - La llamada va **fuera de la transacción**: esperar a otro servicio no retiene una conexión de la base.
 - Se reintenta en una sola capa, la del adaptador, con espera creciente.
+- El cliente Apache repite por su cuenta una petición sin cuerpo que recibe 503 o 429. Todo servicio que llama a otro lo
+  desactiva, como `HttpClientConfig` en el Gateway; si no, un `PUT` o `POST` saldría dos veces sin que nadie lo decida.
+- El mensaje de una excepción HTTP trae la URL completa. Al log va solo la causa: una ruta puede delatar un voto.
 
 | Respuesta | ¿Se reintenta? | ¿Cuenta para el circuito? |
 |---|---|---|

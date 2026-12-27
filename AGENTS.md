@@ -155,7 +155,8 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
 24. Llamada HTTP (`docs/guias/llamadas-entre-servicios.md`): puerto en `core/port/out` y adaptador en
     `infrastructure/http`, directa y por nombre lógico de Eureka, sin host ni puerto. Siempre con tiempo máximo y fuera
     de la transacción. Se reintentan solo 503, tiempo agotado o conexión rechazada, y solo si la operación es
-    idempotente. Circuit Breaker al reservar; si falta la ocupación, el reporte lo declara y no inventa el dato.
+    idempotente; los reintentos propios del cliente HTTP van desactivados. Circuit Breaker al reservar; si falta la
+    ocupación, el reporte lo declara y no inventa el dato.
 25. `/internal/v1/**` solo acepta el rol `SERVICE` del servicio autorizado y no tiene ruta en el Gateway. Quien llama
     firma un token de un minuto con una clave propia, distinta de `JWT_SECRET`. Las rutas de usuario rechazan ese token.
     Las internas también se documentan en OpenAPI.
