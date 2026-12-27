@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.voting.core.readmodel.TallyCount;
 import gt.edu.cunoc.electoral.voting.domain.CastBallot;
 import java.util.List;
 
+// Papeletas emitidas, sin ningún dato de quién votó
 public interface ICastBallotRepository {
 
     void save(CastBallot ballot);

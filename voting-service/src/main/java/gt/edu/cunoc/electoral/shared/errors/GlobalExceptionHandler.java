@@ -21,6 +21,8 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+// Traduce cada error a una respuesta Problem Details (RFC 9457). El 401 y el 403 previos al Endpoint: SecurityConfig
+// Lo inesperado se registra completo en el log y el cliente solo recibe un mensaje genérico con su traceId
 @RestControllerAdvice
 @Slf4j
 class GlobalExceptionHandler extends ResponseEntityExceptionHandler {

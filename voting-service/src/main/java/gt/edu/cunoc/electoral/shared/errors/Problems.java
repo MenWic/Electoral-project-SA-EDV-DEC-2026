@@ -4,6 +4,7 @@ import java.net.URI;
 import org.slf4j.MDC;
 import org.springframework.http.ProblemDetail;
 
+// Forma común de los errores: título y tipo según el código HTTP, y el traceId para buscar la petición en los logs
 public final class Problems {
     private Problems() {}
 
