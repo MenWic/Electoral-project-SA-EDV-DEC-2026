@@ -57,7 +57,7 @@
 <text x="135.0" y="745" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">en caché</text>
 <rect x="222" y="690" width="184" height="76" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
 <text x="314.0" y="711" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">SeatReservationsHttp…</text>
-<text x="314.0" y="729" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">reintento por fuera,</text>
+<text x="314.0" y="729" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">reintentos por fuera,</text>
 <text x="314.0" y="745" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">circuito por dentro</text>
 <rect x="418" y="690" width="176" height="76" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
 <text x="506.0" y="711" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">…PersistenceAdapter</text>

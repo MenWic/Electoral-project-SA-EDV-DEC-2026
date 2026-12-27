@@ -34,7 +34,7 @@ paths:
         required: false
         schema:
           type: string
-          pattern: "\\d{4}"
+          pattern: "[0-9]{4}"
       - name: centerCode
         in: query
         required: false

@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 26-dic-2026 |
 | Estado | **Aceptado** |
-| Relación | Reemplaza entre servicios al [ADR-0002](0002-comunicacion-entre-modulos.md) y el bloqueo compartido del [ADR-0003](0003-consistencia-y-concurrencia.md) |
+| Relación | Reemplaza los eventos en proceso del [ADR-0002](0002-comunicacion-entre-modulos.md), del que siguen las llamadas a `moduleapi`; precisa el [ADR-0004](0004-privacidad-del-voto.md) y reemplaza entre servicios el bloqueo compartido del [ADR-0003](0003-consistencia-y-concurrencia.md) |
 
 ## Contexto
 Votación necesita el padrón, el estado de la elección y la papeleta. Empadronamiento necesita la elección programada y su límite. Notificaciones necesita el correo del destinatario. Ningún servicio lee la base de otro. El enunciado no exige Outbox, pero pide documentar el riesgo de perder un evento entre la confirmación y la publicación.
@@ -21,7 +21,8 @@ Para publicar: **Outbox**, o publicar después de confirmar, que pierde el event
 - **Orden:** el estado de la elección solo avanza; la papeleta se guarda aunque llegue tarde.
 - **Cierre:** votar exige `ahora < cierre` con la fila local de la elección bloqueada en modo compartido. Procesar `EleccionCerrada` la bloquea en exclusiva, reordena las papeletas y cuenta, en una sola transacción. El monolito solo puede cerrar cuando `ahora >= cierre`, así que un evento atrasado no permite votos indebidos.
 - **Publicación:** votación publica los resultados; el monolito solo exige CERRADA para pasar a PUBLICADA.
-- **Privacidad:** votar no publica ni guarda eventos. Ningún evento lleva CUI ni selecciones.
+- **Sin red de seguridad en las lecturas:** el Outbox y los consumidores idempotentes garantizan que cada reacción ocurra. Ninguna consulta completa copias ni escrutinios que falten.
+- **Privacidad:** votar no publica ni guarda eventos. Ningún evento lleva CUI ni selecciones. Al cerrar, participación y papeletas dejan de compartir id de transacción y orden en las tablas.
 
 ## Consecuencias positivas
 - Los trámites siguen con RabbitMQ caído y se puede votar con los demás servicios caídos.
@@ -30,6 +31,7 @@ Para publicar: **Outbox**, o publicar después de confirmar, que pierde el event
 ## Consecuencias negativas
 - Datos duplicados y segundos de retraso: quien acaba de empadronarse puede tardar en aparecer en votación.
 - Una inserción más por evento y una tabla por servicio.
+- **Rastro del voto:** mientras la elección está ABIERTA, participación y papeleta comparten el id de transacción (`xmin`), porque se confirman juntas. Tras el cierre, las filas anteriores siguen en el disco hasta que PostgreSQL las limpia, y en su registro de escritura (WAL). Solo lo aprovecha quien administra la base o copia sus archivos: ninguna API, log ni evento lo muestra.
 - El escrutinio espera a los votos en curso; la transición en el monolito ya no.
 
 ## Revisión

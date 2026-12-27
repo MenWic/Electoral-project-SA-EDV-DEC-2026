@@ -1338,7 +1338,7 @@ components:
           type: string
           description: Municipio de residencia según RENAP
           example: "0901"
-          pattern: "\\d{4}"
+          pattern: "[0-9]{4}"
       required:
       - electionId
       - municipalityCode
@@ -1431,7 +1431,7 @@ components:
           type: string
           example: "0101"
           minLength: 1
-          pattern: "\\d{4}"
+          pattern: "[0-9]{4}"
       required:
       - address
       - departmentCode
@@ -1740,7 +1740,7 @@ components:
           type: string
           example: "0101"
           minLength: 1
-          pattern: "\\d{4}"
+          pattern: "[0-9]{4}"
       required:
       - address
       - code

@@ -125,11 +125,11 @@ La evidencia de funcionamiento es la colección de Postman en `postman/`: carpet
 
 ## Documentación
 
-- `docs/enunciados/`: lo que pide el curso en cada etapa ([Proyecto 1](docs/enunciados/enunciado-1.pdf)). La etiqueta `v1.0.0` conserva el código y la documentación de esa entrega.
+- `docs/enunciados/`: lo que pide el curso en cada etapa ([Proyecto 1](docs/enunciados/enunciado-1.pdf) y [Proyecto 2](docs/enunciados/enunciado-2.pdf)). La etiqueta `v1.0.0` conserva el código y la documentación de esa entrega.
 - `AGENTS.md`: reglas de desarrollo; `docs/guias/`: criterios, plantillas y checklist.
 - `docs/manual-tecnico.md`: índice del manual técnico, con sus seis partes en `docs/manual/` (decisiones enfrentadas, blueprint del código, recorrido de la demo con la SAGA y el circuito, privacidad del voto, seguridad, evidencia y catálogo de eventos).
 - `docs/openapi/`: contrato OpenAPI de cada servicio. Los endpoints internos llevan la etiqueta `Interno` y la ruta `/internal/v1`: solo los usa otro servicio y el Gateway no los publica.
-- `docs/adr/`: decisiones de arquitectura; de la 0009 a la 0014, las de la separación en servicios ([índice](docs/adr/README.md)).
+- `docs/adr/`: decisiones de arquitectura; las del Proyecto 2, de la 0009 en adelante, y las del Proyecto 1 de las que parte ([índice](docs/adr/README.md)).
 - Swagger UI en http://127.0.0.1:8081/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
 
 ## Estructura del monolito

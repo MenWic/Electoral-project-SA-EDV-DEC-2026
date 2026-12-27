@@ -18,7 +18,8 @@ La reserva de un lugar vive en el monolito y puede llegar repetida, tarde o junt
 ## Decisión
 Alternativa 4.
 - Se leen sin bloquear las mesas del municipio con lugar. Cada solicitud empieza por una posición calculada con el id de la SAGA, para repartir la espera. Ese es también el criterio de asignación.
-- Se bloquea esa mesa con `FOR UPDATE`, `VotingTable` decide y `CHECK (occupied <= capacity)` lo respalda.
+- Se bloquea esa mesa con `FOR NO KEY UPDATE`, `VotingTable` decide y `CHECK (occupied <= capacity)` lo respalda.
+- No es `FOR UPDATE` porque la reserva apunta a la mesa con una clave foránea: guardarla ya la comparte (`FOR KEY SHARE`), y dos reservas simultáneas que después pidieran el bloqueo completo se esperarían entre sí. `FOR NO KEY UPDATE` convive con ese bloqueo y sigue siendo exclusivo frente a otra reserva.
 - Si se llenó entretanto, se prueba la siguiente en otra transacción corta. Solo tras probarlas todas se responde sin cupo.
 - La reserva se guarda en la misma transacción con el id de la SAGA como clave única. Reservar y liberar toman primero la reserva y después la mesa.
 

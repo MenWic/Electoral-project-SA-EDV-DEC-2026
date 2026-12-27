@@ -158,18 +158,18 @@ Cómo se valida cada token en cada servicio está en [Seguridad](4-operacion-y-e
 ---
 
 ### D14 · ¿Qué hacer cuando el otro no responde?
-Un servicio lento es peor que uno caído: cada solicitud que espera ocupa un hilo y, cuando se acaban, **cae también el que estaba sano**.
+Un servicio lento es peor que uno caído: cada solicitud que espera ocupa un lugar y, cuando se acaban, **cae también el que estaba sano**.
 
 ![D14 · Decisión](../diagramas/19-d14-decision.svg)
 
 > [!IMPORTANT]
-> **Dictamen: tiempo máximo y un reintento en las llamadas a `electoral-api`, Circuit Breaker al reservar y *fallback* en el reporte del padrón.**
+> **Dictamen: tiempo máximo y dos reintentos en las llamadas a `electoral-api`, Circuit Breaker al reservar y *fallback* en el reporte del padrón.**
 >
-> **Por qué.** Cada pieza cubre un caso distinto. El reintento cubre un fallo de un instante; el circuito, una caída que dura; y el *fallback* salva una consulta que puede responderse a medias, siempre que lo diga. Reservar no tiene *fallback* porque no hay una respuesta a medias: o hay lugar o no lo hay.
+> **Por qué.** Cada pieza cubre un caso distinto. Los reintentos cubren un fallo de un instante; el circuito, una caída que dura; y el *fallback* salva una consulta que puede responderse a medias, siempre que lo diga. Reservar no tiene *fallback* porque no hay una respuesta a medias: o hay lugar o no lo hay.
 >
 > **Qué aceptamos.** Unos segundos de rechazo aunque el servicio ya haya vuelto.
 >
-> Registro de la decisión: [ADR-0013](../adr/0013-resiliencia-entre-servicios.md)
+> Registro de la decisión: [ADR-0013](../adr/0013-resiliencia-entre-servicios.md), y [ADR-0015](../adr/0015-conexiones-del-gateway.md) para las conexiones del Gateway
 
 El circuito con sus valores, abriéndose y cerrándose de verdad, está en [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto).
 

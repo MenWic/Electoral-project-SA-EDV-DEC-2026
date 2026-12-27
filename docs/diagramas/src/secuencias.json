@@ -367,7 +367,7 @@
       {
         "from": "E",
         "to": "M",
-        "label": "PUT …/seat-reservations/{sagaId}\nsin respuesta, ni en el reintento",
+        "label": "PUT …/seat-reservations/{sagaId}\nsin respuesta, ni en los reintentos",
         "kind": "call"
       },
       {
