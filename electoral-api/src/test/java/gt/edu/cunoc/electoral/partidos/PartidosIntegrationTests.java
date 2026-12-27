@@ -19,6 +19,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -91,6 +92,19 @@ class PartidosIntegrationTests {
         mvc.perform(get(BASE + "/parties?status=PENDIENTE")).andExpect(status().isForbidden());
         mvc.perform(get(BASE + "/my-requests").with(TestTokens.citizen(7, OWNER)))
                 .andExpect(jsonPath("$.parties[0].history.length()").value(4));
+    }
+
+    @Test
+    void savesTheResolvedReviewForTheRepresentativeWithoutCui() throws Exception {
+        String url = registered();
+        review(url, "REJECT");
+        String envelope = jdbc.sql("""
+                SELECT envelope FROM messaging.outbox_events WHERE type = 'RevisionResuelta' ORDER BY id DESC LIMIT 1
+                """).query(String.class).single();
+        assertTrue(envelope.contains("\"requestType\":\"PARTY\""));
+        assertTrue(envelope.contains("\"representativeAccountId\":7"));
+        assertTrue(envelope.contains("\"newStatus\":\"RECHAZADO\""));
+        assertFalse(envelope.contains(OWNER));
     }
 
     @Test

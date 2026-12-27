@@ -3,7 +3,6 @@ package gt.edu.cunoc.electoral.identity.infrastructure.persistence;
 import gt.edu.cunoc.electoral.FakeCivilRegistryConfiguration;
 import gt.edu.cunoc.electoral.TestcontainersConfiguration;
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.CitizenRecord;
-import gt.edu.cunoc.electoral.identity.core.moduleapi.IAccountLookup;
 import gt.edu.cunoc.electoral.shared.persistence.ConstraintNames;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
@@ -42,9 +41,6 @@ class AccountIntegrationTests {
     @Autowired
     private JwtDecoder decoder;
 
-    @Autowired
-    private IAccountLookup contacts;
-
     @Test
     void registersThenSignsIn() throws Exception {
         String cui = "2100000010101";
@@ -58,7 +54,6 @@ class AccountIntegrationTests {
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.passwordHash").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
         long id = mapper.readTree(response).get("id").asLong();
-        assertEquals("ana@example.org", contacts.contactOf(id).orElseThrow().email());
 
         var jwt = decoder.decode(login(cui, "clave-demo"));
         assertEquals(Long.toString(id), jwt.getSubject());

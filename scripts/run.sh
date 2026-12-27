@@ -7,7 +7,8 @@ mkdir -p logs
 service="${1:-electoral-api}"
 log="$PWD/logs/run-$service-$(date +%Y%m%d-%H%M%S).log"
 
-docker compose up -d --wait discovery-server postgres mailpit seaweedfs
+docker compose up -d --wait discovery-server postgres rabbitmq mailpit seaweedfs
+docker compose run --rm databases
 echo "Log: $log"
 cd "$service"
 ./mvnw spring-boot:run ${2:+-Dspring-boot.run.profiles=$2} 2>&1 | tee "$log"

@@ -1,5 +1,5 @@
 # Sistema completo. Los clientes entran solo por el Gateway (8080); los demás puertos son para revisar cada pieza en
-# el equipo local: el panel de Eureka y la API directa, con su Swagger y sus propios 401 y 403
+# el equipo local: los paneles de Eureka y RabbitMQ, y cada servicio directo, con su Swagger y sus propios 401 y 403
 services:
   discovery-server:
     build: ./discovery-server
@@ -26,7 +26,9 @@ services:
       EUREKA_URL: http://discovery-server:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker,demo
       DB_URL: jdbc:postgresql://postgres:5432/electoral
-      MAIL_HOST: mailpit
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:?}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?}
       S3_ENDPOINT: http://seaweedfs:8333
       DB_USER: ${DB_USER:?}
       DB_PASSWORD: ${DB_PASSWORD:?}
@@ -41,7 +43,6 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME:?}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
       REVIEWERS: ${REVIEWERS:?}
-      MAIL_FROM: ${MAIL_FROM:?}
       RENAP_READ_TIMEOUT: ${RENAP_READ_TIMEOUT:-5s}
       RENAP_CONNECT_TIMEOUT: ${RENAP_CONNECT_TIMEOUT:-2s}
       RENAP_SCOPE: "${RENAP_SCOPE:-territories:read citizens:read}"
@@ -54,6 +55,33 @@ services:
       discovery-server:
         condition: service_healthy
       postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+  notifications-service:
+    build: ./notifications-service
+    mem_limit: 512m
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      NOTIFICATIONS_DB_URL: jdbc:postgresql://postgres:5432/notifications
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?}
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:?}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?}
+      MAIL_HOST: mailpit
+      MAIL_FROM: ${MAIL_FROM:?}
+      MAIL_MAX_ATTEMPTS: ${MAIL_MAX_ATTEMPTS:-5}
+      MAIL_RETRY_DELAY: ${MAIL_RETRY_DELAY:-10s}
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_ISSUER: ${JWT_ISSUER:?}
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      databases:
+        condition: service_completed_successfully
+      rabbitmq:
         condition: service_healthy
   postgres:
     image: postgres:17
@@ -70,6 +98,39 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  # Crea la base y el usuario de cada servicio extraído y termina: Exited (0) es lo esperado
+  databases:
+    image: postgres:17
+    environment:
+      PGHOST: postgres
+      PGUSER: ${DB_USER:?}
+      PGPASSWORD: ${DB_PASSWORD:?}
+      PGDATABASE: electoral
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?}
+    volumes:
+      - ./docker/postgres/create-databases.sh:/create-databases.sh:ro
+    entrypoint: ["sh", "/create-databases.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  rabbitmq:
+    image: rabbitmq:4-management
+    mem_limit: 512m
+    # Nombre fijo: RabbitMQ guarda sus datos por nombre de nodo y, si cambiara, perdería las colas al recrearse
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:?}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:?}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
   mailpit:
     image: axllent/mailpit
     ports:
@@ -84,7 +145,7 @@ services:
     ports:
       - "127.0.0.1:8333:8333"
       - "127.0.0.1:8888:8888"
-  # Solo para scripts/migrate.sh y scripts/seed.sh; no arranca con up
+  # Solo la base del monolito, para scripts/migrate.sh y scripts/seed.sh; no arranca con up
   flyway:
     image: flyway/flyway:12
     profiles: [tools]
@@ -93,7 +154,7 @@ services:
       FLYWAY_USER: ${DB_USER:?}
       FLYWAY_PASSWORD: ${DB_PASSWORD:?}
       # Mismos esquemas que spring.flyway.schemas para compartir el historial con la API
-      FLYWAY_SCHEMAS: elections,partidos,padron,voting,results,identity,notifications
+      FLYWAY_SCHEMAS: elections,partidos,padron,voting,results,identity,messaging
     volumes:
       - ./electoral-api/src/main/resources/db:/flyway/db:ro
     depends_on:
@@ -102,6 +163,7 @@ services:
 volumes:
   postgres-data:
   seaweed-data:
+  rabbitmq-data:
 networks:
   default:
     name: electoral-net

@@ -131,6 +131,8 @@ class VotingIntegrationTests {
 
     @Test
     void neitherTheResponseNorTheLogsRevealWhoVotedOrTheBallot(CapturedOutput output) throws Exception {
+        long eventsBefore = count("messaging.outbox_events");
+
         var response = vote(citizen(2), validBallot());
 
         String ballotId = jdbc.sql("SELECT id::text FROM voting.cast_ballots").query(String.class).single();
@@ -138,6 +140,7 @@ class VotingIntegrationTests {
         assertThat(response.body()).isEmpty();
         assertThat(response.headers().firstValue("Location")).isEmpty();
         assertThat(output.getAll()).doesNotContain(cui(2), ballotId, "/votes", "Papeleta aceptada");
+        assertThat(count("messaging.outbox_events")).isEqualTo(eventsBefore);
     }
 
     @Test
