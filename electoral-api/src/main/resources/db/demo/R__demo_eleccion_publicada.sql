@@ -27,6 +27,7 @@ DECLARE
     demo_id bigint;
     reviewer_id bigint;
     account_id bigint;
+    assigned_table_id bigint;
     item record;
     image_id bigint;
     document_id bigint;
@@ -35,6 +36,11 @@ DECLARE
 BEGIN
     IF EXISTS (SELECT FROM elections.elections WHERE code = 'GT-2026-DEMO') THEN
         RETURN;
+    END IF;
+    -- Las semillas de los otros servicios repiten los ids que nacen aquí. Con filas previas serían otros y el padrón y
+    -- los votos quedarían a nombre de cuentas ajenas
+    IF EXISTS (SELECT FROM identity.accounts) OR EXISTS (SELECT FROM elections.elections) THEN
+        RAISE EXCEPTION 'La demostración necesita una base nueva: ejecute docker compose down -v y arranque otra vez';
     END IF;
 
     INSERT INTO elections.elections (code, name, status, party_deadline, candidacy_deadline,
@@ -134,9 +140,9 @@ BEGIN
     END LOOP;
 
     -- 50 ciudadanos: 20 en Guatemala, 15 en Santa Catarina Pinula y 15 en Quetzaltenango.
-    -- Se reparten en turno entre las mesas de su municipio. Su padrón lo siembra enrollment-service
-    -- (R__demo_padron.sql) y sus votos, voting-service (R__demo_votacion.sql), con los mismos ids: si cambia el
-    -- orden de esta semilla, cambian también las otras dos
+    -- Se reparten en turno entre las mesas de su municipio. Su padrón y sus SAGA los siembra enrollment-service
+    -- (R__demo_padron.sql); sus votos, voting-service (R__demo_votacion.sql), y sus avisos, notifications-service
+    -- (R__demo_notificaciones.sql), con los mismos ids: si cambia el orden de esta semilla, cambian también las otras
     FOR item IN
         SELECT n, CASE WHEN n <= 20 THEN '0101' WHEN n <= 35 THEN '0102' ELSE '0901' END AS municipality
         FROM generate_series(1, 50) AS n
@@ -149,8 +155,14 @@ BEGIN
         WHERE id = (SELECT t.id FROM elections.voting_tables t JOIN elections.voting_centers c ON c.id = t.center_id
                     WHERE c.election_id = demo_id AND c.municipality_code = item.municipality
                       AND t.occupied < t.capacity
-                    ORDER BY t.capacity - t.occupied DESC, c.code, t.code LIMIT 1);
+                    ORDER BY t.capacity - t.occupied DESC, c.code, t.code LIMIT 1)
+        RETURNING id INTO assigned_table_id;
+        INSERT INTO elections.seat_reservations (saga_id, table_id, status)
+        VALUES (('00000000-0000-4000-8000-' || lpad(item.n::text, 12, '0'))::uuid, assigned_table_id, 'RESERVADA');
     END LOOP;
+    -- El último ciudadano lo logró en su segundo intento: el primero se compensó y liberó el lugar
+    INSERT INTO elections.seat_reservations (saga_id, table_id, status)
+    VALUES ('00000000-0000-4000-8000-000000000051', assigned_table_id, 'LIBERADA');
 
     -- Flyway no emite eventos: las cuentas de la semilla avisan su correo por el Outbox, como un registro real
     INSERT INTO messaging.outbox_events (event_id, type, envelope, created_at)

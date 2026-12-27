@@ -64,6 +64,7 @@ services:
     mem_limit: 512m
     environment:
       EUREKA_URL: http://discovery-server:8761/eureka/
+      SPRING_PROFILES_ACTIVE: docker,demo
       NOTIFICATIONS_DB_URL: jdbc:postgresql://postgres:5432/notifications
       NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?}
       RABBIT_HOST: rabbitmq

@@ -45,8 +45,17 @@ no restringe el municipio de su candidatura.
 
 ## Semilla del perfil demo
 
-`db/demo/R__demo_eleccion_publicada.sql` carga la elección `GT-2026-DEMO` ya PUBLICADA con los datos
-ficticios mínimos del enunciado. Solo se aplica una vez: si la elección ya existe, no hace nada.
+Cada servicio siembra su base en `src/main/resources/db/demo` y juntas forman la elección `GT-2026-DEMO`, ya PUBLICADA, con
+los datos ficticios mínimos del enunciado. Solo se aplican una vez: si la elección ya existe, no hacen nada.
+
+| Servicio | Semilla | Qué carga |
+|---|---|---|
+| `electoral-api` | `R__demo_eleccion_publicada.sql` | Elección, centros, mesas con sus reservas, partidos, candidaturas y cuentas |
+| `enrollment-service` | `R__demo_padron.sql` | Padrón y ejecuciones de la SAGA |
+| `voting-service` | `R__demo_votacion.sql` | Copias de la elección y del padrón, participación, papeletas y escrutinio |
+| `notifications-service` | `R__demo_notificaciones.sql` | Avisos ya terminados, con sus intentos |
+
+Los ids de elección, cuentas, mesas y candidaturas son los mismos en las cuatro. Por eso `electoral-api` exige una base nueva.
 
 | Dato | Cantidad | Detalle |
 |---|---:|---|
@@ -56,6 +65,8 @@ ficticios mínimos del enunciado. Solo se aplica una vez: si la elección ya exi
 | Centros y mesas | 6 y 12 | 2 centros por municipio, 2 mesas de 10 lugares por centro |
 | Cuentas de ciudadanos | 56 | 50 empadronados y 6 representantes |
 | Empadronados | 50 | 20 en 0101, 15 en 0102 y 15 en 0901 |
+| Solicitudes de empadronamiento | 52 | 50 COMPLETADA, una COMPENSADA y una FALLIDA de ciudadanos que lo lograron en su segundo intento |
+| Notificaciones | 67 | 66 ENVIADA (una en el segundo intento) y una FALLIDA tras cinco |
 | Papeletas aceptadas | 30 | 12, 9 y 9; incluye votos en blanco |
 
 - Representantes y candidatos usan CUI de las tablas anteriores, distintos de los de la colección de Postman.
