@@ -19,7 +19,7 @@ Arquitectura, decisiones y recorrido técnico en el [manual técnico](docs/manua
 
 | Para | Necesitas |
 | --- | --- |
-| Arrancar desde la imagen publicada | Docker con Compose v2 |
+| Arrancar desde las imágenes publicadas | Docker con Compose v2 |
 | Desarrollar y ejecutar las pruebas | Además, Java 25 (Maven Wrapper incluido) |
 | Recorrer la colección de Postman | Postman, o Node con npx para `scripts/postman.sh` |
 
@@ -32,31 +32,30 @@ cp .env.example .env
 cp s3.example.json s3.json
 ```
 
-En `.env` completa `RENAP_CLIENT_ID` y `RENAP_CLIENT_SECRET`, usa un `JWT_SECRET` y un `SERVICE_JWT_SECRET` distintos, de al menos 32 bytes cada uno, y mantén las claves S3 iguales a las de `s3.json`. `DOCKERHUB_USER` ya trae `menwic`, el propietario de la imagen publicada.
+En `.env` completa `RENAP_CLIENT_ID` y `RENAP_CLIENT_SECRET`, usa un `JWT_SECRET` y un `SERVICE_JWT_SECRET` distintos, de al menos 32 bytes cada uno, y mantén las claves S3 iguales a las de `s3.json`. `DOCKERHUB_USER` ya trae `menwic`, el propietario de las imágenes publicadas.
 
-## 2. Arrancar la versión 1 desde Docker Hub
+## 2. Arrancar desde Docker Hub
 
-`compose.demo.yaml` levanta la entrega del Proyecto 1, el monolito sin Gateway. La imagen `menwic/electoral-api:1.0.0` es multiplataforma (amd64 y arm64): Docker descarga la variante del equipo. Si ya corre el entorno de desarrollo, detenlo antes con `docker compose stop` para liberar los puertos.
+`compose.demo.yaml` cambia los servicios propios de `compose.yaml` por sus imágenes publicadas, versión `2.0.0`, para amd64 y arm64. No hay que compilar nada ni tener Java.
 
 ```sh
-docker compose -p electoral-demo -f compose.demo.yaml up -d --wait
+docker compose -f compose.yaml -f compose.demo.yaml up -d --wait
 curl http://127.0.0.1:8080/actuator/health/readiness
 ```
 
-| Servicio | Dirección |
-| --- | --- |
-| Swagger UI | http://127.0.0.1:8080/swagger-ui.html |
-| Mailpit (correos) | http://127.0.0.1:8025 |
-| SeaweedFS Filer (archivos) | http://127.0.0.1:8888 |
+Termina cuando todos los servicios están sanos. Durante los primeros segundos el Gateway puede responder 503: Eureka todavía no le entregó la lista de instancias. Para detener el sistema conservando los datos, `docker compose down`; con `down -v` se borran también los volúmenes. Las direcciones están en la [sección 4](#4-desarrollo-local).
 
-Para detenerla conservando los datos: `docker compose -p electoral-demo -f compose.demo.yaml down`. Con `down -v` se borran también los volúmenes.
+Los datos de demostración necesitan una base nueva, porque las cuatro bases comparten ids. Si `electoral-api` no arranca y su log lo pide, ejecuta `docker compose down -v` y vuelve a levantar.
+
+La entrega del Proyecto 1, un solo servicio sin Gateway, se conserva en la etiqueta `v1.0.0`.
 
 ## 3. Recorrer la demostración
 
-1. **Elección ya publicada.** El perfil `demo` carga `GT-2026-DEMO` con los datos mínimos del enunciado: 6 centros con 12 mesas en tres municipios, 6 partidos en todos los estados de revisión, 12 candidaturas, 50 empadronados y 30 votos. Consulta la [participación](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/participation) y los [resultados](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/results), y repite esta última con `Accept: application/pdf`. Los ciudadanos sembrados inician sesión con `Demo-2026` (por ejemplo, el CUI `8800000010101`). Detalle en [renap-datos-demo.md](docs/renap-datos-demo.md#semilla-del-perfil-demo).
-2. **Elección nueva de punta a punta.** Con el sistema completo de la sección 4 (la colección de la versión 1 está en la etiqueta `v1.0.0`), sigue las [instrucciones de Postman](postman/README.md) o ejecuta `scripts/postman.sh`. Las carpetas van en orden: 00 Salud, 01 Cuentas, 02 Elección y centros, 03 Partidos, 04 Candidaturas, 05 Programación y padrón, 06 Jornada y voto, 07 Cierre y resultados, 08 Notificaciones y eventos y 09 Seguridad de cada servicio. Desde la creación hasta el cierre pasan cuatro intervalos de `phaseMinutes`, unos 8 minutos con el valor 2.
-3. **SAGA del empadronamiento.** En `05 Programación y padrón`, un ciudadano reservado para la demostración falla después de reservar su lugar: la respuesta es 503, su solicitud queda `COMPENSADA` y el lugar vuelve a estar disponible. Para ver el Circuit Breaker, detén el monolito con `docker compose stop electoral-api`, repite un empadronamiento cuatro veces y sigue `scripts/logs.sh enrollment-service`: el circuito pasa a `OPEN`, y al levantar el servicio, a `HALF_OPEN` y `CLOSED`.
-4. **Fallos de RENAP.** Cambia el CUI de un registro por `9999999990001` (503 inmediato), `9999999990002` (500 inmediato) o `9999999990003` (503 tras 30 segundos). La API responde 503 en Problem Details y no registra nada.
+1. **Elección ya publicada.** El perfil `demo` carga `GT-2026-DEMO` con los datos mínimos del enunciado: 6 centros con 12 mesas en tres municipios, 6 partidos en todos los estados de revisión, 12 candidaturas, 50 empadronados, 30 votos, 52 solicitudes de empadronamiento y 67 notificaciones. Consulta la [participación](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/participation) y los [resultados](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/results), y repite esta última con `Accept: application/pdf`. Los ciudadanos sembrados inician sesión con `Demo-2026` (por ejemplo, el CUI `8800000010101`). Detalle en [renap-datos-demo.md](docs/renap-datos-demo.md#semilla-del-perfil-demo).
+2. **Elección nueva de punta a punta.** Sigue las [instrucciones de Postman](postman/README.md) o ejecuta `scripts/postman.sh`. Las carpetas van en orden: 00 Salud, 01 Cuentas, 02 Elección y centros, 03 Partidos, 04 Candidaturas, 05 Programación y padrón, 05b Circuito abierto, 06 Jornada y voto, 07 Cierre y resultados, 08 Notificaciones y eventos y 09 Seguridad de cada servicio. Las esperas son parte de la colección: con `scripts/postman.sh` todo termina en unos 8 minutos.
+3. **SAGA del empadronamiento.** En `05 Programación y padrón`, un ciudadano reservado para la demostración falla después de reservar su lugar: la respuesta es 503, su solicitud queda `COMPENSADA` y el lugar vuelve a estar disponible.
+4. **Circuit Breaker.** La carpeta `05b Circuito abierto` se recorre con `electoral-api` detenido y otra vez levantado, mientras la elección está PROGRAMADA ([pasos](postman/README.md#circuito-abierto)). En `scripts/logs.sh enrollment-service` se ven los cambios: `OPEN`, y al volver el servicio, `HALF_OPEN` y `CLOSED`.
+5. **Fallos de RENAP.** Cambia el CUI de un registro por `9999999990001` (503 inmediato), `9999999990002` (500 inmediato) o `9999999990003` (503 tras 30 segundos). La API responde 503 en Problem Details y no registra nada.
 
 ## 4. Desarrollo local
 
@@ -109,7 +108,7 @@ Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salid
 | Comando | Qué hace |
 | --- | --- |
 | `scripts/test.sh` | `./mvnw verify` en cada servicio; `scripts/test.sh gateway` solo ese y `scripts/test.sh electoral-api PartidosIntegrationTests` solo esa clase |
-| `scripts/run.sh` | la API con Maven y lo que necesita en Docker; `scripts/run.sh electoral-api demo` usa el perfil demo y con otro nombre levanta ese servicio |
+| `scripts/run.sh` | la API con Maven y lo que necesita en Docker; con otro nombre levanta ese servicio. Siempre con los datos de demostración |
 | `scripts/up.sh` | todo en Docker, construyendo las imágenes |
 | `scripts/logs.sh` | sigue los logs de los servicios en Docker; acepta nombres (`scripts/logs.sh gateway`) |
 | `scripts/down.sh` | quita los contenedores y conserva los datos |
@@ -117,6 +116,7 @@ Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salid
 | `scripts/seed.sh` | aplica también los datos de `db/demo` (lo mismo que el perfil demo al arrancar) |
 | `scripts/mail.sh` | envía un correo de prueba a Mailpit por SMTP |
 | `scripts/postman.sh` | corre la colección de Postman con Newman; acepta nombres de carpeta |
+| `scripts/openapi.sh` | exporta el contrato de cada servicio a `docs/openapi`, con el sistema arriba |
 | `scripts/diagramas.sh` | genera los SVG de `docs/diagramas`: diagramas Mermaid y tarjetas de `tarjetas.json` (necesita Python 3); acepta nombres de figura |
 
 ## Evidencia
@@ -128,6 +128,7 @@ La evidencia de funcionamiento es la colección de Postman en `postman/`: carpet
 - `docs/enunciados/`: lo que pide el curso en cada etapa ([Proyecto 1](docs/enunciados/enunciado-1.pdf)). La etiqueta `v1.0.0` conserva el código y la documentación de esa entrega.
 - `AGENTS.md`: reglas de desarrollo; `docs/guias/`: criterios, plantillas y checklist.
 - `docs/manual-tecnico.md`: índice del manual técnico, con sus cinco partes en `docs/manual/` (problema, decisiones enfrentadas, blueprint del código, recorrido de la demo, RENAP, consistencia y privacidad del voto).
+- `docs/openapi/`: contrato OpenAPI de cada servicio. Los endpoints internos llevan la etiqueta `Interno` y la ruta `/internal/v1`: solo los usa otro servicio y el Gateway no los publica.
 - `docs/adr/`: decisiones de arquitectura; de la 0009 a la 0014, las de la separación en servicios ([índice](docs/adr/README.md)).
 - Swagger UI en http://127.0.0.1:8081/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
 
