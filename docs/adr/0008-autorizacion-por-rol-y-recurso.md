@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 21-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | Manual técnico: [D8](../manual/1-problema-y-decisiones.md#d8--dónde-se-decide-quién-puede-qué) y [11 Seguridad](../manual/4-operacion-y-evidencia.md#11-seguridad) |
+| Detalle | Manual técnico: [Parte V](../manual/5-evolucion-y-decisiones.md#13-las-decisiones-del-proyecto-1-hoy) y [11 Seguridad](../manual/4-operacion-y-evidencia.md#11-seguridad) |
 
 ## Contexto
 El enunciado pide autorización por rol y por recurso, con casos 401 y 403: "solo los propios" y "solo el administrador". Hay tres roles (`ADMIN`, `REVIEWER`, `CITIZEN`), pero "representante" no es un rol: es el ciudadano que registró el partido. Los documentos privados no deben estar disponibles públicamente, y las solicitudes no aprobadas no deben ser visibles para el público.

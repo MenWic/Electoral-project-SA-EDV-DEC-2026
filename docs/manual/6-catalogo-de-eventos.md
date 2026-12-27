@@ -1,6 +1,6 @@
-# Parte VI · Catálogo de eventos
+# Parte VI · Catálogo de eventos y contratos
 
-> [← Parte V · Evolución y decisiones](5-evolucion-y-decisiones.md) · [Índice del manual](../manual-tecnico.md)
+> [← Parte V · Decisiones de las dos versiones](5-evolucion-y-decisiones.md) · [Índice del manual](../manual-tecnico.md)
 
 Un evento cuenta un hecho ya confirmado que otro servicio debe conocer. Se guarda en el Outbox junto con el cambio que lo origina y viaja por RabbitMQ. El porqué está en el [ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md) y las reglas para agregar uno, en la [guía de eventos](../guias/eventos-entre-servicios.md). Cada evento entra a este catálogo cuando el código lo publica.
 
@@ -172,6 +172,30 @@ Lleva solo `electionId`. No incluye conteos: se consultan en `voting-service`.
 
 Un mensaje que falla se reintenta tres veces con espera creciente y pasa a la cola de fallidos. Ahí espera a que una persona lo revise y lo reenvíe desde la consola de RabbitMQ.
 
+![Qué evento llega a cada cola](../evidencia/10-rabbitmq-exchange.png)
+
 ---
 
-> [← Parte V · Evolución y decisiones](5-evolucion-y-decisiones.md) · [Índice del manual](../manual-tecnico.md)
+## Contratos HTTP
+El contrato de cada servicio se genera desde el código con `scripts/openapi.sh`. Se puede abrir en Swagger UI con el sistema levantado.
+
+| Servicio | Contrato | Qué ofrece |
+|---|---|---|
+| `electoral-api` | [electoral-api.yaml](../openapi/electoral-api.yaml) | Cuentas, elecciones, centros y mesas, partidos y candidaturas, y **las tres operaciones internas** |
+| `enrollment-service` | [enrollment-service.yaml](../openapi/enrollment-service.yaml) | Empadronarse, estado de la solicitud y reporte del padrón |
+| `voting-service` | [voting-service.yaml](../openapi/voting-service.yaml) | Papeleta, voto, participación y resultados |
+| `notifications-service` | [notifications-service.yaml](../openapi/notifications-service.yaml) | Registro de avisos |
+
+**Endpoints internos.** Son los únicos entre servicios. Llevan la etiqueta `Interno`, solo aceptan el rol `SERVICE` y el Gateway no los publica.
+
+| Operación | Quién la llama | Para qué |
+|---|---|---|
+| `PUT /internal/v1/seat-reservations/{sagaId}` | `enrollment-service` | Reservar un lugar. Repetirla devuelve el mismo |
+| `DELETE /internal/v1/seat-reservations/{sagaId}` | `enrollment-service` | Liberarlo. Repetirla no libera otro |
+| `GET /internal/v1/elections/{electionId}/occupancy` | `enrollment-service` | Capacidad y lugares libres, para el reporte del padrón |
+
+![Operaciones internas en Swagger](../evidencia/07-swagger.png)
+
+---
+
+> [← Parte V · Decisiones de las dos versiones](5-evolucion-y-decisiones.md) · [Índice del manual](../manual-tecnico.md)

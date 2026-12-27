@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | Manual técnico: [D3](../manual/1-problema-y-decisiones.md#d3--de-quién-es-cada-dato) y [4.4 Modelo físico](../manual/1-problema-y-decisiones.md#44-datos-modelo-físico) |
+| Detalle | Manual técnico: [Parte V](../manual/5-evolucion-y-decisiones.md#13-las-decisiones-del-proyecto-1-hoy) y [4.5 Modelo físico](../manual/1-problema-y-decisiones.md#45-datos-modelo-físico) |
 
 ## Contexto
 El enunciado pide una base con propiedad por módulo y sin acceso a repositorios ajenos; la papeleta debe tener un identificador aleatorio. Algunos datos deben "fotografiarse" (municipio y habilitación del empadronado; papeleta y mesas al programar).
