@@ -1,6 +1,7 @@
 package gt.edu.cunoc.electoral.civilregistry.infrastructure.renap;
 
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.RegistryUnavailableException;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -21,7 +22,7 @@ class RenapClient {
     }
 
     @Transactional(propagation = Propagation.NEVER)
-    public <T> T request(String path, Object body, Class<T> type) {
+    public <T> T query(String path, Map<String, String> body, Class<T> type) {
         try {
             return send(path, body, type, true);
         } catch (RestClientResponseException failure) {
@@ -34,13 +35,11 @@ class RenapClient {
         }
     }
 
-    private <T> T send(String path, Object body, Class<T> type, boolean retry) {
+    private <T> T send(String path, Map<String, String> body, Class<T> type, boolean retry) {
         String token = tokens.token();
-        var request = tokens.client().method(body == null ? HttpMethod.GET : HttpMethod.valueOf("QUERY"))
-                .uri(path).headers(h -> h.setBearerAuth(token));
-        if (body != null) {
-            request.contentType(MediaType.APPLICATION_JSON).body(body);
-        }
+        var request = tokens.client().method(HttpMethod.valueOf("QUERY"))
+                .uri(path).headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON).body(body);
         try {
             T result = request.retrieve().body(type);
             if (result == null) {
