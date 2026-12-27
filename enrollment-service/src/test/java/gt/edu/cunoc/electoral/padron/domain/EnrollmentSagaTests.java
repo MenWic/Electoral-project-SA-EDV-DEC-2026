@@ -28,6 +28,15 @@ class EnrollmentSagaTests {
     }
 
     @Test
+    void doesNotCompleteWithoutAReservedSeat() {
+        saga.verifyCitizen(NOW);
+        saga.requestSeat(NOW);
+
+        assertThatThrownBy(() -> saga.complete(NOW)).isInstanceOf(IllegalStateException.class);
+        assertThat(saga.getStatus()).isEqualTo(SagaStatus.INICIADA);
+    }
+
+    @Test
     void failsOnlyWhileNoSeatIsTaken() {
         givenReservedSeat();
 

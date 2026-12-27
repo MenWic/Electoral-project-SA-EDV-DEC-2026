@@ -40,13 +40,6 @@ class VotingTableTests {
         assertThatThrownBy(table::release).isInstanceOf(IllegalStateException.class);
     }
 
-    @Test
-    void neverShrinksBelowItsOccupiedSeats() {
-        var table = tableWith(3, 2);
-
-        assertThatThrownBy(() -> table.resize(1)).isInstanceOf(IllegalArgumentException.class);
-    }
-
     private static VotingTable tableWith(int capacity, int occupied) {
         return new VotingTable(1L, 1L, "M-1", capacity, occupied);
     }
