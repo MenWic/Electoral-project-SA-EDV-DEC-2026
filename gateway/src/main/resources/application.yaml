@@ -18,6 +18,10 @@ spring:
               uri: lb://enrollment-service
               predicates:
                 - Path=/api/v1/elections/*/enrollments/**,/api/v1/elections/*/enrollment-requests/**
+            - id: voting-service
+              uri: lb://voting-service
+              predicates:
+                - Path=/api/v1/elections/*/ballot,/api/v1/elections/*/votes,/api/v1/elections/*/participation,/api/v1/elections/*/results/**
             - id: electoral-api
               uri: lb://electoral-api     # nombre lógico en Eureka, nunca host y puerto
               predicates:

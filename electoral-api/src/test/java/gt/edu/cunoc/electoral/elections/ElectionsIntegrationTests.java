@@ -167,7 +167,9 @@ class ElectionsIntegrationTests {
                 SELECT envelope FROM messaging.outbox_events
                  WHERE type = 'EleccionProgramada' ORDER BY id DESC LIMIT 1
                 """).query(String.class).single()).contains("\"electionId\":" + electionId,
-                        "\"code\":\"GT-2027\"", "\"enrollmentDeadline\"", "\"startsAt\"");
+                        "\"code\":\"GT-2027\"", "\"enrollmentDeadline\"", "\"startsAt\"", "\"closesAt\"",
+                        "\"position\":\"PRESIDENCIA\",\"municipalityCode\":null,\"candidateNames\":\"Ana López\"",
+                        "\"position\":\"ALCALDIA\",\"municipalityCode\":\"0101\",\"candidateNames\":\"Luis Pérez\"");
         mvc.perform(get("/api/v1/elections/GT-2027/table-occupancy").with(admin(1)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].tableCode").value("M-1"))
                 .andExpect(jsonPath("$[0].occupied").value(0)).andExpect(jsonPath("$[0].available").value(10));

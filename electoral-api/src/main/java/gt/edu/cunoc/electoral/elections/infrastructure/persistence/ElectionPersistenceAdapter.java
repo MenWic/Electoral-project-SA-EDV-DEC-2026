@@ -54,6 +54,11 @@ class ElectionPersistenceAdapter implements IElectionRepository {
     }
 
     @Override
+    public Optional<Election> findByIdForUpdate(Long id) {
+        return elections.findByIdForUpdate(id).map(ElectionPersistenceMapper::toDomain);
+    }
+
+    @Override
     public Optional<Election> findByCodeForUpdate(String code) {
         return elections.findByCodeForUpdate(Codes.normalize(code)).map(ElectionPersistenceMapper::toDomain);
     }

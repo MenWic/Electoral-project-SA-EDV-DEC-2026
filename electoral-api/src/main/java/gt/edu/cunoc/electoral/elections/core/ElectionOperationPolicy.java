@@ -28,9 +28,6 @@ final class ElectionOperationPolicy {
                         + " venció el " + GuatemalaTime.readable(deadline) + " (hora de Guatemala).");
             }
         }
-        if (operation == ElectionOperation.VIEW_RESULTS && election.getPreliminaryPublishedAt() == null) {
-            throw new ElectionOperationNotAllowedException("Los resultados aún no han sido publicados.");
-        }
     }
 
     private static Rule ruleFor(ElectionOperation operation) {
@@ -40,11 +37,6 @@ final class ElectionOperationPolicy {
                     new Rule(EnumSet.of(ElectionStatus.CONFIGURACION), ElectionCalendar::candidacyDeadline);
             case REVIEW_REQUEST, MANAGE_STRUCTURE -> new Rule(EnumSet.of(ElectionStatus.CONFIGURACION), null);
             case ENROLL -> new Rule(EnumSet.of(ElectionStatus.PROGRAMADA), ElectionCalendar::enrollmentDeadline);
-            case CAST_VOTE -> new Rule(EnumSet.of(ElectionStatus.ABIERTA), ElectionCalendar::closesAt);
-            case VIEW_PARTICIPATION -> new Rule(
-                    EnumSet.of(ElectionStatus.ABIERTA, ElectionStatus.CERRADA, ElectionStatus.PUBLICADA), null);
-            case VIEW_RESULTS -> new Rule(EnumSet.of(ElectionStatus.CERRADA, ElectionStatus.PUBLICADA), null);
-            case EXPORT_FINAL_RESULTS -> new Rule(EnumSet.of(ElectionStatus.PUBLICADA), null);
         };
     }
 

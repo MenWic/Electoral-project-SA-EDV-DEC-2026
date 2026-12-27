@@ -11,14 +11,12 @@ final class ElectionPersistenceMapper {
         ElectionCalendar calendar = election.getCalendar();
         return new ElectionJpaEntity(election.getId(), election.getCode(), election.getName(),
                 election.getStatus(), calendar.partyDeadline(), calendar.candidacyDeadline(),
-                calendar.enrollmentDeadline(), calendar.startsAt(), calendar.closesAt(),
-                election.getPreliminaryPublishedAt());
+                calendar.enrollmentDeadline(), calendar.startsAt(), calendar.closesAt());
     }
 
     static Election toDomain(ElectionJpaEntity entity) {
         ElectionCalendar calendar = new ElectionCalendar(entity.getPartyDeadline(), entity.getCandidacyDeadline(),
                 entity.getEnrollmentDeadline(), entity.getStartsAt(), entity.getClosesAt());
-        return new Election(entity.getId(), entity.getCode(), entity.getName(), calendar, entity.getStatus(),
-                entity.getPreliminaryPublishedAt());
+        return new Election(entity.getId(), entity.getCode(), entity.getName(), calendar, entity.getStatus());
     }
 }

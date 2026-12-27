@@ -3,7 +3,9 @@ package gt.edu.cunoc.electoral.elections.usecases.transitionelection.core;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ApprovedCandidacy;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionClosed;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOpened;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionProgrammed;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ICandidacyFacts;
 import gt.edu.cunoc.electoral.elections.core.readmodel.CenterStructure;
@@ -25,6 +27,8 @@ import org.springframework.context.ApplicationEventPublisher;
 class TransitionElectionUseCaseTests {
     private static final Instant STARTS = Instant.parse("2027-06-01T14:00:00Z");
     private static final Instant CLOSES = STARTS.plusSeconds(3600);
+    private static final ApprovedCandidacy MAYOR = new ApprovedCandidacy(1L, "ALCALDIA", "0101", "Luis Pérez",
+            "Partido Azul", "PAZ");
 
     private final InMemoryElectionRepository elections = new InMemoryElectionRepository();
     private final RecordingEventPublisher events = new RecordingEventPublisher();
@@ -37,7 +41,6 @@ class TransitionElectionUseCaseTests {
         var result = useCaseAt(CLOSES).execute(new TransitionElectionCommand("gt-2027", ElectionTransition.CLOSE));
 
         assertThat(result.status()).isEqualTo("CERRADA");
-        assertThat(result.resultsPublication()).isEqualTo("SIN_PUBLICAR");
         assertThat(events.published).containsExactly(new ElectionClosed(open.getId()));
     }
 
@@ -50,7 +53,7 @@ class TransitionElectionUseCaseTests {
 
         assertThat(result.status()).isEqualTo("PROGRAMADA");
         assertThat(events.published).containsExactly(new ElectionProgrammed(election.getId(), "GT-2027",
-                STARTS.minusSeconds(100), STARTS));
+                "Generales 2027", STARTS.minusSeconds(100), STARTS, CLOSES, List.of(MAYOR)));
     }
 
     @Test
@@ -65,13 +68,13 @@ class TransitionElectionUseCaseTests {
     }
 
     @Test
-    void openingPublishesNothing() {
-        givenElection(ElectionStatus.PROGRAMADA);
+    void openingPublishesElectionOpened() {
+        Election programmed = givenElection(ElectionStatus.PROGRAMADA);
 
         var result = useCaseAt(STARTS).execute(new TransitionElectionCommand("GT-2027", ElectionTransition.OPEN));
 
         assertThat(result.status()).isEqualTo("ABIERTA");
-        assertThat(events.published).isEmpty();
+        assertThat(events.published).containsExactly(new ElectionOpened(programmed.getId()));
     }
 
     @Test
@@ -88,7 +91,7 @@ class TransitionElectionUseCaseTests {
     private Election givenElection(ElectionStatus status) {
         var calendar = new ElectionCalendar(STARTS.minusSeconds(300), STARTS.minusSeconds(200),
                 STARTS.minusSeconds(100), STARTS, CLOSES);
-        return elections.save(new Election(null, "GT-2027", "Generales 2027", calendar, status, null));
+        return elections.save(new Election(null, "GT-2027", "Generales 2027", calendar, status));
     }
 
     private TransitionElectionUseCase useCaseAt(Instant now) {
@@ -116,6 +119,11 @@ class TransitionElectionUseCaseTests {
         @Override
         public Set<String> municipalitiesWithApprovedMayorCandidacy(Long electionId) {
             return Set.of("0101");
+        }
+
+        @Override
+        public List<ApprovedCandidacy> approvedCandidacies(Long electionId) {
+            return List.of(MAYOR);
         }
     }
 

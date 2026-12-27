@@ -1,6 +1,6 @@
 -- Elección GT-2026-DEMO ya publicada con los datos ficticios mínimos del enunciado:
 -- 3 partidos aprobados, 2 departamentos, 3 municipios, 6 centros, 12 mesas, 50 ciudadanos registrados
--- y empadronados, 30 papeletas aceptadas y solicitudes pendientes, observadas y rechazadas.
+-- y solicitudes pendientes, observadas y rechazadas. Las 30 papeletas las siembra voting-service.
 -- Representantes y candidatos usan CUI reales de RENAP; los 50 ciudadanos usan CUI ficticios
 -- (prefijo 88 y el municipio al final) porque RENAP no tiene tantos adultos por municipio.
 -- Todas las cuentas de ciudadanos entran con la contraseña de demostración Demo-2026
@@ -27,12 +27,10 @@ DECLARE
     demo_id bigint;
     reviewer_id bigint;
     account_id bigint;
-    assigned_table_id bigint;
     item record;
     image_id bigint;
     document_id bigint;
     request_id bigint;
-    paper_id uuid;
     demo_password constant varchar := '$2a$10$KxImHbGJtcYXO6JVQEhfW.VTYJ1RSWhIgw5YMHOh8hBQ2osHaI/r.';
 BEGIN
     IF EXISTS (SELECT FROM elections.elections WHERE code = 'GT-2026-DEMO') THEN
@@ -40,10 +38,10 @@ BEGIN
     END IF;
 
     INSERT INTO elections.elections (code, name, status, party_deadline, candidacy_deadline,
-        enrollment_deadline, starts_at, closes_at, preliminary_published_at)
+        enrollment_deadline, starts_at, closes_at)
     VALUES ('GT-2026-DEMO', 'Elección de demostración', 'PUBLICADA', '2026-04-01 18:00-06',
         '2026-05-01 18:00-06', '2026-06-01 18:00-06', '2026-06-07 07:00-06',
-        '2026-06-07 18:00-06', '2026-06-07 19:00-06')
+        '2026-06-07 18:00-06')
     RETURNING id INTO demo_id;
 
     -- 2 centros por municipio y 2 mesas de 10 lugares por centro
@@ -136,8 +134,9 @@ BEGIN
     END LOOP;
 
     -- 50 ciudadanos: 20 en Guatemala, 15 en Santa Catarina Pinula y 15 en Quetzaltenango.
-    -- Se reparten en turno entre las mesas de su municipio. Su padrón, con los mismos ids, lo siembra
-    -- enrollment-service (R__demo_padron.sql): si cambia el orden de esta semilla, cambia también la otra
+    -- Se reparten en turno entre las mesas de su municipio. Su padrón lo siembra enrollment-service
+    -- (R__demo_padron.sql) y sus votos, voting-service (R__demo_votacion.sql), con los mismos ids: si cambia el
+    -- orden de esta semilla, cambian también las otras dos
     FOR item IN
         SELECT n, CASE WHEN n <= 20 THEN '0101' WHEN n <= 35 THEN '0102' ELSE '0901' END AS municipality
         FROM generate_series(1, 50) AS n
@@ -150,77 +149,8 @@ BEGIN
         WHERE id = (SELECT t.id FROM elections.voting_tables t JOIN elections.voting_centers c ON c.id = t.center_id
                     WHERE c.election_id = demo_id AND c.municipality_code = item.municipality
                       AND t.occupied < t.capacity
-                    ORDER BY t.capacity - t.occupied DESC, c.code, t.code LIMIT 1)
-        RETURNING id INTO assigned_table_id;
-        INSERT INTO voting.enrolled_voters (election_id, citizen_account_id, table_id, municipality_code)
-        VALUES (demo_id, account_id, assigned_table_id, item.municipality);
+                    ORDER BY t.capacity - t.occupied DESC, c.code, t.code LIMIT 1);
     END LOOP;
-
-    -- Papeleta congelada al programar, como la deja VotingListener: solo candidaturas aprobadas
-    INSERT INTO voting.ballot_options (election_id, candidacy_id, position, municipality_code,
-        candidate_names, party_name, party_acronym)
-    SELECT demo_id, c.id, c.position, c.municipality_code, c.candidate_names, p.name, p.acronym
-    FROM partidos.candidacies c JOIN partidos.parties p ON p.id = c.party_id
-    WHERE c.election_id = demo_id AND c.status = 'APROBADO' AND p.status = 'APROBADO';
-
-    -- Votaron 30: los primeros 12 de Guatemala, 9 de Santa Catarina Pinula y 9 de Quetzaltenango
-    INSERT INTO voting.participations (election_id, citizen_account_id, table_id)
-    SELECT demo_id, v.citizen_account_id, v.table_id
-    FROM voting.enrolled_voters v JOIN identity.accounts a ON a.id = v.citizen_account_id
-    WHERE v.election_id = demo_id
-      AND substr(a.cui, 3, 7)::int IN (SELECT generate_series(1, 12) UNION SELECT generate_series(21, 29)
-                                               UNION SELECT generate_series(36, 44));
-
-    -- Las papeletas se generan por separado y en orden aleatorio para preservar el secreto del voto.
-    -- Cada papeleta elige una opción por cargo o el blanco (acrónimo nulo)
-    FOR item IN
-        SELECT * FROM (
-            SELECT '0101' AS municipality, (ARRAY['SOL','SOL','LUNA','RIO','SOL',NULL])[1 + n % 6] AS president,
-                   (ARRAY['SOL','SOL','SOL',NULL])[1 + n % 4] AS mayor
-            FROM generate_series(1, 12) AS n
-            UNION ALL
-            SELECT '0102', (ARRAY['LUNA','LUNA','SOL','RIO',NULL])[1 + n % 5], (ARRAY['LUNA','SOL','LUNA'])[1 + n % 3]
-            FROM generate_series(1, 9) AS n
-            UNION ALL
-            SELECT '0901', (ARRAY['RIO','SOL','RIO','LUNA'])[1 + n % 4], (ARRAY['RIO','LUNA','SOL',NULL])[1 + n % 4]
-            FROM generate_series(1, 9) AS n
-        ) AS papers
-        ORDER BY random()
-    LOOP
-        INSERT INTO voting.cast_ballots (id, election_id, municipality_code)
-        VALUES (gen_random_uuid(), demo_id, item.municipality) RETURNING id INTO paper_id;
-        INSERT INTO voting.ballot_selections (ballot_id, position, option_id)
-        SELECT paper_id, v.office, o.id
-        FROM (VALUES ('PRESIDENCIA', item.president), ('ALCALDIA', item.mayor)) AS v(office, acronym)
-        LEFT JOIN voting.ballot_options o ON o.election_id = demo_id AND o.position = v.office
-            AND o.party_acronym = v.acronym AND (o.municipality_code IS NULL OR o.municipality_code = item.municipality);
-    END LOOP;
-    INSERT INTO voting.shuffled_elections (election_id) VALUES (demo_id);
-
-    -- El escrutinio conserva las opciones sin votos y el blanco de cada cargo, como Scrutiny al cerrar
-    WITH municipalities AS (
-        SELECT DISTINCT municipality_code FROM elections.voting_centers WHERE election_id = demo_id
-    ), choices AS (
-        SELECT m.municipality_code, o.position, o.id AS option_id
-        FROM municipalities m JOIN voting.ballot_options o
-            ON o.municipality_code IS NULL OR o.municipality_code = m.municipality_code
-        WHERE o.election_id = demo_id
-        UNION ALL
-        SELECT m.municipality_code, p.office, NULL
-        FROM municipalities m CROSS JOIN (VALUES ('PRESIDENCIA'), ('ALCALDIA')) AS p(office)
-    ), totals AS (
-        SELECT b.municipality_code, s.position, s.option_id, count(*) AS votes
-        FROM voting.cast_ballots b JOIN voting.ballot_selections s ON s.ballot_id = b.id
-        WHERE b.election_id = demo_id
-        GROUP BY b.municipality_code, s.position, s.option_id
-    )
-    INSERT INTO results.tally_rows (election_id, municipality_code, position, candidacy_id,
-        candidate_names, party_name, party_acronym, votes)
-    SELECT demo_id, c.municipality_code, c.position, o.candidacy_id, o.candidate_names,
-        o.party_name, o.party_acronym, coalesce(t.votes, 0)
-    FROM choices c LEFT JOIN voting.ballot_options o ON o.id = c.option_id
-    LEFT JOIN totals t ON t.municipality_code = c.municipality_code AND t.position = c.position
-        AND t.option_id IS NOT DISTINCT FROM c.option_id;
 
     -- Flyway no emite eventos: las cuentas de la semilla avisan su correo por el Outbox, como un registro real
     INSERT INTO messaging.outbox_events (event_id, type, envelope, created_at)

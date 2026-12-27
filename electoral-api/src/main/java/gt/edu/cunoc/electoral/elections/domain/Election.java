@@ -4,7 +4,8 @@ import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
 import java.time.Instant;
 import java.util.List;
 
-// Raíz del agregado: la elección avanza por fases y solo el administrador la mueve
+// Raíz del agregado: la elección avanza por fases. El administrador la mueve hasta CERRADA y la publicación de los
+// resultados definitivos la termina
 // Cada transición valida su condición y el calendario; si no aplica, lanza excepción
 public class Election {
     private final Long id;
@@ -12,20 +13,17 @@ public class Election {
     private String name;
     private ElectionCalendar calendar;
     private ElectionStatus status;
-    private Instant preliminaryPublishedAt;
 
-    public Election(Long id, String code, String name, ElectionCalendar calendar, ElectionStatus status,
-            Instant preliminaryPublishedAt) {
+    public Election(Long id, String code, String name, ElectionCalendar calendar, ElectionStatus status) {
         this.id = id;
         this.code = code;
         this.name = name;
         this.calendar = calendar;
         this.status = status;
-        this.preliminaryPublishedAt = preliminaryPublishedAt;
     }
 
     public static Election configure(String code, String name, ElectionCalendar calendar) {
-        return new Election(null, Codes.normalize(code), name.strip(), calendar, ElectionStatus.CONFIGURACION, null);
+        return new Election(null, Codes.normalize(code), name.strip(), calendar, ElectionStatus.CONFIGURACION);
     }
 
     public void requireEditable() {
@@ -72,31 +70,13 @@ public class Election {
         status = ElectionStatus.CERRADA;
     }
 
-    public void publishPreliminaryResults(Instant now) {
-        requireStatus(ElectionStatus.CERRADA, "publicar los resultados preliminares");
-        if (preliminaryPublishedAt != null) {
-            throw new InvalidElectionTransitionException("Los resultados preliminares ya fueron publicados.");
-        }
-        preliminaryPublishedAt = now;
-    }
-
-    public void publishFinalResults() {
-        requireStatus(ElectionStatus.CERRADA, "publicar los resultados definitivos");
-        if (preliminaryPublishedAt == null) {
-            throw new InvalidElectionTransitionException(
-                    "Los resultados definitivos requieren publicar antes los preliminares.");
-        }
-        status = ElectionStatus.PUBLICADA;
-    }
-
-    public PublicationState publicationState() {
+    // Sigue a la publicación de los resultados definitivos en voting-service; un aviso repetido no cambia nada
+    public void publish() {
         if (status == ElectionStatus.PUBLICADA) {
-            return PublicationState.DEFINITIVO;
+            return;
         }
-        if (status != ElectionStatus.CERRADA) {
-            return null;
-        }
-        return preliminaryPublishedAt == null ? PublicationState.SIN_PUBLICAR : PublicationState.PRELIMINAR;
+        requireStatus(ElectionStatus.CERRADA, "publicar");
+        status = ElectionStatus.PUBLICADA;
     }
 
     public boolean isIn(ElectionStatus expected) {
@@ -108,7 +88,6 @@ public class Election {
     public String getName() { return name; }
     public ElectionCalendar getCalendar() { return calendar; }
     public ElectionStatus getStatus() { return status; }
-    public Instant getPreliminaryPublishedAt() { return preliminaryPublishedAt; }
 
     private void requireStatus(ElectionStatus expected, String action) {
         if (status != expected) {

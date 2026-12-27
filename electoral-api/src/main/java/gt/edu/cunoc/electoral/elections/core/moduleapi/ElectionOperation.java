@@ -6,11 +6,7 @@ public enum ElectionOperation {
     REGISTER_CANDIDACY("inscribir o corregir candidaturas"),
     REVIEW_REQUEST("revisar solicitudes"),
     MANAGE_STRUCTURE("modificar centros y mesas"),
-    ENROLL("empadronarse"),
-    CAST_VOTE("votar"),
-    VIEW_PARTICIPATION("consultar la participación"),
-    VIEW_RESULTS("consultar resultados"),
-    EXPORT_FINAL_RESULTS("exportar los resultados definitivos");
+    ENROLL("empadronarse");
 
     private final String description;
 

@@ -18,8 +18,7 @@ public class InMemoryElectionRepository implements IElectionRepository {
     @Override
     public Election save(Election election) {
         Election persisted = election.getId() != null ? election : new Election(ids.incrementAndGet(),
-                election.getCode(), election.getName(), election.getCalendar(), election.getStatus(),
-                election.getPreliminaryPublishedAt());
+                election.getCode(), election.getName(), election.getCalendar(), election.getStatus());
         stored.removeIf(e -> e.getId().equals(persisted.getId()));
         stored.add(persisted);
         return persisted;
@@ -43,6 +42,11 @@ public class InMemoryElectionRepository implements IElectionRepository {
     @Override
     public Optional<Election> findByCodeForUpdate(String code) {
         return findByCode(code);
+    }
+
+    @Override
+    public Optional<Election> findByIdForUpdate(Long id) {
+        return findById(id);
     }
 
     @Override

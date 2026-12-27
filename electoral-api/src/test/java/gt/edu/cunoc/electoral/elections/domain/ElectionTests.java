@@ -15,11 +15,10 @@ class ElectionTests {
             STARTS.minusSeconds(200), STARTS.minusSeconds(100), STARTS, CLOSES);
 
     @Test
-    void startsInConfigurationWithoutPublication() {
+    void startsInConfiguration() {
         Election election = Election.configure("GT-2027", "Generales 2027", CALENDAR);
 
         assertThat(election.getStatus()).isEqualTo(ElectionStatus.CONFIGURACION);
-        assertThat(election.publicationState()).isNull();
     }
 
     @Test
@@ -94,36 +93,21 @@ class ElectionTests {
     }
 
     @Test
-    void publishesPreliminaryThenFinalResults() {
-        Election election = in(ElectionStatus.ABIERTA);
-        election.close(CLOSES);
-        assertThat(election.publicationState()).isEqualTo(PublicationState.SIN_PUBLICAR);
+    void publishesOnceAfterClosing() {
+        Election election = in(ElectionStatus.CERRADA);
 
-        election.publishPreliminaryResults(CLOSES.plusSeconds(60));
-        assertThat(election.publicationState()).isEqualTo(PublicationState.PRELIMINAR);
+        election.publish();
+        election.publish();
 
-        election.publishFinalResults();
         assertThat(election.getStatus()).isEqualTo(ElectionStatus.PUBLICADA);
-        assertThat(election.publicationState()).isEqualTo(PublicationState.DEFINITIVO);
     }
 
     @Test
-    void requiresPreliminaryBeforeFinalResults() {
-        Election election = in(ElectionStatus.CERRADA);
-
-        assertThatThrownBy(election::publishFinalResults).isInstanceOf(InvalidElectionTransitionException.class);
-    }
-
-    @Test
-    void rejectsPublishingPreliminaryResultsTwice() {
-        Election election = in(ElectionStatus.CERRADA);
-        election.publishPreliminaryResults(CLOSES);
-
-        assertThatThrownBy(() -> election.publishPreliminaryResults(CLOSES))
-                .isInstanceOf(InvalidElectionTransitionException.class);
+    void rejectsPublishingBeforeClosing() {
+        assertThatThrownBy(in(ElectionStatus.ABIERTA)::publish).isInstanceOf(InvalidElectionTransitionException.class);
     }
 
     private static Election in(ElectionStatus status) {
-        return new Election(1L, "GT-2027", "Generales 2027", CALENDAR, status, null);
+        return new Election(1L, "GT-2027", "Generales 2027", CALENDAR, status);
     }
 }

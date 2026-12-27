@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class EventTopology {
     public static final String EXCHANGE = "electoral.events";
+    public static final String ELECTORAL_QUEUE = "electoral-api.events";
     public static final String NOTIFICATIONS_QUEUE = "notifications-service.events";
     public static final String ENROLLMENT_QUEUE = "enrollment-service.events";
     public static final String VOTING_QUEUE = "voting-service.events";
@@ -21,15 +22,20 @@ public class EventTopology {
     @Bean
     Declarables topology() {
         var exchange = new TopicExchange(EXCHANGE);
+        var electoral = queue(ELECTORAL_QUEUE);
         var notifications = queue(NOTIFICATIONS_QUEUE);
         var enrollment = queue(ENROLLMENT_QUEUE);
         var voting = queue(VOTING_QUEUE);
-        return new Declarables(exchange, notifications, enrollment, voting,
+        return new Declarables(exchange, electoral, notifications, enrollment, voting,
                 QueueBuilder.durable(FAILED_QUEUE).build(),
+                BindingBuilder.bind(electoral).to(exchange).with("ResultadosDefinitivosPublicados"),
                 BindingBuilder.bind(notifications).to(exchange).with("RevisionResuelta"),
                 BindingBuilder.bind(notifications).to(exchange).with("CuentaRegistrada"),
                 BindingBuilder.bind(notifications).to(exchange).with("EmpadronamientoConfirmado"),
                 BindingBuilder.bind(enrollment).to(exchange).with("EleccionProgramada"),
+                BindingBuilder.bind(voting).to(exchange).with("EleccionProgramada"),
+                BindingBuilder.bind(voting).to(exchange).with("EleccionAbierta"),
+                BindingBuilder.bind(voting).to(exchange).with("EleccionCerrada"),
                 BindingBuilder.bind(voting).to(exchange).with("EmpadronamientoConfirmado"));
     }
 

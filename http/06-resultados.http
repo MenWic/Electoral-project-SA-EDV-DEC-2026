@@ -1,6 +1,6 @@
 ### Resultados: participación pública, escrutinio y publicación (B7)
 # Sin token: la participación es pública desde ABIERTA y los resultados desde los preliminares
-# El cierre y las publicaciones son transiciones del administrador (02-elections.http)
+# {{adminToken}} sale de 01-auth.http. El cierre es una transición del administrador (02-elections.http)
 
 ### Participación nacional, departamental y municipal (200 desde ABIERTA)
 GET {{baseUrl}}/api/v1/elections/GT-2027/participation
@@ -8,10 +8,17 @@ GET {{baseUrl}}/api/v1/elections/GT-2027/participation
 ### Negativo: resultados antes de los preliminares (409)
 GET {{baseUrl}}/api/v1/elections/GT-2027/results
 
-### Resultados en JSON (200 tras PUBLISH_PRELIMINARY_RESULTS; publicationStatus PRELIMINAR o DEFINITIVO)
+### Publicar los preliminares (200 con la elección CERRADA) y después repetir con DEFINITIVO
+POST {{baseUrl}}/api/v1/elections/GT-2027/results/publications
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "PRELIMINAR" }
+
+### Resultados en JSON (200 desde los preliminares; publicationStatus PRELIMINAR o DEFINITIVO)
 GET {{baseUrl}}/api/v1/elections/GT-2027/results
 Accept: application/json
 
-### Resultados definitivos en PDF (200 con la elección PUBLICADA; antes, 409)
+### Resultados definitivos en PDF (200 con los definitivos publicados; antes, 409)
 GET {{baseUrl}}/api/v1/elections/GT-2027/results
 Accept: application/pdf

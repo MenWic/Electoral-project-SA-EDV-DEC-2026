@@ -17,6 +17,10 @@ interface ElectionJpaRepository extends JpaRepository<ElectionJpaEntity, Long> {
     Optional<ElectionJpaEntity> findByIdForShare(Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from ElectionJpaEntity e where e.id = :id")
+    Optional<ElectionJpaEntity> findByIdForUpdate(Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from ElectionJpaEntity e where e.code = :code")
     Optional<ElectionJpaEntity> findByCodeForUpdate(String code);
 

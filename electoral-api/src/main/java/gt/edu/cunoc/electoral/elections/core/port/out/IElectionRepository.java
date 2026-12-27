@@ -19,6 +19,8 @@ public interface IElectionRepository {
     // FOR UPDATE: transiciones y cambios de estructura
     Optional<Election> findByCodeForUpdate(String code);
 
+    Optional<Election> findByIdForUpdate(Long id);
+
     boolean existsUnpublished();
 
     List<Election> findAllNewestFirst();

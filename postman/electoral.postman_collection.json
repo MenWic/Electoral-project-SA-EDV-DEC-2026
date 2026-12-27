@@ -2986,6 +2986,16 @@
           "name": "Participación pública (200)",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// EleccionAbierta llega a voting-service por RabbitMQ: unos segundos bastan",
+                  "setTimeout(() => {}, 4000);"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -3275,6 +3285,16 @@
           "name": "Publicar definitivos antes de preliminares (409)",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// EleccionCerrada llega a voting-service por RabbitMQ: unos segundos bastan",
+                  "setTimeout(() => {}, 4000);"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -3296,10 +3316,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/results/publications",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"action\": \"PUBLISH_FINAL_RESULTS\"\n}",
+              "raw": "{\n  \"status\": \"DEFINITIVO\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3352,10 +3372,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/results/publications",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"action\": \"PUBLISH_PRELIMINARY_RESULTS\"\n}",
+              "raw": "{\n  \"status\": \"PRELIMINAR\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3435,10 +3455,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/transitions",
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/results/publications",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"action\": \"PUBLISH_FINAL_RESULTS\"\n}",
+              "raw": "{\n  \"status\": \"DEFINITIVO\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3490,6 +3510,36 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/results"
+          }
+        },
+        {
+          "name": "La elección quedó publicada (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ResultadosDefinitivosPublicados llega a electoral-api por RabbitMQ: unos segundos bastan",
+                  "setTimeout(() => {}, 4000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PUBLICADA\", () => pm.expect(pm.response.json().status).to.eql(\"PUBLICADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}"
           }
         }
       ]
@@ -3817,6 +3867,76 @@
               }
             ],
             "url": "{{enrollmentApiUrl}}/api/v1/elections/GT-2026-DEMO/enrollments"
+          }
+        },
+        {
+          "name": "Voto directo sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{votingApiUrl}}/api/v1/elections/GT-2026-DEMO/votes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selections\": [\n    { \"position\": \"PRESIDENCIA\", \"blank\": true },\n    { \"position\": \"ALCALDIA\", \"blank\": true }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Voto directo como administrador (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{votingApiUrl}}/api/v1/elections/GT-2026-DEMO/votes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selections\": [\n    { \"position\": \"PRESIDENCIA\", \"blank\": true },\n    { \"position\": \"ALCALDIA\", \"blank\": true }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {

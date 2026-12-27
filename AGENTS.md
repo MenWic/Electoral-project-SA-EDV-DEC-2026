@@ -9,8 +9,8 @@ salvo lo que cambian 0009 a 0014.
 Si una regla de aquí choca con el enunciado del proyecto (`docs/enunciados/`), manda el enunciado: avisar en lugar de
 elegir. El del Proyecto 1 sigue vigente en lo que el del Proyecto 2 no modifica.
 
-**Transición.** El sistema funciona al cerrar cada bloque. Mientras un módulo siga dentro del monolito conserva sus
-mecanismos del Proyecto 1; los nuevos entran en el bloque que lo extrae, nunca a medias.
+**Extracción.** El sistema funciona al cerrar cada bloque. Un módulo que sale del monolito se muda completo en un solo
+bloque, con su base, sus eventos y su ruta; nunca a medias.
 
 **Prioridades al decidir.** Anonimato del votante, después seguridad, después practicidad. Ante un fallo se mantiene la
 funcionalidad que se pueda; si compromete el anonimato o la seguridad, se rechaza.
@@ -107,11 +107,10 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
     responde 201 sin `Location` ni id; en `voting` no se registran ciudadano, id de papeleta, selecciones ni que se
     aceptó una papeleta (tampoco en el log de acceso); al cerrar, las papeletas se reescriben en orden aleatorio antes
     de entregar conteos; `voting` solo expone conteos. La copia del padrón en votación no lleva CUI.
-14. Una transacción por módulo. Entre módulos del mismo servicio: llamada a `moduleapi` para decidir; para reaccionar
-    (programar, cerrar) `@TransactionalEventListener` (AFTER_COMMIT) + `REQUIRES_NEW`. Las reacciones son
-    idempotentes (`ON CONFLICT DO NOTHING`, marcas por elección) y, si faltan al usarse, el módulo las completa
-    (`ensure…`). Nadie escribe en el esquema de otro módulo. Un fallo de correo no revierte nada: se reintenta con
-    espera creciente y, agotados los intentos, queda FALLIDA. Entre servicios: reglas 23 a 28.
+14. Una transacción por módulo. Entre módulos del mismo servicio: llamada a `moduleapi` para decidir. Las reacciones a
+    un cambio ya confirmado (programar, abrir, cerrar) cruzan servicios y llegan por evento: reglas 23 a 28. Nadie
+    escribe en el esquema de otro módulo. Un fallo de correo no revierte nada: se reintenta con espera creciente y,
+    agotados los intentos, queda FALLIDA.
 15. Servicios externos solo detrás de su puerto: `ICitizenRegistry`/`ITerritoryCatalog` (RENAP: token en
     caché, `QUERY` con el CUI en el cuerpo, timeouts configurables, fallo → 503), `IEmailSender` (SMTP a
     Mailpit), `IFileStorage` (S3 a SeaweedFS). Ningún adaptador de consola o simulado fuera de las pruebas.

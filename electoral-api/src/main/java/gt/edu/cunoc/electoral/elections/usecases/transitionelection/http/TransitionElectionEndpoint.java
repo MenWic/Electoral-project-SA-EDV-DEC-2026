@@ -27,25 +27,24 @@ class TransitionElectionEndpoint {
     }
 
     @PostMapping("/api/v1/elections/{code}/transitions")
-    @Operation(summary = "Cambiar estado", 
-            description = "SCHEDULE, OPEN, CLOSE, PUBLISH_PRELIMINARY_RESULTS o PUBLISH_FINAL_RESULTS según el "
-                    + "calendario. SCHEDULE exige centros con mesas, una presidencial aprobada y una alcaldía "
-                    + "aprobada por municipio con centros.")
+    @Operation(summary = "Cambiar estado",
+            description = "SCHEDULE, OPEN o CLOSE según el calendario. SCHEDULE exige centros con mesas, una "
+                    + "presidencial aprobada y una alcaldía aprobada por municipio con centros. La elección pasa a "
+                    + "PUBLICADA cuando se publican sus resultados definitivos.")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public TransitionElectionResponse transition(@PathVariable String code,
             @Valid @RequestBody TransitionElectionRequest request) {
         TransitionElectionResult result = useCase.execute(new TransitionElectionCommand(code, request.action()));
-        return new TransitionElectionResponse(result.code(), result.status(), result.resultsPublication());
+        return new TransitionElectionResponse(result.code(), result.status());
     }
 
     private record TransitionElectionRequest(
             @Schema(example = "SCHEDULE")
-            @NotNull(message = "La acción es obligatoria: SCHEDULE, OPEN, CLOSE, PUBLISH_PRELIMINARY_RESULTS o "
-                    + "PUBLISH_FINAL_RESULTS")
+            @NotNull(message = "La acción es obligatoria: SCHEDULE, OPEN o CLOSE")
             ElectionTransition action) {
     }
 
-    private record TransitionElectionResponse(String code, String status, String resultsPublication) {
+    private record TransitionElectionResponse(String code, String status) {
     }
 }

@@ -42,6 +42,7 @@ El sistema funciona al terminar cada paso. Cada extracción es un bloque con su 
 - Para desplegar uno hay que desplegar el otro.
 
 ## 4. Configuración y salud
+- La conexión a la base lleva `logServerErrorDetail=false`: el error de PostgreSQL trae los valores de la fila (un CUI, qué cuenta votó) y acabaría en el log.
 - Todo lo que cambia por ambiente llega por variables de entorno. Un servicio declara solo los secretos que usa: la clave de servicio la tienen `electoral-api` y `enrollment-service`, y nadie más.
 - Las rutas del Gateway y las llamadas internas usan el nombre lógico (`lb://voting-service`), nunca host y puerto. La dirección de Eureka, la de la base y la de RabbitMQ no son de otro servicio de negocio y van en variables.
 - `/actuator/health` incluye la base y RabbitMQ donde aplique, y Compose lo usa. Nunca incluye a otro servicio: una caída se propagaría a todos. Con RabbitMQ caído la instancia sigue en Eureka, porque los trámites continúan.

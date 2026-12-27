@@ -1,6 +1,6 @@
 package gt.edu.cunoc.electoral.partidos.infrastructure.persistence;
 
-import gt.edu.cunoc.electoral.partidos.core.moduleapi.ApprovedCandidacy;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ApprovedCandidacy;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyView;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyView;
@@ -71,7 +71,7 @@ class RequestQueryJdbcAdapter implements IRequestQueryRepository {
     @Override
     public List<ApprovedCandidacy> approvedCandidacies(Long election) {
         return jdbc.sql("""
-                SELECT c.id AS candidacy_id, c.position, c.municipality_code, c.candidate_names, c.party_id,
+                SELECT c.id AS candidacy_id, c.position, c.municipality_code, c.candidate_names,
                     p.name AS party_name, p.acronym AS party_acronym
                 FROM partidos.candidacies c JOIN partidos.parties p ON p.id=c.party_id
                 WHERE c.election_id=:e AND c.status='APROBADO' AND p.status='APROBADO' ORDER BY c.id

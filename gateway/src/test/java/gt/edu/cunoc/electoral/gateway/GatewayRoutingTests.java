@@ -24,7 +24,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-// Tres servidores HTTP mínimos ocupan el lugar de los servicios y anotan lo que reciben
+// Cuatro servidores HTTP mínimos ocupan el lugar de los servicios y anotan lo que reciben
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class GatewayRoutingTests {
@@ -36,6 +36,7 @@ class GatewayRoutingTests {
     private static final HttpServer SERVICE = startService();
     private static final HttpServer NOTIFICATIONS = startService();
     private static final HttpServer ENROLLMENT = startService();
+    private static final HttpServer VOTING = startService();
 
     @Value("${local.server.port}")
     private int port;
@@ -48,6 +49,8 @@ class GatewayRoutingTests {
                 () -> "http://127.0.0.1:" + NOTIFICATIONS.getAddress().getPort());
         registry.add("spring.cloud.discovery.client.simple.instances.enrollment-service[0].uri",
                 () -> "http://127.0.0.1:" + ENROLLMENT.getAddress().getPort());
+        registry.add("spring.cloud.discovery.client.simple.instances.voting-service[0].uri",
+                () -> "http://127.0.0.1:" + VOTING.getAddress().getPort());
     }
 
     @BeforeEach
@@ -60,6 +63,7 @@ class GatewayRoutingTests {
         SERVICE.stop(0);
         NOTIFICATIONS.stop(0);
         ENROLLMENT.stop(0);
+        VOTING.stop(0);
     }
 
     @Test
@@ -82,13 +86,18 @@ class GatewayRoutingTests {
         for (var path : List.of("/enrollments", "/enrollments/me", "/enrollment-requests", "/enrollment-requests/me")) {
             send(request("/api/v1/elections/GT-2026" + path).header("Authorization", TestTokens.valid()));
         }
+        for (var path : List.of("/ballot", "/votes", "/participation", "/results", "/results/publications")) {
+            send(request("/api/v1/elections/GT-2026" + path).header("Authorization", TestTokens.valid()));
+        }
         send(request("/api/v1/elections"));
         send(request("/api/v1/elections/GT-2026/table-occupancy").header("Authorization", TestTokens.valid()));
 
         int enrollment = ENROLLMENT.getAddress().getPort();
+        int voting = VOTING.getAddress().getPort();
         int electoralApi = SERVICE.getAddress().getPort();
         assertThat(RECEIVED).extracting(Received::port).containsExactly(NOTIFICATIONS.getAddress().getPort(),
-                enrollment, enrollment, enrollment, enrollment, electoralApi, electoralApi);
+                enrollment, enrollment, enrollment, enrollment, voting, voting, voting, voting, voting, electoralApi,
+                electoralApi);
     }
 
     @Test
@@ -117,7 +126,8 @@ class GatewayRoutingTests {
     @ParameterizedTest
     @ValueSource(strings = {"/api/v1/elections/GT-2026/enrollments",
             "/api/v1/elections/GT-2026/enrollment-requests/me", "/api/v1/parties/1/legal-document",
-            "/api/v1/candidacies/1/legal-document", "/api/v1/notifications"})
+            "/api/v1/candidacies/1/legal-document", "/api/v1/notifications", "/api/v1/elections/GT-2026/ballot",
+            "/api/v1/elections/GT-2026/votes", "/api/v1/elections/GT-2026/results/publications"})
     void protectedRoutesNeedAToken(String path) throws Exception {
         assertThat(send(request(path)).statusCode()).isEqualTo(401);
         assertThat(RECEIVED).isEmpty();

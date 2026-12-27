@@ -23,7 +23,7 @@ class GetElectionEndpoint {
     }
 
     @GetMapping("/api/v1/elections/{code}")
-    @Operation(summary = "Ver elección", description = "Pública: estado, calendario y publicación de resultados.")
+    @Operation(summary = "Ver elección", description = "Pública: estado y calendario.")
     @PreAuthorize("permitAll()")
     public GetElectionResponse get(@PathVariable String code) {
         return GetElectionWebMapper.toResponse(useCase.execute(new GetElectionQuery(code)));
@@ -31,7 +31,7 @@ class GetElectionEndpoint {
 
     private record GetElectionResponse(String code, String name, String status, OffsetDateTime partyDeadline,
             OffsetDateTime candidacyDeadline, OffsetDateTime enrollmentDeadline, OffsetDateTime startsAt,
-            OffsetDateTime closesAt, String resultsPublication) {
+            OffsetDateTime closesAt) {
     }
 
     // Traduce el modelo de lectura al contrato HTTP
@@ -43,8 +43,7 @@ class GetElectionEndpoint {
                     GuatemalaTime.toOffset(election.partyDeadline()),
                     GuatemalaTime.toOffset(election.candidacyDeadline()),
                     GuatemalaTime.toOffset(election.enrollmentDeadline()),
-                    GuatemalaTime.toOffset(election.startsAt()), GuatemalaTime.toOffset(election.closesAt()),
-                    election.resultsPublication());
+                    GuatemalaTime.toOffset(election.startsAt()), GuatemalaTime.toOffset(election.closesAt()));
         }
     }
 }
