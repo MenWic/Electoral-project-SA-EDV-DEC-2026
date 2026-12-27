@@ -86,13 +86,13 @@ class SeatReservationsHttpAdapterTests {
 
     @ParameterizedTest
     @EnumSource(names = {"UNAVAILABLE", "SLOW_AFTER_RESERVING", "CUT_AFTER_RESERVING"})
-    void repeatsOnceAndLeavesTheResultInDoubt(Failure failure, CapturedOutput output) {
+    void retriesTwiceAndLeavesTheResultInDoubt(Failure failure, CapturedOutput output) {
         ElectoralApiStub.failOnReserve(failure);
 
         assertThatThrownBy(this::reserve).isInstanceOf(UncertainSeatReservationException.class);
 
-        assertThat(ElectoralApiStub.calls("PUT")).hasSize(2);
-        assertThat(circuit.getMetrics().getNumberOfFailedCalls()).isEqualTo(2);
+        assertThat(ElectoralApiStub.calls("PUT")).hasSize(3);
+        assertThat(circuit.getMetrics().getNumberOfFailedCalls()).isEqualTo(3);
         assertThat(output.getAll()).contains("electoral-api no reservó").doesNotContain("/internal/v1");
     }
 
@@ -107,8 +107,13 @@ class SeatReservationsHttpAdapterTests {
 
     @Test
     void stopsCallingWithTheCircuitOpenAndRecovers() {
+        for (int served = 0; served < 7; served++) {
+            reserve();
+        }
         ElectoralApiStub.failOnReserve(Failure.UNAVAILABLE);
         assertThatThrownBy(this::reserve).isInstanceOf(UncertainSeatReservationException.class);
+        // Una sola solicitud, con todos sus intentos, no le cierra el paso a los demás
+        assertThat(circuit.getState()).isEqualTo(State.CLOSED);
         assertThatThrownBy(this::reserve).isInstanceOf(UncertainSeatReservationException.class);
         assertThat(circuit.getState()).isEqualTo(State.OPEN);
 
@@ -138,7 +143,7 @@ class SeatReservationsHttpAdapterTests {
 
         assertThatThrownBy(() -> seats.release(SAGA)).isInstanceOf(SeatNotReleasedException.class);
 
-        assertThat(ElectoralApiStub.calls("DELETE")).hasSize(2);
+        assertThat(ElectoralApiStub.calls("DELETE")).hasSize(3);
     }
 
     private AssignedTable reserve() {

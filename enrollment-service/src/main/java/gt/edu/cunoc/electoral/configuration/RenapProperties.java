@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
+// tokenWait: cuánto espera una consulta a que otra termine de renovar el token
 @Validated
 @ConfigurationProperties("electoral.renap")
 public record RenapProperties(
@@ -15,7 +16,8 @@ public record RenapProperties(
         @NotBlank String clientSecret,
         @NotBlank String scope,
         @NotNull Duration connectTimeout,
-        @NotNull Duration readTimeout) {
+        @NotNull Duration readTimeout,
+        @NotNull Duration tokenWait) {
     @Override
     public String toString() {
         return "RenapProperties[protegido]";

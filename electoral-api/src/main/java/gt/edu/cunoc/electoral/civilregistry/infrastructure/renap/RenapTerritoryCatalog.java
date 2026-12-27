@@ -4,8 +4,8 @@ import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.Department;
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.ITerritoryCatalog;
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.Municipality;
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.RegistryUnavailableException;
+import gt.edu.cunoc.electoral.configuration.RenapProperties;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -21,9 +21,11 @@ class RenapTerritoryCatalog implements ITerritoryCatalog {
     private final Catalog<Department> departments;
     private final Catalog<Municipality> municipalities;
 
-    RenapTerritoryCatalog(RenapClient client, Clock clock) {
-        departments = new Catalog<>(clock, () -> client.request("/v1/departments", null, Department[].class));
-        municipalities = new Catalog<>(clock, () -> client.request("/v1/municipalities", null, Municipality[].class));
+    RenapTerritoryCatalog(RenapClient client, RenapProperties properties, Clock clock) {
+        departments = new Catalog<>(clock, properties, () ->
+                client.request("/v1/departments", null, Department[].class));
+        municipalities = new Catalog<>(clock, properties, () ->
+                client.request("/v1/municipalities", null, Municipality[].class));
     }
 
     @Override
@@ -44,13 +46,15 @@ class RenapTerritoryCatalog implements ITerritoryCatalog {
     // Cada recurso tiene vencimiento y exclusión mutua independientes
     private static final class Catalog<T> {
         private final Clock clock;
+        private final RenapProperties limits;
         private final Supplier<T[]> load;
         private final ReentrantLock lock = new ReentrantLock();
         private List<T> snapshot;
         private Instant expires;
 
-        private Catalog(Clock clock, Supplier<T[]> load) {
+        private Catalog(Clock clock, RenapProperties limits, Supplier<T[]> load) {
             this.clock = clock;
+            this.limits = limits;
             this.load = load;
         }
 
@@ -59,13 +63,15 @@ class RenapTerritoryCatalog implements ITerritoryCatalog {
             try {
                 if (snapshot == null || !clock.instant().isBefore(expires)) {
                     snapshot = List.of(load.get());
-                    expires = clock.instant().plus(Duration.ofDays(1));
+                    expires = clock.instant().plus(limits.catalogTtl());
                 }
                 return snapshot;
             } catch (RegistryUnavailableException unavailable) {
                 if (snapshot == null) {
                     throw unavailable;
                 }
+                // Sin esta pausa, cada solicitud repetiría la espera mientras RENAP siga caído
+                expires = clock.instant().plus(limits.catalogRetryDelay());
                 log.warn("RENAP no disponible, se conserva el catálogo vencido");
                 return snapshot;
             } finally {

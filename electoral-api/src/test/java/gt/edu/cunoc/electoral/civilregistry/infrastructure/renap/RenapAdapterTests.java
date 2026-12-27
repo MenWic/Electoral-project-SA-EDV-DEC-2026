@@ -46,10 +46,11 @@ class RenapAdapterTests {
         server.start();
         var uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/api");
         var properties = new RenapProperties(uri, "test", "test", "territories:read citizens:read",
-                Duration.ofSeconds(2), Duration.ofMillis(300));
+                Duration.ofSeconds(2), Duration.ofMillis(300), Duration.ofMillis(100), Duration.ofDays(1),
+                Duration.ofMinutes(1));
         var client = new RenapClient(new RenapTokenProvider(properties, clock));
         registry = new RenapCitizenRegistry(client);
-        catalog = new RenapTerritoryCatalog(client, clock);
+        catalog = new RenapTerritoryCatalog(client, properties, clock);
     }
 
     @AfterEach
@@ -124,6 +125,12 @@ class RenapAdapterTests {
         status = 503;
         assertEquals("01", catalog.departments().getFirst().code());
         assertEquals(3, calls.get());
+        // No insiste en cada solicitud: vuelve a preguntar pasada la espera
+        catalog.departments();
+        assertEquals(3, calls.get());
+        clock.seconds += 60;
+        catalog.departments();
+        assertEquals(4, calls.get());
     }
 
     @Test

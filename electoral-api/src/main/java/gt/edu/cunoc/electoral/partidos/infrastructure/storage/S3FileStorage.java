@@ -27,7 +27,8 @@ class S3FileStorage implements IFileStorage, ApplicationRunner, AutoCloseable {
         client = S3Client.builder().endpointOverride(properties.endpoint())
                 .region(Region.of(properties.region())).forcePathStyle(properties.pathStyle())
                 .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(properties.accessKey(), properties.secretKey()))).build();
+                        AwsBasicCredentials.create(properties.accessKey(), properties.secretKey())))
+                .overrideConfiguration(calls -> calls.apiCallTimeout(properties.callTimeout())).build();
     }
 
     @Override
