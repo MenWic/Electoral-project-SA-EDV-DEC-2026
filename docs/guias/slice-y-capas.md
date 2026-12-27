@@ -14,7 +14,9 @@
 │   ├── core/             <Caso>Command|Query, <Caso>UseCase, <Caso>Result
 │   └── http/             <Caso>Endpoint (Request, Response y WebMapper como tipos internos privados)
 └── infrastructure/
-    └── persistence|renap|email|storage|pdf/
+    ├── persistence|renap|email|storage|pdf/
+    ├── http/             adaptadores que llaman a otro servicio
+    └── messaging/        <Modulo>Listener: colas que consume el módulo
 ```
 Nada vacío "por si acaso": un paquete aparece con su primera clase.
 
@@ -165,7 +167,9 @@ public interface IElectionGuard {
 Solo interfaces, records, enums, eventos y excepciones propias del contrato. Nunca tipos de `domain`.
 Lo implementa un adaptador del módulo dueño (package-private).
 
-### Evento y listener (reacción entre módulos)
+### Evento y listener (reacción entre módulos del mismo servicio)
+Entre servicios la reacción llega por RabbitMQ y se escribe según
+[eventos-entre-servicios.md](eventos-entre-servicios.md). Este ejemplo rige mientras `padron` esté en el monolito.
 ```java
 public record ElectionProgrammed(Long electionId) { }        // en elections/core/moduleapi
 
@@ -190,6 +194,10 @@ Para correo, el listener AFTER_COMMIT es `@Async`: en el mismo hilo retendría l
 mientras pide otra, y bajo concurrencia (50 empadronamientos) el pool se agota. Delega en `EmailNotifier` con
 NOT_SUPPORTED. Cada guardado usa REQUIRES_NEW en el adaptador. Así SMTP se ejecuta
 sin una transacción de base de datos abierta. Si falta el contacto se guarda FALLIDA sin destinatario.
+
+### Endpoint interno
+Reservar o liberar un lugar es un caso de uso más: su slice tiene la misma forma, con la ruta `/internal/v1/...` y
+`@PreAuthorize("hasRole('SERVICE')")`. Detalle en [llamadas-entre-servicios.md](llamadas-entre-servicios.md).
 
 ## 4. Seguridad en el código
 - `Actor` (`shared/security`): `Actor.from(authentication)` devuelve `accountId`, `role` y `cui` del token.
