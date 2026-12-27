@@ -34,7 +34,7 @@ class ListPartiesEndpoint {
     @PreAuthorize("permitAll()")
     @Operation(summary = "Listar partidos", description = "Sin token solo aparecen los APROBADOS. Revisores y "
             + "administrador pueden filtrar por cualquier estado.")
-    public ResponseEntity<List<PartyResponse>> list(@PathVariable String electionCode,
+    public ResponseEntity<List<PartyRow>> list(@PathVariable String electionCode,
             @Parameter(example = "PENDIENTE") @RequestParam(required = false) ReviewStatus status,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "La página empieza en 0") int page,
             @RequestParam(defaultValue = "20") @Min(value = 1, message = "Mínimo 1")
@@ -44,11 +44,11 @@ class ListPartiesEndpoint {
         return ResponseEntity.ok(useCase.execute(query).stream().map(ListPartiesEndpoint::toResponse).toList());
     }
 
-    private static PartyResponse toResponse(PartyView party) {
-        return new PartyResponse(party.id(), party.name(), party.acronym(), party.phone(), party.status());
+    private static PartyRow toResponse(PartyView party) {
+        return new PartyRow(party.id(), party.name(), party.acronym(), party.phone(), party.status());
     }
 
-    private record PartyResponse(
+    private record PartyRow(
             @Schema(example = "12") Long id,
             @Schema(example = "Partido Horizonte") String name,
             @Schema(example = "HZ") String acronym,

@@ -1,6 +1,8 @@
 -- Padrón de la elección GT-2026-DEMO, ya publicada: 50 ciudadanos ficticios, 20 en Guatemala, 15 en Santa Catarina
 -- Pinula y 15 en Quetzaltenango. La semilla de electoral-api crea en una base nueva la elección 1, las mesas 1 a 12 y
--- las cuentas 8 a 57; aquí se usan esos mismos ids y el mismo reparto entre las cuatro mesas de cada municipio.
+-- las cuentas 8 a 57; aquí se usan esos mismos ids y el mismo reparto entre las cuatro mesas de cada municipio. Cada
+-- empadronamiento tiene su SAGA COMPLETADA, con el id que electoral-api guarda en su reserva; una COMPENSADA y una
+-- FALLIDA muestran los otros finales.
 DO $$
 BEGIN
     IF EXISTS (SELECT FROM padron.election_copies WHERE code = 'GT-2026-DEMO') THEN
@@ -36,4 +38,32 @@ BEGIN
         (12, 'M-2', 'C-0901-02', 'Instituto Xelajú', 'Zona 3, Quetzaltenango', '0901')
     ) AS seat(table_id, table_code, center_code, center_name, center_address, municipality_code)
         ON seat.table_id = citizen.table_id;
+
+    -- Los dos últimos ciudadanos lo lograron en su segundo intento, una hora después del primero
+    INSERT INTO padron.enrollment_sagas (id, election_id, citizen_account_id, status, failure_reason, started_at,
+        expires_at)
+    SELECT ('00000000-0000-4000-8000-' || lpad(saga.n::text, 12, '0'))::uuid, 1, saga.account_id, saga.status,
+           saga.reason, saga.started_at, saga.started_at + interval '12 seconds'
+    FROM (
+        SELECT n, 7 + n AS account_id, 'COMPLETADA' AS status, NULL AS reason,
+               TIMESTAMPTZ '2026-05-15 09:00-06' AS started_at
+        FROM generate_series(1, 50) AS n
+        UNION ALL
+        VALUES (51, 57, 'COMPENSADA', 'No se pudo registrar el empadronamiento en el padrón.',
+                TIMESTAMPTZ '2026-05-15 08:00-06'),
+               (52, 56, 'FALLIDA', 'El registro de ciudadanos no está disponible. Intente de nuevo en unos minutos.',
+                TIMESTAMPTZ '2026-05-15 08:00-06')
+    ) AS saga;
+
+    -- Los pasos que alcanzó cada ejecución según su final, uno por segundo
+    INSERT INTO padron.enrollment_saga_steps (saga_id, position, name, occurred_at)
+    SELECT saga.id, step.position - 1, step.name, saga.started_at + step.position * interval '1 second'
+    FROM padron.enrollment_sagas saga
+    CROSS JOIN LATERAL unnest(CASE saga.status
+        WHEN 'COMPLETADA' THEN ARRAY['SOLICITUD_ACEPTADA', 'CIUDADANO_VERIFICADO', 'RESERVA_INTENTADA',
+                                     'LUGAR_RESERVADO', 'PADRON_REGISTRADO']
+        WHEN 'COMPENSADA' THEN ARRAY['SOLICITUD_ACEPTADA', 'CIUDADANO_VERIFICADO', 'RESERVA_INTENTADA',
+                                     'LUGAR_RESERVADO', 'LUGAR_LIBERADO']
+        ELSE ARRAY['SOLICITUD_ACEPTADA'] END) WITH ORDINALITY AS step(name, position)
+    WHERE saga.election_id = 1;
 END $$;

@@ -32,6 +32,7 @@ class GetEnrollmentRequestEndpoint {
     @GetMapping("/api/v1/elections/{electionCode}/enrollment-requests/{requestId}")
     @Operation(summary = "Consultar una solicitud",
             description = "El ciudadano ve las suyas y el administrador, todas.")
+    @ApiResponse(responseCode = "200", description = "Estado, motivo y pasos de la solicitud")
     @ApiResponse(responseCode = "404", description = "No existe o es de otro ciudadano")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasAnyRole('CITIZEN', 'ADMIN')")
@@ -47,10 +48,10 @@ class GetEnrollmentRequestEndpoint {
             String status,
             @Schema(description = "Por qué no se completó; nulo si no falló", nullable = true) String failureReason,
             OffsetDateTime startedAt,
-            List<EnrollmentRequestStep> steps) {
+            List<GetEnrollmentRequestStep> steps) {
     }
 
-    private record EnrollmentRequestStep(
+    private record GetEnrollmentRequestStep(
             @Schema(example = "LUGAR_RESERVADO") String name,
             OffsetDateTime occurredAt) {
     }
@@ -63,7 +64,7 @@ class GetEnrollmentRequestEndpoint {
             return new GetEnrollmentRequestResponse(request.id(), request.status().name(),
                     request.failureReason(), GuatemalaTime.toOffset(request.startedAt()),
                     request.steps().stream()
-                            .map(step -> new EnrollmentRequestStep(step.name().name(),
+                            .map(step -> new GetEnrollmentRequestStep(step.name().name(),
                                     GuatemalaTime.toOffset(step.occurredAt())))
                             .toList());
         }

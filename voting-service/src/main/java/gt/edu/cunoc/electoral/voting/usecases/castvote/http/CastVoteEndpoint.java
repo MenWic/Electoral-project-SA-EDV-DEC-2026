@@ -7,6 +7,7 @@ import gt.edu.cunoc.electoral.voting.usecases.castvote.core.CastVoteCommand;
 import gt.edu.cunoc.electoral.voting.usecases.castvote.core.CastVoteUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -38,6 +39,11 @@ class CastVoteEndpoint {
     @Operation(summary = "Votar",
             description = "Una selección por cargo (PRESIDENCIA y ALCALDIA): una opción de mi papeleta o voto en "
                     + "blanco. Solo en ABIERTA y antes del cierre; un segundo envío responde 409.")
+    @ApiResponse(responseCode = "201", description = "Voto registrado")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos")
+    @ApiResponse(responseCode = "404", description = "La elección no existe")
+    @ApiResponse(responseCode = "409", description = "Ya votó o la elección no admite votos")
+    @ApiResponse(responseCode = "422", description = "No está empadronado o la papeleta no es válida")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('CITIZEN')")
     public void vote(@PathVariable String electionCode, @Valid @RequestBody CastVoteRequest request,

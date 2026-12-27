@@ -48,7 +48,7 @@ class MyRequestsEndpoint {
             @Schema(example = "Partido Horizonte") String name,
             @Schema(example = "HZ") String acronym,
             @Schema(example = "OBSERVADO") String status,
-            List<HistoryEntry> history) {
+            List<RequestHistoryEntry> history) {
     }
 
     private record CandidacyRequest(
@@ -57,10 +57,10 @@ class MyRequestsEndpoint {
             @Schema(example = "ALCALDIA") String position,
             @Schema(example = "0101") String municipalityCode,
             @Schema(example = "PENDIENTE") String status,
-            List<HistoryEntry> history) {
+            List<RequestHistoryEntry> history) {
     }
 
-    private record HistoryEntry(String fromStatus, String toStatus, String reason, Long performedBy,
+    private record RequestHistoryEntry(String fromStatus, String toStatus, String reason, Long performedBy,
             Instant performedAt) {
     }
 
@@ -83,8 +83,8 @@ class MyRequestsEndpoint {
                     candidacy.municipalityCode(), candidacy.status(), history(details.history()));
         }
 
-        private static List<HistoryEntry> history(List<ReviewRecord> records) {
-            return records.stream().map(record -> new HistoryEntry(
+        private static List<RequestHistoryEntry> history(List<ReviewRecord> records) {
+            return records.stream().map(record -> new RequestHistoryEntry(
                     record.fromStatus() == null ? null : record.fromStatus().name(), record.toStatus().name(),
                     record.reason(), record.performedBy(), record.performedAt())).toList();
         }

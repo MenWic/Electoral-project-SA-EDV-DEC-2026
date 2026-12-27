@@ -6,6 +6,7 @@ import gt.edu.cunoc.electoral.voting.usecases.publishresults.core.PublishResults
 import gt.edu.cunoc.electoral.voting.usecases.publishresults.core.ResultsRelease;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -30,6 +31,10 @@ class PublishResultsEndpoint {
     @Operation(summary = "Publicar resultados",
             description = "PRELIMINAR y después DEFINITIVO, con la elección CERRADA. Los definitivos llevan la "
                     + "elección a PUBLICADA unos segundos después.")
+    @ApiResponse(responseCode = "200", description = "Resultados publicados")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos")
+    @ApiResponse(responseCode = "404", description = "La elección no existe")
+    @ApiResponse(responseCode = "409", description = "El estado de la elección no admite esta publicación")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public PublishResultsResponse publish(@PathVariable String electionCode,

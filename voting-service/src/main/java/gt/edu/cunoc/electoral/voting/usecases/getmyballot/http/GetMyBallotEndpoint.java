@@ -6,6 +6,7 @@ import gt.edu.cunoc.electoral.voting.usecases.getmyballot.core.GetMyBallotUseCas
 import gt.edu.cunoc.electoral.voting.usecases.getmyballot.core.MyBallotResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -29,6 +30,9 @@ class GetMyBallotEndpoint {
     @Operation(summary = "Mi papeleta",
             description = "Candidaturas presidenciales y de alcaldía de mi municipio asignado. En cada cargo también "
                     + "se puede votar en blanco.")
+    @ApiResponse(responseCode = "200", description = "Papeleta de mi municipio")
+    @ApiResponse(responseCode = "404", description = "La elección no existe")
+    @ApiResponse(responseCode = "422", description = "No está empadronado")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('CITIZEN')")
     public MyBallotResponse myBallot(@PathVariable String electionCode, Authentication authentication) {
@@ -38,9 +42,9 @@ class GetMyBallotEndpoint {
                 toResponse(result.mayor()));
     }
 
-    private static List<OptionResponse> toResponse(List<MyBallotResult.Option> options) {
+    private static List<BallotOptionResponse> toResponse(List<MyBallotResult.Option> options) {
         return options.stream()
-                .map(option -> new OptionResponse(option.optionId(), option.candidateNames(), option.partyName(),
+                .map(option -> new BallotOptionResponse(option.optionId(), option.candidateNames(), option.partyName(),
                         option.partyAcronym()))
                 .toList();
     }
@@ -48,11 +52,11 @@ class GetMyBallotEndpoint {
     private record MyBallotResponse(
             @Schema(example = "GT-2027") String electionCode,
             @Schema(example = "0901") String municipalityCode,
-            List<OptionResponse> presidency,
-            List<OptionResponse> mayor) {
+            List<BallotOptionResponse> presidency,
+            List<BallotOptionResponse> mayor) {
     }
 
-    private record OptionResponse(
+    private record BallotOptionResponse(
             @Schema(example = "12") Long optionId,
             @Schema(example = "Ana López") String candidateNames,
             @Schema(example = "Partido Azul") String partyName,
