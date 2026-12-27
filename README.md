@@ -5,7 +5,8 @@ Backend en Java 25 y Spring Boot que simula un proceso electoral en Guatemala. E
 | Carpeta | Qué es | Puerto local |
 | --- | --- | --- |
 | `gateway` | Única entrada de los clientes: valida el token y enruta por nombre lógico | 8080 |
-| `electoral-api` | Monolito modular con toda la lógica de negocio | 8081 |
+| `electoral-api` | Monolito modular con el resto de la lógica de negocio | 8081 |
+| `notifications-service` | Recibe eventos, envía los correos con reintentos y guarda su registro | 8082 |
 | `discovery-server` | Eureka: registro y descubrimiento de servicios | 8761 |
 
 Cada carpeta se construye sola, con su Maven Wrapper y su Dockerfile.
@@ -51,7 +52,7 @@ Para detenerla conservando los datos: `docker compose -p electoral-demo -f compo
 ## 3. Recorrer la demostración
 
 1. **Elección ya publicada.** El perfil `demo` carga `GT-2026-DEMO` con los datos mínimos del enunciado: 6 centros con 12 mesas en tres municipios, 6 partidos en todos los estados de revisión, 12 candidaturas, 50 empadronados y 30 votos. Consulta la [participación](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/participation) y los [resultados](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/results), y repite esta última con `Accept: application/pdf`. Los ciudadanos sembrados inician sesión con `Demo-2026` (por ejemplo, el CUI `8800000010101`). Detalle en [renap-datos-demo.md](docs/renap-datos-demo.md#semilla-del-perfil-demo).
-2. **Elección nueva de punta a punta.** Con el sistema completo de la sección 4 (la colección de la versión 1 está en la etiqueta `v1.0.0`), sigue las [instrucciones de Postman](postman/README.md) o ejecuta `scripts/postman.sh`. Las carpetas van en orden: 00 Salud, 01 Cuentas, 02 Elección y centros, 03 Partidos, 04 Candidaturas, 05 Programación y padrón, 06 Jornada y voto, 07 Cierre y resultados y 08 Correos. Desde la creación hasta el cierre pasan cuatro intervalos de `phaseMinutes`, unos 8 minutos con el valor 2.
+2. **Elección nueva de punta a punta.** Con el sistema completo de la sección 4 (la colección de la versión 1 está en la etiqueta `v1.0.0`), sigue las [instrucciones de Postman](postman/README.md) o ejecuta `scripts/postman.sh`. Las carpetas van en orden: 00 Salud, 01 Cuentas, 02 Elección y centros, 03 Partidos, 04 Candidaturas, 05 Programación y padrón, 06 Jornada y voto, 07 Cierre y resultados y 08 Notificaciones y eventos. Desde la creación hasta el cierre pasan cuatro intervalos de `phaseMinutes`, unos 8 minutos con el valor 2.
 3. **Fallos de RENAP.** Cambia el CUI de un registro por `9999999990001` (503 inmediato), `9999999990002` (500 inmediato) o `9999999990003` (503 tras 30 segundos). La API responde 503 en Problem Details y no registra nada.
 
 ## 4. Desarrollo local
@@ -59,7 +60,8 @@ Para detenerla conservando los datos: `docker compose -p electoral-demo -f compo
 ```sh
 docker compose up -d --build --wait   # todo construido desde el código: scripts/up.sh
 scripts/run.sh                        # o bien: la API con Maven y lo que necesita en Docker
-scripts/run.sh gateway                # y el Gateway con Maven, en otra terminal
+scripts/run.sh notifications-service  # y los demás servicios con Maven, cada uno en otra terminal
+scripts/run.sh gateway
 ```
 
 | Dirección | Qué es |
@@ -67,8 +69,11 @@ scripts/run.sh gateway                # y el Gateway con Maven, en otra terminal
 | http://127.0.0.1:8080/api/v1/... | API, a través del Gateway |
 | http://127.0.0.1:8761 | Panel de Eureka con las instancias registradas |
 | http://127.0.0.1:8081/swagger-ui.html | Swagger de `electoral-api`, directo: el Gateway solo publica `/api/**` |
+| http://127.0.0.1:8082/swagger-ui.html | Swagger de `notifications-service` |
+| http://127.0.0.1:15672 | Consola de RabbitMQ, con `RABBIT_USER` y `RABBIT_PASSWORD` |
+| http://127.0.0.1:8025 | Mailpit: los correos recibidos |
 
-Entre las dos formas de arrancar, ejecuta antes `scripts/down.sh`: usan los mismos puertos. La API en Docker usa los perfiles `docker,demo` y envía correo a `mailpit:1025`; con Maven, el SMTP queda en `localhost:1025`. `docker compose down` detiene el entorno y conserva los volúmenes.
+Entre las dos formas de arrancar, ejecuta antes `scripts/down.sh`: usan los mismos puertos. PostgreSQL tiene una base por servicio, cada una con su usuario; el contenedor `databases` las crea y termina. `docker compose down` detiene el entorno y conserva los volúmenes.
 
 ## 5. Pruebas
 
@@ -76,7 +81,7 @@ Entre las dos formas de arrancar, ejecuta antes `scripts/down.sh`: usan los mism
 scripts/test.sh                   # ./mvnw verify en cada servicio; con un nombre, solo ese
 ```
 
-Necesita Docker encendido: Testcontainers levanta su propio PostgreSQL 17. Las pruebas usan valores ficticios y no necesitan credenciales de RENAP. `verify` ejecuta las pruebas unitarias, de API, de integración y de arquitectura (ArchUnit), y en `electoral-api` falla si la cobertura de dominio y casos de uso baja del 50 %. El reporte queda en `electoral-api/target/site/jacoco/index.html`; la copia de la entrega está en [docs/cobertura](docs/cobertura/index.html).
+Necesita Docker encendido: Testcontainers levanta su propio PostgreSQL 17 y su RabbitMQ. Las pruebas usan valores ficticios y no necesitan credenciales de RENAP. `verify` ejecuta las pruebas unitarias, de API, de integración y de arquitectura (ArchUnit), y en los servicios de negocio falla si la cobertura de dominio y casos de uso baja del 50 %. El reporte queda en `electoral-api/target/site/jacoco/index.html`; la copia de la entrega está en [docs/cobertura](docs/cobertura/index.html).
 
 ## 6. Publicar las imágenes
 
@@ -85,7 +90,7 @@ Solo el propietario de la cuenta de Docker Hub, desde la raíz del repositorio:
 ```sh
 DOCKERHUB_USER=$(sed -n 's/^DOCKERHUB_USER=//p' .env)
 docker login
-for service in discovery-server gateway electoral-api; do
+for service in discovery-server gateway electoral-api notifications-service; do
   docker buildx build --platform linux/amd64,linux/arm64 -t "$DOCKERHUB_USER/$service:2.0.0" --push "$service"
 done
 ```
@@ -97,11 +102,11 @@ Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salid
 | Comando | Qué hace |
 | --- | --- |
 | `scripts/test.sh` | `./mvnw verify` en cada servicio; `scripts/test.sh gateway` solo ese y `scripts/test.sh electoral-api PartidosIntegrationTests` solo esa clase |
-| `scripts/run.sh` | la API con Maven y lo que necesita en Docker; `scripts/run.sh electoral-api demo` usa el perfil demo y `scripts/run.sh gateway` levanta el Gateway |
+| `scripts/run.sh` | la API con Maven y lo que necesita en Docker; `scripts/run.sh electoral-api demo` usa el perfil demo y con otro nombre levanta ese servicio |
 | `scripts/up.sh` | todo en Docker, construyendo las imágenes |
 | `scripts/logs.sh` | sigue los logs de los servicios en Docker; acepta nombres (`scripts/logs.sh gateway`) |
 | `scripts/down.sh` | quita los contenedores y conserva los datos |
-| `scripts/migrate.sh` | aplica las migraciones de Flyway sin la API; `scripts/migrate.sh info` muestra su estado |
+| `scripts/migrate.sh` | aplica las migraciones de `electoral-api` sin arrancarla; `scripts/migrate.sh info` muestra su estado |
 | `scripts/seed.sh` | aplica también los datos de `db/demo` (lo mismo que el perfil demo al arrancar) |
 | `scripts/mail.sh` | envía un correo de prueba a Mailpit por SMTP |
 | `scripts/postman.sh` | corre la colección de Postman con Newman; acepta nombres de carpeta |
@@ -118,7 +123,7 @@ La evidencia de funcionamiento es la colección de Postman en `postman/`: carpet
 - `docs/manual-tecnico.md`: índice del manual técnico, con sus cinco partes en `docs/manual/` (problema, decisiones enfrentadas, blueprint del código, recorrido de la demo, RENAP, consistencia y privacidad del voto).
 - `docs/adr/`: decisiones de arquitectura; de la 0009 a la 0014, las de la separación en servicios ([índice](docs/adr/README.md)).
 - Swagger UI en http://127.0.0.1:8081/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
-- Estado: elecciones, centros y mesas, cuentas y RENAP, partidos y candidaturas, padrón, programar la elección, voto, correos y resultados (JSON y PDF).
+- Estado: `notifications-service` ya está extraído; `padron`, `voting` y `results` siguen en el monolito.
 
 ## Estructura del monolito
 
@@ -126,9 +131,8 @@ Paquete raíz `gt.edu.cunoc.electoral`. Las dependencias entre módulos pasan po
 
 - `civilregistry` (ACL a RENAP) ← `identity`, `elections`, `partidos`, `padron`.
 - `elections` (elección, calendario, transiciones, publicación, centros y mesas) ← `partidos`, `padron`, `voting`, `results`.
-- `partidos` (partidos, candidaturas, revisión, archivos) ← `voting`, `notifications`; implementa la SPI `ICandidacyFacts` de `elections`.
-- `padron` (empadronamiento y ocupación) ← `voting`, `results`, `notifications`. `voting` (participación, papeleta, escrutinio en conteos) ← `results`.
-- `identity` (cuentas, login, JWT) ← `notifications`. `notifications` escucha eventos de `partidos` y `padron`.
-- Nadie depende de `results` ni de `notifications`. `shared` no depende de ningún módulo.
+- `partidos` (partidos, candidaturas, revisión, archivos) ← `voting`; implementa la SPI `ICandidacyFacts` de `elections`.
+- `padron` (empadronamiento y ocupación) ← `voting`, `results`. `voting` (participación, papeleta, escrutinio en conteos) ← `results`.
+- `identity` (cuentas, login, JWT). Nadie depende de `identity` ni de `results`. `shared` no depende de ningún módulo.
 
-`shared` contiene errores, seguridad y trazabilidad. `configuration` reúne propiedades validadas y el reloj de Guatemala. Flyway crea siete esquemas en V1. El adaptador de RENAP no necesita esquema propio. Consulta [AGENTS.md](AGENTS.md) antes de añadir un caso de uso.
+`shared` contiene errores, seguridad, trazabilidad y el Outbox, que guarda los eventos de `partidos`, `padron` e `identity` en el esquema `messaging` y los envía a RabbitMQ. `configuration` reúne propiedades validadas y el reloj de Guatemala. Flyway mantiene un esquema por módulo. El adaptador de RENAP no necesita esquema propio. Consulta [AGENTS.md](AGENTS.md) antes de añadir un caso de uso.

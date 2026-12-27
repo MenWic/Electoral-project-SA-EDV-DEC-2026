@@ -287,11 +287,13 @@ Los resultados pasan por SIN_PUBLICAR, PRELIMINAR y DEFINITIVO sobre las mismas 
 
 ## 9.8 Correos y registro de notificaciones · 08 Correos
 > [!NOTE]
-> **Qué demuestra:** el correo sale después del commit, queda registrado con su estado y, si falla, el trámite no se revierte (D7).
+> **Qué demuestra:** el correo sale después del trámite, queda registrado con su estado y, si falla, se reintenta sin revertir nada (D7).
 
-`NotificationsListener` atiende `PartyReviewed`, `CandidacyReviewed` y `CitizenEnrolled` después del commit y en otro hilo (`@Async`), para no retener la conexión del trámite: sin esto, 50 empadronamientos concurrentes agotaban el pool. `EmailNotifier` busca el correo de la cuenta con `IAccountLookup`, registra el aviso y lo envía por `SmtpEmailSender`.
+La revisión guarda su cambio y el evento `RevisionResuelta` en la misma transacción. `OutboxRelay` lo envía a RabbitMQ y `NotificationsListener`, en `notifications-service`, anota su `eventId` y guarda el aviso PENDIENTE; si el evento llega repetido, no hace nada. `NotificationDelivery` busca el correo en su copia `contacts` y lo envía después. `CitizenEnrolled` sigue el mismo camino.
 
-Cada aviso queda en `notifications.notifications` con destinatario, trámite, estado (PENDIENTE, ENVIADA o FALLIDA), intentos y fecha. Si el SMTP falla, queda FALLIDA y el trámite no se revierte (C4). El correo de empadronamiento dice centro y mesa, nunca preferencias. El administrador consulta el registro en `GET /api/v1/notifications` y los correos se ven en Mailpit.
+Cada aviso queda en `notifications.notifications` con destinatario, trámite, estado (PENDIENTE, ENVIADA o FALLIDA), intentos y fecha. Si el SMTP falla, el aviso sigue PENDIENTE y se reintenta con espera creciente; tras 5 intentos queda FALLIDA. El trámite nunca se revierte (C4), tampoco si RabbitMQ está caído: el evento espera en el Outbox. El correo de empadronamiento dice centro y mesa, nunca preferencias. El administrador consulta el registro en `GET /api/v1/notifications` y los correos se ven en Mailpit.
+
+El diagrama y las capturas de esta sección son de la versión 1.0.0. Los eventos, en el [catálogo](6-catalogo-de-eventos.md).
 
 ![08 Correos](../diagramas/37-http-notificaciones.svg)
 

@@ -29,8 +29,8 @@ El código se escribe para que otro dev lo lea una vez y lo entienda, como si lo
 | Adaptadores de datos | JPA: `<X>PersistenceAdapter`; `JdbcClient`: `<X>JdbcAdapter`; lecturas armadas: `<X>QueryJdbcAdapter` | `PartyPersistenceAdapter`, `CastBallotJdbcAdapter`, `EnrollmentQueryJdbcAdapter` |
 | Otros adaptadores | tecnología + rol | `RenapCitizenRegistry`, `S3FileStorage`, `SmtpEmailSender`, `OpenPdfResultsRenderer` |
 | Llamada a otro servicio | cliente declarado `I<X>Client` (package-private, junto a su adaptador) y adaptador `<X>HttpAdapter` | `ISeatReservationsClient`, `SeatReservationsHttpAdapter` |
-| Listeners | `<Modulo>Listener`: uno por módulo que reacciona, con un `on(Evento)` por evento: en `core/event` si escucha a otro módulo, en `infrastructure/messaging` si escucha una cola | `PadronListener`, `VotingListener`, `ResultsListener`, `NotificationsListener` |
-| Piezas del módulo (`core/<X>`) | sustantivo de lo que hacen; métodos `ensure…` si son idempotentes | `ElectionGuard`, `SeatCopier.ensureCopied`, `Scrutiny.ensureConsolidated`, `EmailNotifier` |
+| Listeners | `<Modulo>Listener`: uno por módulo que reacciona, con un `on(Evento)` por evento: en `core/event` si escucha a otro módulo, en `infrastructure/messaging` si escucha una cola | `PadronListener`, `ResultsListener`; de una cola, `NotificationsListener` |
+| Piezas del módulo (`core/<X>`) | sustantivo de lo que hacen; métodos `ensure…` si son idempotentes | `ElectionGuard`, `SeatCopier.ensureCopied`, `Scrutiny.ensureConsolidated`, `NotificationDelivery` |
 | Entidad JPA y mapper | `<X>JpaEntity`, `<X>PersistenceMapper` | `PartyJpaEntity` |
 | Eventos | hecho en pasado; entre servicios, el `type` que viaja es el nombre del enunciado | `ElectionProgrammed` → `EleccionProgramada` |
 | Excepciones | lo que pasó + `Exception` | `PartyNameAlreadyTakenException` |

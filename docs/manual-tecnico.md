@@ -26,6 +26,9 @@ El manual se lee de principio a fin como una sola historia: **primero el problem
 **Qué cambia en el Proyecto 2.** Muestra por qué los límites de hoy son los servicios de mañana y reúne los ocho ADR.
 <br>[13 · Hacia el Proyecto 2](manual/5-evolucion-y-decisiones.md#13-hacia-el-proyecto-2) · [14 · Registro de decisiones](manual/5-evolucion-y-decisiones.md#14-registro-de-decisiones-adr)
 
+### [Parte VI · Catálogo de eventos](manual/6-catalogo-de-eventos.md)
+**Qué viaja entre los servicios del Proyecto 2.** Nombre, versión, productor, consumidores, campos y ejemplo de cada evento.
+
 ---
 
 ## Entregables que pide el enunciado

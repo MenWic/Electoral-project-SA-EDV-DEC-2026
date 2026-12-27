@@ -108,7 +108,7 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
     aceptó una papeleta (tampoco en el log de acceso); al cerrar, las papeletas se reescriben en orden aleatorio antes
     de entregar conteos; `voting` solo expone conteos. La copia del padrón en votación no lleva CUI.
 14. Una transacción por módulo. Entre módulos del mismo servicio: llamada a `moduleapi` para decidir; para reaccionar
-    (programar, cerrar, correos) `@TransactionalEventListener` (AFTER_COMMIT) + `REQUIRES_NEW`. Las reacciones son
+    (programar, cerrar) `@TransactionalEventListener` (AFTER_COMMIT) + `REQUIRES_NEW`. Las reacciones son
     idempotentes (`ON CONFLICT DO NOTHING`, marcas por elección) y, si faltan al usarse, el módulo las completa
     (`ensure…`). Nadie escribe en el esquema de otro módulo. Un fallo de correo no revierte nada: se reintenta con
     espera creciente y, agotados los intentos, queda FALLIDA. Entre servicios: reglas 23 a 28.
