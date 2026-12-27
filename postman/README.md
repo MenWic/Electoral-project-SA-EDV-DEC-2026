@@ -76,7 +76,8 @@ peticiones se omiten y el recorrido completo no se interrumpe. Para verla, con l
    dos siguientes vuelven a pasar y responden 422, porque la mesa ya está llena. En el log, `HALF_OPEN` y `CLOSED`.
 
 Con **Run collection** sobre toda la colección, pon `circuitWaitSeconds` en 60: al llegar a la carpeta espera ese tiempo a
-que detengas el servicio, y después hasta 90 segundos a que lo levantes.
+que detengas el servicio, y después hasta 90 segundos a que lo levantes. El resumen contará una petición fallida: es la
+que descubre que `electoral-api` ya no responde.
 
 ## Al agregar un endpoint
 
