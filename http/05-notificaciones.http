@@ -31,7 +31,7 @@ Content-Disposition: form-data; name="phone"
 55551235
 --B7--
 
-### Ejecutar docker compose stop mailpit antes de aprobar (200)
+### Ejecutar docker compose stop mailpit antes de aprobar (200): el trámite no depende del correo
 POST {{baseUrl}}/api/v1/parties/{{partyId}}/reviews
 Authorization: Bearer {{reviewerToken}}
 Content-Type: application/json
@@ -41,8 +41,8 @@ Content-Type: application/json
 ### Comprobar APROBADO sin sesión
 GET {{baseUrl}}/api/v1/parties/{{partyId}}
 
-### Verificar FALLIDA con un intento para la misma referencia. Luego ejecutar docker compose start mailpit
-GET {{baseUrl}}/api/v1/notifications?kind=PARTY_REVIEW&status=FALLIDA&sort=createdAt,desc
+### Ver crecer attempts y nextAttemptAt en PENDIENTE. Con docker compose start mailpit pasa a ENVIADA; sin él, tras 5 intentos queda FALLIDA
+GET {{baseUrl}}/api/v1/notifications?kind=PARTY_REVIEW&sort=createdAt,desc
 Authorization: Bearer {{adminToken}}
 
 ### Sin sesión (401)

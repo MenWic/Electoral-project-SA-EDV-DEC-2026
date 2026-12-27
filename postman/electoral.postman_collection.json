@@ -3264,8 +3264,8 @@
       ]
     },
     {
-      "name": "08 Correos en Mailpit",
-      "description": "Evidencia de las notificaciones: lista los correos recibidos por Mailpit",
+      "name": "08 Notificaciones y eventos",
+      "description": "Los trámites avisan por eventos: registro con estados e intentos, correos en Mailpit y un evento repetido que no produce un segundo correo",
       "item": [
         {
           "name": "Correos recibidos",
@@ -3295,7 +3295,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Sin cuerpo del correo\", () => pm.expect(JSON.stringify(pm.response.json())).to.not.include(\"body\"));"
+                  "pm.test(\"Sin cuerpo del correo\", () => pm.expect(JSON.stringify(pm.response.json())).to.not.include(\"body\"));",
+                  "const sent = pm.response.json().filter((notification) => notification.status === \"ENVIADA\").map((notification) => notification.kind);",
+                  "pm.test(\"Revisiones y empadronamientos con correo enviado\", () => pm.expect(sent).to.include.members([\"PARTY_REVIEW\", \"CANDIDACY_REVIEW\", \"ENROLLMENT\"]));"
                 ]
               }
             }
@@ -3308,7 +3310,190 @@
                 "value": "Bearer {{adminToken}}"
               }
             ],
+            "url": "{{baseUrl}}/api/v1/notifications?size=100"
+          }
+        },
+        {
+          "name": "Registro sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
             "url": "{{baseUrl}}/api/v1/notifications"
+          }
+        },
+        {
+          "name": "Registro como ciudadano (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/notifications"
+          }
+        },
+        {
+          "name": "Publicar un evento en RabbitMQ (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const claims = JSON.parse(atob(pm.collectionVariables.get(\"citizenToken\").split(\".\")[1]));",
+                  "pm.collectionVariables.set(\"representativeAccountId\", claims.sub);",
+                  "pm.collectionVariables.set(\"repeatedEventId\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.collectionVariables.set(\"repeatedReferenceId\", Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RabbitMQ lo entregó a la cola\", () => pm.expect(pm.response.json().routed).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{rabbitUrl}}/api/exchanges/%2F/electoral.events/publish",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbitUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbitPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"properties\": { \"content_type\": \"application/json\", \"delivery_mode\": 2 },\n  \"routing_key\": \"RevisionResuelta\",\n  \"payload_encoding\": \"string\",\n  \"payload\": \"{\\\"eventId\\\":\\\"{{repeatedEventId}}\\\",\\\"type\\\":\\\"RevisionResuelta\\\",\\\"version\\\":1,\\\"occurredAt\\\":\\\"2026-12-27T10:00:00Z\\\",\\\"data\\\":{\\\"requestType\\\":\\\"PARTY\\\",\\\"requestId\\\":{{repeatedReferenceId}},\\\"representativeAccountId\\\":{{representativeAccountId}},\\\"subjectName\\\":\\\"Evento repetido\\\",\\\"newStatus\\\":\\\"APROBADO\\\"}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publicar el mismo evento otra vez (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RabbitMQ lo entregó a la cola\", () => pm.expect(pm.response.json().routed).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{rabbitUrl}}/api/exchanges/%2F/electoral.events/publish",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{rabbitUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{rabbitPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"properties\": { \"content_type\": \"application/json\", \"delivery_mode\": 2 },\n  \"routing_key\": \"RevisionResuelta\",\n  \"payload_encoding\": \"string\",\n  \"payload\": \"{\\\"eventId\\\":\\\"{{repeatedEventId}}\\\",\\\"type\\\":\\\"RevisionResuelta\\\",\\\"version\\\":1,\\\"occurredAt\\\":\\\"2026-12-27T10:00:00Z\\\",\\\"data\\\":{\\\"requestType\\\":\\\"PARTY\\\",\\\"requestId\\\":{{repeatedReferenceId}},\\\"representativeAccountId\\\":{{representativeAccountId}},\\\"subjectName\\\":\\\"Evento repetido\\\",\\\"newStatus\\\":\\\"APROBADO\\\"}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "El evento repetido dejó un solo registro (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// El correo sale unos segundos después del evento",
+                  "setTimeout(() => {}, 5000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const repeated = pm.response.json().filter((notification) => notification.referenceId === Number(pm.collectionVariables.get(\"repeatedReferenceId\")));",
+                  "pm.test(\"Un solo registro y un solo intento de envío\", () => {",
+                  "    pm.expect(repeated).to.have.lengthOf(1);",
+                  "    pm.expect(repeated[0].status).to.eql(\"ENVIADA\");",
+                  "    pm.expect(repeated[0].attempts).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/notifications?kind=PARTY_REVIEW&size=100"
           }
         }
       ]
@@ -3397,6 +3582,18 @@
     },
     {
       "key": "mayorOptionId",
+      "value": ""
+    },
+    {
+      "key": "representativeAccountId",
+      "value": ""
+    },
+    {
+      "key": "repeatedEventId",
+      "value": ""
+    },
+    {
+      "key": "repeatedReferenceId",
       "value": ""
     }
   ]

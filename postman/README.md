@@ -10,6 +10,7 @@ Evidencia ejecutable del enunciado: cada carpeta es un flujo, en el orden en que
 ## Antes de empezar
 
 1. Sistema arriba (`scripts/up.sh`) y readiness en 200. `baseUrl` apunta al Gateway: ninguna petición va directa a un servicio.
+   `mailpitUrl` y `rabbitUrl` son la bandeja de correo y la consola de RabbitMQ.
    Justo después de arrancar, un 503 significa que el servicio aún se está registrando en Eureka: repite en unos segundos.
 2. Si cambiaste usuarios o contraseñas en tu `.env`, cámbialos también en el entorno. No guardes ahí credenciales reales.
 3. Solo puede haber una elección sin publicar: corre la colección completa sobre una base sin otra elección activa.
@@ -43,7 +44,7 @@ Usa Newman con `npx` (necesita Node) y guarda la salida en `logs/postman-*.log`.
 | 05 Programación y padrón | programar, empadronar dos ciudadanos, reporte y ocupación | repetir (409), sin token (401), administrador (403), reporte como ciudadano (403) |
 | 06 Jornada y voto | abrir, participación pública, mi papeleta, votar y voto en blanco del segundo ciudadano | papeleta sin un cargo (422), administrador (403), votar otra vez (409) |
 | 07 Cierre y resultados | cerrar (escrutinio automático), publicar preliminares y definitivos, resultados en JSON y PDF | definitivos antes de preliminares (409), resultados antes de preliminares (409), PDF antes de definitivos (409) |
-| 08 Correos en Mailpit | lista los correos recibidos y el registro de notificaciones (admin) | |
+| 08 Notificaciones y eventos | correos recibidos en Mailpit, registro con estados e intentos (admin) y un mismo evento publicado dos veces en RabbitMQ, que deja un solo registro y un solo correo | registro sin token (401), como ciudadano (403) |
 
 ## Datos y tiempos
 
