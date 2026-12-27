@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnrollmentSaga.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">enrollment-service</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.padron.domain</a> &gt; <span class="el_source">EnrollmentSaga.java</span></div><h1>EnrollmentSaga.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.padron.domain;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import lombok.Getter;
+
+// Ejecución de la SAGA del empadronamiento: protege qué puede pasar después de cada paso
+// Con un lugar pedido nunca termina en FALLIDA por tiempo: se compensa, porque la reserva pudo quedar hecha
+@Getter
+public class EnrollmentSaga {
+    private final UUID id;
+    private final Long electionId;
+    private final Long citizenAccountId;
+    private SagaStatus status;
+    private String failureReason;
+    private final Instant startedAt;
+    private final Instant expiresAt;
+    private final List&lt;SagaStep&gt; steps;
+
+    public EnrollmentSaga(UUID id, Long electionId, Long citizenAccountId, SagaStatus status, String failureReason,
+<span class="fc" id="L24">            Instant startedAt, Instant expiresAt, List&lt;SagaStep&gt; steps) {</span>
+<span class="fc" id="L25">        this.id = id;</span>
+<span class="fc" id="L26">        this.electionId = electionId;</span>
+<span class="fc" id="L27">        this.citizenAccountId = citizenAccountId;</span>
+<span class="fc" id="L28">        this.status = status;</span>
+<span class="fc" id="L29">        this.failureReason = failureReason;</span>
+<span class="fc" id="L30">        this.startedAt = startedAt;</span>
+<span class="fc" id="L31">        this.expiresAt = expiresAt;</span>
+<span class="fc" id="L32">        this.steps = new ArrayList&lt;&gt;(steps);</span>
+<span class="fc" id="L33">    }</span>
+
+    public static EnrollmentSaga start(UUID id, Long electionId, Long citizenAccountId, Instant now,
+            Duration timeLimit) {
+<span class="fc" id="L37">        return new EnrollmentSaga(id, electionId, citizenAccountId, SagaStatus.INICIADA, null, now,</span>
+<span class="fc" id="L38">                now.plus(timeLimit), List.of(new SagaStep(SagaStep.Name.SOLICITUD_ACEPTADA, now)));</span>
+    }
+
+    public void verifyCitizen(Instant now) {
+<span class="fc" id="L42">        requireStarted();</span>
+<span class="fc" id="L43">        reach(SagaStep.Name.CIUDADANO_VERIFICADO, now);</span>
+<span class="fc" id="L44">    }</span>
+
+    // Se guarda antes de llamar: si el proceso cae durante la reserva, queda claro que hay que liberarla
+    public void requestSeat(Instant now) {
+<span class="fc" id="L48">        requireStarted();</span>
+<span class="fc" id="L49">        reach(SagaStep.Name.RESERVA_INTENTADA, now);</span>
+<span class="fc" id="L50">    }</span>
+
+    public void reserveSeat(Instant now) {
+<span class="fc" id="L53">        requireStarted();</span>
+<span class="fc" id="L54">        reach(SagaStep.Name.LUGAR_RESERVADO, now);</span>
+<span class="fc" id="L55">    }</span>
+
+    public void complete(Instant now) {
+<span class="fc" id="L58">        requireStarted();</span>
+<span class="fc" id="L59">        reach(SagaStep.Name.PADRON_REGISTRADO, now);</span>
+<span class="fc" id="L60">        status = SagaStatus.COMPLETADA;</span>
+<span class="fc" id="L61">    }</span>
+
+    // Solo si es seguro que no quedó un lugar ocupado
+    public void fail(String reason) {
+<span class="fc" id="L65">        requireStarted();</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (reached(SagaStep.Name.LUGAR_RESERVADO)) {</span>
+<span class="fc" id="L67">            throw new IllegalStateException(&quot;Con un lugar reservado la SAGA se compensa&quot;);</span>
+        }
+<span class="fc" id="L69">        status = SagaStatus.FALLIDA;</span>
+<span class="fc" id="L70">        failureReason = reason;</span>
+<span class="fc" id="L71">    }</span>
+
+    public void startCompensation(String reason) {
+<span class="fc" id="L74">        requireStarted();</span>
+<span class="fc" id="L75">        status = SagaStatus.COMPENSANDO;</span>
+<span class="fc" id="L76">        failureReason = reason;</span>
+<span class="fc" id="L77">    }</span>
+
+    // Quien atiende la solicitud y la recuperación pueden liberar a la vez: el segundo no cambia nada
+    public void compensate(Instant now) {
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (status == SagaStatus.COMPENSADA) {</span>
+<span class="fc" id="L82">            return;</span>
+        }
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (status != SagaStatus.COMPENSANDO) {</span>
+<span class="nc" id="L85">            throw new IllegalStateException(&quot;No hay una compensación en curso&quot;);</span>
+        }
+<span class="fc" id="L87">        reach(SagaStep.Name.LUGAR_LIBERADO, now);</span>
+<span class="fc" id="L88">        status = SagaStatus.COMPENSADA;</span>
+<span class="fc" id="L89">    }</span>
+
+    // La usa la recuperación. Si la ejecución terminó por su cuenta entretanto, no la toca
+    public void expire(Instant now) {
+<span class="fc bfc" id="L93" title="All 4 branches covered.">        if (status != SagaStatus.INICIADA || now.isBefore(expiresAt)) {</span>
+<span class="fc" id="L94">            return;</span>
+        }
+<span class="fc" id="L96">        String reason = &quot;La solicitud no terminó a tiempo.&quot;;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (reached(SagaStep.Name.RESERVA_INTENTADA)) {</span>
+<span class="fc" id="L98">            startCompensation(reason);</span>
+        } else {
+<span class="fc" id="L100">            fail(reason);</span>
+        }
+<span class="fc" id="L102">    }</span>
+
+    public boolean hasTimeFor(Duration call, Instant now) {
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        return !now.plus(call).isAfter(expiresAt);</span>
+    }
+
+    public boolean isCompensating() {
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        return status == SagaStatus.COMPENSANDO;</span>
+    }
+
+    private void requireStarted() {
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (status != SagaStatus.INICIADA) {</span>
+<span class="fc" id="L114">            throw new EnrollmentRequestExpiredException(id);</span>
+        }
+<span class="fc" id="L116">    }</span>
+
+    private void reach(SagaStep.Name step, Instant now) {
+<span class="fc" id="L119">        steps.add(new SagaStep(step, now));</span>
+<span class="fc" id="L120">    }</span>
+
+    private boolean reached(SagaStep.Name step) {
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        return steps.stream().anyMatch(done -&gt; done.name() == step);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

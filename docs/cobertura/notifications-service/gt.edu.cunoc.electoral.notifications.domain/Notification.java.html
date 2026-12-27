@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Notification.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">notifications-service</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.notifications.domain</a> &gt; <span class="el_source">Notification.java</span></div><h1>Notification.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.notifications.domain;
+
+import java.time.Instant;
+
+// Aviso a una cuenta y sus intentos de entrega. El cuerpo solo existe mientras está PENDIENTE: después ya no hace falta
+// traceId es la petición que originó el aviso: permite seguirla hasta su correo
+<span class="fc" id="L7">public record Notification(Long id, Long accountId, String recipient, String subject, String body,</span>
+        NotificationKind kind, Long referenceId, NotificationStatus status, int attempts, String failureReason,
+        Instant createdAt, Instant lastAttemptAt, Instant nextAttemptAt, String traceId) {
+
+    public static Notification pending(Long accountId, NotificationKind kind, Long referenceId, String subject,
+            String body, String traceId, Instant now) {
+<span class="fc" id="L13">        return new Notification(null, accountId, null, subject, body, kind, referenceId, NotificationStatus.PENDIENTE,</span>
+                0, null, now, null, now, traceId);
+    }
+
+    public Notification markSent(String address, Instant now) {
+<span class="fc" id="L18">        requirePending();</span>
+<span class="fc" id="L19">        return new Notification(id, accountId, address, subject, null, kind, referenceId, NotificationStatus.ENVIADA,</span>
+                attempts + 1, null, createdAt, now, null, traceId);
+    }
+
+    // Vuelve a intentarse más tarde o, agotados los intentos, queda FALLIDA
+    public Notification markFailedAttempt(String address, String reason, RetryPolicy policy, Instant now) {
+<span class="fc" id="L25">        requirePending();</span>
+<span class="fc" id="L26">        int attempted = attempts + 1;</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (policy.allowsAnotherAfter(attempted)) {</span>
+<span class="fc" id="L28">            return new Notification(id, accountId, address, subject, body, kind, referenceId,</span>
+                    NotificationStatus.PENDIENTE, attempted, reason, createdAt, now,
+<span class="fc" id="L30">                    now.plus(policy.delayAfter(attempted)), traceId);</span>
+        }
+<span class="fc" id="L32">        return new Notification(id, accountId, address, subject, null, kind, referenceId, NotificationStatus.FALLIDA,</span>
+                attempted, reason, createdAt, now, null, traceId);
+    }
+
+    private void requirePending() {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (status != NotificationStatus.PENDIENTE) {</span>
+<span class="fc" id="L38">            throw new IllegalStateException(&quot;La notificación ya fue procesada&quot;);</span>
+        }
+<span class="fc" id="L40">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

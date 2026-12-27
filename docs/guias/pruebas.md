@@ -74,7 +74,7 @@ Gateway, que espera a que el evento llegue en lugar de suponer que ya llegó.
 ## 6. Cobertura
 En cada servicio, JaCoCo ≥ 50 % de líneas en `domain` y `usecases/*/core` (`./mvnw verify` falla si baja). Se llega con unitarias
 de dominio y de UseCase, no con pruebas de getters.
-Al cerrar una entrega se copia `target/site/jacoco` a `docs/cobertura` (sin `jacoco.xml` ni `jacoco.csv`): el
+Al cerrar una entrega se copia `target/site/jacoco` a `docs/cobertura/<servicio>` (sin `jacoco.xml` ni `jacoco.csv`): el
 enunciado pide el reporte dentro del repositorio. Entre entregas no se actualiza.
 
 ## 7. Cómo correr

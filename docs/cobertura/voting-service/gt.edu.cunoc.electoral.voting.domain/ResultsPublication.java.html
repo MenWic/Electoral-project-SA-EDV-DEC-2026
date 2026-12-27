@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ResultsPublication.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">voting-service</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.voting.domain</a> &gt; <span class="el_source">ResultsPublication.java</span></div><h1>ResultsPublication.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.voting.domain;
+
+import lombok.Getter;
+
+// Publicación de los resultados de una elección: primero los preliminares y después los definitivos, una vez cada uno
+@Getter
+public class ResultsPublication {
+    private final Long electionId;
+    private PublicationStatus status;
+
+<span class="fc" id="L11">    public ResultsPublication(Long electionId, PublicationStatus status) {</span>
+<span class="fc" id="L12">        this.electionId = electionId;</span>
+<span class="fc" id="L13">        this.status = status;</span>
+<span class="fc" id="L14">    }</span>
+
+    public void publishPreliminary() {
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        if (status != PublicationStatus.SIN_PUBLICAR) {</span>
+<span class="fc" id="L18">            throw new InvalidPublicationException(&quot;Los resultados preliminares ya fueron publicados.&quot;);</span>
+        }
+<span class="fc" id="L20">        status = PublicationStatus.PRELIMINAR;</span>
+<span class="fc" id="L21">    }</span>
+
+    public void publishFinal() {
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (status == PublicationStatus.SIN_PUBLICAR) {</span>
+<span class="fc" id="L25">            throw new InvalidPublicationException(</span>
+                    &quot;Los resultados definitivos requieren publicar antes los preliminares.&quot;);
+        }
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (isFinal()) {</span>
+<span class="fc" id="L29">            throw new InvalidPublicationException(&quot;Los resultados definitivos ya fueron publicados.&quot;);</span>
+        }
+<span class="fc" id="L31">        status = PublicationStatus.DEFINITIVO;</span>
+<span class="fc" id="L32">    }</span>
+
+    public boolean isFinal() {
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        return status == PublicationStatus.DEFINITIVO;</span>
+    }
+
+    public void requirePublished() {
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (status == PublicationStatus.SIN_PUBLICAR) {</span>
+<span class="fc" id="L40">            throw new ElectionOperationNotAllowedException(&quot;Los resultados aún no han sido publicados.&quot;);</span>
+        }
+<span class="fc" id="L42">    }</span>
+
+    public void requireFinal() {
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (!isFinal()) {</span>
+<span class="fc" id="L46">            throw new ElectionOperationNotAllowedException(&quot;Los resultados definitivos aún no han sido publicados.&quot;);</span>
+        }
+<span class="fc" id="L48">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
