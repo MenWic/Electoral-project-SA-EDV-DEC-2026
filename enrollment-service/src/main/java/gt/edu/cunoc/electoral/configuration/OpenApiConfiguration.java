@@ -4,13 +4,16 @@ import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -19,15 +22,21 @@ import org.springframework.context.annotation.Configuration;
 // Datos generales de Swagger y el esquema bearer: el token lo emite electoral-api en POST /api/v1/auth/login
 @Configuration
 @OpenAPIDefinition(info = @Info(title = "Empadronamiento", version = "v1",
-        description = "Padrón y empadronamiento del proceso electoral simulado. Empadronarse es una SAGA con "
-                + "estado consultable y los errores siguen Problem Details (RFC 9457)."))
+        description = "Padrón y empadronamiento. Empadronarse es una SAGA con estado consultable y los errores siguen "
+                + "Problem Details (RFC 9457). El token lo emite electoral-api en POST /api/v1/auth/login. Los "
+                + "clientes entran por el Gateway (puerto 8080); esta dirección directa es para desarrollo."),
+        tags = {
+                @Tag(name = "Padrón", description = "Empadronamiento, mesa asignada y reporte"),
+                @Tag(name = "Solicitudes de empadronamiento",
+                        description = "Estado y pasos de cada ejecución de la SAGA")
+        })
 @SecurityScheme(name = "bearer", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT",
         description = "Pegue el accessToken del login, sin la palabra Bearer")
 class OpenApiConfiguration {
     private static final String PROBLEM = "ProblemDetail";
 
-    // springdoc describe los errores con el cuerpo del éxito: aquí quedan como Problem Details, y toda operación con
-    // token declara además sus 401 y 403
+    // springdoc describe los errores con el cuerpo del éxito: aquí quedan como Problem Details. Los errores comunes
+    // (400 con datos de entrada, 401 y 403 con token) se agregan aquí y cada Endpoint declara solo los suyos
     @Bean
     OpenApiCustomizer problemDetailsInErrors() {
         return api -> {
@@ -40,9 +49,13 @@ class OpenApiConfiguration {
 
     private static void describeErrors(Operation operation) {
         var responses = operation.getResponses();
+        if (hasInputToValidate(operation)) {
+            responses.putIfAbsent("400",
+                    new ApiResponse().description("Formato incorrecto; errors detalla cada campo"));
+        }
         if (operation.getSecurity() != null) {
-            responses.addApiResponse("401", new ApiResponse().description("Sin token válido"));
-            responses.addApiResponse("403", new ApiResponse().description("El rol no lo permite"));
+            responses.putIfAbsent("401", new ApiResponse().description("Sin token válido"));
+            responses.putIfAbsent("403", new ApiResponse().description("El rol no lo permite"));
         }
         responses.forEach((code, response) -> {
             if (code.startsWith("4") || code.startsWith("5")) {
@@ -51,17 +64,42 @@ class OpenApiConfiguration {
         });
     }
 
+    // Los códigos de texto libre en la ruta no se validan: si no existen, responden 404
+    private static boolean hasInputToValidate(Operation operation) {
+        if (operation.getRequestBody() != null) {
+            return true;
+        }
+        return operation.getParameters() != null && operation.getParameters().stream()
+                .map(Parameter::getSchema)
+                .anyMatch(schema -> !(schema instanceof StringSchema) || schema.getEnum() != null
+                        || schema.getPattern() != null);
+    }
+
     private static Content problemContent() {
         var reference = new Schema<>().$ref("#/components/schemas/" + PROBLEM);
         return new Content().addMediaType("application/problem+json", new MediaType().schema(reference));
     }
 
     private static Schema<?> problemSchema() {
+        var violation = new ObjectSchema()
+                .addProperty("field", new StringSchema().description("Campo o parámetro").example("page"))
+                .addProperty("message", new StringSchema().description("Qué corregir")
+                        .example("La página empieza en 0"));
         return new ObjectSchema()
-                .addProperty("title", new StringSchema())
-                .addProperty("status", new IntegerSchema())
-                .addProperty("detail", new StringSchema().description("Motivo, en español"))
-                .addProperty("instance", new StringSchema())
-                .addProperty("traceId", new StringSchema().description("Identifica la petición en los logs"));
+                .addProperty("type", new StringSchema().description("Identifica la clase de error")
+                        .example("https://electoral.example/problems/conflict"))
+                .addProperty("title", new StringSchema().description("Nombre de la clase de error")
+                        .example("Conflicto"))
+                .addProperty("status", new IntegerSchema().description("Código HTTP").example(409))
+                .addProperty("detail", new StringSchema().description("Motivo, en español")
+                        .example("Los datos entran en conflicto con el estado actual."))
+                .addProperty("instance", new StringSchema().description("Ruta solicitada")
+                        .example("/api/v1/elections/GT-2027/enrollments"))
+                .addProperty("traceId", new StringSchema().description("Identifica la petición en los logs")
+                        .example("4f1c9a7e2b6d4c03"))
+                .addProperty("requestId", new StringSchema().example("0f8c2b1e-6a4d-4c3b-9e57-1d2f3a4b5c6d")
+                        .description("Solo en 503 y 504 al empadronarse: id para consultar la solicitud"))
+                .addProperty("errors", new ArraySchema().items(violation)
+                        .description("Solo en 400: cada campo con formato incorrecto"));
     }
 }
