@@ -55,7 +55,7 @@
         "title": "CUI inhabilitado en RENAP",
         "actor": "anónimo",
         "status": 422,
-        "reason": "Unprocessable Entity",
+        "reason": "Unprocessable Content",
         "request": [
           "{",
           "  \"cui\": \"4192986100101\",",
@@ -149,7 +149,7 @@
         "title": "PDF presentado como logo",
         "actor": "CITIZEN",
         "status": 422,
-        "reason": "Unprocessable Entity",
+        "reason": "Unprocessable Content",
         "request": [
           "multipart/form-data",
           "name=Horizonte  acronym=HZ  phone=55551234",
@@ -223,7 +223,7 @@
         "title": "El representante como candidato",
         "actor": "CITIZEN · representante",
         "status": 422,
-        "reason": "Unprocessable Entity",
+        "reason": "Unprocessable Content",
         "request": [
           "multipart/form-data",
           "candidateCui=2456789010901  position=PRESIDENCIA",
@@ -1542,7 +1542,7 @@
             "usecases/",
             "",
             "",
-            "un slice por operación (16)"
+            "un slice por operación (17)"
           ],
           [
             2,
@@ -1570,7 +1570,7 @@
             "installvotingtable/…  transitionelection/…",
             "core",
             "",
-            "… y 13 slices más, misma forma"
+            "… y 14 slices más, misma forma"
           ],
           [
             1,
@@ -1703,7 +1703,7 @@
   "26b-codigo-entidad-mapper": {
     "cards": [
       {
-        "file": "elections/infrastructure/persistence/ElectionJpaEntity.java · ElectionPersistenceMapper.java",
+        "file": "elections/…/persistence/ElectionJpaEntity · ElectionPersistenceMapper",
         "layer": "infra",
         "role": "ENTIDAD Y MAPPER · infraestructura",
         "lines": [

@@ -172,7 +172,7 @@ Aquí se ve la inversión de dependencia de [4.2](1-problema-y-decisiones.md#42-
 **Cuando algo falla después de reservar.** No existe un `ROLLBACK` que cruce dos bases, así que el lugar se devuelve con otra operación: la compensación. Hay dos casos:
 
 - **A.** El lugar quedó reservado y falla el registro en el padrón. Se libera en la misma petición y el ciudadano recibe 503.
-- **B.** `electoral-api` no contestó. No se sabe si llegó a reservar, y suponer que no perdería un lugar. Se compensa igual, y si tampoco se puede liberar, `SagaRecovery` insiste cada 5 segundos.
+- **B.** `electoral-api` no contestó. No se sabe si llegó a reservar, y suponer que no perdería un lugar. El ciudadano recibe 504 con el id de su solicitud, y `SagaRecovery` libera el lugar en segundo plano, cada 5 segundos hasta lograrlo.
 
 ![SAGA del empadronamiento, caminos compensados](../diagramas/06b-secuencia-saga-compensada.svg)
 

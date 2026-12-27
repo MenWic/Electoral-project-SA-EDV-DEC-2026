@@ -231,7 +231,7 @@ Los campos y un ejemplo de cada evento están en el [catálogo de eventos](6-cat
 ---
 
 ### 4.4 De quién es cada dato y cómo se obtiene el ajeno
-Cada servicio tiene su base, su usuario y sus migraciones. Las cuatro bases comparten el mismo servidor PostgreSQL, pero cada usuario solo tiene permiso de conectarse a la suya.
+Cada servicio tiene su base, su usuario y sus migraciones. Las cuatro bases comparten el mismo servidor PostgreSQL, pero cada usuario solo tiene permiso de conectarse a la suya. El administrador de PostgreSQL crea las bases y ningún servicio lo usa.
 
 | Servicio | Base | Es dueño de |
 |---|---|---|
@@ -312,6 +312,7 @@ Esta tabla es la razón de separar: dice qué sigue funcionando.
 | RabbitMQ | Nada se rechaza, pero los cambios no se propagan | Los trámites confirman y sus eventos esperan en el Outbox |
 | `discovery-server` | Descubrir instancias nuevas | Lo que cada servicio ya conocía de su última consulta |
 | RENAP | Crear cuentas, postular candidaturas y empadronarse (503) | Iniciar sesión, revisar, votar y publicar |
+| Almacenamiento de archivos | Inscribir o corregir partidos y candidaturas, y descargar sus archivos | Todo lo que no lleva archivos: revisar, programar, empadronarse, votar y publicar |
 | PostgreSQL | Todo: las cuatro bases comparten servidor | Nada. El enunciado permite compartirlo; con un servidor por base, cada caída quedaría aislada |
 
 ---
