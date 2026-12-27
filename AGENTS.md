@@ -102,8 +102,8 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
     `VotingTable` decide y `CHECK (occupied <= capacity)` lo respalda; si se llenó, se prueba la siguiente en otra
     transacción corta. Reservar y liberar son idempotentes por el id de la SAGA. Papeleta única por la PK de
     participación y la misma transacción. En el monolito, `lockAndCheck` toma `FOR SHARE` sobre la elección y las
-    transiciones `FOR UPDATE`; en votación ocurre igual sobre su copia local: votar la comparte y procesar el cierre la
-    toma en exclusiva. Un bloqueo nunca cruza servicios. Pasos en el ADR-0014 y en `docs/guias/persistencia-y-migraciones.md`.
+    transiciones un bloqueo exclusivo; en votación ocurre igual sobre su copia local: votar la comparte y procesar el
+    cierre la toma en exclusiva. Un bloqueo nunca cruza servicios. Pasos en el ADR-0014 y en `docs/guias/persistencia-y-migraciones.md`.
     Nada de "consultar y luego guardar" sin protección, ni `synchronized`.
 13. **Secreto del voto (no negociable):** participación y papeleta sin vínculo y sin hora; papeleta con
     `UUID.randomUUID()` (nunca v7 ni IDENTITY); votar no publica eventos, no escribe en el Outbox ni envía correos, y
@@ -145,7 +145,8 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
     solo para el porqué, cortos y sin punto final. Sencillez primero: cada `UseCase` se lee de arriba abajo con su
     propia lógica (sin servicios "comunes" que hagan el trabajo de varios casos), sin `null` como bandera y sin
     `Object` en firmas.
-    OpenAPI con `@Operation`, `@Schema` y ejemplos en cada Endpoint.
+    OpenAPI con `@Operation`, `@Parameter`, `@Schema` y ejemplos en cada Endpoint; tras cambiar un contrato,
+    `scripts/openapi.sh`.
     Constructores explícitos (como el repositorio de referencia); Lombok solo `@Getter` y `@Slf4j`; records para
     Command, Query, Result, VO, contratos y eventos. Visibilidad mínima: Endpoints, JpaEntity y adaptadores
     package-private. Detalle: `docs/guias/estilo-de-codigo.md`.

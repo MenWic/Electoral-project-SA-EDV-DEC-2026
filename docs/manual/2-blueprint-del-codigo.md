@@ -153,7 +153,6 @@ Con los nombres de esta tabla, el rol de cada clase se reconoce sin abrirla.
 
 Acuerdos de estilo de todo el código: interfaces solo en puertos y contratos (sin `Impl`), constructores explícitos, Lombok solo `@Getter` y `@Slf4j`, records para Command, Result, contratos y eventos, y una línea al inicio de cada clase con su papel. El código está en inglés; mensajes, comentarios y migraciones, en español. `partidos` y `padron` conservan su nombre porque son términos del proceso electoral guatemalteco. La guía completa está en [`docs/guias/`](../guias/README.md).
 
-
 ### 6.11 Cómo se agrega un caso de uso nuevo
 Con las piezas claras, construir un caso nuevo es seguir siempre el mismo orden: primero las preguntas que ubican el caso y después las piezas, de adentro hacia afuera. El detalle está en [slice-y-capas.md](../guias/slice-y-capas.md) y [diseno-con-ddd.md](../guias/diseno-con-ddd.md).
 

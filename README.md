@@ -13,7 +13,17 @@ Backend en Java 25 y Spring Boot que simula un proceso electoral en Guatemala. E
 
 Cada carpeta se construye sola, con su Maven Wrapper y su Dockerfile.
 
-Arquitectura, decisiones y recorrido técnico en el [manual técnico](docs/manual-tecnico.md).
+## Si es tu primera vez aquí
+
+| Quieres | Empieza por |
+| --- | --- |
+| Entender qué resuelve el sistema y por qué está dividido así | [Parte I del manual](docs/manual/1-problema-y-decisiones.md) y su [vocabulario](docs/manual-tecnico.md#vocabulario) |
+| Verlo funcionando | Las secciones [1](#1-configurar), [2](#2-arrancar-desde-docker-hub) y [3](#3-recorrer-la-demostración) de este archivo |
+| Leer el código | [Un caso de uso de punta a punta](docs/manual/2-blueprint-del-codigo.md#5-un-caso-de-uso-de-punta-a-punta), con `EnrollCitizenUseCase` abierto en el IDE: todos los casos de uso se organizan igual |
+| Consumir la API | Swagger de cada servicio ([direcciones](#4-desarrollo-local)) o los [contratos](docs/openapi) |
+| Cambiar algo | [`AGENTS.md`](AGENTS.md) para las reglas y la [guía](docs/guias/README.md) del tema que vas a tocar |
+
+El resto de la arquitectura, las decisiones y la evidencia están en el [manual técnico](docs/manual-tecnico.md).
 
 ## Requisitos
 
@@ -130,15 +140,15 @@ La evidencia de funcionamiento es la colección de Postman en `postman/`: carpet
 - `docs/manual-tecnico.md`: índice del manual técnico, con sus seis partes en `docs/manual/` (decisiones enfrentadas, blueprint del código, recorrido de la demo con la SAGA y el circuito, privacidad del voto, seguridad, evidencia y catálogo de eventos).
 - `docs/openapi/`: contrato OpenAPI de cada servicio. Los endpoints internos llevan la etiqueta `Interno` y la ruta `/internal/v1`: solo los usa otro servicio y el Gateway no los publica.
 - `docs/adr/`: decisiones de arquitectura; las del Proyecto 2, de la 0009 en adelante, y las del Proyecto 1 de las que parte ([índice](docs/adr/README.md)).
-- Swagger UI en http://127.0.0.1:8081/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
+- Swagger UI de cada servicio ([direcciones](#4-desarrollo-local)): cada operación dice quién puede usarla, en qué fase, con ejemplos y los errores que puede devolver. Pulsa **Authorize** y pega el `accessToken` de `POST /api/v1/auth/login`, que está en el Swagger de `electoral-api`; el mismo token sirve en los cuatro.
 
-## Estructura del monolito
+## Estructura del código
 
-Paquete raíz `gt.edu.cunoc.electoral`. Las dependencias entre módulos pasan por `core.moduleapi`.
+El paquete raíz es `gt.edu.cunoc.electoral` en todos los servicios, y cada módulo tiene las mismas carpetas ([plantilla](docs/manual/2-blueprint-del-codigo.md#5-un-caso-de-uso-de-punta-a-punta)). `enrollment-service` contiene `padron` y su propio `civilregistry`; `voting-service`, `voting`; y `notifications-service`, `notifications`. `electoral-api` es el monolito y reúne cuatro módulos, que se usan entre sí solo por `core.moduleapi`:
 
 - `civilregistry` (ACL a RENAP) ← `identity`, `elections`, `partidos`.
 - `elections` (elección, calendario, transiciones, centros, mesas y su ocupación) ← `partidos`.
 - `partidos` (partidos, candidaturas, revisión, archivos); implementa la SPI `ICandidacyFacts` de `elections`.
 - `identity` (cuentas, login, JWT). Nadie depende de `identity`. `shared` no depende de ningún módulo.
 
-`shared` contiene errores, seguridad, trazabilidad y el Outbox, que guarda los eventos de `elections`, `partidos` e `identity` en el esquema `messaging` y los envía a RabbitMQ. `configuration` reúne propiedades validadas y el reloj de Guatemala. Flyway mantiene un esquema por módulo. El adaptador de RENAP no necesita esquema propio. Consulta [AGENTS.md](AGENTS.md) antes de añadir un caso de uso.
+Cada servicio de negocio tiene su copia de `shared`: errores, seguridad, trazabilidad y mensajería. Los que publican eventos incluyen el Outbox, que los guarda junto con el cambio y después los envía a RabbitMQ. `configuration` reúne propiedades validadas y el reloj de Guatemala. Flyway mantiene un esquema por módulo. El adaptador de RENAP no necesita esquema propio. Consulta [AGENTS.md](AGENTS.md) antes de añadir un caso de uso.

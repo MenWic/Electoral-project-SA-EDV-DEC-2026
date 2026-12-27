@@ -101,7 +101,7 @@ Una lista se lee o se guarda sin una consulta por elemento: `WHERE id IN (...)` 
 
 ## 7. Concurrencia
 Los mecanismos de la regla 12 de `AGENTS.md` no se cambian sin ADR: una mesa bloqueada para el cupo, PK compuesta para la
-participación y `FOR SHARE` / `FOR UPDATE` sobre la fila de la elección, que en votación es su copia local. Nada de
+participación y `FOR SHARE` o bloqueo exclusivo sobre la fila de la elección, que en votación es su copia local. Nada de
 "consultar y luego guardar" sin restricción que lo respalde, ni `synchronized`.
 
 **Bloquear antes de cargar.** Dentro de la transacción, la primera lectura de una entidad que se va a cambiar es la que

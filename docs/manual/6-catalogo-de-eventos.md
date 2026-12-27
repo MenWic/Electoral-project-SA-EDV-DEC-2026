@@ -177,7 +177,11 @@ Un mensaje que falla se reintenta tres veces con espera creciente y pasa a la co
 ---
 
 ## Contratos HTTP
-El contrato de cada servicio se genera desde el código con `scripts/openapi.sh`. Se puede abrir en Swagger UI con el sistema levantado.
+El contrato de cada servicio se genera desde el código con `scripts/openapi.sh`. Con el sistema levantado también se abre en Swagger UI, en `/swagger-ui.html` del puerto de cada servicio.
+
+- **Cada operación** dice qué hace, qué rol la puede usar y en qué fase, con un ejemplo por campo.
+- **Los errores** que se listan son los que esa operación puede devolver, siempre como Problem Details ([qué significa cada código](2-blueprint-del-codigo.md#7-errores-y-respuestas)).
+- **El token** de una persona sale de `POST /api/v1/auth/login` y sirve en los cuatro servicios. En las consultas de partidos y candidaturas aprobados es opcional: sin él se ve lo público.
 
 | Servicio | Contrato | Qué ofrece |
 |---|---|---|

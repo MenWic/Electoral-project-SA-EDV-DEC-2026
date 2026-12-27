@@ -6,7 +6,7 @@
 > **En esta parte, en tres ideas**
 > - Los límites entre módulos del Proyecto 1 **fueron los cortes del Proyecto 2**: salieron módulos completos, no pedazos.
 > - De las ocho decisiones anteriores, **tres cambiaron de mecanismo** al cruzar la red y cinco siguen, algunas con más alcance.
-> - Las **catorce decisiones** están en un ADR, y ninguna se borró: la nueva dice a cuál reemplaza.
+> - Las decisiones de las dos versiones están en **quince ADR**, y ninguno se borró: el nuevo dice a cuál reemplaza.
 
 ## 13. Las decisiones del Proyecto 1, hoy
 Cada módulo del Proyecto 1 tiene un lugar claro en el Proyecto 2. El color dice en qué servicio quedó.

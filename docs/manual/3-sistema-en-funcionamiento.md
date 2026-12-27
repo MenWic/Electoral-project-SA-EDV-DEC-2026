@@ -76,7 +76,7 @@ Los casos negativos de la carpeta muestran la integración bajo fallo: los CUI r
 
 El administrador crea la elección con su calendario (`ElectionCalendar` valida el orden de los plazos) y arma la estructura de centros y mesas. `TerritoryVerifier` comprueba contra el catálogo de RENAP que el municipio pertenezca al departamento. La base impide una segunda elección sin publicar (409) y los códigos repetidos.
 
-La fase y el reloj se evalúan en un solo lugar, `ElectionGuard`, detrás de `IElectionGuard`. Un plazo vale si `ahora < límite` y venció si `ahora >= límite`. Por eso "abrir" en CONFIGURACION responde 409 con un mensaje que dice qué falta. Los cambios de estructura pasan por `StructureChangeGuard`, que toma `FOR UPDATE` sobre la elección para no cruzarse con quien programa o registra una alcaldía.
+La fase y el reloj se evalúan en un solo lugar, `ElectionGuard`, detrás de `IElectionGuard`. Un plazo vale si `ahora < límite` y venció si `ahora >= límite`. Por eso "abrir" en CONFIGURACION responde 409 con un mensaje que dice qué falta. Los cambios de estructura pasan por `StructureChangeGuard`, que bloquea la elección en exclusiva para no cruzarse con quien programa o registra una alcaldía.
 
 ![02 Elección y centros](../diagramas/31-http-eleccion-y-centros.svg)
 
@@ -388,7 +388,6 @@ Esta carpeta es la única que llama directo a los puertos de los servicios. Sin 
 ![09 Seguridad de cada servicio](../diagramas/41-http-seguridad.svg)
 
 Las reglas completas están en [11 · Seguridad](4-operacion-y-evidencia.md#11-seguridad).
-
 
 ---
 

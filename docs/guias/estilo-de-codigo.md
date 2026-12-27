@@ -83,4 +83,9 @@ Swagger es la documentación viva de la API, así que cada Endpoint la deja clar
   y, si dos coinciden, documenta uno de los dos en ambos endpoints.
 - `@Schema(description = "...", example = "...")` en los campos del Request y del Response, con ejemplos
   reales del dominio (`GT-2027`, `0101`, CUI de 13 dígitos ficticio).
-- Las rutas con token muestran el candado (`@SecurityRequirement(name = "bearer")`).
+- `@Parameter(description = "...", example = "...")` en cada parámetro de ruta o de consulta.
+- Las rutas con token muestran el candado (`@SecurityRequirement(name = "bearer")`). Con `permitAll()`, el servicio
+  atiende también sin token y quien lo envía ve más. El Gateway sí lo exige en las rutas que no declara públicas.
+- `OpenApiConfiguration` agrega los errores comunes (400 si hay datos que validar, 401 y 403 con token) y describe todos
+  como Problem Details. El Endpoint declara uno de esos solo si su motivo es más preciso.
+- Al cambiar un contrato, `scripts/openapi.sh` actualiza `docs/openapi` en el mismo PR.
