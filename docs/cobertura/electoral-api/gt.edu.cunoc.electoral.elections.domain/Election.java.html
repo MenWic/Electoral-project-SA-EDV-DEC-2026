@@ -44,56 +44,60 @@ public class Election {
 <span class="fc" id="L44">            throw new InvalidElectionTransitionException(&quot;La elección no puede programarse antes del límite de &quot;</span>
 <span class="fc" id="L45">                    + &quot;candidaturas (&quot; + GuatemalaTime.readable(calendar.candidacyDeadline()) + &quot;).&quot;);</span>
         }
-<span class="fc" id="L47">        List&lt;String&gt; missing = readiness.missing();</span>
-<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (!missing.isEmpty()) {</span>
-<span class="fc" id="L49">            throw new InvalidElectionTransitionException(&quot;La elección no puede programarse: &quot;</span>
-<span class="fc" id="L50">                    + String.join(&quot;; &quot;, missing) + &quot;.&quot;);</span>
+        // Se abre al programar y vence en su límite: programada tarde, nadie alcanzaría a empadronarse
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (!now.isBefore(calendar.enrollmentDeadline())) {</span>
+<span class="fc" id="L49">            throw new EnrollmentPeriodEndedException(calendar.enrollmentDeadline());</span>
         }
-<span class="fc" id="L52">        status = ElectionStatus.PROGRAMADA;</span>
-<span class="fc" id="L53">    }</span>
+<span class="fc" id="L51">        List&lt;String&gt; missing = readiness.missing();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (!missing.isEmpty()) {</span>
+<span class="fc" id="L53">            throw new InvalidElectionTransitionException(&quot;La elección no puede programarse: &quot;</span>
+<span class="fc" id="L54">                    + String.join(&quot;; &quot;, missing) + &quot;.&quot;);</span>
+        }
+<span class="fc" id="L56">        status = ElectionStatus.PROGRAMADA;</span>
+<span class="fc" id="L57">    }</span>
 
     public void open(Instant now) {
-<span class="fc" id="L56">        requireStatus(ElectionStatus.PROGRAMADA, &quot;abrir&quot;);</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (now.isBefore(calendar.startsAt())) {</span>
-<span class="fc" id="L58">            throw new InvalidElectionTransitionException(&quot;La elección no puede abrirse antes del inicio de la &quot;</span>
-<span class="fc" id="L59">                    + &quot;jornada (&quot; + GuatemalaTime.readable(calendar.startsAt()) + &quot;).&quot;);</span>
+<span class="fc" id="L60">        requireStatus(ElectionStatus.PROGRAMADA, &quot;abrir&quot;);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (now.isBefore(calendar.startsAt())) {</span>
+<span class="fc" id="L62">            throw new InvalidElectionTransitionException(&quot;La elección no puede abrirse antes del inicio de la &quot;</span>
+<span class="fc" id="L63">                    + &quot;jornada (&quot; + GuatemalaTime.readable(calendar.startsAt()) + &quot;).&quot;);</span>
         }
-<span class="fc" id="L61">        status = ElectionStatus.ABIERTA;</span>
-<span class="fc" id="L62">    }</span>
+<span class="fc" id="L65">        status = ElectionStatus.ABIERTA;</span>
+<span class="fc" id="L66">    }</span>
 
     public void close(Instant now) {
-<span class="fc" id="L65">        requireStatus(ElectionStatus.ABIERTA, &quot;cerrar&quot;);</span>
-<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (now.isBefore(calendar.closesAt())) {</span>
-<span class="fc" id="L67">            throw new InvalidElectionTransitionException(&quot;La elección no puede cerrarse antes del cierre de la &quot;</span>
-<span class="fc" id="L68">                    + &quot;jornada (&quot; + GuatemalaTime.readable(calendar.closesAt()) + &quot;).&quot;);</span>
+<span class="fc" id="L69">        requireStatus(ElectionStatus.ABIERTA, &quot;cerrar&quot;);</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (now.isBefore(calendar.closesAt())) {</span>
+<span class="fc" id="L71">            throw new InvalidElectionTransitionException(&quot;La elección no puede cerrarse antes del cierre de la &quot;</span>
+<span class="fc" id="L72">                    + &quot;jornada (&quot; + GuatemalaTime.readable(calendar.closesAt()) + &quot;).&quot;);</span>
         }
-<span class="fc" id="L70">        status = ElectionStatus.CERRADA;</span>
-<span class="fc" id="L71">    }</span>
+<span class="fc" id="L74">        status = ElectionStatus.CERRADA;</span>
+<span class="fc" id="L75">    }</span>
 
     // Sigue a la publicación de los resultados definitivos en voting-service; un aviso repetido no cambia nada
     public void publish() {
-<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (status == ElectionStatus.PUBLICADA) {</span>
-<span class="fc" id="L76">            return;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (status == ElectionStatus.PUBLICADA) {</span>
+<span class="fc" id="L80">            return;</span>
         }
-<span class="fc" id="L78">        requireStatus(ElectionStatus.CERRADA, &quot;publicar&quot;);</span>
-<span class="fc" id="L79">        status = ElectionStatus.PUBLICADA;</span>
-<span class="fc" id="L80">    }</span>
+<span class="fc" id="L82">        requireStatus(ElectionStatus.CERRADA, &quot;publicar&quot;);</span>
+<span class="fc" id="L83">        status = ElectionStatus.PUBLICADA;</span>
+<span class="fc" id="L84">    }</span>
 
     public boolean isIn(ElectionStatus expected) {
-<span class="pc bpc" id="L83" title="1 of 2 branches missed.">        return status == expected;</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        return status == expected;</span>
     }
 
-<span class="fc" id="L86">    public Long getId() { return id; }</span>
-<span class="fc" id="L87">    public String getCode() { return code; }</span>
-<span class="fc" id="L88">    public String getName() { return name; }</span>
-<span class="fc" id="L89">    public ElectionCalendar getCalendar() { return calendar; }</span>
-<span class="fc" id="L90">    public ElectionStatus getStatus() { return status; }</span>
+<span class="fc" id="L90">    public Long getId() { return id; }</span>
+<span class="fc" id="L91">    public String getCode() { return code; }</span>
+<span class="fc" id="L92">    public String getName() { return name; }</span>
+<span class="fc" id="L93">    public ElectionCalendar getCalendar() { return calendar; }</span>
+<span class="fc" id="L94">    public ElectionStatus getStatus() { return status; }</span>
 
     private void requireStatus(ElectionStatus expected, String action) {
-<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (status != expected) {</span>
-<span class="fc" id="L94">            throw new InvalidElectionTransitionException(&quot;Para &quot; + action + &quot; la elección debe estar en &quot;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (status != expected) {</span>
+<span class="fc" id="L98">            throw new InvalidElectionTransitionException(&quot;Para &quot; + action + &quot; la elección debe estar en &quot;</span>
                     + expected + &quot;; su estado es &quot; + status + &quot;.&quot;);
         }
-<span class="fc" id="L97">    }</span>
+<span class="fc" id="L101">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

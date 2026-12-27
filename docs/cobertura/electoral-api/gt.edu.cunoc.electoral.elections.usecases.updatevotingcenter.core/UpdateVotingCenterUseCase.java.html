@@ -8,6 +8,7 @@ import gt.edu.cunoc.electoral.elections.core.exception.VotingCenterNotFoundExcep
 import gt.edu.cunoc.electoral.elections.core.port.out.IVotingCenterRepository;
 import gt.edu.cunoc.electoral.elections.domain.Election;
 import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -22,31 +23,32 @@ public class UpdateVotingCenterUseCase {
 
     public UpdateVotingCenterUseCase(ICandidacyFacts facts, IVotingCenterRepository centers,
             StructureChangeGuard structure,
-<span class="fc" id="L25">            TerritoryVerifier territories, TransactionTemplate transactions) {</span>
-<span class="fc" id="L26">        this.facts = facts;</span>
-<span class="fc" id="L27">        this.centers = centers;</span>
-<span class="fc" id="L28">        this.structure = structure;</span>
-<span class="fc" id="L29">        this.territories = territories;</span>
-<span class="fc" id="L30">        this.transactions = transactions;</span>
-<span class="fc" id="L31">    }</span>
+<span class="fc" id="L26">            TerritoryVerifier territories, TransactionTemplate transactions) {</span>
+<span class="fc" id="L27">        this.facts = facts;</span>
+<span class="fc" id="L28">        this.centers = centers;</span>
+<span class="fc" id="L29">        this.structure = structure;</span>
+<span class="fc" id="L30">        this.territories = territories;</span>
+<span class="fc" id="L31">        this.transactions = transactions;</span>
+<span class="fc" id="L32">    }</span>
 
     public UpdateVotingCenterResult execute(UpdateVotingCenterCommand command) {
-<span class="fc" id="L34">        structure.check(command.electionCode());</span>
-<span class="fc" id="L35">        territories.verify(command.departmentCode(), command.municipalityCode());</span>
-<span class="nc" id="L36">        return transactions.execute(status -&gt; {</span>
-<span class="fc" id="L37">            Election election = structure.lockForStructureChange(command.electionCode());</span>
-<span class="fc" id="L38">            VotingCenter center = centers.findByCode(election.getId(), command.centerCode())</span>
-<span class="fc" id="L39">                    .orElseThrow(VotingCenterNotFoundException::new);</span>
-<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            if (!center.getMunicipalityCode().equals(command.municipalityCode())</span>
-<span class="pc bpc" id="L41" title="1 of 2 branches missed.">                    &amp;&amp; centers.countInMunicipality(election.getId(), center.getMunicipalityCode()) == 1</span>
-<span class="pc bpc" id="L42" title="1 of 2 branches missed.">                    &amp;&amp; facts.hasActiveMayorCandidacies(election.getId(), center.getMunicipalityCode())) {</span>
-<span class="fc" id="L43">                throw new LastCenterRequiredException();</span>
+<span class="fc" id="L35">        structure.check(command.electionCode());</span>
+<span class="fc" id="L36">        territories.verify(command.departmentCode(), command.municipalityCode());</span>
+<span class="nc" id="L37">        return transactions.execute(status -&gt; {</span>
+<span class="fc" id="L38">            Election election = structure.lockForStructureChange(command.electionCode());</span>
+<span class="fc" id="L39">            VotingCenter center = centers.findByCode(election.getId(), command.centerCode())</span>
+<span class="fc" id="L40">                    .orElseThrow(VotingCenterNotFoundException::new);</span>
+<span class="fc" id="L41">            var destination = new MunicipalityCode(command.municipalityCode());</span>
+<span class="fc" id="L42">            String current = center.getMunicipalityCode().value();</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (!center.isIn(destination)</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">                    &amp;&amp; centers.countInMunicipality(election.getId(), current) == 1</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">                    &amp;&amp; facts.hasActiveMayorCandidacies(election.getId(), current)) {</span>
+<span class="fc" id="L46">                throw new LastCenterRequiredException();</span>
             }
-<span class="nc" id="L45">            center.describe(command.name(), command.address(), command.departmentCode(),</span>
-<span class="nc" id="L46">                    command.municipalityCode());</span>
-<span class="nc" id="L47">            VotingCenter saved = centers.save(center);</span>
-<span class="nc" id="L48">            return new UpdateVotingCenterResult(saved.getCode(), saved.getName(), saved.getAddress(),</span>
-<span class="nc" id="L49">                    saved.getDepartmentCode(), saved.getMunicipalityCode());</span>
+<span class="nc" id="L48">            center.describe(command.name(), command.address(), command.departmentCode(), destination);</span>
+<span class="nc" id="L49">            VotingCenter saved = centers.save(center);</span>
+<span class="nc" id="L50">            return new UpdateVotingCenterResult(saved.getCode(), saved.getName(), saved.getAddress(),</span>
+<span class="nc" id="L51">                    saved.getDepartmentCode(), saved.getMunicipalityCode().value());</span>
         });
     }
 }

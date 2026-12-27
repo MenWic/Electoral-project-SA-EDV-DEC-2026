@@ -56,71 +56,74 @@ public class EnrollmentSaga {
 
     public void complete(Instant now) {
 <span class="fc" id="L58">        requireStarted();</span>
-<span class="fc" id="L59">        reach(SagaStep.Name.PADRON_REGISTRADO, now);</span>
-<span class="fc" id="L60">        status = SagaStatus.COMPLETADA;</span>
-<span class="fc" id="L61">    }</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (!reached(SagaStep.Name.LUGAR_RESERVADO)) {</span>
+<span class="fc" id="L60">            throw new IllegalStateException(&quot;Sin un lugar reservado la SAGA no se completa&quot;);</span>
+        }
+<span class="fc" id="L62">        reach(SagaStep.Name.PADRON_REGISTRADO, now);</span>
+<span class="fc" id="L63">        status = SagaStatus.COMPLETADA;</span>
+<span class="fc" id="L64">    }</span>
 
     // Solo si es seguro que no quedó un lugar ocupado
     public void fail(String reason) {
-<span class="fc" id="L65">        requireStarted();</span>
-<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (reached(SagaStep.Name.LUGAR_RESERVADO)) {</span>
-<span class="fc" id="L67">            throw new IllegalStateException(&quot;Con un lugar reservado la SAGA se compensa&quot;);</span>
+<span class="fc" id="L68">        requireStarted();</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (reached(SagaStep.Name.LUGAR_RESERVADO)) {</span>
+<span class="fc" id="L70">            throw new IllegalStateException(&quot;Con un lugar reservado la SAGA se compensa&quot;);</span>
         }
-<span class="fc" id="L69">        status = SagaStatus.FALLIDA;</span>
-<span class="fc" id="L70">        failureReason = reason;</span>
-<span class="fc" id="L71">    }</span>
+<span class="fc" id="L72">        status = SagaStatus.FALLIDA;</span>
+<span class="fc" id="L73">        failureReason = reason;</span>
+<span class="fc" id="L74">    }</span>
 
     public void startCompensation(String reason) {
-<span class="fc" id="L74">        requireStarted();</span>
-<span class="fc" id="L75">        status = SagaStatus.COMPENSANDO;</span>
-<span class="fc" id="L76">        failureReason = reason;</span>
-<span class="fc" id="L77">    }</span>
+<span class="fc" id="L77">        requireStarted();</span>
+<span class="fc" id="L78">        status = SagaStatus.COMPENSANDO;</span>
+<span class="fc" id="L79">        failureReason = reason;</span>
+<span class="fc" id="L80">    }</span>
 
     // Quien atiende la solicitud y la recuperación pueden liberar a la vez: el segundo no cambia nada
     public void compensate(Instant now) {
-<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (status == SagaStatus.COMPENSADA) {</span>
-<span class="fc" id="L82">            return;</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if (status == SagaStatus.COMPENSADA) {</span>
+<span class="fc" id="L85">            return;</span>
         }
-<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (status != SagaStatus.COMPENSANDO) {</span>
-<span class="nc" id="L85">            throw new IllegalStateException(&quot;No hay una compensación en curso&quot;);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (status != SagaStatus.COMPENSANDO) {</span>
+<span class="nc" id="L88">            throw new IllegalStateException(&quot;No hay una compensación en curso&quot;);</span>
         }
-<span class="fc" id="L87">        reach(SagaStep.Name.LUGAR_LIBERADO, now);</span>
-<span class="fc" id="L88">        status = SagaStatus.COMPENSADA;</span>
-<span class="fc" id="L89">    }</span>
+<span class="fc" id="L90">        reach(SagaStep.Name.LUGAR_LIBERADO, now);</span>
+<span class="fc" id="L91">        status = SagaStatus.COMPENSADA;</span>
+<span class="fc" id="L92">    }</span>
 
     // La usa la recuperación. Si la ejecución terminó por su cuenta entretanto, no la toca
     public void expire(Instant now) {
-<span class="fc bfc" id="L93" title="All 4 branches covered.">        if (status != SagaStatus.INICIADA || now.isBefore(expiresAt)) {</span>
-<span class="fc" id="L94">            return;</span>
+<span class="fc bfc" id="L96" title="All 4 branches covered.">        if (status != SagaStatus.INICIADA || now.isBefore(expiresAt)) {</span>
+<span class="fc" id="L97">            return;</span>
         }
-<span class="fc" id="L96">        String reason = &quot;La solicitud no terminó a tiempo.&quot;;</span>
-<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (reached(SagaStep.Name.RESERVA_INTENTADA)) {</span>
-<span class="fc" id="L98">            startCompensation(reason);</span>
+<span class="fc" id="L99">        String reason = &quot;La solicitud no terminó a tiempo.&quot;;</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (reached(SagaStep.Name.RESERVA_INTENTADA)) {</span>
+<span class="fc" id="L101">            startCompensation(reason);</span>
         } else {
-<span class="fc" id="L100">            fail(reason);</span>
+<span class="fc" id="L103">            fail(reason);</span>
         }
-<span class="fc" id="L102">    }</span>
+<span class="fc" id="L105">    }</span>
 
     public boolean hasTimeFor(Duration call, Instant now) {
-<span class="fc bfc" id="L105" title="All 2 branches covered.">        return !now.plus(call).isAfter(expiresAt);</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        return !now.plus(call).isAfter(expiresAt);</span>
     }
 
     public boolean isCompensating() {
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        return status == SagaStatus.COMPENSANDO;</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        return status == SagaStatus.COMPENSANDO;</span>
     }
 
     private void requireStarted() {
-<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (status != SagaStatus.INICIADA) {</span>
-<span class="fc" id="L114">            throw new EnrollmentRequestExpiredException(id);</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        if (status != SagaStatus.INICIADA) {</span>
+<span class="fc" id="L117">            throw new EnrollmentRequestExpiredException(id);</span>
         }
-<span class="fc" id="L116">    }</span>
+<span class="fc" id="L119">    }</span>
 
     private void reach(SagaStep.Name step, Instant now) {
-<span class="fc" id="L119">        steps.add(new SagaStep(step, now));</span>
-<span class="fc" id="L120">    }</span>
+<span class="fc" id="L122">        steps.add(new SagaStep(step, now));</span>
+<span class="fc" id="L123">    }</span>
 
     private boolean reached(SagaStep.Name step) {
-<span class="fc bfc" id="L123" title="All 2 branches covered.">        return steps.stream().anyMatch(done -&gt; done.name() == step);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        return steps.stream().anyMatch(done -&gt; done.name() == step);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

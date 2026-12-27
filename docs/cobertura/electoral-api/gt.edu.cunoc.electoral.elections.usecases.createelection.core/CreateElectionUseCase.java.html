@@ -21,14 +21,15 @@ public class CreateElectionUseCase {
 
     @Transactional
     public ElectionDetails execute(CreateElectionCommand command) {
-<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (elections.existsUnpublished()) {</span>
-<span class="fc" id="L25">            throw new UnpublishedElectionExistsException();</span>
+        // Da un mensaje claro sin intentar guardar; si dos llegan a la vez, decide el índice único de la base
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        if (elections.existsUnpublished()) {</span>
+<span class="fc" id="L26">            throw new UnpublishedElectionExistsException();</span>
         }
-<span class="fc" id="L27">        var calendar = new ElectionCalendar(command.partyDeadline(), command.candidacyDeadline(),</span>
-<span class="fc" id="L28">                command.enrollmentDeadline(), command.startsAt(), command.closesAt());</span>
-<span class="fc" id="L29">        Election saved = elections.save(Election.configure(command.code(), command.name(), calendar));</span>
-<span class="fc" id="L30">        log.info(&quot;Elección {} creada en CONFIGURACION&quot;, saved.getCode());</span>
-<span class="fc" id="L31">        return ElectionDetails.of(saved);</span>
+<span class="fc" id="L28">        var calendar = new ElectionCalendar(command.partyDeadline(), command.candidacyDeadline(),</span>
+<span class="fc" id="L29">                command.enrollmentDeadline(), command.startsAt(), command.closesAt());</span>
+<span class="fc" id="L30">        Election saved = elections.save(Election.configure(command.code(), command.name(), calendar));</span>
+<span class="fc" id="L31">        log.info(&quot;Elección {} creada en CONFIGURACION&quot;, saved.getCode());</span>
+<span class="fc" id="L32">        return ElectionDetails.of(saved);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

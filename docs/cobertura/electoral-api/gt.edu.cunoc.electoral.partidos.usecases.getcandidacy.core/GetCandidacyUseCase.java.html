@@ -31,12 +31,13 @@ public class GetCandidacyUseCase {
 <span class="fc" id="L31">        Candidacy candidacy = candidacies.get(query.candidacyId());</span>
 <span class="fc" id="L32">        Party party = parties.get(candidacy.partyId());</span>
 <span class="fc" id="L33">        RequestAccess.requireVisible(party, candidacy.review(), query.viewer());</span>
-<span class="fc" id="L34">        var view = new CandidacyView(candidacy.id(), candidacy.partyId(), candidacy.candidateNames(),</span>
-<span class="fc" id="L35">                candidacy.position().name(), candidacy.municipalityCode(), candidacy.review().status().name());</span>
-<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (!RequestAccess.canSeePrivate(party, query.viewer())) {</span>
-<span class="fc" id="L37">            return new CandidacyDetails(view, null);</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        String municipality = candidacy.municipalityCode() == null ? null : candidacy.municipalityCode().value();</span>
+<span class="fc" id="L35">        var view = new CandidacyView(candidacy.id(), candidacy.partyId(), candidacy.candidateNames(),</span>
+<span class="fc" id="L36">                candidacy.position().name(), municipality, candidacy.review().status().name());</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (!RequestAccess.canSeePrivate(party, query.viewer())) {</span>
+<span class="fc" id="L38">            return new CandidacyDetails(view, null);</span>
         }
-<span class="nc" id="L39">        return new CandidacyDetails(view, reviews.history(RequestType.CANDIDACY, candidacy.id()));</span>
+<span class="nc" id="L40">        return new CandidacyDetails(view, reviews.history(RequestType.CANDIDACY, candidacy.id()));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

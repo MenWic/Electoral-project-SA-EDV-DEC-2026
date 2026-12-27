@@ -22,6 +22,8 @@ import gt.edu.cunoc.electoral.partidos.domain.IneligibleException;
 import gt.edu.cunoc.electoral.partidos.domain.Party;
 import gt.edu.cunoc.electoral.partidos.domain.Position;
 import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import gt.edu.cunoc.electoral.shared.values.Cui;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import java.time.Clock;
 import java.util.Arrays;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +31,7 @@ import org.springframework.stereotype.Service;
 
 // Caso de uso &quot;corregir candidatura&quot;: solo el representante y solo si está OBSERVADA; vuelve a PENDIENTE
 @Service
-<span class="fc" id="L32">@Slf4j</span>
+<span class="fc" id="L34">@Slf4j</span>
 public class CorrectCandidacyUseCase {
     private final IElectionLookup elections;
     private final IElectionGuard guard;
@@ -44,62 +46,65 @@ public class CorrectCandidacyUseCase {
 
     public CorrectCandidacyUseCase(IElectionLookup elections, IElectionGuard guard, IVotingStructureLookup structure,
             ICitizenRegistry registry, IPartyRepository parties, ICandidacyRepository candidacies,
-<span class="fc" id="L47">            IRequestQueryRepository queries, IReviewRecordRepository reviews, RequestFiles files, Clock clock) {</span>
-<span class="fc" id="L48">        this.elections = elections;</span>
-<span class="fc" id="L49">        this.guard = guard;</span>
-<span class="fc" id="L50">        this.structure = structure;</span>
-<span class="fc" id="L51">        this.registry = registry;</span>
-<span class="fc" id="L52">        this.parties = parties;</span>
-<span class="fc" id="L53">        this.candidacies = candidacies;</span>
-<span class="fc" id="L54">        this.queries = queries;</span>
-<span class="fc" id="L55">        this.reviews = reviews;</span>
-<span class="fc" id="L56">        this.files = files;</span>
-<span class="fc" id="L57">        this.clock = clock;</span>
-<span class="fc" id="L58">    }</span>
+<span class="fc" id="L49">            IRequestQueryRepository queries, IReviewRecordRepository reviews, RequestFiles files, Clock clock) {</span>
+<span class="fc" id="L50">        this.elections = elections;</span>
+<span class="fc" id="L51">        this.guard = guard;</span>
+<span class="fc" id="L52">        this.structure = structure;</span>
+<span class="fc" id="L53">        this.registry = registry;</span>
+<span class="fc" id="L54">        this.parties = parties;</span>
+<span class="fc" id="L55">        this.candidacies = candidacies;</span>
+<span class="fc" id="L56">        this.queries = queries;</span>
+<span class="fc" id="L57">        this.reviews = reviews;</span>
+<span class="fc" id="L58">        this.files = files;</span>
+<span class="fc" id="L59">        this.clock = clock;</span>
+<span class="fc" id="L60">    }</span>
 
     public RequestStatus execute(CorrectCandidacyCommand command) {
-<span class="nc" id="L61">        Candidacy current = candidacies.get(command.candidacyId());</span>
-<span class="nc" id="L62">        Party party = parties.get(current.partyId());</span>
-<span class="nc" id="L63">        party.requireRepresentative(command.representative().accountId());</span>
-<span class="nc" id="L64">        current.review().requireEditable();</span>
-<span class="nc" id="L65">        ElectionSummary election = elections.getById(current.electionId());</span>
-<span class="nc" id="L66">        guard.check(election.id(), ElectionOperation.REGISTER_CANDIDACY);</span>
-<span class="nc" id="L67">        NewFile photo = files.prepare(FileKind.PHOTO, command.photo());</span>
-<span class="nc" id="L68">        NewFile legalDocument = files.prepare(FileKind.LEGAL_DOCUMENT, command.legalDocument());</span>
-<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (queries.isCandidacyTaken(election.id(), current.id(), command.candidateCui(), command.position(),</span>
-<span class="nc" id="L70">                command.municipalityCode(), party.id())) {</span>
-<span class="nc" id="L71">            throw new DuplicateRequestException(&quot;El ciudadano o el cargo ya tiene una candidatura activa.&quot;);</span>
+<span class="nc" id="L63">        Candidacy current = candidacies.get(command.candidacyId());</span>
+<span class="nc" id="L64">        Party party = parties.get(current.partyId());</span>
+<span class="nc" id="L65">        party.requireRepresentative(command.representative().accountId());</span>
+<span class="nc" id="L66">        current.review().requireEditable();</span>
+<span class="nc" id="L67">        ElectionSummary election = elections.getById(current.electionId());</span>
+<span class="nc" id="L68">        guard.check(election.id(), ElectionOperation.REGISTER_CANDIDACY);</span>
+<span class="nc" id="L69">        NewFile photo = files.prepare(FileKind.PHOTO, command.photo());</span>
+<span class="nc" id="L70">        NewFile legalDocument = files.prepare(FileKind.LEGAL_DOCUMENT, command.legalDocument());</span>
+        // Evita consultar RENAP y subir archivos en vano; si dos llegan a la vez, decide la restricción de la base
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        if (queries.isCandidacyTaken(election.id(), current.id(), command.candidateCui(), command.position(),</span>
+<span class="nc" id="L73">                command.municipalityCode(), party.id())) {</span>
+<span class="nc" id="L74">            throw new DuplicateRequestException(&quot;El ciudadano o el cargo ya tiene una candidatura activa.&quot;);</span>
         }
-<span class="nc" id="L73">        Candidate candidate = findCandidate(command.candidateCui());</span>
-<span class="nc" id="L74">        Candidacy.validate(party, command.position(), command.municipalityCode(), candidate, election.startsAt());</span>
+<span class="nc" id="L76">        Candidate candidate = findCandidate(command.candidateCui());</span>
+<span class="nc" id="L77">        var municipality = MunicipalityCode.ofNullable(command.municipalityCode());</span>
+<span class="nc" id="L78">        Candidacy.validate(party, command.position(), municipality, candidate, election.startsAt());</span>
 
-<span class="nc" id="L76">        Candidacy saved = files.uploadThenSave(Arrays.asList(photo, legalDocument), uploaded -&gt; {</span>
-<span class="nc" id="L77">            guard.lockAndCheck(election.id(), ElectionOperation.REGISTER_CANDIDACY);</span>
-<span class="nc" id="L78">            requireCentersForMayor(election.id(), command.position(), command.municipalityCode());</span>
-<span class="nc" id="L79">            ElectionSummary refreshed = elections.getById(election.id());</span>
-<span class="nc" id="L80">            Candidacy locked = candidacies.lock(current.id());</span>
-<span class="nc" id="L81">            Candidacy corrected = locked.correct(party, command.position(), command.municipalityCode(), candidate,</span>
-<span class="nc" id="L82">                    refreshed.startsAt(), uploaded.replace(photo, locked.photoFileId()),</span>
-<span class="nc" id="L83">                    uploaded.replace(legalDocument, locked.legalDocumentFileId()), clock.instant());</span>
-<span class="nc" id="L84">            Candidacy stored = candidacies.save(corrected);</span>
-<span class="nc" id="L85">            reviews.append(RequestType.CANDIDACY, stored.id(), corrected.review().pendingRecords());</span>
-<span class="nc" id="L86">            return stored;</span>
+<span class="nc" id="L80">        Candidacy saved = files.uploadThenSave(Arrays.asList(photo, legalDocument), uploaded -&gt; {</span>
+<span class="nc" id="L81">            guard.lockAndCheck(election.id(), ElectionOperation.REGISTER_CANDIDACY);</span>
+<span class="nc" id="L82">            requireCentersForMayor(election.id(), command.position(), command.municipalityCode());</span>
+            // La fecha de la elección pudo cambiar mientras se subían los archivos, y con ella la edad requerida
+<span class="nc" id="L84">            ElectionSummary refreshed = elections.getById(election.id());</span>
+<span class="nc" id="L85">            Candidacy locked = candidacies.lock(current.id());</span>
+<span class="nc" id="L86">            Candidacy corrected = locked.correct(party, command.position(), municipality, candidate,</span>
+<span class="nc" id="L87">                    refreshed.startsAt(), uploaded.replace(photo, locked.photoFileId()),</span>
+<span class="nc" id="L88">                    uploaded.replace(legalDocument, locked.legalDocumentFileId()), clock.instant());</span>
+<span class="nc" id="L89">            Candidacy stored = candidacies.save(corrected);</span>
+<span class="nc" id="L90">            reviews.append(RequestType.CANDIDACY, stored.id(), corrected.review().pendingRecords());</span>
+<span class="nc" id="L91">            return stored;</span>
         });
-<span class="nc" id="L88">        log.info(&quot;Candidatura {} corregida y enviada otra vez a revisión&quot;, saved.id());</span>
-<span class="nc" id="L89">        return new RequestStatus(saved.id(), saved.review().status());</span>
+<span class="nc" id="L93">        log.info(&quot;Candidatura {} corregida y enviada otra vez a revisión&quot;, saved.id());</span>
+<span class="nc" id="L94">        return new RequestStatus(saved.id(), saved.review().status());</span>
     }
 
     private Candidate findCandidate(String cui) {
-<span class="nc" id="L93">        CitizenRecord citizen = registry.findByCui(cui)</span>
-<span class="nc" id="L94">                .orElseThrow(() -&gt; new IneligibleException(&quot;El ciudadano no figura en el registro.&quot;));</span>
-<span class="nc" id="L95">        return new Candidate(citizen.cui(), citizen.firstNames() + &quot; &quot; + citizen.lastNames(), citizen.birthDate(),</span>
-<span class="nc" id="L96">                citizen.enabled());</span>
+<span class="nc" id="L98">        CitizenRecord citizen = registry.findByCui(cui)</span>
+<span class="nc" id="L99">                .orElseThrow(() -&gt; new IneligibleException(&quot;El ciudadano no figura en el registro.&quot;));</span>
+<span class="nc" id="L100">        return new Candidate(new Cui(citizen.cui()), citizen.firstNames() + &quot; &quot; + citizen.lastNames(),</span>
+<span class="nc" id="L101">                citizen.birthDate(), citizen.enabled());</span>
     }
 
     private void requireCentersForMayor(Long electionId, Position position, String municipalityCode) {
-<span class="nc bnc" id="L100" title="All 4 branches missed.">        if (position == Position.ALCALDIA &amp;&amp; !structure.municipalityHasCenters(electionId, municipalityCode)) {</span>
-<span class="nc" id="L101">            throw new IneligibleException(&quot;El municipio no tiene centros en esta elección.&quot;);</span>
+<span class="nc bnc" id="L105" title="All 4 branches missed.">        if (position == Position.ALCALDIA &amp;&amp; !structure.municipalityHasCenters(electionId, municipalityCode)) {</span>
+<span class="nc" id="L106">            throw new IneligibleException(&quot;El municipio no tiene centros en esta elección.&quot;);</span>
         }
-<span class="nc" id="L103">    }</span>
+<span class="nc" id="L108">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

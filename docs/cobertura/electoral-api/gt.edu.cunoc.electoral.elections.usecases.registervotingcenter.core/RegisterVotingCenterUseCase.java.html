@@ -5,13 +5,14 @@ import gt.edu.cunoc.electoral.elections.core.TerritoryVerifier;
 import gt.edu.cunoc.electoral.elections.core.port.out.IVotingCenterRepository;
 import gt.edu.cunoc.electoral.elections.domain.Election;
 import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 // Caso de uso &quot;crear centro&quot;: el municipio se valida en RENAP antes de abrir la transacción
 @Service
-<span class="fc" id="L14">@Slf4j</span>
+<span class="fc" id="L15">@Slf4j</span>
 public class RegisterVotingCenterUseCase {
     private final IVotingCenterRepository centers;
     private final StructureChangeGuard structure;
@@ -19,23 +20,23 @@ public class RegisterVotingCenterUseCase {
     private final TransactionTemplate transactions;
 
     public RegisterVotingCenterUseCase(IVotingCenterRepository centers, StructureChangeGuard structure,
-<span class="fc" id="L22">            TerritoryVerifier territories, TransactionTemplate transactions) {</span>
-<span class="fc" id="L23">        this.centers = centers;</span>
-<span class="fc" id="L24">        this.structure = structure;</span>
-<span class="fc" id="L25">        this.territories = territories;</span>
-<span class="fc" id="L26">        this.transactions = transactions;</span>
-<span class="fc" id="L27">    }</span>
+<span class="fc" id="L23">            TerritoryVerifier territories, TransactionTemplate transactions) {</span>
+<span class="fc" id="L24">        this.centers = centers;</span>
+<span class="fc" id="L25">        this.structure = structure;</span>
+<span class="fc" id="L26">        this.territories = territories;</span>
+<span class="fc" id="L27">        this.transactions = transactions;</span>
+<span class="fc" id="L28">    }</span>
 
     public RegisterVotingCenterResult execute(RegisterVotingCenterCommand command) {
-<span class="fc" id="L30">        structure.check(command.electionCode());</span>
-<span class="fc" id="L31">        territories.verify(command.departmentCode(), command.municipalityCode());</span>
-<span class="fc" id="L32">        return transactions.execute(status -&gt; {</span>
-<span class="fc" id="L33">            Election election = structure.lockForStructureChange(command.electionCode());</span>
-<span class="fc" id="L34">            VotingCenter saved = centers.save(VotingCenter.register(election.getId(), command.code(), command.name(),</span>
-<span class="fc" id="L35">                    command.address(), command.departmentCode(), command.municipalityCode()));</span>
-<span class="fc" id="L36">            log.info(&quot;Centro {} registrado en la elección {}&quot;, saved.getCode(), command.electionCode());</span>
-<span class="fc" id="L37">            return new RegisterVotingCenterResult(saved.getCode(), saved.getName(), saved.getAddress(),</span>
-<span class="fc" id="L38">                    saved.getDepartmentCode(), saved.getMunicipalityCode());</span>
+<span class="fc" id="L31">        structure.check(command.electionCode());</span>
+<span class="fc" id="L32">        territories.verify(command.departmentCode(), command.municipalityCode());</span>
+<span class="fc" id="L33">        return transactions.execute(status -&gt; {</span>
+<span class="fc" id="L34">            Election election = structure.lockForStructureChange(command.electionCode());</span>
+<span class="fc" id="L35">            VotingCenter saved = centers.save(VotingCenter.register(election.getId(), command.code(), command.name(),</span>
+<span class="fc" id="L36">                    command.address(), command.departmentCode(), new MunicipalityCode(command.municipalityCode())));</span>
+<span class="fc" id="L37">            log.info(&quot;Centro {} registrado en la elección {}&quot;, saved.getCode(), command.electionCode());</span>
+<span class="fc" id="L38">            return new RegisterVotingCenterResult(saved.getCode(), saved.getName(), saved.getAddress(),</span>
+<span class="fc" id="L39">                    saved.getDepartmentCode(), saved.getMunicipalityCode().value());</span>
         });
     }
 }

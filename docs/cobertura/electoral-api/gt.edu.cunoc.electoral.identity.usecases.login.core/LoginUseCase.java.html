@@ -5,31 +5,34 @@ import gt.edu.cunoc.electoral.identity.core.port.out.IAccountRepository;
 import gt.edu.cunoc.electoral.identity.core.port.out.IPasswordHasher;
 import gt.edu.cunoc.electoral.identity.core.port.out.ITokenIssuer;
 import gt.edu.cunoc.electoral.identity.domain.Account;
+import gt.edu.cunoc.electoral.shared.values.Cui;
 import org.springframework.stereotype.Service;
 
 // Inicia sesión con CUI o usuario y toma los atributos del token de la cuenta
+// Cuenta inexistente y contraseña equivocada dan el mismo error, para no revelar qué cuentas existen
 @Service
 public class LoginUseCase {
     private final IAccountRepository accounts;
     private final IPasswordHasher passwords;
     private final ITokenIssuer tokens;
 
-<span class="fc" id="L17">    public LoginUseCase(IAccountRepository accounts, IPasswordHasher passwords, ITokenIssuer tokens) {</span>
-<span class="fc" id="L18">        this.accounts = accounts;</span>
-<span class="fc" id="L19">        this.passwords = passwords;</span>
-<span class="fc" id="L20">        this.tokens = tokens;</span>
-<span class="fc" id="L21">    }</span>
+<span class="fc" id="L19">    public LoginUseCase(IAccountRepository accounts, IPasswordHasher passwords, ITokenIssuer tokens) {</span>
+<span class="fc" id="L20">        this.accounts = accounts;</span>
+<span class="fc" id="L21">        this.passwords = passwords;</span>
+<span class="fc" id="L22">        this.tokens = tokens;</span>
+<span class="fc" id="L23">    }</span>
 
     public LoginResult execute(LoginCommand command) {
-<span class="fc" id="L24">        String identifier = command.identifier();</span>
-<span class="fc bfc" id="L25" title="All 2 branches covered.">        Account account = (identifier.matches(&quot;[0-9]{13}&quot;) ? accounts.findByCui(identifier)</span>
-<span class="fc" id="L26">                : accounts.findByUsername(identifier)).orElseThrow(InvalidCredentialsException::new);</span>
-<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (!passwords.matches(command.password(), account.passwordHash())) {</span>
-<span class="fc" id="L28">            throw new InvalidCredentialsException();</span>
+<span class="fc" id="L26">        String identifier = command.identifier();</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        Account account = (Cui.isValid(identifier) ? accounts.findByCui(identifier)</span>
+<span class="fc" id="L28">                : accounts.findByUsername(identifier)).orElseThrow(InvalidCredentialsException::new);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (!passwords.matches(command.password(), account.passwordHash())) {</span>
+<span class="fc" id="L30">            throw new InvalidCredentialsException();</span>
         }
-<span class="fc" id="L30">        String role = account.role().name();</span>
-<span class="fc" id="L31">        String token = tokens.issue(account.id().toString(), role, account.cui());</span>
-<span class="fc" id="L32">        return new LoginResult(token, &quot;Bearer&quot;, tokens.expiresIn(), role);</span>
+<span class="fc" id="L32">        String role = account.role().name();</span>
+<span class="fc" id="L33">        String token = tokens.issue(account.id().toString(), role,</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">                account.cui() == null ? null : account.cui().value());</span>
+<span class="fc" id="L35">        return new LoginResult(token, &quot;Bearer&quot;, tokens.expiresIn(), role);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -33,8 +33,8 @@ public class GetMyBallotUseCase {
 <span class="fc" id="L33">                .orElseThrow(ElectionNotFoundException::new);</span>
 <span class="fc" id="L34">        EnrolledVoter voter = voters.findVoter(election.getElectionId(), query.citizenAccountId())</span>
 <span class="fc" id="L35">                .orElseThrow(VoterNotEnrolledException::new);</span>
-<span class="fc" id="L36">        List&lt;BallotOption&gt; ballot = options.ballotOf(election.getElectionId(), voter.municipalityCode());</span>
-<span class="fc" id="L37">        return new MyBallotResult(election.getCode(), voter.municipalityCode(),</span>
+<span class="fc" id="L36">        List&lt;BallotOption&gt; ballot = options.ballotOf(election.getElectionId(), voter.municipalityCode().value());</span>
+<span class="fc" id="L37">        return new MyBallotResult(election.getCode(), voter.municipalityCode().value(),</span>
 <span class="fc" id="L38">                optionsFor(ballot, Position.PRESIDENCIA), optionsFor(ballot, Position.ALCALDIA));</span>
     }
 
