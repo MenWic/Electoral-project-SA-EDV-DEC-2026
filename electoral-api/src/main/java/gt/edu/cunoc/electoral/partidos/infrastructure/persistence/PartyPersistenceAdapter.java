@@ -21,8 +21,7 @@ class PartyPersistenceAdapter implements IPartyRepository {
 
     @Override
     public Long electionOf(Long partyId) {
-        return parties.findById(partyId).map(PartyJpaEntity::getElectionId)
-                .orElseThrow(RequestNotFoundException::new);
+        return parties.findElectionIdById(partyId).orElseThrow(RequestNotFoundException::new);
     }
 
     @Override
