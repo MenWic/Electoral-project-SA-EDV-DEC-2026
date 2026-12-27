@@ -1,0 +1,9 @@
+# Sin Eureka: cada prueba declara a mano las instancias que necesita
+eureka:
+  client:
+    enabled: false
+
+electoral:
+  security:
+    jwt-secret: ficticio-para-pruebas-sin-valor-real-12345
+    issuer: electoral-api

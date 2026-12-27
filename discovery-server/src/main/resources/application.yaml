@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: discovery-server
+
+server:
+  address: 127.0.0.1                      # el panel no tiene autenticación: solo este equipo
+  port: 8761
+
+eureka:
+  client:
+    register-with-eureka: false           # es el único registro: no se anuncia ni consulta a otro
+    fetch-registry: false
+  server:
+    use-read-only-response-cache: false   # los clientes ven un cambio al instante, sin la caché de 30 s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

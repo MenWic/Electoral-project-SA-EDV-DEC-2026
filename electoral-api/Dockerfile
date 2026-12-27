@@ -5,14 +5,14 @@ COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
 RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 COPY src/main/ src/main/
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp -Dmaven.test.skip=true package
+RUN --mount=type=cache,target=/root/.m2,sharing=locked ./mvnw -B -ntp -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 RUN addgroup -S app && adduser -S -G app app
-COPY --from=build /build/target/electoral-api-1.0.0.jar /app/app.jar
+COPY --from=build /build/target/electoral-api-*.jar /app/app.jar
 USER app
-EXPOSE 8080
+EXPOSE 8081
 ENV SPRING_PROFILES_ACTIVE=docker JAVA_OPTS="-XX:MaxRAMPercentage=75.0"
-HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=4 CMD wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=4 CMD wget -q -O /dev/null http://127.0.0.1:8081/actuator/health/readiness || exit 1
 ENTRYPOINT ["sh","-c","exec java $JAVA_OPTS -jar /app/app.jar"]
