@@ -9,7 +9,8 @@ Evidencia ejecutable del enunciado: cada carpeta es un flujo, en el orden en que
 
 ## Antes de empezar
 
-1. Sistema arriba (`scripts/up.sh`) y readiness en 200. `baseUrl` apunta al Gateway: ninguna petición va directa a un servicio.
+1. Sistema arriba (`scripts/up.sh`) y readiness en 200. `baseUrl` apunta al Gateway. Solo la carpeta 09 va directa a un servicio
+   (`electoralApiUrl`), para comprobar que se protege por sí mismo.
    `mailpitUrl` y `rabbitUrl` son la bandeja de correo y la consola de RabbitMQ.
    Justo después de arrancar, un 503 significa que el servicio aún se está registrando en Eureka: repite en unos segundos.
 2. Si cambiaste usuarios o contraseñas en tu `.env`, cámbialos también en el entorno. No guardes ahí credenciales reales.
@@ -45,6 +46,7 @@ Usa Newman con `npx` (necesita Node) y guarda la salida en `logs/postman-*.log`.
 | 06 Jornada y voto | abrir, participación pública, mi papeleta, votar y voto en blanco del segundo ciudadano | papeleta sin un cargo (422), administrador (403), votar otra vez (409) |
 | 07 Cierre y resultados | cerrar (escrutinio automático), publicar preliminares y definitivos, resultados en JSON y PDF | definitivos antes de preliminares (409), resultados antes de preliminares (409), PDF antes de definitivos (409) |
 | 08 Notificaciones y eventos | correos recibidos en Mailpit, registro con estados e intentos (admin) y un mismo evento publicado dos veces en RabbitMQ, que deja un solo registro y un solo correo | registro sin token (401), como ciudadano (403) |
+| 09 Seguridad de cada servicio | peticiones directas a `electoral-api` y rutas internas que el Gateway no publica (404) | sin token (401), rol sin permiso (403), una persona en una ruta interna (403) |
 
 ## Datos y tiempos
 
