@@ -3,7 +3,7 @@ package gt.edu.cunoc.electoral.gateway;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.SocketTimeoutException;
 import java.net.URI;
-import java.net.http.HttpTimeoutException;
+import org.apache.hc.client5.http.ConnectTimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -48,11 +48,16 @@ class GatewayErrorHandler {
     @ExceptionHandler
     ProblemDetail unreachable(ResourceAccessException ex, HttpServletRequest request) {
         log.warn("La instancia no respondió: {}", ex.getMessage());
-        if (ex.getCause() instanceof SocketTimeoutException || ex.getCause() instanceof HttpTimeoutException) {
+        if (sentWithoutAnswer(ex.getCause())) {
             return problem(HttpStatus.GATEWAY_TIMEOUT, "gateway-timeout", "Tiempo de espera agotado",
                     "El servicio no respondió a tiempo.", request);
         }
         return unavailable(request);
+    }
+
+    // Agotar el tiempo al conectar no cuenta: la petición nunca llegó al servicio y la respuesta es 503
+    private static boolean sentWithoutAnswer(Throwable cause) {
+        return cause instanceof SocketTimeoutException && !(cause instanceof ConnectTimeoutException);
     }
 
     private static ProblemDetail unavailable(HttpServletRequest request) {

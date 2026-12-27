@@ -9,13 +9,16 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import org.apache.hc.client5.http.ConnectTimeoutException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.web.client.ResourceAccessException;
 
 // Qué recibe el cliente cuando el servicio no responde: 503 o 504, nunca un 500
 class GatewayFailureTests {
@@ -45,6 +48,16 @@ class GatewayFailureTests {
         void answers503(@Value("${local.server.port}") int port) throws Exception {
             assertProblem(port, 503);
         }
+    }
+
+    // Un contenedor detenido no rechaza la conexión: la deja esperando
+    @Test
+    void aConnectionTimeoutIs503BecauseNothingWasSent() {
+        var failure = new ResourceAccessException("sin conexión", new ConnectTimeoutException("2 s"));
+
+        var problem = new GatewayErrorHandler().unreachable(failure, new MockHttpServletRequest());
+
+        assertThat(problem.getStatus()).isEqualTo(503);
     }
 
     @Nested

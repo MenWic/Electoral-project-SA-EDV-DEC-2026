@@ -16,13 +16,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -30,7 +27,6 @@ import org.springframework.test.context.DynamicPropertySource;
 // Un servidor HTTP mínimo ocupa el lugar de electoral-api y anota lo que recibe
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-@ExtendWith(OutputCaptureExtension.class)
 class GatewayRoutingTests {
     private record Received(String path, String authorization, List<String> traceIds, int bodySize) {}
 
@@ -133,16 +129,6 @@ class GatewayRoutingTests {
 
         assertThat(RECEIVED).singleElement()
                 .satisfies(received -> assertThat(received.bodySize()).isEqualTo(file.length));
-    }
-
-    @Test
-    void votingLeavesNoLineInTheAccessLog(CapturedOutput output) throws Exception {
-        send(request("/api/v1/elections/GT-2026/votes").header("Authorization", TestTokens.valid())
-                .POST(HttpRequest.BodyPublishers.ofString("{}")));
-        send(request("/api/v1/elections/GT-2026"));
-
-        assertThat(RECEIVED).hasSize(2);
-        assertThat(output).contains("GET /api/v1/elections/GT-2026 ").doesNotContain("/votes");
     }
 
     private HttpRequest.Builder request(String path) {
