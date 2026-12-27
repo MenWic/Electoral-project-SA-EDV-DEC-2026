@@ -8,6 +8,7 @@ import gt.edu.cunoc.electoral.shared.security.Actor;
 import gt.edu.cunoc.electoral.shared.values.Cui;
 import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -45,11 +46,16 @@ class RegisterCandidacyEndpoint {
             + "presidencia o alcaldía (con municipio). El candidato debe existir en RENAP, estar habilitado y ser "
             + "mayor de edad el día de la jornada. La alcaldía exige centros en el municipio.")
     @ApiResponse(responseCode = "201", description = "Candidatura presentada y pendiente de revisión")
+    @ApiResponse(responseCode = "404", description = "La elección no existe")
     @ApiResponse(responseCode = "409", description = "Fuera de plazo o cargo ya postulado")
-    @ApiResponse(responseCode = "422", description = "Partido sin aprobar, candidato no elegible o municipio sin centros")
-    @ApiResponse(responseCode = "503", description = "RENAP no disponible")
-    public ResponseEntity<RegisterCandidacyResponse> register(@PathVariable String electionCode,
-            @Valid @ModelAttribute RegisterCandidacyRequest request, Authentication caller) throws IOException {
+    @ApiResponse(responseCode = "413", description = "Archivo demasiado grande")
+    @ApiResponse(responseCode = "422", description = "Partido sin aprobar, candidato no elegible, municipio "
+            + "sin centros o archivo de otro tipo")
+    @ApiResponse(responseCode = "503", description = "RENAP o almacenamiento no disponible")
+    public ResponseEntity<RegisterCandidacyResponse> register(
+            @Parameter(description = "Código de la elección", example = "GT-2027") @PathVariable String electionCode,
+            @Valid @ModelAttribute RegisterCandidacyRequest request,
+            Authentication caller) throws IOException {
         RequestStatus result = useCase.execute(RegisterCandidacyWebMapper.toCommand(electionCode, request, caller));
         return ResponseEntity.created(URI.create("/api/v1/candidacies/" + result.id()))
                 .body(new RegisterCandidacyResponse(result.id(), result.status().name()));
@@ -78,8 +84,8 @@ class RegisterCandidacyEndpoint {
     }
 
     private record RegisterCandidacyResponse(
-            @Schema(example = "31") Long id,
-            @Schema(example = "PENDIENTE") String status) {
+            @Schema(description = "Id de la candidatura", example = "31") Long id,
+            @Schema(description = "Estado en que quedó la solicitud", example = "PENDIENTE") String status) {
     }
 
     private static final class RegisterCandidacyWebMapper {

@@ -6,6 +6,7 @@ import gt.edu.cunoc.electoral.partidos.usecases.reviewparty.core.ReviewPartyComm
 import gt.edu.cunoc.electoral.partidos.usecases.reviewparty.core.ReviewPartyUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -37,11 +38,15 @@ class ReviewPartyEndpoint {
     @Operation(summary = "Revisar partido", description = "El revisor aprueba (APPROVE), observa (OBSERVE) o "
             + "rechaza (REJECT) una solicitud PENDIENTE. Observar y rechazar exigen motivo. Solo en CONFIGURACION.")
     @ApiResponse(responseCode = "200", description = "Decisión registrada en el historial")
+    @ApiResponse(responseCode = "404", description = "El partido no existe")
     @ApiResponse(responseCode = "409", description = "La solicitud no está PENDIENTE o la elección ya no se configura")
     @ApiResponse(responseCode = "422", description = "Falta el motivo")
-    public ResponseEntity<ReviewPartyResponse> review(@PathVariable Long partyId,
-            @Valid @RequestBody ReviewPartyRequest request, Authentication caller) {
-        var command = new ReviewPartyCommand(partyId, request.decision(), request.reason(), Actor.from(caller).accountId());
+    public ResponseEntity<ReviewPartyResponse> review(
+            @Parameter(description = "Id del partido", example = "12") @PathVariable Long partyId,
+            @Valid @RequestBody ReviewPartyRequest request,
+            Authentication caller) {
+        var command = new ReviewPartyCommand(partyId, request.decision(), request.reason(),
+                Actor.from(caller).accountId());
         RequestStatus result = useCase.execute(command);
         return ResponseEntity.ok(new ReviewPartyResponse(result.id(), result.status().name()));
     }
@@ -57,7 +62,7 @@ class ReviewPartyEndpoint {
     }
 
     private record ReviewPartyResponse(
-            @Schema(example = "12") Long id,
-            @Schema(example = "OBSERVADO") String status) {
+            @Schema(description = "Id del partido", example = "12") Long id,
+            @Schema(description = "Estado en que quedó la solicitud", example = "OBSERVADO") String status) {
     }
 }

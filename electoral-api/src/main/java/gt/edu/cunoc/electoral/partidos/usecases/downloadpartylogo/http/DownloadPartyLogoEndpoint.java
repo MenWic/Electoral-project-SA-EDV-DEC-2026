@@ -5,6 +5,9 @@ import gt.edu.cunoc.electoral.partidos.usecases.downloadpartylogo.core.DownloadP
 import gt.edu.cunoc.electoral.partidos.usecases.downloadpartylogo.core.DownloadPartyLogoUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
@@ -27,10 +30,16 @@ class DownloadPartyLogoEndpoint {
 
     @GetMapping("/api/v1/parties/{partyId}/logo")
     @PreAuthorize("permitAll()")
-    @Operation(summary = "Logo del partido", description = "Público si el partido está APROBADO. Sin permiso responde 404.")
-    @ApiResponse(responseCode = "200", description = "Contenido del archivo")
+    @Operation(summary = "Logo del partido",
+            description = "Público si el partido está APROBADO. Sin permiso responde 404.")
+    @ApiResponse(responseCode = "200", description = "Contenido del archivo", content = {
+            @Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary")),
+            @Content(mediaType = "image/jpeg", schema = @Schema(type = "string", format = "binary"))})
     @ApiResponse(responseCode = "404", description = "No existe o no es visible para quien consulta")
-    public ResponseEntity<byte[]> download(@PathVariable Long partyId, Authentication caller) {
+    @ApiResponse(responseCode = "503", description = "Almacenamiento no disponible")
+    public ResponseEntity<byte[]> download(
+            @Parameter(description = "Id del partido", example = "12") @PathVariable Long partyId,
+            Authentication caller) {
         FileContent file = useCase.execute(new DownloadPartyLogoQuery(partyId, Actor.optionalFrom(caller)));
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(file.contentType()))

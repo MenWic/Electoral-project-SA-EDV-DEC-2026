@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.partidos.usecases.correctparty.core.CorrectPartyCo
 import gt.edu.cunoc.electoral.partidos.usecases.correctparty.core.CorrectPartyUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -42,9 +43,16 @@ class CorrectPartyEndpoint {
             + "OBSERVADA. Vuelve a PENDIENTE. Logo y documento son opcionales: si no se envían se conservan.")
     @ApiResponse(responseCode = "200", description = "Corrección enviada a revisión")
     @ApiResponse(responseCode = "403", description = "No es el representante del partido")
-    @ApiResponse(responseCode = "409", description = "La solicitud no está OBSERVADA o el plazo venció")
-    public ResponseEntity<CorrectPartyResponse> correct(@PathVariable Long partyId,
-            @Valid @ModelAttribute CorrectPartyRequest request, Authentication caller) throws IOException {
+    @ApiResponse(responseCode = "404", description = "El partido no existe")
+    @ApiResponse(responseCode = "409", description = "La solicitud no está OBSERVADA, el plazo venció o el nombre o "
+            + "las siglas están repetidos")
+    @ApiResponse(responseCode = "413", description = "Archivo demasiado grande")
+    @ApiResponse(responseCode = "422", description = "El archivo no es del tipo pedido")
+    @ApiResponse(responseCode = "503", description = "Almacenamiento no disponible")
+    public ResponseEntity<CorrectPartyResponse> correct(
+            @Parameter(description = "Id del partido", example = "12") @PathVariable Long partyId,
+            @Valid @ModelAttribute CorrectPartyRequest request,
+            Authentication caller) throws IOException {
         RequestStatus result = useCase.execute(CorrectPartyWebMapper.toCommand(partyId, request, caller));
         return ResponseEntity.ok(new CorrectPartyResponse(result.id(), result.status().name()));
     }
@@ -59,19 +67,18 @@ class CorrectPartyEndpoint {
             String acronym,
 
             @Schema(description = "Teléfono de contacto, 8 dígitos", example = "55551235")
-            @NotNull(message = "Indique el teléfono") @Pattern(regexp = "[0-9]{8}", message = "Se requieren ocho dígitos")
+            @NotNull(message = "Indique el teléfono")
+            @Pattern(regexp = "[0-9]{8}", message = "Se requieren ocho dígitos")
             String phone,
 
-            @Schema(description = "Nuevo logo PNG o JPEG (opcional)")
-            MultipartFile logo,
+            @Schema(description = "Nuevo logo PNG o JPEG (opcional)") MultipartFile logo,
 
-            @Schema(description = "Nuevo documento legal en PDF (opcional)")
-            MultipartFile legalDocument) {
+            @Schema(description = "Nuevo documento legal en PDF (opcional)") MultipartFile legalDocument) {
     }
 
     private record CorrectPartyResponse(
-            @Schema(example = "12") Long id,
-            @Schema(example = "PENDIENTE") String status) {
+            @Schema(description = "Id del partido", example = "12") Long id,
+            @Schema(description = "Estado en que quedó la solicitud", example = "PENDIENTE") String status) {
     }
 
     private static final class CorrectPartyWebMapper {

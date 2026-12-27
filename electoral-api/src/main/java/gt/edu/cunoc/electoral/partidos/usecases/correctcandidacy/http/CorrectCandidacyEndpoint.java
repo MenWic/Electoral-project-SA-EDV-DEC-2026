@@ -8,6 +8,7 @@ import gt.edu.cunoc.electoral.shared.security.Actor;
 import gt.edu.cunoc.electoral.shared.values.Cui;
 import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -43,9 +44,17 @@ class CorrectCandidacyEndpoint {
             + "OBSERVADA. Se vuelve a validar el candidato en RENAP. Fotografía y documento son opcionales.")
     @ApiResponse(responseCode = "200", description = "Corrección enviada a revisión")
     @ApiResponse(responseCode = "403", description = "No es el representante del partido")
-    @ApiResponse(responseCode = "409", description = "La candidatura no está OBSERVADA o el plazo venció")
-    public ResponseEntity<CorrectCandidacyResponse> correct(@PathVariable Long candidacyId,
-            @Valid @ModelAttribute CorrectCandidacyRequest request, Authentication caller) throws IOException {
+    @ApiResponse(responseCode = "404", description = "La candidatura no existe")
+    @ApiResponse(responseCode = "409", description = "La candidatura no está OBSERVADA, el plazo venció o el cargo ya "
+            + "está postulado")
+    @ApiResponse(responseCode = "413", description = "Archivo demasiado grande")
+    @ApiResponse(responseCode = "422", description = "Candidato no elegible, municipio sin centros o archivo de otro "
+            + "tipo")
+    @ApiResponse(responseCode = "503", description = "RENAP o almacenamiento no disponible")
+    public ResponseEntity<CorrectCandidacyResponse> correct(
+            @Parameter(description = "Id de la candidatura", example = "31") @PathVariable Long candidacyId,
+            @Valid @ModelAttribute CorrectCandidacyRequest request,
+            Authentication caller) throws IOException {
         RequestStatus result = useCase.execute(CorrectCandidacyWebMapper.toCommand(candidacyId, request, caller));
         return ResponseEntity.ok(new CorrectCandidacyResponse(result.id(), result.status().name()));
     }
@@ -63,16 +72,14 @@ class CorrectCandidacyEndpoint {
             @Pattern(regexp = MunicipalityCode.FORMAT, message = "Se requieren cuatro dígitos")
             String municipalityCode,
 
-            @Schema(description = "Nueva fotografía PNG o JPEG (opcional)")
-            MultipartFile photo,
+            @Schema(description = "Nueva fotografía PNG o JPEG (opcional)") MultipartFile photo,
 
-            @Schema(description = "Nuevo documento legal en PDF (opcional)")
-            MultipartFile legalDocument) {
+            @Schema(description = "Nuevo documento legal en PDF (opcional)") MultipartFile legalDocument) {
     }
 
     private record CorrectCandidacyResponse(
-            @Schema(example = "31") Long id,
-            @Schema(example = "PENDIENTE") String status) {
+            @Schema(description = "Id de la candidatura", example = "31") Long id,
+            @Schema(description = "Estado en que quedó la solicitud", example = "PENDIENTE") String status) {
     }
 
     private static final class CorrectCandidacyWebMapper {

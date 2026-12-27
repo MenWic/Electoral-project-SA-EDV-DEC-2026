@@ -5,7 +5,9 @@ import gt.edu.cunoc.electoral.elections.usecases.updateelection.core.UpdateElect
 import gt.edu.cunoc.electoral.elections.usecases.updateelection.core.UpdateElectionUseCase;
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,42 +34,62 @@ class UpdateElectionEndpoint {
 
     @PutMapping("/api/v1/elections/{code}")
     @Operation(summary = "Editar elección", description = "Nombre y calendario, solo en CONFIGURACION.")
+    @ApiResponse(responseCode = "200", description = "Elección actualizada")
+    @ApiResponse(responseCode = "404", description = "La elección no existe")
+    @ApiResponse(responseCode = "409", description = "La elección ya no está en CONFIGURACION")
+    @ApiResponse(responseCode = "422", description = "Los plazos no respetan el orden del calendario")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
-    public UpdateElectionResponse update(@PathVariable String code,
+    public UpdateElectionResponse update(
+            @Parameter(description = "Código de la elección", example = "GT-2027") @PathVariable String code,
             @Valid @RequestBody UpdateElectionRequest request) {
         return UpdateElectionWebMapper.toResponse(useCase.execute(UpdateElectionWebMapper.toCommand(code, request)));
     }
 
     private record UpdateElectionRequest(
-            @Schema(example = "Elecciones generales 2027")
+            @Schema(description = "Nombre de la elección", example = "Elecciones generales 2027")
             @NotBlank(message = "El nombre es obligatorio")
             @Size(max = 120, message = "El nombre admite como máximo 120 caracteres")
             String name,
 
-            @Schema(description = "Hora de Guatemala", example = "2027-01-15T18:00:00")
+            @Schema(description = "Límite para inscribir partidos, hora de Guatemala", example = "2027-01-15T18:00:00")
             @NotNull(message = "El límite de inscripción de partidos es obligatorio")
             LocalDateTime partyDeadline,
 
-            @Schema(example = "2027-02-15T18:00:00")
+            @Schema(description = "Límite para postular; posterior al de partidos", example = "2027-02-15T18:00:00")
             @NotNull(message = "El límite de inscripción de candidaturas es obligatorio")
             LocalDateTime candidacyDeadline,
 
-            @Schema(example = "2027-05-31T18:00:00")
+            @Schema(description = "Límite para empadronarse; posterior al de candidaturas",
+                    example = "2027-05-31T18:00:00")
             @NotNull(message = "El límite de empadronamiento es obligatorio")
             LocalDateTime enrollmentDeadline,
 
-            @Schema(description = "Hora de Guatemala", example = "2027-06-20T07:00:00")
+            @Schema(description = "Inicio de la jornada; no antes del límite de empadronamiento",
+                    example = "2027-06-20T07:00:00")
             @NotNull(message = "El inicio de la jornada es obligatorio")
             LocalDateTime startsAt,
 
-            @Schema(example = "2027-06-20T18:00:00")
+            @Schema(description = "Cierre de la jornada; posterior al inicio", example = "2027-06-20T18:00:00")
             @NotNull(message = "El cierre de la jornada es obligatorio")
             LocalDateTime closesAt) {
     }
 
-    private record UpdateElectionResponse(String code, String name, String status, OffsetDateTime partyDeadline,
-            OffsetDateTime candidacyDeadline, OffsetDateTime enrollmentDeadline, OffsetDateTime startsAt,
+    private record UpdateElectionResponse(
+            @Schema(description = "Código único de la elección", example = "GT-2027") String code,
+            @Schema(description = "Nombre de la elección", example = "Elecciones generales 2027") String name,
+            @Schema(description = "Estado: CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA o PUBLICADA",
+                    example = "CONFIGURACION")
+            String status,
+            @Schema(description = "Límite para inscribir partidos", example = "2027-01-15T18:00:00-06:00")
+            OffsetDateTime partyDeadline,
+            @Schema(description = "Límite para postular candidaturas", example = "2027-02-15T18:00:00-06:00")
+            OffsetDateTime candidacyDeadline,
+            @Schema(description = "Límite para empadronarse", example = "2027-05-31T18:00:00-06:00")
+            OffsetDateTime enrollmentDeadline,
+            @Schema(description = "Inicio de la jornada", example = "2027-06-20T07:00:00-06:00")
+            OffsetDateTime startsAt,
+            @Schema(description = "Cierre de la jornada", example = "2027-06-20T18:00:00-06:00")
             OffsetDateTime closesAt) {
     }
 

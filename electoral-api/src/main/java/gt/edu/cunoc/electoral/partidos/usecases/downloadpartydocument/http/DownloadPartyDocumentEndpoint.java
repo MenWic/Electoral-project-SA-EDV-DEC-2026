@@ -5,7 +5,11 @@ import gt.edu.cunoc.electoral.partidos.usecases.downloadpartydocument.core.Downl
 import gt.edu.cunoc.electoral.partidos.usecases.downloadpartydocument.core.DownloadPartyDocumentUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -28,10 +32,16 @@ class DownloadPartyDocumentEndpoint {
 
     @GetMapping("/api/v1/parties/{partyId}/legal-document")
     @PreAuthorize("permitAll()")
-    @Operation(summary = "Documento legal del partido", description = "Solo representante, revisores y administrador. Sin permiso responde 404.")
-    @ApiResponse(responseCode = "200", description = "Contenido del archivo")
+    @SecurityRequirement(name = "bearer")
+    @Operation(summary = "Documento legal del partido",
+            description = "Solo representante, revisores y administrador. Sin permiso responde 404.")
+    @ApiResponse(responseCode = "200", description = "Contenido del archivo", content =
+            @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
     @ApiResponse(responseCode = "404", description = "No existe o no es visible para quien consulta")
-    public ResponseEntity<byte[]> download(@PathVariable Long partyId, Authentication caller) {
+    @ApiResponse(responseCode = "503", description = "Almacenamiento no disponible")
+    public ResponseEntity<byte[]> download(
+            @Parameter(description = "Id del partido", example = "12") @PathVariable Long partyId,
+            Authentication caller) {
         FileContent file = useCase.execute(new DownloadPartyDocumentQuery(partyId, Actor.optionalFrom(caller)));
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(file.contentType()))

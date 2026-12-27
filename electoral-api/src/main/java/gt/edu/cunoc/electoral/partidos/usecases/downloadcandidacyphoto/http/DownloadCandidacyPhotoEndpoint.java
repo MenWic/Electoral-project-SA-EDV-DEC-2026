@@ -5,6 +5,9 @@ import gt.edu.cunoc.electoral.partidos.usecases.downloadcandidacyphoto.core.Down
 import gt.edu.cunoc.electoral.partidos.usecases.downloadcandidacyphoto.core.DownloadCandidacyPhotoUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
@@ -27,10 +30,16 @@ class DownloadCandidacyPhotoEndpoint {
 
     @GetMapping("/api/v1/candidacies/{candidacyId}/photo")
     @PreAuthorize("permitAll()")
-    @Operation(summary = "Fotografía del candidato", description = "Pública si la candidatura está APROBADA. Sin permiso responde 404.")
-    @ApiResponse(responseCode = "200", description = "Contenido del archivo")
+    @Operation(summary = "Fotografía del candidato",
+            description = "Pública si la candidatura está APROBADA. Sin permiso responde 404.")
+    @ApiResponse(responseCode = "200", description = "Contenido del archivo", content = {
+            @Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary")),
+            @Content(mediaType = "image/jpeg", schema = @Schema(type = "string", format = "binary"))})
     @ApiResponse(responseCode = "404", description = "No existe o no es visible para quien consulta")
-    public ResponseEntity<byte[]> download(@PathVariable Long candidacyId, Authentication caller) {
+    @ApiResponse(responseCode = "503", description = "Almacenamiento no disponible")
+    public ResponseEntity<byte[]> download(
+            @Parameter(description = "Id de la candidatura", example = "31") @PathVariable Long candidacyId,
+            Authentication caller) {
         FileContent file = useCase.execute(new DownloadCandidacyPhotoQuery(candidacyId, Actor.optionalFrom(caller)));
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(file.contentType()))
