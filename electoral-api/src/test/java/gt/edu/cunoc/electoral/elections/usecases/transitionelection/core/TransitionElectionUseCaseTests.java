@@ -49,7 +49,8 @@ class TransitionElectionUseCaseTests {
         var result = useCaseAt(STARTS).execute(new TransitionElectionCommand("GT-2027", ElectionTransition.SCHEDULE));
 
         assertThat(result.status()).isEqualTo("PROGRAMADA");
-        assertThat(events.published).containsExactly(new ElectionProgrammed(election.getId()));
+        assertThat(events.published).containsExactly(new ElectionProgrammed(election.getId(), "GT-2027",
+                STARTS.minusSeconds(100), STARTS));
     }
 
     @Test

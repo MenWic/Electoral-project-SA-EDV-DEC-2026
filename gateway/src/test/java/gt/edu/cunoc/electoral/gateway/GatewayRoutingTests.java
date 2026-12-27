@@ -24,7 +24,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-// Dos servidores HTTP mínimos ocupan el lugar de los servicios y anotan lo que reciben
+// Tres servidores HTTP mínimos ocupan el lugar de los servicios y anotan lo que reciben
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class GatewayRoutingTests {
@@ -35,6 +35,7 @@ class GatewayRoutingTests {
     private static final List<Received> RECEIVED = new CopyOnWriteArrayList<>();
     private static final HttpServer SERVICE = startService();
     private static final HttpServer NOTIFICATIONS = startService();
+    private static final HttpServer ENROLLMENT = startService();
 
     @Value("${local.server.port}")
     private int port;
@@ -45,6 +46,8 @@ class GatewayRoutingTests {
                 () -> "http://127.0.0.1:" + SERVICE.getAddress().getPort());
         registry.add("spring.cloud.discovery.client.simple.instances.notifications-service[0].uri",
                 () -> "http://127.0.0.1:" + NOTIFICATIONS.getAddress().getPort());
+        registry.add("spring.cloud.discovery.client.simple.instances.enrollment-service[0].uri",
+                () -> "http://127.0.0.1:" + ENROLLMENT.getAddress().getPort());
     }
 
     @BeforeEach
@@ -56,6 +59,7 @@ class GatewayRoutingTests {
     static void stop() {
         SERVICE.stop(0);
         NOTIFICATIONS.stop(0);
+        ENROLLMENT.stop(0);
     }
 
     @Test
@@ -75,10 +79,16 @@ class GatewayRoutingTests {
     @Test
     void eachRouteReachesTheServiceThatOwnsIt() throws Exception {
         send(request("/api/v1/notifications").header("Authorization", TestTokens.valid()));
+        for (var path : List.of("/enrollments", "/enrollments/me", "/enrollment-requests", "/enrollment-requests/me")) {
+            send(request("/api/v1/elections/GT-2026" + path).header("Authorization", TestTokens.valid()));
+        }
         send(request("/api/v1/elections"));
+        send(request("/api/v1/elections/GT-2026/table-occupancy").header("Authorization", TestTokens.valid()));
 
-        assertThat(RECEIVED).extracting(Received::port)
-                .containsExactly(NOTIFICATIONS.getAddress().getPort(), SERVICE.getAddress().getPort());
+        int enrollment = ENROLLMENT.getAddress().getPort();
+        int electoralApi = SERVICE.getAddress().getPort();
+        assertThat(RECEIVED).extracting(Received::port).containsExactly(NOTIFICATIONS.getAddress().getPort(),
+                enrollment, enrollment, enrollment, enrollment, electoralApi, electoralApi);
     }
 
     @Test
@@ -105,7 +115,8 @@ class GatewayRoutingTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/v1/elections/GT-2026/enrollments", "/api/v1/parties/1/legal-document",
+    @ValueSource(strings = {"/api/v1/elections/GT-2026/enrollments",
+            "/api/v1/elections/GT-2026/enrollment-requests/me", "/api/v1/parties/1/legal-document",
             "/api/v1/candidacies/1/legal-document", "/api/v1/notifications"})
     void protectedRoutesNeedAToken(String path) throws Exception {
         assertThat(send(request(path)).statusCode()).isEqualTo(401);
@@ -178,7 +189,8 @@ class GatewayRoutingTests {
     private static void respond(HttpExchange exchange) throws IOException {
         var headers = exchange.getRequestHeaders();
         RECEIVED.add(new Received(exchange.getLocalAddress().getPort(), exchange.getRequestURI().toString(),
-                headers.getFirst("Authorization"), headers.get("X-Trace-Id"), exchange.getRequestBody().readAllBytes().length));
+                headers.getFirst("Authorization"), headers.get("X-Trace-Id"),
+                exchange.getRequestBody().readAllBytes().length));
         var body = SERVICE_ERROR.getBytes();
         exchange.getResponseHeaders().add("Content-Type", "application/problem+json");
         exchange.getResponseHeaders().add("X-Trace-Id", "del-servicio");

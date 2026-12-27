@@ -6,8 +6,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
-// Paso común de todo consumidor. RabbitMQ entrega al menos una vez: se anota el evento y se aplica su efecto en la misma
-// transacción, así un repetido se descarta y un fallo no deja el evento marcado como procesado
+// Paso común de todo consumidor. RabbitMQ entrega al menos una vez: se anota el evento y se aplica su efecto en la
+// misma transacción, así un repetido se descarta y un fallo no deja el evento marcado como procesado
 @Component
 @Slf4j
 public class IncomingEvents {

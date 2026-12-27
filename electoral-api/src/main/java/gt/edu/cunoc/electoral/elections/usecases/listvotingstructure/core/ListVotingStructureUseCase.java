@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 // Caso de uso "consultar centros y mesas" con la capacidad de cada centro (suma de sus mesas)
-// La ocupación de cada mesa la informa el padrón, que es su dueño
+// La ocupación de cada mesa la informa ListTableOccupancyUseCase, desde que la elección se programa
 @Service
 public class ListVotingStructureUseCase {
     private final IElectionRepository elections;

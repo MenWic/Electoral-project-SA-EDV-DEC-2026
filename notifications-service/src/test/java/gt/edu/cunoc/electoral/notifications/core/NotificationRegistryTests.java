@@ -28,7 +28,7 @@ class NotificationRegistryTests {
 
         assertThat(registered()).isEqualTo(Notification.pending(2L, NotificationKind.CANDIDACY_REVIEW, 1L,
                 "Revisión de candidatura",
-                "Candidatura: Ana (ALCALDIA)\nEstado: OBSERVADO\nMotivo: Aclarar documento", Instant.EPOCH));
+                "Candidatura: Ana (ALCALDIA)\nEstado: OBSERVADO\nMotivo: Aclarar documento", null, Instant.EPOCH));
     }
 
     @Test
@@ -36,7 +36,7 @@ class NotificationRegistryTests {
         registry.register(new ReviewResolved(RequestType.PARTY, 4L, 2L, "Horizonte", null, "APROBADO", null));
 
         assertThat(registered()).isEqualTo(Notification.pending(2L, NotificationKind.PARTY_REVIEW, 4L,
-                "Revisión de partido", "Partido: Horizonte\nEstado: APROBADO", Instant.EPOCH));
+                "Revisión de partido", "Partido: Horizonte\nEstado: APROBADO", null, Instant.EPOCH));
     }
 
     @Test
@@ -46,7 +46,7 @@ class NotificationRegistryTests {
         assertThat(registered()).isEqualTo(Notification.pending(3L, NotificationKind.ENROLLMENT, 1L,
                 "Confirmación de empadronamiento",
                 "Su empadronamiento quedó confirmado.\nCentro: Escuela\nDirección: Zona 1\nMesa: M-01\n",
-                Instant.EPOCH));
+                null, Instant.EPOCH));
     }
 
     private Notification registered() {

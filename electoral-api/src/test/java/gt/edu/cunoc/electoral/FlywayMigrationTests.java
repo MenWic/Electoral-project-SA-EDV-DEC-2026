@@ -16,9 +16,9 @@ class FlywayMigrationTests {
     @Test
     void createsModuleSchemas() {
         assertThat(jdbc.sql("select schema_name from information_schema.schemata")
-                .query(String.class).list()).contains("elections", "partidos", "padron", "voting",
+                .query(String.class).list()).contains("elections", "partidos", "voting",
                         "results", "identity", "messaging")
-                .doesNotContain("notifications");
+                .doesNotContain("notifications", "padron");
     }
 
     @Test

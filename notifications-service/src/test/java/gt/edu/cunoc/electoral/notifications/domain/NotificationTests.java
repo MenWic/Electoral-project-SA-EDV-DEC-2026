@@ -13,7 +13,7 @@ class NotificationTests {
 
     private final RetryPolicy policy = new RetryPolicy(3, Duration.ofSeconds(10));
     private final Notification pending = Notification.pending(7L, NotificationKind.PARTY_REVIEW, 3L, "Revisión",
-            "Mensaje", NOW);
+            "Mensaje", null, NOW);
 
     @Test
     void isDueAsSoonAsItIsRegistered() {

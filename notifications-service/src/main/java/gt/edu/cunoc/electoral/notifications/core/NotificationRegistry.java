@@ -6,6 +6,7 @@ import gt.edu.cunoc.electoral.notifications.core.port.out.INotificationRepositor
 import gt.edu.cunoc.electoral.notifications.domain.Notification;
 import gt.edu.cunoc.electoral.notifications.domain.NotificationKind;
 import java.time.Clock;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
 // Redacta el aviso de cada trámite y lo deja PENDIENTE; NotificationDelivery lo envía después
@@ -41,7 +42,8 @@ public class NotificationRegistry {
     }
 
     private void save(Long accountId, NotificationKind kind, Long referenceId, String subject, String body) {
-        notifications.save(Notification.pending(accountId, kind, referenceId, subject, body, clock.instant()));
+        notifications.save(Notification.pending(accountId, kind, referenceId, subject, body, MDC.get("traceId"),
+                clock.instant()));
     }
 
     private static String decision(String request, ReviewResolved review) {

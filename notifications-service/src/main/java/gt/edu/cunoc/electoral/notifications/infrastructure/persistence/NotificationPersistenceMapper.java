@@ -9,12 +9,12 @@ final class NotificationPersistenceMapper {
     static NotificationJpaEntity toEntity(Notification n) {
         return new NotificationJpaEntity(n.id(), n.accountId(), n.recipient(), n.subject(), n.body(), n.kind(),
                 n.referenceId(), n.status(), n.attempts(), n.failureReason(), n.createdAt(), n.lastAttemptAt(),
-                n.nextAttemptAt());
+                n.nextAttemptAt(), n.traceId());
     }
 
     static Notification toDomain(NotificationJpaEntity row) {
         return new Notification(row.getId(), row.getAccountId(), row.getRecipient(), row.getSubject(), row.getBody(),
                 row.getKind(), row.getReferenceId(), row.getStatus(), row.getAttempts(), row.getFailureReason(),
-                row.getCreatedAt(), row.getLastAttemptAt(), row.getNextAttemptAt());
+                row.getCreatedAt(), row.getLastAttemptAt(), row.getNextAttemptAt(), row.getTraceId());
     }
 }

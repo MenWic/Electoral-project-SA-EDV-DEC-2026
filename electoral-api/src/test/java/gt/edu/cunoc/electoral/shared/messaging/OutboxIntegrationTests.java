@@ -121,7 +121,8 @@ class OutboxIntegrationTests {
     }
 
     private Message receive() {
-        return await().until(() -> rabbit.receive(EventTopology.NOTIFICATIONS_QUEUE, 1_000), message -> message != null);
+        return await().until(() -> rabbit.receive(EventTopology.NOTIFICATIONS_QUEUE, 1_000),
+                message -> message != null);
     }
 
     private int numberOf(Message message) {

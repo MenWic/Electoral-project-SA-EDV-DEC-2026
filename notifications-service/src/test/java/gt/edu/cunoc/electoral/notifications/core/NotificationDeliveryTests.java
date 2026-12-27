@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 import static org.assertj.core.api.Assertions.assertThat;
 
 // Resultado de cada intento, sin un servidor de correo
@@ -60,8 +61,19 @@ class NotificationDeliveryTests {
         assertThat(notifications.saved.failureReason()).isEqualTo("Cuenta sin correo de contacto");
     }
 
+    @Test
+    void deliversUnderTheTraceOfTheRequestThatOriginatedIt() {
+        contacts.save(7L, "demo@example.org");
+
+        deliverWith((recipient, subject, body) -> sent.add(MDC.get("traceId")));
+
+        assertThat(sent).containsExactly("traza-del-tramite");
+        assertThat(MDC.get("traceId")).isNull();
+    }
+
     private void deliverWith(IEmailSender sender) {
-        notifications.save(Notification.pending(7L, NotificationKind.PARTY_REVIEW, 1L, "Asunto", "Mensaje", NOW));
+        notifications.save(Notification.pending(7L, NotificationKind.PARTY_REVIEW, 1L, "Asunto", "Mensaje",
+                "traza-del-tramite", NOW));
         new NotificationDelivery(notifications, contacts, sender,
                 new DeliveryProperties(Duration.ofSeconds(1), 3, Duration.ofSeconds(10)),
                 Clock.fixed(NOW, ZoneOffset.UTC)).deliverPending();

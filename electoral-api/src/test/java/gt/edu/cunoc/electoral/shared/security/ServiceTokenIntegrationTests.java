@@ -81,11 +81,12 @@ class ServiceTokenIntegrationTests {
     }
 
     @Test
-    void rejectsTokensForAnotherAudienceSubjectOrAlreadyExpired() throws Exception {
+    void rejectsTokensForAnotherAudienceSubjectOrWithoutAValidExpiration() throws Exception {
         List<Consumer<JwtClaimsSet.Builder>> mistakes = List.of(
                 claims -> claims.audience(List.of("voting-service")),
                 claims -> claims.subject("voting-service"),
                 claims -> claims.issuer("voting-service"),
+                claims -> claims.claims(all -> all.remove("exp")),
                 claims -> claims.issuedAt(Instant.now().minusSeconds(600)).expiresAt(Instant.now().minusSeconds(300)));
 
         for (var mistake : mistakes) {

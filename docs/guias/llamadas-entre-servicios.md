@@ -24,11 +24,17 @@ interface ISeatReservationsClient {
 ```
 ```java
 // Adaptador de salida: pide el lugar al monolito y traduce cada respuesta a un resultado del negocio
-@Override
-@Retry(name = "electoral-api")
-@CircuitBreaker(name = "electoral-api")
-public ReservedSeat reserve(UUID sagaId, SeatRequest request) { ... }
+var mayHaveArrived = new AtomicBoolean();
+try {
+    return toTable(retry.executeSupplier(circuit.decorateSupplier(() -> attempt(sagaId, request, mayHaveArrived))));
+} catch (CallNotPermittedException | RestClientException | IllegalStateException failure) {
+    throw mayHaveArrived.get() ? new UncertainSeatReservationException() : translate(failure);
+}
 ```
+Una consulta usa las anotaciones `@Retry` y `@CircuitBreaker` con su método alterno (`TableOccupancyHttpAdapter`). Una
+operación que cambia algo va en código, como arriba: hay que recordar si **algún** intento pudo llegar, y las anotaciones
+solo entregan el último fallo. La compensación no pasa por el circuito: liberar no puede esperar a otro que lo cierre.
+
 `PUT` con el id de la SAGA en la ruta: repetir la llamada da el mismo resultado. El reintento va por fuera y el circuito
 por dentro, así cada intento cuenta para el circuito.
 

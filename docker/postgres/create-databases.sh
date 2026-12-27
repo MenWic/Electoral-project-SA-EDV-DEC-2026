@@ -19,3 +19,4 @@ SQL
 psql -q -v ON_ERROR_STOP=1 -c "REVOKE CONNECT ON DATABASE $PGDATABASE FROM PUBLIC"
 
 create_database notifications "$NOTIFICATIONS_DB_PASSWORD"
+create_database enrollment "$ENROLLMENT_DB_PASSWORD"

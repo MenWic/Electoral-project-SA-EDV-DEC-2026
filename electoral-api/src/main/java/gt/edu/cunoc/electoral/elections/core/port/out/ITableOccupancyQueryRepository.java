@@ -9,6 +9,7 @@ import java.util.Optional;
 // Lecturas de las mesas con sus lugares, sin bloquear ni reconstruir agregados
 public interface ITableOccupancyQueryRepository {
 
+    // municipalityCode null = todos
     List<TablePlacement> tablesIn(Long electionId, String municipalityCode);
 
     Optional<TablePlacement> findTable(Long tableId);

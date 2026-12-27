@@ -60,6 +60,15 @@ public final class ElectionFixtures {
                 .query(Long.class).single();
     }
 
+    // Como la deja EnrolledVotersListener al recibir EmpadronamientoConfirmado
+    public void enrolledVoter(Long electionId, long citizenAccountId, String municipalityCode) {
+        jdbc.sql("""
+                INSERT INTO voting.enrolled_voters (election_id, citizen_account_id, table_id, municipality_code)
+                VALUES (:electionId, :citizenAccountId, 1, :municipality)
+                """).param("electionId", electionId).param("citizenAccountId", citizenAccountId)
+                .param("municipality", municipalityCode).update();
+    }
+
     private Long file(String kind, String contentType) {
         return jdbc.sql("""
                 INSERT INTO partidos.stored_files (object_key, kind, content_type, size_bytes, created_at)

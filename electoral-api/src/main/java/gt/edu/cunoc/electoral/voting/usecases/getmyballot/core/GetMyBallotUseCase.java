@@ -2,12 +2,12 @@ package gt.edu.cunoc.electoral.voting.usecases.getmyballot.core;
 
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionSummary;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
-import gt.edu.cunoc.electoral.padron.core.moduleapi.IEnrollmentLookup;
-import gt.edu.cunoc.electoral.padron.core.moduleapi.VoterPlacement;
 import gt.edu.cunoc.electoral.voting.core.BallotCopier;
 import gt.edu.cunoc.electoral.voting.core.exception.VoterNotEnrolledException;
 import gt.edu.cunoc.electoral.voting.core.port.out.IBallotOptionRepository;
+import gt.edu.cunoc.electoral.voting.core.port.out.IEnrolledVoterRepository;
 import gt.edu.cunoc.electoral.voting.domain.BallotOption;
+import gt.edu.cunoc.electoral.voting.domain.EnrolledVoter;
 import gt.edu.cunoc.electoral.voting.domain.Position;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -17,14 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class GetMyBallotUseCase {
     private final IElectionLookup elections;
-    private final IEnrollmentLookup enrollments;
+    private final IEnrolledVoterRepository voters;
     private final BallotCopier ballotCopier;
     private final IBallotOptionRepository options;
 
-    public GetMyBallotUseCase(IElectionLookup elections, IEnrollmentLookup enrollments, BallotCopier ballotCopier,
+    public GetMyBallotUseCase(IElectionLookup elections, IEnrolledVoterRepository voters, BallotCopier ballotCopier,
             IBallotOptionRepository options) {
         this.elections = elections;
-        this.enrollments = enrollments;
+        this.voters = voters;
         this.ballotCopier = ballotCopier;
         this.options = options;
     }
@@ -33,7 +33,7 @@ public class GetMyBallotUseCase {
     @Transactional
     public MyBallotResult execute(GetMyBallotQuery query) {
         ElectionSummary election = elections.getByCode(query.electionCode());
-        VoterPlacement voter = enrollments.findVoter(election.id(), query.citizenAccountId())
+        EnrolledVoter voter = voters.findVoter(election.id(), query.citizenAccountId())
                 .orElseThrow(VoterNotEnrolledException::new);
         ballotCopier.ensureCopied(election.id());
         List<BallotOption> ballot = options.ballotOf(election.id(), voter.municipalityCode());

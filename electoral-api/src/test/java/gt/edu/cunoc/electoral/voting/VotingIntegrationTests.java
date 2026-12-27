@@ -28,7 +28,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-// Votación de punta a punta por HTTP real: programar, empadronarse, abrir, votar y cerrar
+// Votación de punta a punta por HTTP real: programar, abrir, votar y cerrar, con el empadronado ya copiado
 // Protege la papeleta única bajo concurrencia y el secreto del voto (esquema, logs y xmin tras el cierre)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
@@ -56,7 +56,7 @@ class VotingIntegrationTests {
     void openElectionWithEnrolledCitizens() throws Exception {
         jdbc.sql("""
                 TRUNCATE voting.ballot_selections, voting.cast_ballots, voting.participations, voting.ballot_options,
-                    voting.shuffled_elections, padron.enrollments, padron.table_seats, elections.elections CASCADE
+                    voting.shuffled_elections, voting.enrolled_voters, elections.elections CASCADE
                 """).update();
         var fixtures = new ElectionFixtures(jdbc);
         Long electionId = fixtures.electionReadyToSchedule(ELECTION);
@@ -69,7 +69,7 @@ class VotingIntegrationTests {
 
         assertThat(post("/transitions", admin(), "{\"action\": \"SCHEDULE\"}").statusCode()).isEqualTo(200);
         for (int n = 1; n <= 3; n++) {
-            assertThat(post("/enrollments", citizen(n), "").statusCode()).isEqualTo(201);
+            fixtures.enrolledVoter(electionId, 5000 + n, "0101");
         }
         jdbc.sql("""
                 UPDATE elections.elections SET enrollment_deadline = now() - interval '2 minutes',

@@ -276,6 +276,73 @@
           }
         },
         {
+          "name": "Registrar ciudadano de la compensación (201 o 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 o 409\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cui\": \"{{failingCui}}\",\n  \"email\": \"{{failingEmail}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login ciudadano de la compensación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"failingToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{failingCui}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "CUI con formato inválido (400)",
           "event": [
             {
@@ -2436,7 +2503,7 @@
     },
     {
       "name": "05 Programación y padrón",
-      "description": "Espera a que venza el plazo de candidaturas, programa la elección y empadrona a los dos ciudadanos en la única mesa (capacidad 2).\n\nProgramar llega con su bloque: hasta entonces esta carpeta falla desde el primer paso",
+      "description": "Espera a que venza el plazo de candidaturas y programa la elección. El primer empadronamiento falla a propósito después de reservar y se compensa; luego se empadronan dos ciudadanos en la única mesa, de capacidad 2: el segundo solo cabe porque el lugar se liberó",
       "item": [
         {
           "name": "Programar (200)",
@@ -2487,6 +2554,67 @@
           }
         },
         {
+          "name": "Falla después de reservar y se compensa (503)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// EleccionProgramada llega a enrollment-service por RabbitMQ: unos segundos bastan",
+                  "setTimeout(() => {}, 4000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"503\", () => pm.response.to.have.status(503));",
+                  "pm.collectionVariables.set(\"compensatedRequestId\", pm.response.json().requestId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{failingToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments"
+          }
+        },
+        {
+          "name": "Solicitud compensada, con el lugar liberado (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"COMPENSADA\", () => pm.expect(pm.response.json().status).to.eql(\"COMPENSADA\"));",
+                  "pm.test(\"Lugar reservado y liberado\", () => pm.expect(pm.response.json().steps.map(s => s.name)).to.include.members([\"LUGAR_RESERVADO\", \"LUGAR_LIBERADO\"]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{failingToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollment-requests/{{compensatedRequestId}}"
+          }
+        },
+        {
           "name": "Empadronarse (201)",
           "event": [
             {
@@ -2508,6 +2636,107 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollments"
+          }
+        },
+        {
+          "name": "Mi solicitud completada (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"COMPLETADA\", () => pm.expect(pm.response.json().status).to.eql(\"COMPLETADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollment-requests/me"
+          }
+        },
+        {
+          "name": "Solicitud de otro ciudadano (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollment-requests/{{compensatedRequestId}}"
+          }
+        },
+        {
+          "name": "Solicitudes compensadas (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Incluye la compensada, sin CUI\", () => {",
+                  "    pm.expect(pm.response.json().map(r => r.requestId)).to.include(pm.collectionVariables.get(\"compensatedRequestId\"));",
+                  "    pm.expect(pm.response.text()).to.not.include(pm.environment.get(\"failingCui\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollment-requests?status=COMPENSADA"
+          }
+        },
+        {
+          "name": "Solicitudes como ciudadano (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/elections/{{electionCode}}/enrollment-requests"
           }
         },
         {
@@ -2633,7 +2862,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Con la ocupación de electoral-api\", () => pm.expect(pm.response.json().occupancyKnown).to.be.true);"
                 ]
               }
             }
@@ -2681,7 +2911,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Dos lugares ocupados\", () => pm.expect(pm.response.json()[0].occupied).to.eql(2));"
                 ]
               }
             }
@@ -3546,6 +3777,49 @@
           }
         },
         {
+          "name": "Empadronamiento directo sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{enrollmentApiUrl}}/api/v1/elections/GT-2026-DEMO/enrollments"
+          }
+        },
+        {
+          "name": "Empadronamiento directo como administrador (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{enrollmentApiUrl}}/api/v1/elections/GT-2026-DEMO/enrollments"
+          }
+        },
+        {
           "name": "Reservar un lugar sin token (401)",
           "event": [
             {
@@ -3728,6 +4002,14 @@
     },
     {
       "key": "repeatedReferenceId",
+      "value": ""
+    },
+    {
+      "key": "failingToken",
+      "value": ""
+    },
+    {
+      "key": "compensatedRequestId",
       "value": ""
     }
   ]
