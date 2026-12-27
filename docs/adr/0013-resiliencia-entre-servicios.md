@@ -1,0 +1,36 @@
+# ADR-0013 · Resiliencia entre servicios
+
+| Campo | Valor |
+|---|---|
+| Fecha | 26-dic-2026 |
+| Estado | **Aceptado** |
+| Relación | Complementa el [ADR-0006](0006-estrategia-renap.md) |
+
+## Contexto
+Empadronarse depende de RENAP y del monolito. Si uno está caído o lento, insistir agota hilos y multiplica la carga. El enunciado pide tiempo máximo y reintentos en toda llamada entre servicios, un Circuit Breaker y otro patrón en otra llamada.
+
+## Alternativas
+1. Solo tiempo máximo y reintentos: cada solicitud espera hasta agotarlos aunque el destino esté caído.
+2. **Circuit Breaker al reservar y *fallback* al consultar la ocupación.**
+3. Bulkhead o rate limiter en RENAP como segundo patrón: útil por su cuota, pero RENAP es un sistema externo y no otro servicio propio.
+
+## Decisión
+Alternativa 2.
+- **Reservar:** Circuit Breaker. Cerrado, todo pasa; abierto, responde 503 sin llamar; semiabierto, unas pocas solicitudes reales deciden si se cierra. Cada cambio queda en el log.
+- **Ocupación para el reporte del padrón:** si el monolito no responde, el reporte se entrega sin ese dato y lo declara. No inventa valores.
+- **Tiempos:** 12 s para toda la solicitud y 15 s en el Gateway. RENAP, reserva, reintentos y pausas caben dentro; no se inicia una llamada que ya no cabe.
+- **Reintentos:** solo 503, tiempo agotado o conexión rechazada, con espera creciente. Nunca 400, 401, 403, 404 ni 409. Reservar y liberar se pueden reintentar porque son idempotentes ([ADR-0010](0010-saga-del-empadronamiento.md)).
+- **RENAP:** se conserva el tiempo máximo configurable; un 429 se traduce a 503.
+
+## Consecuencias positivas
+- Un destino caído se detecta y se responde de inmediato, y se recupera sin intervención.
+
+## Consecuencias negativas
+- Mientras el circuito está abierto se rechazan solicitudes que quizá ya funcionarían.
+- Eureka tarda en retirar o volver a ofrecer una instancia; se ajustan sus plazos.
+
+## Revisión
+Si la cuota de RENAP limitara el servicio: rate limiter.
+
+## Cumplimiento
+Pruebas con el destino lento y con el circuito abierto, verificando Problem Details; demostración de apertura y recuperación al detener y volver a iniciar el monolito.
