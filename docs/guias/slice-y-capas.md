@@ -169,26 +169,26 @@ Lo implementa un adaptador del módulo dueño (package-private).
 
 ### Evento y listener (reacción entre módulos del mismo servicio)
 Entre servicios la reacción llega por RabbitMQ y se escribe según
-[eventos-entre-servicios.md](eventos-entre-servicios.md). Este ejemplo rige mientras `padron` esté en el monolito.
+[eventos-entre-servicios.md](eventos-entre-servicios.md). Este ejemplo rige mientras `voting` esté en el monolito.
 ```java
-public record ElectionProgrammed(Long electionId) { }        // en elections/core/moduleapi
+public record ElectionProgrammed(Long electionId, ...) { }   // en elections/core/moduleapi
 
-// Reacción de padron al programar: copia las mesas congeladas en su propia transacción, después del commit
+// Reacción de voting al programar: copia la papeleta congelada en su propia transacción, después del commit
 @Component
-class PadronListener {                                       // padron/core/event: todo lo que padron escucha
+class VotingListener {                                       // voting/core/event: lo que escucha del monolito
     ...
     @TransactionalEventListener                              // AFTER_COMMIT por defecto
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     void on(ElectionProgrammed event) {
-        seatCopier.ensureCopied(event.electionId());         // INSERT ... ON CONFLICT DO NOTHING
+        ballotCopier.ensureCopied(event.electionId());       // INSERT ... ON CONFLICT DO NOTHING
     }
 }
 ```
-Un listener por módulo que reacciona (`PadronListener`, `VotingListener`, `ResultsListener`):
-quien busque "a qué reacciona padron" abre `padron/core/event/PadronListener` (nombres únicos: Spring registra los
+Un listener por módulo que reacciona (`VotingListener`, `ResultsListener`):
+quien busque "a qué reacciona voting" abre `voting/core/event/VotingListener` (nombres únicos: Spring registra los
 beans por nombre de clase).
-El listener solo delega en una pieza idempotente de `core` (`SeatCopier`, `BallotCopier`, `Scrutiny`); esa misma
-pieza la llama el caso de uso si la reacción se perdió (`seatCopier.ensureCopied(electionId)` antes de empadronar).
+El listener solo delega en una pieza idempotente de `core` (`BallotCopier`, `Scrutiny`); esa misma
+pieza la llama el caso de uso si la reacción se perdió (`ballotCopier.ensureCopied(electionId)` antes de votar).
 
 Los correos no se envían desde un listener: `NotificationRegistry` guarda la notificación PENDIENTE y la tarea
 `NotificationDelivery` la envía después, sin una transacción abierta durante el SMTP. Que falte el contacto cuenta como

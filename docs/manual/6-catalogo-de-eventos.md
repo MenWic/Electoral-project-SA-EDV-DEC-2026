@@ -8,7 +8,8 @@ Un evento cuenta un hecho ya confirmado que otro servicio debe conocer. Se guard
 |---|---|---|---|---|
 | `RevisionResuelta` | 1 | `electoral-api` | `notifications-service` | Avisar al representante el resultado de revisar su partido o candidatura |
 | `CuentaRegistrada` | 1 | `electoral-api` | `notifications-service` | Guardar el correo de contacto de la cuenta |
-| `EmpadronamientoConfirmado` | 1 | `electoral-api`, mientras `padron` viva ahí | `notifications-service` | Avisar al ciudadano su centro y su mesa |
+| `EleccionProgramada` | 1 | `electoral-api` | `enrollment-service` | Abrir el empadronamiento de la elección |
+| `EmpadronamientoConfirmado` | 1 | `enrollment-service` | `notifications-service` y la votación, todavía en `electoral-api` | Avisar al ciudadano su centro y su mesa, y copiar quién puede votar |
 
 ## Sobre común
 | Campo | Qué es |
@@ -66,13 +67,36 @@ El `traceId` de la petición que lo originó viaja en el encabezado `X-Trace-Id`
 }
 ```
 
+## `EleccionProgramada`
+| Campo | Qué es |
+|---|---|
+| `electionId`, `code` | Elección |
+| `enrollmentDeadline` | Límite de empadronamiento, en UTC |
+| `startsAt` | Inicio de la jornada, en UTC: la mayoría de edad se calcula a esa fecha |
+
+```json
+{
+  "eventId": "9b2f1c55-6a0e-4c57-8f39-2f1f0c2c8b11",
+  "type": "EleccionProgramada",
+  "version": 1,
+  "occurredAt": "2026-12-27T15:00:00Z",
+  "data": {
+    "electionId": 2,
+    "code": "GT-2027",
+    "enrollmentDeadline": "2027-05-10T14:00:00Z",
+    "startsAt": "2027-06-20T13:00:00Z"
+  }
+}
+```
+
 ## `EmpadronamientoConfirmado`
 | Campo | Qué es |
 |---|---|
 | `electionId` | Elección |
 | `citizenAccountId` | Cuenta del ciudadano |
+| `tableId` | Mesa asignada, para la votación |
 | `centerName`, `centerAddress` | Centro asignado |
-| `tableCode` | Mesa asignada |
+| `tableCode` | Mesa asignada, para el aviso |
 | `municipalityCode` | Municipio donde vota |
 
 ```json
@@ -84,6 +108,7 @@ El `traceId` de la petición que lo originó viaja en el encabezado `X-Trace-Id`
   "data": {
     "electionId": 2,
     "citizenAccountId": 61,
+    "tableId": 13,
     "centerName": "Escuela Central",
     "centerAddress": "6a avenida, zona 1",
     "tableCode": "M-01",
@@ -97,6 +122,8 @@ El `traceId` de la petición que lo originó viaja en el encabezado `X-Trace-Id`
 |---|---|
 | Exchange `topic` durable | `electoral.events` |
 | Cola de notificaciones | `notifications-service.events` |
+| Cola del empadronamiento | `enrollment-service.events` |
+| Cola de la votación | `voting-service.events` |
 | Cola de fallidos, común | `electoral.events.failed` |
 
 Un mensaje que falla se reintenta tres veces con espera creciente y pasa a la cola de fallidos. Ahí espera a que una persona lo revise y lo reenvíe desde la consola de RabbitMQ.

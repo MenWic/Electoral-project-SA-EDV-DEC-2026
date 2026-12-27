@@ -47,9 +47,10 @@ El objetivo es que cada regla viva en un solo lugar, con un nombre del negocio, 
 | Tipo de solicitud, decisión | `RequestType`, `Decision` |
 | Archivo, clase de archivo | `StoredFile`, `FileKind` |
 | Empadronamiento | `Enrollment` |
-| Reserva de un lugar en la mesa | `SeatReservation` (reemplaza a `TableSeat`) |
+| Reserva de un lugar en la mesa | `SeatReservation`; en el padrón, `AssignedTable` |
 | Ejecución de la SAGA y su estado | `EnrollmentSaga`, `SagaStatus` (`INICIADA`, `COMPLETADA`, `FALLIDA`, `COMPENSANDO`, `COMPENSADA`) |
 | Copia local de la elección | `ElectionCopy` |
+| Copia local de un empadronado, sin CUI | `EnrolledVoter` |
 | Contacto para notificar | `Contact` |
 | Participación | `Participation` |
 | Papeleta emitida, selección, voto en blanco | `CastBallot`, `Selection`, `BLANK` |

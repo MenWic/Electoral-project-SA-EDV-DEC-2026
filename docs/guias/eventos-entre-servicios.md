@@ -14,7 +14,7 @@ servicio debe conocer; quien lo recibe decide qué hacer. Pedir algo es una [lla
 | `EmpadronamientoConfirmado` | `enrollment-service` | `voting-service`, `notifications-service` |
 | `ResultadosDefinitivosPublicados` | `voting-service` | `electoral-api` |
 
-`EmpadronamientoConfirmado` lo publica `electoral-api` hasta que se extraiga `padron`. Los campos y los ejemplos van en el
+Hasta que se extraiga `voting`, `electoral-api` consume `voting-service.events`. Los campos y los ejemplos van en el
 [catálogo de eventos](../manual/6-catalogo-de-eventos.md) del manual técnico, en el mismo PR que los publica.
 
 ## 2. Qué viaja
