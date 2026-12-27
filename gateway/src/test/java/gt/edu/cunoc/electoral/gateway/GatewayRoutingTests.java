@@ -30,6 +30,7 @@ import org.springframework.test.context.DynamicPropertySource;
 class GatewayRoutingTests {
     private record Received(String path, String authorization, List<String> traceIds, int bodySize) {}
 
+    private static final String UNAVAILABLE = "/api/v1/elections/OCUPADA/enrollments";
     private static final String SERVICE_ERROR = "{\"title\":\"error del servicio\"}";
     private static final List<Received> RECEIVED = new CopyOnWriteArrayList<>();
     private static final HttpServer SERVICE = startService();
@@ -131,6 +132,17 @@ class GatewayRoutingTests {
                 .satisfies(received -> assertThat(received.bodySize()).isEqualTo(file.length));
     }
 
+    // El Gateway no sabe si la operación es idempotente: repetirla podría duplicar un trámite
+    @ParameterizedTest
+    @ValueSource(strings = {"GET", "POST"})
+    void aRequestAnsweredWith503IsNotRepeated(String method) throws Exception {
+        var response = send(request(UNAVAILABLE).header("Authorization", TestTokens.valid())
+                .method(method, HttpRequest.BodyPublishers.noBody()));
+
+        assertThat(response.statusCode()).isEqualTo(503);
+        assertThat(RECEIVED).hasSize(1);
+    }
+
     private HttpRequest.Builder request(String path) {
         return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path));
     }
@@ -157,7 +169,7 @@ class GatewayRoutingTests {
         var body = SERVICE_ERROR.getBytes();
         exchange.getResponseHeaders().add("Content-Type", "application/problem+json");
         exchange.getResponseHeaders().add("X-Trace-Id", "del-servicio");
-        exchange.sendResponseHeaders(500, body.length);
+        exchange.sendResponseHeaders(exchange.getRequestURI().getPath().equals(UNAVAILABLE) ? 503 : 500, body.length);
         exchange.getResponseBody().write(body);
         exchange.close();
     }

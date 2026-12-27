@@ -35,11 +35,18 @@ class RequestTracingFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
         } finally {
             try {
-                log.info("{} {} {} {} ms", request.getMethod(), request.getRequestURI(),
-                        response.getStatus(), TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
+                if (!isVote(request)) {
+                    log.info("{} {} {} {} ms", request.getMethod(), request.getRequestURI(),
+                            response.getStatus(), TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
+                }
             } finally {
                 MDC.remove("traceId");
             }
         }
+    }
+
+    // La hora de un voto aceptado no se registra: acercaría a la persona con su papeleta
+    private static boolean isVote(HttpServletRequest request) {
+        return request.getRequestURI().endsWith("/votes");
     }
 }

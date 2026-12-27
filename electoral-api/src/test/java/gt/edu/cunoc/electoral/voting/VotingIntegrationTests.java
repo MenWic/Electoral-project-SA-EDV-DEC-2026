@@ -137,7 +137,7 @@ class VotingIntegrationTests {
         assertThat(response.statusCode()).isEqualTo(201);
         assertThat(response.body()).isEmpty();
         assertThat(response.headers().firstValue("Location")).isEmpty();
-        assertThat(output.getAll()).contains("Papeleta aceptada").doesNotContain(cui(2), ballotId);
+        assertThat(output.getAll()).doesNotContain(cui(2), ballotId, "/votes", "Papeleta aceptada");
     }
 
     @Test

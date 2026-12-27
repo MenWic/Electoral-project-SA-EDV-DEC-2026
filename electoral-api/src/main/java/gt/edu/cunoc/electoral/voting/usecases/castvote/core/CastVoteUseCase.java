@@ -15,15 +15,13 @@ import gt.edu.cunoc.electoral.voting.core.port.out.IParticipationRepository;
 import gt.edu.cunoc.electoral.voting.domain.CastBallot;
 import gt.edu.cunoc.electoral.voting.domain.Participation;
 import java.util.UUID;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 // Caso de uso "votar": participación y papeleta se confirman juntas o ninguna
-// FOR SHARE sobre la elección hace que el cierre espere a este voto. No publica eventos ni registra quién
-// votó ni qué eligió (secreto del voto)
+// FOR SHARE sobre la elección hace que el cierre espere a este voto. No publica eventos ni deja
+// rastro en los logs, tampoco de que se aceptó una papeleta (secreto del voto)
 @Service
-@Slf4j
 public class CastVoteUseCase {
     private final IElectionLookup elections;
     private final IElectionGuard guard;
@@ -61,6 +59,5 @@ public class CastVoteUseCase {
 
         participations.save(new Participation(election.id(), command.citizenAccountId(), voter.tableId()));
         ballots.save(ballot);
-        log.info("Papeleta aceptada en la elección {}", election.code());
     }
 }

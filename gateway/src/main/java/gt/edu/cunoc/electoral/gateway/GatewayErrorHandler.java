@@ -47,7 +47,8 @@ class GatewayErrorHandler {
     // La instancia está registrada, pero no aceptó la conexión o no respondió a tiempo
     @ExceptionHandler
     ProblemDetail unreachable(ResourceAccessException ex, HttpServletRequest request) {
-        log.warn("La instancia no respondió: {}", ex.getMessage());
+        // El mensaje de la excepción trae la ruta, y un voto que agotó la espera pudo aceptarse después
+        log.warn("La instancia no respondió: {}", ex.getMostSpecificCause().getMessage());
         if (sentWithoutAnswer(ex.getCause())) {
             return problem(HttpStatus.GATEWAY_TIMEOUT, "gateway-timeout", "Tiempo de espera agotado",
                     "El servicio no respondió a tiempo.", request);
