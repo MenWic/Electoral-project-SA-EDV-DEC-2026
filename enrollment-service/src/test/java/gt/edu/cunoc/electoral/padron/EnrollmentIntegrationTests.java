@@ -181,6 +181,21 @@ class EnrollmentIntegrationTests {
     }
 
     @Test
+    void compensatesTheRestWhenOneSeatCanNeverBeReleased() throws Exception {
+        UUID stuck = givenInterruptedSaga(43, "LUGAR_RESERVADO");
+        UUID healthy = givenInterruptedSaga(44, "LUGAR_RESERVADO");
+        ElectoralApiStub.givenReservedSeat(stuck.toString());
+        ElectoralApiStub.givenReservedSeat(healthy.toString());
+        ElectoralApiStub.failOnReleaseOf(stuck);
+
+        recovery.compensateUnfinished();
+
+        assertThat(statusOf(stuck, 43)).isEqualTo("COMPENSANDO");
+        assertThat(statusOf(healthy, 44)).isEqualTo("COMPENSADA");
+        assertThat(ElectoralApiStub.occupied()).isEqualTo(1);
+    }
+
+    @Test
     void recoveryRunningTwiceAtOnceCompensatesOnce() throws Exception {
         UUID saga = givenInterruptedSaga(42, "LUGAR_RESERVADO");
         ElectoralApiStub.givenReservedSeat(saga.toString());

@@ -33,8 +33,9 @@ public class SagaRecovery {
         for (UUID sagaId : sagas.findUnfinished(clock.instant(), BATCH_SIZE)) {
             // Primero COMPENSANDO y después liberar: así la ejecución viva ya no puede registrar el padrón
             EnrollmentSaga saga = progress.record(sagaId, unfinished -> unfinished.expire(clock.instant()));
-            if (saga.isCompensating() && !compensation.releaseSeatOf(sagaId)) {
-                return;
+            // Si una no se puede liberar, las demás siguen y esa se reintenta en la próxima vuelta
+            if (saga.isCompensating()) {
+                compensation.releaseSeatOf(sagaId);
             }
         }
     }

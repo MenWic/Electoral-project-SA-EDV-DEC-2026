@@ -7,6 +7,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
@@ -33,6 +34,7 @@ public class ElectoralApiStub {
     private static volatile int capacity;
     private static volatile Failure onReserve;
     private static volatile Failure onRelease;
+    private static volatile String stuckSaga;
     private static volatile Failure onOccupancy;
 
     // Eureka no participa en las pruebas: LoadBalancer toma la instancia de esta lista
@@ -49,6 +51,7 @@ public class ElectoralApiStub {
         capacity = seats;
         failOnReserve(Failure.NONE);
         failOnRelease(Failure.NONE);
+        stuckSaga = null;
         failOnOccupancy(Failure.NONE);
     }
 
@@ -58,6 +61,10 @@ public class ElectoralApiStub {
 
     public static void failOnRelease(Failure failure) {
         onRelease = failure;
+    }
+
+    public static void failOnReleaseOf(UUID sagaId) {
+        stuckSaga = sagaId.toString();
     }
 
     public static void failOnOccupancy(Failure failure) {
@@ -124,6 +131,10 @@ public class ElectoralApiStub {
     private static void release(HttpExchange exchange, String sagaId) throws IOException {
         if (onRelease != Failure.NONE) {
             respond(exchange, 503, "{}");
+            return;
+        }
+        if (sagaId.equals(stuckSaga)) {
+            respond(exchange, 500, "{}");
             return;
         }
         synchronized (RESERVED) {
