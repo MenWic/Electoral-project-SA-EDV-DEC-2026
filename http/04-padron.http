@@ -6,6 +6,14 @@
 POST {{baseUrl}}/api/v1/elections/GT-2027/enrollments
 Authorization: Bearer {{citizenToken}}
 
+### Mi última solicitud: estado de la SAGA, pasos y motivo
+GET {{baseUrl}}/api/v1/elections/GT-2027/enrollment-requests/me
+Authorization: Bearer {{citizenToken}}
+
+### Solicitudes compensadas (admin)
+GET {{baseUrl}}/api/v1/elections/GT-2027/enrollment-requests?status=COMPENSADA
+Authorization: Bearer {{adminToken}}
+
 ### Negativo: repetir el empadronamiento (409)
 POST {{baseUrl}}/api/v1/elections/GT-2027/enrollments
 Authorization: Bearer {{citizenToken}}
