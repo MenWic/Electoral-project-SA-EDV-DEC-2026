@@ -35,23 +35,24 @@ class GetCandidacyEndpoint {
             + "revisores y el administrador la ven en cualquier estado y con su historial de revisiones.")
     @ApiResponse(responseCode = "200", description = "Ficha de la candidatura")
     @ApiResponse(responseCode = "404", description = "No existe o no es visible para quien consulta")
-    public ResponseEntity<CandidacyResponse> get(@PathVariable Long candidacyId, Authentication caller) {
+    public ResponseEntity<GetCandidacyResponse> get(@PathVariable Long candidacyId, Authentication caller) {
         CandidacyDetails details = useCase.execute(new GetCandidacyQuery(candidacyId, Actor.optionalFrom(caller)));
         return ResponseEntity.ok(CandidacyWebMapper.toResponse(details));
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    private record CandidacyResponse(
+    private record GetCandidacyResponse(
             @Schema(example = "31") Long id,
             @Schema(example = "12") Long partyId,
             @Schema(example = "Ana Lucía Pérez López") String candidateNames,
             @Schema(example = "ALCALDIA") String position,
             @Schema(example = "0101") String municipalityCode,
             @Schema(example = "APROBADO") String status,
-            @Schema(description = "Solo para representante, revisores y administrador") List<HistoryEntry> history) {
+            @Schema(description = "Solo para representante, revisores y administrador")
+            List<CandidacyHistoryEntry> history) {
     }
 
-    private record HistoryEntry(
+    private record CandidacyHistoryEntry(
             @Schema(example = "PENDIENTE") String fromStatus,
             @Schema(example = "APROBADO") String toStatus,
             String reason,
@@ -62,17 +63,17 @@ class GetCandidacyEndpoint {
     private static final class CandidacyWebMapper {
         private CandidacyWebMapper() { }
 
-        static CandidacyResponse toResponse(CandidacyDetails details) {
+        static GetCandidacyResponse toResponse(CandidacyDetails details) {
             var candidacy = details.candidacy();
-            return new CandidacyResponse(candidacy.id(), candidacy.partyId(), candidacy.candidateNames(),
+            return new GetCandidacyResponse(candidacy.id(), candidacy.partyId(), candidacy.candidateNames(),
                     candidacy.position(), candidacy.municipalityCode(), candidacy.status(),
                     details.history() == null ? null
                             : details.history().stream().map(CandidacyWebMapper::toEntry).toList());
         }
 
-        private static HistoryEntry toEntry(ReviewRecord record) {
+        private static CandidacyHistoryEntry toEntry(ReviewRecord record) {
             String from = record.fromStatus() == null ? null : record.fromStatus().name();
-            return new HistoryEntry(from, record.toStatus().name(), record.reason(), record.performedBy(),
+            return new CandidacyHistoryEntry(from, record.toStatus().name(), record.reason(), record.performedBy(),
                     record.performedAt());
         }
     }

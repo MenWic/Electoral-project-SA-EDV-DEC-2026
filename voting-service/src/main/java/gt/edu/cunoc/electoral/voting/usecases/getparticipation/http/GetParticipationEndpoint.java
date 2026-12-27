@@ -6,6 +6,7 @@ import gt.edu.cunoc.electoral.voting.usecases.getparticipation.core.GetParticipa
 import gt.edu.cunoc.electoral.voting.usecases.getparticipation.core.ParticipationResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import java.util.List;
@@ -27,6 +28,9 @@ class GetParticipationEndpoint {
     @Operation(summary = "Participación",
             description = "Empadronados, papeletas aceptadas, participación y abstención a nivel nacional, "
                     + "departamental y municipal. Pública desde ABIERTA; sin preferencias de voto.")
+    @ApiResponse(responseCode = "200", description = "Participación por ámbito")
+    @ApiResponse(responseCode = "404", description = "La elección no existe")
+    @ApiResponse(responseCode = "409", description = "La elección todavía no abre")
     public ParticipationResponse participation(@PathVariable String electionCode) {
         ParticipationResult result = useCase.execute(new GetParticipationQuery(electionCode));
         return new ParticipationResponse(result.electionCode(), result.electionStatus(),
@@ -35,20 +39,20 @@ class GetParticipationEndpoint {
                 result.report().municipalities().stream().map(GetParticipationEndpoint::toResponse).toList());
     }
 
-    private static ScopeResponse toResponse(ParticipationScope scope) {
-        return new ScopeResponse(scope.scopeCode(), scope.enrolled(), scope.ballots(), scope.participation(),
-                scope.abstention());
+    private static ParticipationScopeResponse toResponse(ParticipationScope scope) {
+        return new ParticipationScopeResponse(scope.scopeCode(), scope.enrolled(), scope.ballots(),
+                scope.participation(), scope.abstention());
     }
 
     private record ParticipationResponse(
             @Schema(example = "GT-2027") String electionCode,
             @Schema(example = "ABIERTA") String electionStatus,
-            ScopeResponse national,
-            List<ScopeResponse> departments,
-            List<ScopeResponse> municipalities) {
+            ParticipationScopeResponse national,
+            List<ParticipationScopeResponse> departments,
+            List<ParticipationScopeResponse> municipalities) {
     }
 
-    private record ScopeResponse(
+    private record ParticipationScopeResponse(
             @Schema(example = "0101", description = "GT (nacional), departamento o municipio") String scopeCode,
             @Schema(example = "120") long enrolled,
             @Schema(example = "87") long ballots,

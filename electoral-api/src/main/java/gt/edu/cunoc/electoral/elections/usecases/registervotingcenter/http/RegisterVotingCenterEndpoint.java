@@ -49,7 +49,7 @@ class RegisterVotingCenterEndpoint {
             @Pattern(regexp = "[A-Za-z0-9-]{1,20}", message = "El código admite hasta 20 letras, números o guiones")
             String code,
 
-            @Schema(example = "Elecciones generales 2027")
+            @Schema(example = "Escuela Oficial Urbana Mixta")
             @NotBlank(message = "El nombre es obligatorio")
             @Size(max = 120, message = "El nombre admite como máximo 120 caracteres")
             String name,

@@ -31,7 +31,31 @@ paths:
         required: true
       responses:
         "201":
-          description: Created
+          description: Voto registrado
+        "400":
+          description: Datos inválidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Ya votó o la elección no admite votos
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: No está empadronado o la papeleta no es válida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "401":
           description: Sin token válido
           content:
@@ -68,11 +92,29 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Resultados publicados
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/PublishResultsResponse"
+        "400":
+          description: Datos inválidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: El estado de la elección no admite esta publicación
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "401":
           description: Sin token válido
           content:
@@ -105,15 +147,27 @@ paths:
           type: string
       responses:
         "200":
-          description: OK
+          description: Resultados por ámbito
           content:
             application/pdf:
               schema:
                 type: string
-                format: byte
+                format: binary
             application/json:
               schema:
                 $ref: "#/components/schemas/ResultsResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Todavía no hay resultados publicados
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
   /api/v1/elections/{electionCode}/participation:
     get:
       tags:
@@ -131,11 +185,23 @@ paths:
           type: string
       responses:
         "200":
-          description: OK
+          description: Participación por ámbito
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ParticipationResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La elección todavía no abre
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
   /api/v1/elections/{electionCode}/ballot:
     get:
       tags:
@@ -152,11 +218,23 @@ paths:
           type: string
       responses:
         "200":
-          description: OK
+          description: Papeleta de mi municipio
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/MyBallotResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: No está empadronado
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "401":
           description: Sin token válido
           content:
@@ -244,8 +322,21 @@ components:
         municipalities:
           type: array
           items:
-            $ref: "#/components/schemas/ScopeResponse"
-    OptionResponse:
+            $ref: "#/components/schemas/ResultsScopeResponse"
+    PresidencyResponse:
+      type: object
+      properties:
+        national:
+          $ref: "#/components/schemas/ResultsScopeResponse"
+        departments:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResultsScopeResponse"
+        municipalities:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResultsScopeResponse"
+    ResultsOptionResponse:
       type: object
       properties:
         candidacyId:
@@ -268,19 +359,6 @@ components:
         percentage:
           type: number
           example: 57.47
-    PresidencyResponse:
-      type: object
-      properties:
-        national:
-          $ref: "#/components/schemas/ScopeResponse"
-        departments:
-          type: array
-          items:
-            $ref: "#/components/schemas/ScopeResponse"
-        municipalities:
-          type: array
-          items:
-            $ref: "#/components/schemas/ScopeResponse"
     ResultsResponse:
       type: object
       properties:
@@ -294,7 +372,7 @@ components:
           $ref: "#/components/schemas/PresidencyResponse"
         mayor:
           $ref: "#/components/schemas/MayorResponse"
-    ScopeResponse:
+    ResultsScopeResponse:
       type: object
       properties:
         scopeCode:
@@ -308,7 +386,7 @@ components:
         options:
           type: array
           items:
-            $ref: "#/components/schemas/OptionResponse"
+            $ref: "#/components/schemas/ResultsOptionResponse"
         blank:
           $ref: "#/components/schemas/BlankResponse"
     ParticipationResponse:
@@ -321,15 +399,52 @@ components:
           type: string
           example: ABIERTA
         national:
-          $ref: "#/components/schemas/ScopeResponse"
+          $ref: "#/components/schemas/ParticipationScopeResponse"
         departments:
           type: array
           items:
-            $ref: "#/components/schemas/ScopeResponse"
+            $ref: "#/components/schemas/ParticipationScopeResponse"
         municipalities:
           type: array
           items:
-            $ref: "#/components/schemas/ScopeResponse"
+            $ref: "#/components/schemas/ParticipationScopeResponse"
+    ParticipationScopeResponse:
+      type: object
+      properties:
+        scopeCode:
+          type: string
+          description: "GT (nacional), departamento o municipio"
+          example: "0101"
+        enrolled:
+          type: integer
+          format: int64
+          example: 120
+        ballots:
+          type: integer
+          format: int64
+          example: 87
+        participation:
+          type: number
+          example: 72.5
+        abstention:
+          type: number
+          example: 27.5
+    BallotOptionResponse:
+      type: object
+      properties:
+        optionId:
+          type: integer
+          format: int64
+          example: 12
+        candidateNames:
+          type: string
+          example: Ana López
+        partyName:
+          type: string
+          example: Partido Azul
+        partyAcronym:
+          type: string
+          example: PAZ
     MyBallotResponse:
       type: object
       properties:
@@ -342,11 +457,11 @@ components:
         presidency:
           type: array
           items:
-            $ref: "#/components/schemas/OptionResponse"
+            $ref: "#/components/schemas/BallotOptionResponse"
         mayor:
           type: array
           items:
-            $ref: "#/components/schemas/OptionResponse"
+            $ref: "#/components/schemas/BallotOptionResponse"
     ProblemDetail:
       type: object
       properties:

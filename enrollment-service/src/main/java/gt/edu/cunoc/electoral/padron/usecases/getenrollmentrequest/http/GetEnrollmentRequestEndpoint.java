@@ -48,10 +48,10 @@ class GetEnrollmentRequestEndpoint {
             String status,
             @Schema(description = "Por qué no se completó; nulo si no falló", nullable = true) String failureReason,
             OffsetDateTime startedAt,
-            List<EnrollmentRequestStep> steps) {
+            List<GetEnrollmentRequestStep> steps) {
     }
 
-    private record EnrollmentRequestStep(
+    private record GetEnrollmentRequestStep(
             @Schema(example = "LUGAR_RESERVADO") String name,
             OffsetDateTime occurredAt) {
     }
@@ -64,7 +64,7 @@ class GetEnrollmentRequestEndpoint {
             return new GetEnrollmentRequestResponse(request.id(), request.status().name(),
                     request.failureReason(), GuatemalaTime.toOffset(request.startedAt()),
                     request.steps().stream()
-                            .map(step -> new EnrollmentRequestStep(step.name().name(),
+                            .map(step -> new GetEnrollmentRequestStep(step.name().name(),
                                     GuatemalaTime.toOffset(step.occurredAt())))
                             .toList());
         }

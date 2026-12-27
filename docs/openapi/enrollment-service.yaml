@@ -425,8 +425,8 @@ components:
         steps:
           type: array
           items:
-            $ref: "#/components/schemas/EnrollmentRequestStep"
-    EnrollmentRequestStep:
+            $ref: "#/components/schemas/EnrollmentRequestRowStep"
+    EnrollmentRequestRowStep:
       type: object
       properties:
         name:
@@ -456,7 +456,16 @@ components:
         steps:
           type: array
           items:
-            $ref: "#/components/schemas/EnrollmentRequestStep"
+            $ref: "#/components/schemas/GetEnrollmentRequestStep"
+    GetEnrollmentRequestStep:
+      type: object
+      properties:
+        name:
+          type: string
+          example: LUGAR_RESERVADO
+        occurredAt:
+          type: string
+          format: date-time
     GetMyEnrollmentRequestResponse:
       type: object
       properties:
@@ -478,7 +487,16 @@ components:
         steps:
           type: array
           items:
-            $ref: "#/components/schemas/EnrollmentRequestStep"
+            $ref: "#/components/schemas/GetMyEnrollmentRequestStep"
+    GetMyEnrollmentRequestStep:
+      type: object
+      properties:
+        name:
+          type: string
+          example: LUGAR_RESERVADO
+        occurredAt:
+          type: string
+          format: date-time
     ProblemDetail:
       type: object
       properties:

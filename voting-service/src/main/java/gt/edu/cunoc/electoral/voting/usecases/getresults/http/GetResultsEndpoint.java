@@ -5,7 +5,9 @@ import gt.edu.cunoc.electoral.voting.usecases.getresults.core.GetResultsQuery;
 import gt.edu.cunoc.electoral.voting.usecases.getresults.core.GetResultsUseCase;
 import gt.edu.cunoc.electoral.voting.usecases.getresults.core.ResultsReport;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import java.util.List;
@@ -29,6 +31,10 @@ class GetResultsEndpoint {
             description = "Votos por candidatura, en blanco, totales y porcentajes (2 decimales, sobre las papeletas "
                     + "del ámbito). Presidencia nacional, departamental y municipal; alcaldía municipal. "
                     + "Públicos tras los preliminares; publicationStatus indica PRELIMINAR o DEFINITIVO.")
+    @ApiResponse(responseCode = "200", description = "Resultados por ámbito", content = @Content(
+            mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ResultsResponse.class)))
+    @ApiResponse(responseCode = "404", description = "La elección no existe")
+    @ApiResponse(responseCode = "409", description = "Todavía no hay resultados publicados")
     public ResultsResponse results(@PathVariable String electionCode) {
         ResultsReport report = useCase.execute(new GetResultsQuery(electionCode));
         var results = report.results();
@@ -39,10 +45,10 @@ class GetResultsEndpoint {
                 new MayorResponse(results.mayorByMunicipality().stream().map(GetResultsEndpoint::toResponse).toList()));
     }
 
-    private static ScopeResponse toResponse(ScopeResult scope) {
-        return new ScopeResponse(scope.scopeCode(), scope.totalBallots(), scope.options().stream()
-                .map(option -> new OptionResponse(option.candidacyId(), option.candidateNames(), option.partyName(),
-                        option.partyAcronym(), option.votes(), option.percentage()))
+    private static ResultsScopeResponse toResponse(ScopeResult scope) {
+        return new ResultsScopeResponse(scope.scopeCode(), scope.totalBallots(), scope.options().stream()
+                .map(option -> new ResultsOptionResponse(option.candidacyId(), option.candidateNames(),
+                        option.partyName(), option.partyAcronym(), option.votes(), option.percentage()))
                 .toList(), new BlankResponse(scope.blankVotes(), scope.blankPercentage()));
     }
 
@@ -53,21 +59,21 @@ class GetResultsEndpoint {
             MayorResponse mayor) {
     }
 
-    private record PresidencyResponse(ScopeResponse national, List<ScopeResponse> departments,
-            List<ScopeResponse> municipalities) {
+    private record PresidencyResponse(ResultsScopeResponse national, List<ResultsScopeResponse> departments,
+            List<ResultsScopeResponse> municipalities) {
     }
 
-    private record MayorResponse(List<ScopeResponse> municipalities) {
+    private record MayorResponse(List<ResultsScopeResponse> municipalities) {
     }
 
-    private record ScopeResponse(
+    private record ResultsScopeResponse(
             @Schema(example = "0101", description = "GT (nacional), departamento o municipio") String scopeCode,
             @Schema(example = "87") long totalBallots,
-            List<OptionResponse> options,
+            List<ResultsOptionResponse> options,
             BlankResponse blank) {
     }
 
-    private record OptionResponse(
+    private record ResultsOptionResponse(
             @Schema(example = "12") Long candidacyId,
             @Schema(example = "Ana López") String candidateNames,
             @Schema(example = "Partido Azul") String partyName,

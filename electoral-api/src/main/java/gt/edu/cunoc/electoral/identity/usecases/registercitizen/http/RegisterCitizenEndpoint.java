@@ -34,12 +34,12 @@ class RegisterCitizenEndpoint {
     @Operation(summary = "Registrar ciudadano", description = "El CUI debe existir y estar habilitado en RENAP.")
     @ApiResponse(responseCode = "201", description = "Cuenta creada")
     @PreAuthorize("permitAll()")
-    public ResponseEntity<Response> register(@Valid @RequestBody Request request) {
+    public ResponseEntity<RegisterCitizenResponse> register(@Valid @RequestBody RegisterCitizenRequest request) {
         RegisterCitizenResult result = useCase.execute(WebMapper.toCommand(request));
         return ResponseEntity.status(201).body(WebMapper.toResponse(result));
     }
 
-    private record Request(
+    private record RegisterCitizenRequest(
             @Schema(example = "1234567890101")
             @NotBlank(message = "El CUI es obligatorio")
             @Pattern(regexp = "[0-9]{13}", message = "El CUI debe tener 13 dígitos") String cui,
@@ -52,28 +52,29 @@ class RegisterCitizenEndpoint {
             @Size(min = 8, max = 72, message = "La contraseña admite entre 8 y 72 caracteres") String password) {
 
         @AssertTrue(message = "La contraseña excede el límite de 72 bytes de BCrypt")
+        @Schema(hidden = true)
         public boolean isPasswordWithinLimit() {
             return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
         }
 
         @Override
         public String toString() {
-            return "Request[protegido]";
+            return "RegisterCitizenRequest[protegido]";
         }
     }
 
-    private record Response(Long id, String cui, String email) { }
+    private record RegisterCitizenResponse(Long id, String cui, String email) { }
 
     // Traduce entre los contratos web y de aplicación
     private static final class WebMapper {
         private WebMapper() { }
 
-        static RegisterCitizenCommand toCommand(Request request) {
+        static RegisterCitizenCommand toCommand(RegisterCitizenRequest request) {
             return new RegisterCitizenCommand(request.cui(), request.email(), request.password());
         }
 
-        static Response toResponse(RegisterCitizenResult result) {
-            return new Response(result.id(), result.cui(), result.email());
+        static RegisterCitizenResponse toResponse(RegisterCitizenResult result) {
+            return new RegisterCitizenResponse(result.id(), result.cui(), result.email());
         }
     }
 }

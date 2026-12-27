@@ -75,7 +75,12 @@ y nombres de una letra fuera de lambdas cortas.
 Swagger es la documentación viva de la API, así que cada Endpoint la deja clara sin llenarla de texto:
 - `@Tag(name = "...")` por módulo y `@Operation(summary = "...", description = "...")` en cada Endpoint: qué
   hace, quién puede (rol) y en qué fase o plazo.
-- `@ApiResponse` solo para los códigos que el caso devuelve de verdad (201, 404, 409, 422...).
+- `@ApiResponse` solo para los códigos que el caso devuelve de verdad (201, 404, 409, 422...). Si se declara
+  un error, se declara también el de éxito: springdoc deja de añadirlo por su cuenta. Si
+  dos endpoints comparten ruta y cambian solo el formato (JSON y PDF de resultados), cada uno declara su `content`.
+- Nombre único en todo el servicio para cada record del contrato, también los anidados (`LoginRequest`,
+  `PartyHistoryEntry`; nunca `Request` o `HistoryEntry`): springdoc identifica el esquema por su nombre simple
+  y, si dos coinciden, documenta uno de los dos en ambos endpoints.
 - `@Schema(description = "...", example = "...")` en los campos del Request y del Response, con ejemplos
   reales del dominio (`GT-2027`, `0101`, CUI de 13 dígitos ficticio).
 - Las rutas con token muestran el candado (`@SecurityRequirement(name = "bearer")`).

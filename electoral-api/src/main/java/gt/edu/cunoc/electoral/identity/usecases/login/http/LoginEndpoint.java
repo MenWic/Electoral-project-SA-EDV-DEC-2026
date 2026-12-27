@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.identity.usecases.login.core.LoginResult;
 import gt.edu.cunoc.electoral.identity.usecases.login.core.LoginUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -30,13 +31,16 @@ class LoginEndpoint {
     @PostMapping("/api/v1/auth/login")
     @Operation(summary = "Iniciar sesión", 
             description = "Ciudadano con CUI o personal con usuario. Devuelve el accessToken para Authorize.")
+    @ApiResponse(responseCode = "200", description = "Token de acceso")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos")
+    @ApiResponse(responseCode = "401", description = "Credenciales incorrectas")
     @PreAuthorize("permitAll()")
-    public ResponseEntity<Response> login(@Valid @RequestBody Request request) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         LoginResult result = useCase.execute(WebMapper.toCommand(request));
         return ResponseEntity.ok(WebMapper.toResponse(result));
     }
 
-    private record Request(
+    private record LoginRequest(
             @Schema(description = "CUI del ciudadano o usuario del personal", example = "admin")
             @NotBlank(message = "El identificador es obligatorio") String identifier,
             @Schema(example = "Secreta123")
@@ -44,28 +48,29 @@ class LoginEndpoint {
             @Size(max = 72, message = "La contraseña admite hasta 72 caracteres") String password) {
 
         @AssertTrue(message = "La contraseña excede el límite de 72 bytes de BCrypt")
+        @Schema(hidden = true)
         public boolean isPasswordWithinLimit() {
             return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
         }
 
         @Override
         public String toString() {
-            return "Request[protegido]";
+            return "LoginRequest[protegido]";
         }
     }
 
-    private record Response(String accessToken, String tokenType, long expiresIn, String role) { }
+    private record LoginResponse(String accessToken, String tokenType, long expiresIn, String role) { }
 
     // Traduce entre los contratos web y de aplicación
     private static final class WebMapper {
         private WebMapper() { }
 
-        static LoginCommand toCommand(Request request) {
+        static LoginCommand toCommand(LoginRequest request) {
             return new LoginCommand(request.identifier(), request.password());
         }
 
-        static Response toResponse(LoginResult result) {
-            return new Response(result.accessToken(), result.tokenType(),
+        static LoginResponse toResponse(LoginResult result) {
+            return new LoginResponse(result.accessToken(), result.tokenType(),
                     result.expiresIn(), result.role());
         }
     }

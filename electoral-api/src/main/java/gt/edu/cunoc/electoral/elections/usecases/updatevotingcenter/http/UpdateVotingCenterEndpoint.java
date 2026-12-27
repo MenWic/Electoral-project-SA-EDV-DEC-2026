@@ -41,7 +41,7 @@ class UpdateVotingCenterEndpoint {
     }
 
     private record UpdateVotingCenterRequest(
-            @Schema(example = "Elecciones generales 2027")
+            @Schema(example = "Escuela Oficial Urbana Mixta")
             @NotBlank(message = "El nombre es obligatorio")
             @Size(max = 120, message = "El nombre admite como máximo 120 caracteres")
             String name,

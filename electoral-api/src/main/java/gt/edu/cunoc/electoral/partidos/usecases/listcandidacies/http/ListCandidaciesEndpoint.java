@@ -36,7 +36,7 @@ class ListCandidaciesEndpoint {
     @PreAuthorize("permitAll()")
     @Operation(summary = "Listar candidaturas", description = "Sin token solo aparecen las APROBADAS. Revisores y "
             + "administrador pueden filtrar por cualquier estado.")
-    public ResponseEntity<List<CandidacyResponse>> list(@PathVariable String electionCode,
+    public ResponseEntity<List<CandidacyRow>> list(@PathVariable String electionCode,
             @Parameter(example = "APROBADO") @RequestParam(required = false) ReviewStatus status,
             @Parameter(example = "ALCALDIA") @RequestParam(required = false) Position position,
             @Parameter(example = "0101") @RequestParam(required = false)
@@ -50,12 +50,12 @@ class ListCandidaciesEndpoint {
         return ResponseEntity.ok(useCase.execute(query).stream().map(ListCandidaciesEndpoint::toResponse).toList());
     }
 
-    private static CandidacyResponse toResponse(CandidacyView candidacy) {
-        return new CandidacyResponse(candidacy.id(), candidacy.partyId(), candidacy.candidateNames(),
+    private static CandidacyRow toResponse(CandidacyView candidacy) {
+        return new CandidacyRow(candidacy.id(), candidacy.partyId(), candidacy.candidateNames(),
                 candidacy.position(), candidacy.municipalityCode(), candidacy.status());
     }
 
-    private record CandidacyResponse(
+    private record CandidacyRow(
             @Schema(example = "31") Long id,
             @Schema(example = "12") Long partyId,
             @Schema(example = "Ana Lucía Pérez López") String candidateNames,
