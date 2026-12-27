@@ -148,7 +148,8 @@ class NotificationsListenerIntegrationTests {
                 {"eventId": "%s", "type": "%s", "version": 1, "occurredAt": "2026-12-27T10:00:00Z", "data": %s}
                 """.formatted(eventId, type, data);
         rabbit.send(EventTopology.EXCHANGE, type, MessageBuilder.withBody(envelope.getBytes(StandardCharsets.UTF_8))
-                .setContentType(MessageProperties.CONTENT_TYPE_JSON).setHeader("X-Trace-Id", "traza-de-prueba").build());
+                .setContentType(MessageProperties.CONTENT_TYPE_JSON)
+                .setHeader("X-Trace-Id", "traza-de-prueba").build());
     }
 
     private long countWithStatus(String status) {

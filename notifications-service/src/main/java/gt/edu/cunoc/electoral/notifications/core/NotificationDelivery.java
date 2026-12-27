@@ -9,6 +9,7 @@ import gt.edu.cunoc.electoral.notifications.domain.RetryPolicy;
 import java.time.Clock;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -35,7 +36,10 @@ public class NotificationDelivery {
     @Scheduled(fixedDelayString = "${electoral.delivery.interval}")
     public void deliverPending() {
         for (Notification notification : notifications.findDue(clock.instant())) {
-            notifications.save(attempt(notification));
+            // La tarea no viene de una petición: retoma la traza de la que originó el aviso
+            try (var trace = MDC.putCloseable("traceId", notification.traceId())) {
+                notifications.save(attempt(notification));
+            }
         }
     }
 

@@ -60,11 +60,14 @@ class NotificationJpaEntity {
     @Column(name = "next_attempt_at")
     private Instant nextAttemptAt;
 
+    @Column(name = "trace_id", length = 64)
+    private String traceId;
+
     protected NotificationJpaEntity() { }
 
     NotificationJpaEntity(Long id, Long accountId, String recipient, String subject, String body,
             NotificationKind kind, Long referenceId, NotificationStatus status, int attempts, String failureReason,
-            Instant createdAt, Instant lastAttemptAt, Instant nextAttemptAt) {
+            Instant createdAt, Instant lastAttemptAt, Instant nextAttemptAt, String traceId) {
         this.id = id;
         this.accountId = accountId;
         this.recipient = recipient;
@@ -78,5 +81,6 @@ class NotificationJpaEntity {
         this.createdAt = createdAt;
         this.lastAttemptAt = lastAttemptAt;
         this.nextAttemptAt = nextAttemptAt;
+        this.traceId = traceId;
     }
 }
