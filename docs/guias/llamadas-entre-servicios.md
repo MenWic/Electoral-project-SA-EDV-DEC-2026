@@ -31,7 +31,7 @@ try {
     throw mayHaveArrived.get() ? new UncertainSeatReservationException() : translate(failure);
 }
 ```
-Una consulta usa las anotaciones `@Retry` y `@CircuitBreaker` con su método alterno (`TableOccupancyHttpAdapter`). Una
+Una consulta usa la anotación `@Retry` con su método alterno (`TableOccupancyHttpAdapter`), sin circuito (ADR-0013). Una
 operación que cambia algo va en código, como arriba: hay que recordar si **algún** intento pudo llegar, y las anotaciones
 solo entregan el último fallo. La compensación no pasa por el circuito: liberar no puede esperar a otro que lo cierre.
 
