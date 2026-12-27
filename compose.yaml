@@ -110,8 +110,32 @@ services:
         condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
+  voting-service:
+    build: ./voting-service
+    mem_limit: 512m
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      SPRING_PROFILES_ACTIVE: docker,demo
+      VOTING_DB_URL: jdbc:postgresql://postgres:5432/voting
+      VOTING_DB_PASSWORD: ${VOTING_DB_PASSWORD:?}
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:?}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_ISSUER: ${JWT_ISSUER:?}
+    ports:
+      - "127.0.0.1:8084:8084"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      databases:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
   postgres:
     image: postgres:17
+    # El log no guarda los valores de la fila que causó un error: dirían qué cuenta votó o qué CUI se registró
+    command: postgres -c log_error_verbosity=terse
     environment:
       POSTGRES_DB: electoral
       POSTGRES_USER: ${DB_USER:?}
@@ -135,6 +159,7 @@ services:
       PGDATABASE: electoral
       NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?}
       ENROLLMENT_DB_PASSWORD: ${ENROLLMENT_DB_PASSWORD:?}
+      VOTING_DB_PASSWORD: ${VOTING_DB_PASSWORD:?}
     volumes:
       - ./docker/postgres/create-databases.sh:/create-databases.sh:ro
     entrypoint: ["sh", "/create-databases.sh"]
@@ -182,7 +207,7 @@ services:
       FLYWAY_USER: ${DB_USER:?}
       FLYWAY_PASSWORD: ${DB_PASSWORD:?}
       # Mismos esquemas que spring.flyway.schemas para compartir el historial con la API
-      FLYWAY_SCHEMAS: elections,partidos,voting,results,identity,messaging
+      FLYWAY_SCHEMAS: elections,partidos,identity,messaging
     volumes:
       - ./electoral-api/src/main/resources/db:/flyway/db:ro
     depends_on:

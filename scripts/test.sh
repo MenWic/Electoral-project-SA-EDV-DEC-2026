@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 mkdir -p logs
 log="$PWD/logs/test-$(date +%Y%m%d-%H%M%S).log"
 
-services=(discovery-server gateway electoral-api enrollment-service notifications-service)
+services=(discovery-server gateway electoral-api enrollment-service voting-service notifications-service)
 if [ -n "$1" ]; then services=("$1"); fi
 goal=(verify)
 if [ -n "$2" ]; then goal=(test "-Dtest=$2"); fi
