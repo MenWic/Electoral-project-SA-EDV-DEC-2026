@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +31,7 @@ class DownloadCandidacyPhotoEndpoint {
 
     @GetMapping("/api/v1/candidacies/{candidacyId}/photo")
     @PreAuthorize("permitAll()")
+    @SecurityRequirement(name = "bearer")
     @Operation(summary = "Fotografía del candidato",
             description = "Pública si la candidatura está APROBADA. Sin permiso responde 404.")
     @ApiResponse(responseCode = "200", description = "Contenido del archivo", content = {

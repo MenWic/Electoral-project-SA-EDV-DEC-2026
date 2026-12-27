@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -36,6 +37,7 @@ class ListCandidaciesEndpoint {
 
     @GetMapping("/api/v1/elections/{electionCode}/candidacies")
     @PreAuthorize("permitAll()")
+    @SecurityRequirement(name = "bearer")
     @Operation(summary = "Listar candidaturas", description = "Sin token solo aparecen las APROBADAS. Revisores y "
             + "administrador pueden filtrar por cualquier estado.")
     @ApiResponse(responseCode = "200", description = "Candidaturas de la página")

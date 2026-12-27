@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -33,6 +34,7 @@ class ListPartiesEndpoint {
 
     @GetMapping("/api/v1/elections/{electionCode}/parties")
     @PreAuthorize("permitAll()")
+    @SecurityRequirement(name = "bearer")
     @Operation(summary = "Listar partidos", description = "Sin token solo aparecen los APROBADOS. Revisores y "
             + "administrador pueden filtrar por cualquier estado.")
     @ApiResponse(responseCode = "200", description = "Partidos de la página")

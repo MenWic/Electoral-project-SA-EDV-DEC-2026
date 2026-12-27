@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
 import java.util.List;
@@ -32,6 +33,7 @@ class GetCandidacyEndpoint {
 
     @GetMapping("/api/v1/candidacies/{candidacyId}")
     @PreAuthorize("permitAll()")
+    @SecurityRequirement(name = "bearer")
     @Operation(summary = "Ver candidatura", description = "Pública si está APROBADA. El representante, los "
             + "revisores y el administrador la ven en cualquier estado y con su historial de revisiones.")
     @ApiResponse(responseCode = "200", description = "Ficha de la candidatura")

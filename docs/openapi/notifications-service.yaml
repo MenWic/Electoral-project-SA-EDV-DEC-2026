@@ -1,12 +1,17 @@
 openapi: 3.1.0
 info:
   title: Notificaciones
-  description: Registro de los correos del proceso electoral simulado. Los trámites
-    llegan por eventos y los errores siguen Problem Details (RFC 9457).
+  description: Registro de los correos del proceso electoral. Los trámites llegan
+    por eventos y los errores siguen Problem Details (RFC 9457). El token lo emite
+    electoral-api en POST /api/v1/auth/login. Los clientes entran por el Gateway (puerto
+    8080); esta dirección directa es para desarrollo.
   version: v1
 servers:
 - url: http://127.0.0.1:8082
   description: Generated server url
+tags:
+- name: Notificaciones
+  description: "Correos enviados, pendientes y fallidos"
 paths:
   /api/v1/notifications:
     get:
@@ -20,6 +25,7 @@ paths:
       parameters:
       - name: status
         in: query
+        description: Estado del envío
         required: false
         schema:
           type: string
@@ -30,6 +36,7 @@ paths:
         example: FALLIDA
       - name: kind
         in: query
+        description: Trámite que originó el correo
         required: false
         schema:
           type: string
@@ -40,6 +47,7 @@ paths:
         example: PARTY_REVIEW
       - name: page
         in: query
+        description: "Página, desde 0"
         required: false
         schema:
           type: integer
@@ -48,6 +56,7 @@ paths:
           minimum: 0
       - name: size
         in: query
+        description: "Elementos por página, de 1 a 100"
         required: false
         schema:
           type: integer
@@ -57,6 +66,7 @@ paths:
           minimum: 1
       - name: sort
         in: query
+        description: "createdAt o id, seguido de asc o desc"
         required: false
         schema:
           type: string
@@ -64,13 +74,19 @@ paths:
         example: "createdAt,desc"
       responses:
         "200":
-          description: OK
+          description: Notificaciones de la página
           content:
             '*/*':
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/NotificationResponse"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "401":
           description: Sin token válido
           content:
@@ -93,15 +109,19 @@ components:
         id:
           type: integer
           format: int64
+          description: Id de la notificación
           example: 15
         recipient:
           type: string
+          description: Correo del destinatario
           example: demo@example.org
         subject:
           type: string
+          description: Asunto del correo
           example: Revisión de partido
         kind:
           type: string
+          description: Trámite que originó el correo
           enum:
           - PARTY_REVIEW
           - CANDIDACY_REVIEW
@@ -110,9 +130,11 @@ components:
         referenceId:
           type: integer
           format: int64
+          description: Id del trámite dentro de su tipo
           example: 3
         status:
           type: string
+          description: PENDIENTE mientras queden intentos; ENVIADA y FALLIDA son finales
           enum:
           - PENDIENTE
           - ENVIADA
@@ -125,14 +147,17 @@ components:
           example: 5
         failureReason:
           type: string
+          description: Motivo del último intento fallido
           example: No se pudo entregar el correo
         createdAt:
           type: string
           format: date-time
+          description: "Momento en que se registró, en UTC"
           example: 2026-12-19T10:00:00Z
         lastAttemptAt:
           type: string
           format: date-time
+          description: "Último intento de envío, en UTC"
           example: 2026-12-19T10:00:01Z
         nextAttemptAt:
           type: string
@@ -142,19 +167,45 @@ components:
     ProblemDetail:
       type: object
       properties:
+        type:
+          type: string
+          description: Identifica la clase de error
+          example: https://electoral.example/problems/conflict
         title:
           type: string
+          description: Nombre de la clase de error
+          example: Conflicto
         status:
           type: integer
           format: int32
+          description: Código HTTP
+          example: 409
         detail:
           type: string
           description: "Motivo, en español"
+          example: Los datos entran en conflicto con el estado actual.
         instance:
           type: string
+          description: Ruta solicitada
+          example: /api/v1/notifications
         traceId:
           type: string
           description: Identifica la petición en los logs
+          example: 4f1c9a7e2b6d4c03
+        errors:
+          type: array
+          description: "Solo en 400: cada campo con formato incorrecto"
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                description: Campo o parámetro
+                example: page
+              message:
+                type: string
+                description: Qué corregir
+                example: La página empieza en 0
   securitySchemes:
     bearer:
       type: http

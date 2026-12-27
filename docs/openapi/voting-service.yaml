@@ -1,12 +1,19 @@
 openapi: 3.1.0
 info:
   title: Votación
-  description: "Papeleta, voto, participación y resultados del proceso electoral simulado.\
-    \ Los errores siguen Problem Details (RFC 9457)."
+  description: "Papeleta, voto, participación y resultados. Ninguna respuesta relaciona\
+    \ a un ciudadano con sus selecciones. Los errores siguen Problem Details (RFC\
+    \ 9457) y el token lo emite electoral-api en POST /api/v1/auth/login. Los clientes\
+    \ entran por el Gateway (puerto 8080); esta dirección directa es para desarrollo."
   version: v1
 servers:
 - url: http://127.0.0.1:8084
   description: Generated server url
+tags:
+- name: Votación
+  description: Papeleta y voto del ciudadano empadronado
+- name: Resultados
+  description: "Participación, publicación y resultados, siempre como conteos"
 paths:
   /api/v1/elections/{electionCode}/votes:
     post:
@@ -20,9 +27,11 @@ paths:
       parameters:
       - name: electionCode
         in: path
+        description: Código de la elección
         required: true
         schema:
           type: string
+        example: GT-2027
       requestBody:
         content:
           application/json:
@@ -81,9 +90,11 @@ paths:
       parameters:
       - name: electionCode
         in: path
+        description: Código de la elección
         required: true
         schema:
           type: string
+        example: GT-2027
       requestBody:
         content:
           application/json:
@@ -142,9 +153,11 @@ paths:
       parameters:
       - name: electionCode
         in: path
+        description: Código de la elección
         required: true
         schema:
           type: string
+        example: GT-2027
       responses:
         "200":
           description: Resultados por ámbito
@@ -180,9 +193,11 @@ paths:
       parameters:
       - name: electionCode
         in: path
+        description: Código de la elección
         required: true
         schema:
           type: string
+        example: GT-2027
       responses:
         "200":
           description: Participación por ámbito
@@ -213,9 +228,11 @@ paths:
       parameters:
       - name: electionCode
         in: path
+        description: Código de la elección
         required: true
         schema:
           type: string
+        example: GT-2027
       responses:
         "200":
           description: Papeleta de mi municipio
@@ -256,6 +273,7 @@ components:
       properties:
         selections:
           type: array
+          description: Exactamente una selección por cargo
           example:
           - position: PRESIDENCIA
             optionId: 12
@@ -271,6 +289,7 @@ components:
       properties:
         position:
           type: string
+          description: "Cargo: PRESIDENCIA o ALCALDIA"
           enum:
           - PRESIDENCIA
           - ALCALDIA
@@ -291,6 +310,7 @@ components:
       properties:
         status:
           type: string
+          description: PRELIMINAR primero y DEFINITIVO después
           enum:
           - PRELIMINAR
           - DEFINITIVO
@@ -302,9 +322,11 @@ components:
       properties:
         electionCode:
           type: string
+          description: Código de la elección
           example: GT-2027
         publicationStatus:
           type: string
+          description: PRELIMINAR o DEFINITIVO
           example: PRELIMINAR
     BlankResponse:
       type: object
@@ -312,15 +334,18 @@ components:
         votes:
           type: integer
           format: int64
+          description: Votos en blanco
           example: 5
         percentage:
           type: number
+          description: Porcentaje sobre las papeletas del ámbito
           example: 5.75
     MayorResponse:
       type: object
       properties:
         municipalities:
           type: array
+          description: Un resultado por municipio
           items:
             $ref: "#/components/schemas/ResultsScopeResponse"
     PresidencyResponse:
@@ -328,12 +353,15 @@ components:
       properties:
         national:
           $ref: "#/components/schemas/ResultsScopeResponse"
+          description: Total nacional
         departments:
           type: array
+          description: Un resultado por departamento
           items:
             $ref: "#/components/schemas/ResultsScopeResponse"
         municipalities:
           type: array
+          description: Un resultado por municipio
           items:
             $ref: "#/components/schemas/ResultsScopeResponse"
     ResultsOptionResponse:
@@ -342,36 +370,46 @@ components:
         candidacyId:
           type: integer
           format: int64
+          description: Id de la candidatura
           example: 12
         candidateNames:
           type: string
+          description: Nombre completo del candidato según RENAP
           example: Ana López
         partyName:
           type: string
+          description: Partido que postula
           example: Partido Azul
         partyAcronym:
           type: string
+          description: Siglas del partido
           example: PAZ
         votes:
           type: integer
           format: int64
+          description: Votos obtenidos
           example: 50
         percentage:
           type: number
+          description: Porcentaje sobre las papeletas del ámbito
           example: 57.47
     ResultsResponse:
       type: object
       properties:
         electionCode:
           type: string
+          description: Código de la elección
           example: GT-2027
         publicationStatus:
           type: string
+          description: PRELIMINAR o DEFINITIVO
           example: PRELIMINAR
         presidency:
           $ref: "#/components/schemas/PresidencyResponse"
+          description: Presidencia por ámbito
         mayor:
           $ref: "#/components/schemas/MayorResponse"
+          description: Alcaldías por municipio
     ResultsScopeResponse:
       type: object
       properties:
@@ -382,30 +420,38 @@ components:
         totalBallots:
           type: integer
           format: int64
+          description: "Papeletas del ámbito, incluidas las blancas"
           example: 87
         options:
           type: array
+          description: "Votos por candidatura, también las que tienen cero"
           items:
             $ref: "#/components/schemas/ResultsOptionResponse"
         blank:
           $ref: "#/components/schemas/BlankResponse"
+          description: Votos en blanco
     ParticipationResponse:
       type: object
       properties:
         electionCode:
           type: string
+          description: Código de la elección
           example: GT-2027
         electionStatus:
           type: string
+          description: Estado de la elección
           example: ABIERTA
         national:
           $ref: "#/components/schemas/ParticipationScopeResponse"
+          description: Total nacional
         departments:
           type: array
+          description: Participación por departamento
           items:
             $ref: "#/components/schemas/ParticipationScopeResponse"
         municipalities:
           type: array
+          description: Participación por municipio
           items:
             $ref: "#/components/schemas/ParticipationScopeResponse"
     ParticipationScopeResponse:
@@ -418,16 +464,20 @@ components:
         enrolled:
           type: integer
           format: int64
+          description: Empadronados del ámbito
           example: 120
         ballots:
           type: integer
           format: int64
+          description: Papeletas aceptadas
           example: 87
         participation:
           type: number
+          description: Porcentaje de empadronados que votó
           example: 72.5
         abstention:
           type: number
+          description: Porcentaje de empadronados que no votó
           example: 27.5
     BallotOptionResponse:
       type: object
@@ -435,49 +485,83 @@ components:
         optionId:
           type: integer
           format: int64
+          description: Id de la opción; se envía al votar
           example: 12
         candidateNames:
           type: string
+          description: Nombre completo del candidato según RENAP
           example: Ana López
         partyName:
           type: string
+          description: Partido que postula
           example: Partido Azul
         partyAcronym:
           type: string
+          description: Siglas del partido
           example: PAZ
     MyBallotResponse:
       type: object
       properties:
         electionCode:
           type: string
+          description: Código de la elección
           example: GT-2027
         municipalityCode:
           type: string
+          description: Municipio donde vota el ciudadano
           example: "0901"
         presidency:
           type: array
+          description: Opciones para PRESIDENCIA
           items:
             $ref: "#/components/schemas/BallotOptionResponse"
         mayor:
           type: array
+          description: Opciones para ALCALDIA
           items:
             $ref: "#/components/schemas/BallotOptionResponse"
     ProblemDetail:
       type: object
       properties:
+        type:
+          type: string
+          description: Identifica la clase de error
+          example: https://electoral.example/problems/conflict
         title:
           type: string
+          description: Nombre de la clase de error
+          example: Conflicto
         status:
           type: integer
           format: int32
+          description: Código HTTP
+          example: 409
         detail:
           type: string
           description: "Motivo, en español"
+          example: Los datos entran en conflicto con el estado actual.
         instance:
           type: string
+          description: Ruta solicitada
+          example: /api/v1/elections/GT-2027/votes
         traceId:
           type: string
           description: Identifica la petición en los logs
+          example: 4f1c9a7e2b6d4c03
+        errors:
+          type: array
+          description: "Solo en 400: cada campo con formato incorrecto"
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                description: Campo o parámetro
+                example: page
+              message:
+                type: string
+                description: Qué corregir
+                example: La página empieza en 0
   securitySchemes:
     bearer:
       type: http

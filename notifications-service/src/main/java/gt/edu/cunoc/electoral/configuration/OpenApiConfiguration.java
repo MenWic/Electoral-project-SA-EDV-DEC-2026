@@ -69,8 +69,8 @@ class OpenApiConfiguration {
         }
         return operation.getParameters() != null && operation.getParameters().stream()
                 .map(Parameter::getSchema)
-                .anyMatch(schema -> !(schema instanceof StringSchema) || schema.getEnum() != null
-                        || schema.getPattern() != null);
+                .anyMatch(schema -> schema.getFormat() != null || schema.getEnum() != null
+                        || schema.getPattern() != null || !schema.getTypes().contains("string"));
     }
 
     private static Content problemContent() {

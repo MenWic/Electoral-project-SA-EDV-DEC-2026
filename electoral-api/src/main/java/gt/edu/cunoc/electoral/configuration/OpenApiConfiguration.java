@@ -15,9 +15,12 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springdoc.core.customizers.OperationCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 // Datos generales de Swagger y el esquema bearer: el token sale de POST /api/v1/auth/login
 @Configuration
@@ -39,6 +42,7 @@ import org.springframework.context.annotation.Configuration;
         description = "Token de un minuto que firma enrollment-service con su propia clave; no lo usan las personas")
 class OpenApiConfiguration {
     private static final String PROBLEM = "ProblemDetail";
+    private static final SecurityRequirement NO_TOKEN = new SecurityRequirement();
 
     // springdoc describe los errores con el cuerpo del éxito: aquí quedan como Problem Details. Los errores comunes
     // (400 con datos de entrada, 401 y 403 con token) se agregan aquí y cada Endpoint declara solo los suyos
@@ -52,6 +56,19 @@ class OpenApiConfiguration {
         };
     }
 
+    // Las consultas públicas aceptan token porque el representante y el personal ven más: aquí queda como opcional
+    @Bean
+    OperationCustomizer optionalTokenInPublicOperations() {
+        return (operation, handler) -> {
+            var access = handler.getMethodAnnotation(PreAuthorize.class);
+            boolean isPublic = access != null && "permitAll()".equals(access.value());
+            if (isPublic && operation.getSecurity() != null) {
+                operation.addSecurityItem(NO_TOKEN);
+            }
+            return operation;
+        };
+    }
+
     private static void describeErrors(Operation operation) {
         var responses = operation.getResponses();
         if (hasInputToValidate(operation)) {
@@ -60,6 +77,8 @@ class OpenApiConfiguration {
         }
         if (operation.getSecurity() != null) {
             responses.putIfAbsent("401", new ApiResponse().description("Sin token válido"));
+        }
+        if (operation.getSecurity() != null && !operation.getSecurity().contains(NO_TOKEN)) {
             responses.putIfAbsent("403", new ApiResponse().description("El rol no lo permite"));
         }
         responses.forEach((code, response) -> {
@@ -76,8 +95,8 @@ class OpenApiConfiguration {
         }
         return operation.getParameters() != null && operation.getParameters().stream()
                 .map(Parameter::getSchema)
-                .anyMatch(schema -> !(schema instanceof StringSchema) || schema.getEnum() != null
-                        || schema.getPattern() != null);
+                .anyMatch(schema -> schema.getFormat() != null || schema.getEnum() != null
+                        || schema.getPattern() != null || !schema.getTypes().contains("string"));
     }
 
     private static Content problemContent() {
