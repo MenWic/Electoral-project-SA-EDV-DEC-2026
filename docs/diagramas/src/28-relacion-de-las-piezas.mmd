@@ -17,5 +17,5 @@ flowchart TB
     ad["Adaptador"]:::infra -. "implementa" .-> port
     ad --> db[("PostgreSQL · RENAP · S3 · SMTP")]:::ext
     uc -- "decidir" --> other["Contrato de otro módulo"]:::contract
-    uc -- "publica" --> ev(["Evento"]):::contract
-    ev -. "después del commit" .-> li["Listener del otro módulo"]:::core
+    uc -- "guarda en el Outbox" --> ev(["Evento"]):::contract
+    ev -. "RabbitMQ" .-> li["‹Módulo›Listener de otro servicio"]:::infra

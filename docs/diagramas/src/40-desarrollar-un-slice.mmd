@@ -13,11 +13,11 @@ flowchart TB
     ask["`**Antes de escribir código**
     ¿Qué frase del enunciado lo pide? → nombre del caso
     ¿Quién es el actor? → rol en el Endpoint, dueño en el UseCase
-    ¿Qué módulo es dueño del dato? → ahí vive el slice
+    ¿Qué servicio y módulo son dueños del dato? → ahí vive el slice
     ¿En qué fase y plazo vale? → IElectionGuard
     ¿Qué invariante protege? → dominio o restricción con nombre
     ¿Llama a RENAP o sube archivos? → afuera de la transacción
-    ¿Quién debe enterarse? → evento del moduleapi`"]:::ask
+    ¿Otro servicio debe enterarse? → evento al Outbox y al catálogo`"]:::ask
 
     s1["`**1 · Dominio**
     método con nombre de negocio + prueba unitaria`"]:::domain

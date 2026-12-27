@@ -12,22 +12,18 @@ flowchart TB
     configuracion(["CONFIGURACION"]):::state
     programada(["PROGRAMADA"]):::state
     abierta(["ABIERTA"]):::state
-    subgraph cerrada["CERRADA · estado de publicación en publicationState()"]
-        direction LR
-        sinPublicar(["SIN_PUBLICAR"]):::closed
-        preliminar(["PRELIMINAR"]):::closed
-    end
-    publicada(["PUBLICADA · DEFINITIVO"]):::closed
+    cerrada(["CERRADA"]):::closed
+    publicada(["PUBLICADA"]):::closed
 
     start -- "configure()" --> configuracion
     configuracion -- "schedule(now, readiness)" --> programada
     programada -- "open(now)
     now ≥ startsAt" --> abierta
     abierta -- "close(now)
-    now ≥ closesAt" --> sinPublicar
-    sinPublicar -- "publishPreliminaryResults
-    (now)" --> preliminar
-    preliminar -- "publishFinalResults()" --> publicada
+    now ≥ closesAt" --> cerrada
+    cerrada -- "publish()
+    resultados definitivos
+    publicados" --> publicada
 
     schedule["`**Programar exige**
     límite de candidaturas vencido
@@ -37,10 +33,10 @@ flowchart TB
     _ScheduleReadiness, datos de ICandidacyFacts_`"]:::info
     entry["`**Dónde entra**
     POST /api/v1/elections/{code}/transitions
-    TransitionElectionEndpoint → TransitionElectionUseCase
-    la elección se lee con FOR UPDATE
-    al programar publica ElectionProgrammed
-    al cerrar publica ElectionClosed`"]:::info
+    TransitionElectionUseCase lee con FOR UPDATE
+    cada cambio guarda su evento en el Outbox:
+    EleccionProgramada, EleccionAbierta, EleccionCerrada
+    PUBLICADA no se pide: la anuncia voting-service`"]:::info
 
     configuracion ~~~ schedule
     abierta ~~~ entry
