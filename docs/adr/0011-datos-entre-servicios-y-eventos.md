@@ -31,7 +31,7 @@ Para publicar: **Outbox**, o publicar después de confirmar, que pierde el event
 ## Consecuencias negativas
 - Datos duplicados y segundos de retraso: quien acaba de empadronarse puede tardar en aparecer en votación.
 - Una inserción más por evento y una tabla por servicio.
-- **Rastro del voto:** mientras la elección está ABIERTA, participación y papeleta comparten el id de transacción (`xmin`), porque se confirman juntas. Tras el cierre, las filas anteriores siguen en el disco hasta que PostgreSQL las limpia, y en su registro de escritura (WAL). Solo lo aprovecha quien administra la base o copia sus archivos: ninguna API, log ni evento lo muestra.
+- **Rastro del voto:** mientras la elección está ABIERTA, participación y papeleta comparten el id de transacción (`xmin`), porque se confirman juntas. Tras el cierre, las filas anteriores pueden seguir en el disco hasta que otros datos las sobrescriban, y en el registro de transacciones (WAL) hasta que se recicla. No se agrega un `VACUUM` porque no borra esos bytes ni el WAL. Solo lo aprovecha quien administra la base o copia sus archivos: ninguna API, log ni evento lo muestra.
 - El escrutinio espera a los votos en curso; la transición en el monolito ya no.
 
 ## Revisión

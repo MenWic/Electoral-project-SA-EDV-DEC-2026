@@ -308,7 +308,7 @@ Repartir el sistema agrega lugares por donde se podría filtrar un voto: otras b
 > - **Después del cierre** las filas anteriores ya no aparecen en ninguna consulta, pero sus bytes pueden seguir en los archivos de la base hasta que otros datos los sobrescriban, y en el registro de transacciones hasta que PostgreSQL lo recicla. Limpiar la tabla con `VACUUM` no los borra.
 > - **Con muy pocos votantes** en un municipio, el resultado publicado puede revelar un voto. Lo produce el nivel de detalle que pide el enunciado, no el diseño.
 
-El porqué está en [ADR-0004](../adr/0004-privacidad-del-voto.md). Las pruebas lo vigilan: esquema sin columnas de ciudadano, logs sin rastro del voto, ningún evento al votar y ningún `xmin` común después del cierre.
+El porqué está en [ADR-0004](../adr/0004-privacidad-del-voto.md) y, para el rastro tras el cierre, en [ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md). Las pruebas lo vigilan: esquema sin columnas de ciudadano, logs sin rastro del voto, ningún evento al votar y ningún `xmin` común después del cierre.
 
 ---
 
