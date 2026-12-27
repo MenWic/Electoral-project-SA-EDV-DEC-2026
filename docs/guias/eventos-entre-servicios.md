@@ -14,7 +14,8 @@ servicio debe conocer; quien lo recibe decide qué hacer. Pedir algo es una [lla
 | `EmpadronamientoConfirmado` | `enrollment-service` | `voting-service`, `notifications-service` |
 | `ResultadosDefinitivosPublicados` | `voting-service` | `electoral-api` |
 
-Los campos y los ejemplos de cada uno van en el catálogo de eventos del manual técnico.
+`EmpadronamientoConfirmado` lo publica `electoral-api` hasta que se extraiga `padron`. Los campos y los ejemplos van en el
+[catálogo de eventos](../manual/6-catalogo-de-eventos.md) del manual técnico, en el mismo PR que los publica.
 
 ## 2. Qué viaja
 - **Sobre:** `eventId`, `type`, `version`, `occurredAt` y los datos. El `traceId` va en un encabezado del mensaje.
@@ -24,27 +25,38 @@ Los campos y los ejemplos de cada uno van en el catálogo de eventos del manual 
 - El productor usa su record (`ElectionProgrammed`); el consumidor declara el suyo con los campos que usa. No se comparte una clase. Agregar un campo es compatible; cambiar uno sube `version`.
 
 ## 3. Publicar: Outbox
-1. El caso de uso guarda su cambio y publica con `ApplicationEventPublisher`, como siempre. No conoce RabbitMQ.
+1. El caso de uso guarda su cambio y publica con `ApplicationEventPublisher`, como siempre. No conoce RabbitMQ. El record del evento implementa `OutgoingEvent` y declara su `type`:
+   ```java
+   public record AccountRegistered(Long accountId, String email) implements OutgoingEvent {
+       @Override
+       public String type() {
+           return "CuentaRegistrada";
+       }
+   }
+   ```
 2. `OutboxWriter` escucha con `@EventListener` y guarda el evento en `messaging.outbox_events`, **en la misma transacción**. Exige una transacción abierta (`MANDATORY`): publicar fuera de ella falla en lugar de perder la garantía en silencio.
 3. `OutboxRelay`, una tarea cada segundo, envía los pendientes en orden y los marca cuando RabbitMQ confirma.
+
+El relay no abre transacción: esperar a RabbitMQ no debe retener una conexión de la base. Si cae antes de marcar, envía
+otra vez y el consumidor lo descarta.
 
 `@TransactionalEventListener` no sirve aquí: corre después del commit, y una caída en ese instante perdería el evento.
 
 ## 4. Consumir
 ```java
-// Todo lo que votación escucha de otros servicios
+// Todo lo que notifications escucha de otros servicios
 @Component
-class VotingListener {                                   // voting/infrastructure/messaging
-    @RabbitListener(queues = VotingQueue.NAME)
-    void on(EventEnvelope event) {
-        incoming.handle(event, () -> dispatch(event));   // anota el eventId y aplica el efecto
+class NotificationsListener {                                     // notifications/infrastructure/messaging
+    @RabbitListener(queues = EventTopology.NOTIFICATIONS_QUEUE)
+    void on(@Payload EventEnvelope event, @Header(name = "X-Trace-Id", required = false) String traceId) {
+        incoming.handle(event, traceId, () -> dispatch(event));   // anota el eventId y aplica el efecto
     }
 }
 ```
 - `IncomingEvents.handle` abre la transacción, inserta el `eventId` en `messaging.processed_events` y aplica el efecto. Si ya estaba, lo descarta.
 - Dentro **no hay HTTP ni correos**: retendrían la transacción y repetirían efectos que no se pueden deshacer.
 - `dispatch` elige por `type`. El listener solo traduce y delega en un caso de uso o en una pieza de `core`.
-- **Correo:** el consumidor guarda la notificación `PENDIENTE`; una tarea la envía después desde ese registro y lleva sus intentos.
+- **Correo:** el consumidor guarda la notificación `PENDIENTE`; una tarea la envía después desde ese registro y lleva sus intentos. Una caída entre el envío y la marca de `ENVIADA` puede repetir ese correo: SMTP no ofrece cómo evitarlo.
 
 ### Orden y fallos
 | Qué pasa | Qué se hace |
@@ -56,8 +68,9 @@ class VotingListener {                                   // voting/infrastructur
 | Falla | Tres reintentos con espera creciente y después la cola de fallidos, que se reenvía a mano |
 
 ## 5. Topología
+- Vive en `shared/messaging/EventTopology`, la misma clase en cada servicio: una cola declarada con otros argumentos impide arrancar al segundo que la declara.
 - Un exchange `topic` durable, `electoral.events`; la *routing key* es el `type`.
-- Una cola durable por servicio, `<servicio>.events`, y una de fallidos común.
+- Una cola durable por servicio, `<servicio>.events`, y una de fallidos común, `electoral.events.failed`. La cola se agrega en el bloque que crea su consumidor: antes, solo acumularía mensajes.
 - **Todos los servicios declaran la topología completa al arrancar.** RabbitMQ confirma un mensaje aunque ninguna cola lo reciba: si faltara una, el Outbox daría por enviado un evento perdido.
 
 Fuera, a propósito: limpieza de las tablas, varias instancias del relay y pantalla para la cola de fallidos.

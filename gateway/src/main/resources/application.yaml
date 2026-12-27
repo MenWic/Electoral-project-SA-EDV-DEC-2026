@@ -10,6 +10,10 @@ spring:
       server:
         webmvc:
           routes:
+            - id: notifications-service      # antes que la ruta general: gana la primera que coincide
+              uri: lb://notifications-service
+              predicates:
+                - Path=/api/v1/notifications/**
             - id: electoral-api
               uri: lb://electoral-api     # nombre lógico en Eureka, nunca host y puerto
               predicates:

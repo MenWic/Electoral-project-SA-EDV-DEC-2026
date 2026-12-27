@@ -5,5 +5,6 @@ cd "$(dirname "$0")/.."
 
 docker compose up -d --build
 docker compose ps
-echo "Entrada: http://localhost:8080  Swagger: http://localhost:8081/swagger-ui.html  Eureka: http://localhost:8761"
+echo "Entrada: http://localhost:8080  Eureka: http://localhost:8761  RabbitMQ: http://localhost:15672"
+echo "Swagger: http://localhost:8081/swagger-ui.html y http://localhost:8082/swagger-ui.html"
 echo "Mailpit: http://localhost:8025  Logs: scripts/logs.sh"

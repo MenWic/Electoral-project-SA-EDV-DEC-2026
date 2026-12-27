@@ -24,16 +24,17 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-// Un servidor HTTP mínimo ocupa el lugar de electoral-api y anota lo que recibe
+// Dos servidores HTTP mínimos ocupan el lugar de los servicios y anotan lo que reciben
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class GatewayRoutingTests {
-    private record Received(String path, String authorization, List<String> traceIds, int bodySize) {}
+    private record Received(int port, String path, String authorization, List<String> traceIds, int bodySize) {}
 
     private static final String UNAVAILABLE = "/api/v1/elections/OCUPADA/enrollments";
     private static final String SERVICE_ERROR = "{\"title\":\"error del servicio\"}";
     private static final List<Received> RECEIVED = new CopyOnWriteArrayList<>();
     private static final HttpServer SERVICE = startService();
+    private static final HttpServer NOTIFICATIONS = startService();
 
     @Value("${local.server.port}")
     private int port;
@@ -42,6 +43,8 @@ class GatewayRoutingTests {
     static void instances(DynamicPropertyRegistry registry) {
         registry.add("spring.cloud.discovery.client.simple.instances.electoral-api[0].uri",
                 () -> "http://127.0.0.1:" + SERVICE.getAddress().getPort());
+        registry.add("spring.cloud.discovery.client.simple.instances.notifications-service[0].uri",
+                () -> "http://127.0.0.1:" + NOTIFICATIONS.getAddress().getPort());
     }
 
     @BeforeEach
@@ -52,6 +55,7 @@ class GatewayRoutingTests {
     @AfterAll
     static void stop() {
         SERVICE.stop(0);
+        NOTIFICATIONS.stop(0);
     }
 
     @Test
@@ -66,6 +70,15 @@ class GatewayRoutingTests {
         });
         assertThat(response.statusCode()).isEqualTo(500);
         assertThat(response.body()).isEqualTo(SERVICE_ERROR);
+    }
+
+    @Test
+    void eachRouteReachesTheServiceThatOwnsIt() throws Exception {
+        send(request("/api/v1/notifications").header("Authorization", TestTokens.valid()));
+        send(request("/api/v1/elections"));
+
+        assertThat(RECEIVED).extracting(Received::port)
+                .containsExactly(NOTIFICATIONS.getAddress().getPort(), SERVICE.getAddress().getPort());
     }
 
     @Test
@@ -164,8 +177,8 @@ class GatewayRoutingTests {
 
     private static void respond(HttpExchange exchange) throws IOException {
         var headers = exchange.getRequestHeaders();
-        RECEIVED.add(new Received(exchange.getRequestURI().toString(), headers.getFirst("Authorization"),
-                headers.get("X-Trace-Id"), exchange.getRequestBody().readAllBytes().length));
+        RECEIVED.add(new Received(exchange.getLocalAddress().getPort(), exchange.getRequestURI().toString(),
+                headers.getFirst("Authorization"), headers.get("X-Trace-Id"), exchange.getRequestBody().readAllBytes().length));
         var body = SERVICE_ERROR.getBytes();
         exchange.getResponseHeaders().add("Content-Type", "application/problem+json");
         exchange.getResponseHeaders().add("X-Trace-Id", "del-servicio");

@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.partidos.usecases.reviewparty.core;
 
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
-import gt.edu.cunoc.electoral.partidos.core.moduleapi.PartyReviewed;
+import gt.edu.cunoc.electoral.partidos.core.moduleapi.ReviewResolved;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.RequestStatus;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 // Caso de uso "revisar partido": el revisor aprueba, observa o rechaza una solicitud PENDIENTE
-// El bloqueo de la fila evita que dos revisores decidan a la vez; notifications reacciona al evento
+// El bloqueo de la fila evita que dos revisores decidan a la vez; notifications-service avisa al representante
 @Service
 @Slf4j
 public class ReviewPartyUseCase {
@@ -43,7 +43,7 @@ public class ReviewPartyUseCase {
         parties.save(party);
         ReviewRecord decision = party.review().pendingRecords().getFirst();
         reviews.append(RequestType.PARTY, party.id(), party.review().pendingRecords());
-        events.publishEvent(new PartyReviewed(party.id(), party.representativeAccountId(), party.name(),
+        events.publishEvent(ReviewResolved.ofParty(party.id(), party.representativeAccountId(), party.name(),
                 decision.toStatus().name(), decision.reason()));
         log.info("Partido {} revisado: {}", party.id(), decision.toStatus());
         return new RequestStatus(party.id(), party.review().status());

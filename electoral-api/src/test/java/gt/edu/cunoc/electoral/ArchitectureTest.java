@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ArchitectureTest {
     private static final String ROOT = "gt.edu.cunoc.electoral.";
     private static final Set<String> MODULES = Set.of("elections", "partidos", "padron", "voting",
-            "results", "identity", "civilregistry", "notifications");
+            "results", "identity", "civilregistry");
     private static final JavaClasses CODE = new ClassFileImporter()
             .withImportOption(new ImportOption.DoNotIncludeTests())
             .importPackages("gt.edu.cunoc.electoral");

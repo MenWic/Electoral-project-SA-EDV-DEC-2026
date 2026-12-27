@@ -184,16 +184,15 @@ class PadronListener {                                       // padron/core/even
     }
 }
 ```
-Un listener por módulo que reacciona (`PadronListener`, `VotingListener`, `ResultsListener`, `NotificationsListener`):
+Un listener por módulo que reacciona (`PadronListener`, `VotingListener`, `ResultsListener`):
 quien busque "a qué reacciona padron" abre `padron/core/event/PadronListener` (nombres únicos: Spring registra los
 beans por nombre de clase).
 El listener solo delega en una pieza idempotente de `core` (`SeatCopier`, `BallotCopier`, `Scrutiny`); esa misma
 pieza la llama el caso de uso si la reacción se perdió (`seatCopier.ensureCopied(electionId)` antes de empadronar).
 
-Para correo, el listener AFTER_COMMIT es `@Async`: en el mismo hilo retendría la conexión del trámite
-mientras pide otra, y bajo concurrencia (50 empadronamientos) el pool se agota. Delega en `EmailNotifier` con
-NOT_SUPPORTED. Cada guardado usa REQUIRES_NEW en el adaptador. Así SMTP se ejecuta
-sin una transacción de base de datos abierta. Si falta el contacto se guarda FALLIDA sin destinatario.
+Los correos no se envían desde un listener: `NotificationRegistry` guarda la notificación PENDIENTE y la tarea
+`NotificationDelivery` la envía después, sin una transacción abierta durante el SMTP. Que falte el contacto cuenta como
+un intento fallido y se reintenta: el evento de la cuenta puede llegar después.
 
 ### Endpoint interno
 Reservar o liberar un lugar es un caso de uso más: su slice tiene la misma forma, con la ruta `/internal/v1/...` y

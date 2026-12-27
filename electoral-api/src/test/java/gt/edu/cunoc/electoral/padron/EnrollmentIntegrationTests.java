@@ -116,6 +116,19 @@ class EnrollmentIntegrationTests {
     }
 
     @Test
+    void savesTheConfirmedEnrollmentWithoutCui() throws Exception {
+        givenProgrammedElectionWithOneTable(10);
+
+        enroll(6L, cui(6));
+
+        String envelope = jdbc.sql("""
+                SELECT envelope FROM messaging.outbox_events
+                 WHERE type = 'EmpadronamientoConfirmado' ORDER BY id DESC LIMIT 1
+                """).query(String.class).single();
+        assertThat(envelope).contains("\"citizenAccountId\":6", "\"tableCode\":\"M-1\"").doesNotContain(cui(6));
+    }
+
+    @Test
     void rejectsIneligibleCitizensWithoutTakingASeat() throws Exception {
         givenProgrammedElectionWithOneTable(10);
         FakeCivilRegistryConfiguration.given(new CitizenRecord(cui(201), "No", "Habilitado",

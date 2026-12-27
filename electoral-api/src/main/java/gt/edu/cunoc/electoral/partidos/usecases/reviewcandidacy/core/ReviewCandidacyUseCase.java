@@ -2,7 +2,7 @@ package gt.edu.cunoc.electoral.partidos.usecases.reviewcandidacy.core;
 
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
-import gt.edu.cunoc.electoral.partidos.core.moduleapi.CandidacyReviewed;
+import gt.edu.cunoc.electoral.partidos.core.moduleapi.ReviewResolved;
 import gt.edu.cunoc.electoral.partidos.core.port.out.ICandidacyRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IPartyRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
@@ -48,7 +48,7 @@ public class ReviewCandidacyUseCase {
         ReviewRecord decision = candidacy.review().pendingRecords().getFirst();
         reviews.append(RequestType.CANDIDACY, candidacy.id(), candidacy.review().pendingRecords());
         Party party = parties.get(candidacy.partyId());
-        events.publishEvent(new CandidacyReviewed(candidacy.id(), party.representativeAccountId(),
+        events.publishEvent(ReviewResolved.ofCandidacy(candidacy.id(), party.representativeAccountId(),
                 candidacy.candidateNames(), candidacy.position().name(), decision.toStatus().name(),
                 decision.reason()));
         log.info("Candidatura {} revisada: {}", candidacy.id(), decision.toStatus());

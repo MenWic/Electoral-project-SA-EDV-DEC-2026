@@ -227,6 +227,17 @@ BEGIN
     FROM choices c LEFT JOIN voting.ballot_options o ON o.id = c.option_id
     LEFT JOIN totals t ON t.municipality_code = c.municipality_code AND t.position = c.position
         AND t.option_id IS NOT DISTINCT FROM c.option_id;
+
+    -- Flyway no emite eventos: las cuentas de la semilla avisan su correo por el Outbox, como un registro real
+    INSERT INTO messaging.outbox_events (event_id, type, envelope, created_at)
+    SELECT event_id, 'CuentaRegistrada',
+           json_build_object('eventId', event_id, 'type', 'CuentaRegistrada', 'version', 1, 'occurredAt', created_at,
+               'data', json_build_object('accountId', id, 'email', email)),
+           now()
+    FROM (SELECT gen_random_uuid() AS event_id, id, email, created_at
+          FROM identity.accounts
+          WHERE cui LIKE '88%' OR email LIKE '%@representante.test'
+          ORDER BY id) AS registered;
 END $$;
 
 DROP FUNCTION pg_temp.demo_history(varchar, text, bigint, bigint, timestamptz);
