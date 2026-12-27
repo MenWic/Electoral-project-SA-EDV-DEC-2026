@@ -73,7 +73,7 @@ Una petición se comprueba dos veces: el Gateway rechaza pronto lo que no trae u
 ## 12. Evidencia de funcionamiento
 | Qué pide el enunciado | Evidencia |
 |---|---|
-| Colección ejecutable por el Gateway, con casos negativos | `postman/` ([orden y datos](../../postman/README.md)). Corrida completa contra RENAP: 155 aserciones, todas correctas ([resumen](../evidencia/01-newman-resumen.png)). La única petición fallida es la que comprueba que `electoral-api` está detenido |
+| Colección ejecutable por el Gateway, con casos negativos | `postman/` ([orden y datos](../../postman/README.md)). Corrida completa contra RENAP: 156 peticiones y 160 aserciones, todas correctas ([resumen](../evidencia/01-newman-resumen.png)). La única petición fallida es la que comprueba que `electoral-api` está detenido |
 | SAGA exitosa y compensada | Carpeta 05 y [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) |
 | Circuito abierto y recuperado | Carpeta 05b, [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto) y [log](../evidencia/11-circuito.png) |
 | Evento duplicado ignorado | Carpeta 08 y [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
@@ -87,7 +87,26 @@ Una petición se comprueba dos veces: el Gateway rechaza pronto lo que no trae u
 
 Cada captura está descrita en [docs/evidencia](../evidencia/README.md).
 
-**Cómo se hacen las figuras.** Todas son SVG y salen de `docs/diagramas/src/` con `scripts/diagramas.sh`: `arquitectura.py` para los diagramas C4 y de despliegue, Mermaid para flujos y estados, y `tarjetas.json` para decisiones, código, tablas, secuencias y peticiones. Cada caja usa nombres reales de clases y métodos, así que se pueden buscar en el IDE.
+### 12.1 Lo que se midió
+Las pruebas automatizadas dicen que una regla se cumple. Estas mediciones muestran cuánto tarda el sistema, si el resultado sigue siendo exacto con muchas solicitudes a la vez y qué queda funcionando cuando una parte falla.
+
+![Lo que se midió con el sistema funcionando](../diagramas/conceptos/09-lo-que-se-midio.svg)
+
+| Qué se comprobó | Condiciones | Dónde se explica |
+|---|---|---|
+| Tiempos de respuesta | De 100 a 1000 peticiones por operación, salvo empadronarse, con 12. Los servicios ya habían atendido peticiones antes. Votar, participación y elecciones se midieron más de una vez y se muestra la corrida más lenta | [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [9.6](3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) |
+| Cupo y papeleta única | Solicitudes enviadas en el mismo instante y conteo directo en las bases | [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) y [9.6](3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto) |
+| Una sola decisión por solicitud | Prueba de integración con PostgreSQL real: `PartidosIntegrationTests` | [9.3](3-sistema-en-funcionamiento.md#93-partidos-y-revisión--03-partidos) |
+| Evento repetido | El mismo mensaje publicado dos veces en RabbitMQ, en la carpeta 08 de la colección | [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
+| RabbitMQ y `electoral-api` sin responder | RabbitMQ detenido, y el proceso de `electoral-api` suspendido: acepta la conexión y no contesta | [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto) y [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
+| Conexiones del Gateway | Un servicio de prueba que tarda 1 s en responder | [ADR-0015](../adr/0015-conexiones-del-gateway.md) |
+
+Los tiempos, la carga y las caídas se midieron en una sola máquina de 4 núcleos y 15 GB, con una instancia por servicio y las peticiones por el Gateway. Ahí, RENAP se reemplazó por un simulador local que responde en 170 ms, para no cargar el servicio del curso. La colección completa sí usa el RENAP real, y ahí empadronarse tomó 259 ms.
+
+> [!WARNING]
+> **Hasta dónde sirven estos números.** Comparan opciones y comprueban reglas, no dicen cuántos votantes soporta el sistema en producción. También mostraron un límite: en una de las dos corridas de 120 empadronamientos, con `enrollment-service` recién iniciado, 17 solicitudes esperaron más de 2 s una conexión del Gateway y recibieron 503. El cupo de 40 se respetó igual, y quien recibió 503 puede intentar de nuevo.
+
+**Cómo se hacen las figuras.** Todas son SVG y salen de `docs/diagramas/src/` con `scripts/diagramas.sh`: `arquitectura.py` para los diagramas C4, de estados y de despliegue, `conceptos.py` para las ideas de arquitectura, `secuencias.json` para las secuencias, `tarjetas.json` para decisiones, código, tablas y peticiones, y Mermaid para los flujos. Cada caja usa nombres reales de clases y métodos, así que se pueden buscar en el IDE.
 
 ---
 

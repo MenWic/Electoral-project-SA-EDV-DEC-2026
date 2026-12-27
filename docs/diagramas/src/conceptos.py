@@ -285,10 +285,59 @@ def two_credentials():
     c.save(FOLDER)
 
 
+def measurements():
+    c = Canvas("09-lo-que-se-midio", "Lo que se midió con el sistema funcionando", 742, "IDEAS / 09")
+    c.text(24, 88, "Tiempo de respuesta por el Gateway", 15, 700)
+    c.text(24, 108, "Barra: la mitad responde antes. Raya: 95 de cada 100 responden antes", 13, 400, MUTED)
+    # Operación, condición, mediana y percentil 95 en milisegundos
+    times = [("Votar", "de uno en uno", 7, 12), ("Votar", "50 a la vez", 136, 242),
+             ("Ver mi papeleta", "50 a la vez", 45, 102), ("Ver la participación", "50 a la vez", 79, 160),
+             ("Listar elecciones", "50 a la vez", 124, 279), ("Iniciar sesión", "10 a la vez", 215, 380),
+             ("Empadronarse", "de uno en uno", 229, 261)]
+    left, scale = 300, 1.2
+    c.rect(left, 122, 1, 206, "#cbd5e1", "#cbd5e1", radius=0, width=0)
+    for index, (name, condition, half, most) in enumerate(times):
+        y = 126 + index * 29
+        c.text(24, y + 13, name, 13.5, 600)
+        c.text(left - 12, y + 13, condition, 12.5, 400, MUTED, "end")
+        c.rect(left, y, half * scale, 18, "#1d4ed8", "#1d4ed8", radius=3, width=0)
+        c.parts.append(f'<path d="M{left + half * scale} {y + 9}H{left + most * scale}M{left + most * scale} {y + 3}v12" '
+                       f'stroke="{LINE}" stroke-width="2" fill="none"/>')
+        c.text(left + most * scale + 10, y + 13, f"{half} ms · {most} ms", 13)
+
+    c.text(24, 366, "Muchas solicitudes a la vez: el resultado es exacto", 15, 700)
+    exact = [("120 piden 40 lugares", "40", ["entran. Los otros 80", "reciben un rechazo"], "enrollment-service"),
+             ("Una cuenta vota 50 veces", "1", ["papeleta. Las otras 49", "reciben 409"], "voting-service"),
+             ("8 revisores, una solicitud", "1", ["decisión. Las otras 7", "se rechazan"], "partidos"),
+             ("Un evento llega 2 veces", "1", ["registro y un solo", "correo"], "broker")]
+    for index, (title, number, lines, kind) in enumerate(exact):
+        x = 24 + index * 231
+        fill, stroke = COLORS[kind]
+        c.rect(x, 380, 219, 104, fill, stroke)
+        c.text(x + 14, 405, title, 13.5, 700)
+        c.text(x + 14, 459, number, 38, 700, stroke)
+        for row, line in enumerate(lines):
+            c.text(x + (72 if len(number) > 1 else 46), 440 + row * 19, line, 13)
+
+    c.text(24, 522, "Con una parte caída o lenta: lo demás sigue", 15, 700)
+    failures = [("RabbitMQ detenido", "wait", ["10 de 10 se empadronan", "200 de 200 votan",
+                                              "La copia de votación queda al día", "6.5 s después de reiniciarlo"]),
+                ("electoral-api no contesta", "wait", ["300 de 300 votan", "Empadronarse falla en 1.9 s y,",
+                                                      "con el circuito abierto, en 0.2 s", "Ningún lugar queda perdido"]),
+                ("Un servicio tarda 1 s", "wait", ["100 solicitudes juntas al Gateway", "Con 5 conexiones: 20.1 s",
+                                                  "Con 50 conexiones: 2.2 s"])]
+    for index, (title, kind, lines) in enumerate(failures):
+        card(c, 24 + index * 308, 536, 296, 124, kind, title, lines, 13.5)
+    c.text(480, 692, "Las condiciones de cada medición están en la sección 12.1 del manual", 13, 500, MUTED, "middle")
+    c.text(480, 714, "Una sola máquina de 4 núcleos: sirven para comparar y comprobar, no como capacidad de producción", 13, 500,
+           MUTED, "middle")
+    c.save(FOLDER)
+
+
 DIAGRAMS = {"01-mapa-mental": mind_map, "02-de-la-idea-a-la-arquitectura": decision_path,
             "03-del-monolito-a-los-servicios": evolution, "04-como-obtener-un-dato-ajeno": foreign_data,
             "05-que-pasa-si-algo-cae": failure_map, "06-ventana-de-la-reserva": reservation_window,
-            "07-privacidad-del-voto": vote_privacy, "08-dos-credenciales": two_credentials}
+            "07-privacidad-del-voto": vote_privacy, "08-dos-credenciales": two_credentials, "09-lo-que-se-midio": measurements}
 
 if __name__ == "__main__":
     for wanted in sys.argv[1:] or DIAGRAMS:
