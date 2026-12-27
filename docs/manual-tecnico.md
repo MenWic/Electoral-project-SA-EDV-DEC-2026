@@ -4,7 +4,7 @@
 > Backend de un proceso electoral simulado de Guatemala, en Java 25 y Spring Boot 4: un monolito modular del que se separaron empadronamiento, votación y notificaciones.
 
 ## Cómo recorrer este manual
-Se lee de principio a fin como una sola historia: **primero el problema, luego las decisiones que lo resuelven, después el código que las aplica y por último el sistema funcionando**. Cada parte abre con sus tres ideas clave y cierra con el enlace a la siguiente. Si solo tenés unos minutos, empezá por la parte que responde tu pregunta.
+Se lee de principio a fin como una sola historia: **primero el problema, luego las decisiones que lo resuelven, después el código que las aplica y por último el sistema funcionando**. Cada parte abre con sus tres ideas clave y cierra con el enlace a la siguiente. Si solo tienes unos minutos, empieza por la parte que responde tu pregunta. Los términos que se repiten están explicados en el [vocabulario](#vocabulario).
 
 **El sistema en una imagen.** Seis ideas sostienen la arquitectura. Cada rama dice dónde se decidió, en qué parte se ve funcionando y con qué se cumple.
 
@@ -29,7 +29,7 @@ El manual del Proyecto 1 se conserva completo, con su código, en la etiqueta [`
 <br>[10 · Levantar y configurar](manual/4-operacion-y-evidencia.md#10-levantar-y-configurar) · [11 · Seguridad](manual/4-operacion-y-evidencia.md#11-seguridad) · [12 · Evidencia](manual/4-operacion-y-evidencia.md#12-evidencia-de-funcionamiento)
 
 ### [Parte V · Decisiones de las dos versiones](manual/5-evolucion-y-decisiones.md)
-**Qué quedó del Proyecto 1 y qué cambió**, con los catorce ADR.
+**Qué quedó del Proyecto 1 y qué cambió**, con los quince ADR.
 <br>[13 · Las decisiones del Proyecto 1, hoy](manual/5-evolucion-y-decisiones.md#13-las-decisiones-del-proyecto-1-hoy) · [14 · Registro de decisiones](manual/5-evolucion-y-decisiones.md#14-registro-de-decisiones-adr)
 
 ### [Parte VI · Catálogo de eventos y contratos](manual/6-catalogo-de-eventos.md)
@@ -58,6 +58,9 @@ El manual del Proyecto 1 se conserva completo, con su código, en la etiqueta [`
 
 | Término | Significado en el código |
 |---|---|
+| RENAP | Registro Nacional de las Personas de Guatemala. Aquí, un simulador externo que se consulta por HTTP |
+| CUI | Código Único de Identificación: los 13 dígitos que identifican a una persona en RENAP |
+| Empadronarse | Inscribirse para votar en una elección. El padrón es la lista de quienes ya lo hicieron, con su mesa |
 | Servicio | Aplicación que se construye, arranca y falla sola, con su propia base (`enrollment-service`, `voting-service`…) |
 | Módulo | Capacidad de negocio dentro de un servicio, con su paquete y su esquema (`elections`, `partidos`…) |
 | `moduleapi` | Lo único de un módulo que otro módulo del mismo servicio puede importar |
@@ -67,6 +70,10 @@ El manual del Proyecto 1 se conserva completo, con su código, en la etiqueta [`
 | Outbox | Tabla donde el evento se guarda junto con el cambio, para enviarlo después sin riesgo de perderlo |
 | Idempotente | Que repetirlo no cambia el resultado: reservar, liberar y recibir un evento lo son |
 | Copia local | Datos de otro servicio que se guardan al recibir un evento, para no tener que preguntar |
+| *Fallback* | Respuesta parcial que se da cuando falta un dato de otro servicio, avisando que falta |
 | Circuito | Protección que deja de llamar a un servicio caído y prueba de nuevo cada 10 segundos |
+| Problem Details | Formato estándar de los errores HTTP (RFC 9457), igual en todos los servicios |
+| `traceId` | Identificador que el Gateway da a cada petición, para seguirla por los logs de todos los servicios |
+| ADR | Registro corto de una decisión: contexto, alternativas y consecuencias. Están en `docs/adr/` |
 | Reserva | Lugar tomado en una mesa por una SAGA, confirmado o no |
 | Participación / papeleta | Quién votó / qué se votó. Viven separadas y sin vínculo |
