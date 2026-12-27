@@ -68,8 +68,10 @@ un valor, ni se supone un permiso o un cupo con un dato viejo.
 |---|---|
 | `/internal/**` sin token o con uno inválido | 401 |
 | `/internal/**` con un token de usuario válido | 403 |
-| Ruta de usuario con un token `SERVICE` válido | 403 |
+| Ruta de usuario con un token `SERVICE` válido, también en las públicas | 403 |
 
+- Cada clave concede solo sus roles, diga lo que diga el token: la de servicio, `SERVICE`; `JWT_SECRET`, los de usuario.
+  Si no, cualquier servicio que valida usuarios podría firmarse un token `SERVICE`.
 - Las rutas de usuario exigen un rol de usuario: `authenticated()` a secas dejaría pasar un token de servicio.
 - Nunca se confía en encabezados como `X-User-Id`, ni en que la petición ya pasó por el Gateway.
 - `X-Trace-Id` viaja en cada llamada. Si falta, el servicio crea uno.

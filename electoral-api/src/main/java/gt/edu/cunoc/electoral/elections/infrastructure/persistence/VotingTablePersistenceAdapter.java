@@ -38,6 +38,11 @@ class VotingTablePersistenceAdapter implements IVotingTableRepository {
     }
 
     @Override
+    public Optional<VotingTable> findByIdForUpdate(Long id) {
+        return tables.findByIdForUpdate(id).map(VotingTablePersistenceMapper::toDomain);
+    }
+
+    @Override
     public void delete(VotingTable table) {
         tables.deleteById(table.getId());
     }

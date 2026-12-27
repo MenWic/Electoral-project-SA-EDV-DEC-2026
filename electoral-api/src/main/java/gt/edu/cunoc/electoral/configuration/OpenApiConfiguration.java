@@ -13,5 +13,7 @@ import org.springframework.context.annotation.Configuration;
                 + "y los errores siguen Problem Details (RFC 9457)."))
 @SecurityScheme(name = "bearer", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT",
         description = "Pegue el accessToken del login, sin la palabra Bearer")
+@SecurityScheme(name = "service", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT",
+        description = "Token de un minuto que firma enrollment-service con su propia clave; no lo usan las personas")
 class OpenApiConfiguration {
 }

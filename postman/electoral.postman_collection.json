@@ -3497,6 +3497,140 @@
           }
         }
       ]
+    },
+    {
+      "name": "09 Seguridad de cada servicio",
+      "description": "Peticiones directas, sin pasar por el Gateway: cada servicio responde 401 y 403 por sí mismo, y las rutas internas solo aceptan a otro servicio",
+      "item": [
+        {
+          "name": "Directo sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{electoralApiUrl}}/api/v1/elections/GT-2026-DEMO/table-occupancy"
+          }
+        },
+        {
+          "name": "Directo como ciudadano (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{electoralApiUrl}}/api/v1/elections/GT-2026-DEMO/table-occupancy"
+          }
+        },
+        {
+          "name": "Reservar un lugar sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{electoralApiUrl}}/internal/v1/seat-reservations/{{$guid}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"electionId\": 1,\n  \"municipalityCode\": \"0901\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reservar un lugar como administrador (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{electoralApiUrl}}/internal/v1/seat-reservations/{{$guid}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"electionId\": 1,\n  \"municipalityCode\": \"0901\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "El Gateway no publica las rutas internas (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/internal/v1/seat-reservations/{{$guid}}"
+          }
+        }
+      ]
     }
   ],
   "variable": [
