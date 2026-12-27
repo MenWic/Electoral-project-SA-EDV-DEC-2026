@@ -196,4 +196,6 @@ Reservar o liberar un lugar es un caso de uso más: su slice tiene la misma form
 
 ## 4. Seguridad en el código
 - `Actor` (`shared/security`): `Actor.from(authentication)` devuelve `accountId`, `role` y `cui` del token.
+  En `voting-service` devuelve solo `accountId`: el CUI no entra a los casos de uso de votación y así no puede quedar junto
+  a un voto. El rol lo revisa `@PreAuthorize`.
 - Pruebas de API: `TestTokens` (en `src/test`) arma el JWT para MockMvc.

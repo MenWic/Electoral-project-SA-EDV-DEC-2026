@@ -22,7 +22,7 @@ class RenapCitizenRegistry implements ICitizenRegistry {
 
     @Override
     public Optional<CitizenRecord> findByCui(String cui) {
-        Page page = client.request("/v1/citizens", Map.of("cui", cui), Page.class);
+        Page page = client.query("/v1/citizens", Map.of("cui", cui), Page.class);
         if (page.content() == null) {
             throw incomplete();
         }

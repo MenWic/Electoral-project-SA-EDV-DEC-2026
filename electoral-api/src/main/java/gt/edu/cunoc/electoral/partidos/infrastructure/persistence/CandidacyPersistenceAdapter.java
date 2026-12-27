@@ -19,8 +19,7 @@ class CandidacyPersistenceAdapter implements ICandidacyRepository {
 
     @Override
     public Long electionOf(Long candidacyId) {
-        return candidacies.findById(candidacyId).map(CandidacyJpaEntity::getElectionId)
-                .orElseThrow(RequestNotFoundException::new);
+        return candidacies.findElectionIdById(candidacyId).orElseThrow(RequestNotFoundException::new);
     }
 
     @Override

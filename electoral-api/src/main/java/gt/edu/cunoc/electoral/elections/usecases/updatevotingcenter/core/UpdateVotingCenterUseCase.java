@@ -37,7 +37,7 @@ public class UpdateVotingCenterUseCase {
             Election election = structure.lockForStructureChange(command.electionCode());
             VotingCenter center = centers.findByCode(election.getId(), command.centerCode())
                     .orElseThrow(VotingCenterNotFoundException::new);
-            if (!center.getMunicipalityCode().equals(command.municipalityCode())
+            if (!center.isIn(command.municipalityCode())
                     && centers.countInMunicipality(election.getId(), center.getMunicipalityCode()) == 1
                     && facts.hasActiveMayorCandidacies(election.getId(), center.getMunicipalityCode())) {
                 throw new LastCenterRequiredException();

@@ -4,8 +4,10 @@ import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IRequestQueryRepository;
 import gt.edu.cunoc.electoral.partidos.core.port.out.IReviewRecordRepository;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyDetails;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyView;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.OwnRequests;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyDetails;
+import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyView;
 import gt.edu.cunoc.electoral.partidos.domain.RequestType;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -32,14 +34,23 @@ public class MyRequestsUseCase {
     public OwnRequests execute(MyRequestsQuery query) {
         Long electionId = elections.getByCode(query.electionCode()).id();
         Long owner = query.representativeAccountId();
-        List<PartyDetails> parties = queries.listParties(electionId, null, owner, 0, MAX_OWN_REQUESTS).stream()
-                .map(party -> new PartyDetails(party, reviews.history(RequestType.PARTY, party.id())))
+        return new OwnRequests(partiesOf(electionId, owner), candidaciesOf(electionId, owner));
+    }
+
+    private List<PartyDetails> partiesOf(Long electionId, Long owner) {
+        var parties = queries.listParties(electionId, null, owner, 0, MAX_OWN_REQUESTS);
+        var histories = reviews.histories(RequestType.PARTY, parties.stream().map(PartyView::id).toList());
+        return parties.stream()
+                .map(party -> new PartyDetails(party, histories.getOrDefault(party.id(), List.of())))
                 .toList();
-        List<CandidacyDetails> candidacies = queries
-                .listCandidacies(electionId, null, owner, null, null, 0, MAX_OWN_REQUESTS).stream()
-                .map(candidacy -> new CandidacyDetails(candidacy,
-                        reviews.history(RequestType.CANDIDACY, candidacy.id())))
+    }
+
+    private List<CandidacyDetails> candidaciesOf(Long electionId, Long owner) {
+        var candidacies = queries.listCandidacies(electionId, null, owner, null, null, 0, MAX_OWN_REQUESTS);
+        var histories = reviews.histories(RequestType.CANDIDACY,
+                candidacies.stream().map(CandidacyView::id).toList());
+        return candidacies.stream()
+                .map(candidacy -> new CandidacyDetails(candidacy, histories.getOrDefault(candidacy.id(), List.of())))
                 .toList();
-        return new OwnRequests(parties, candidacies);
     }
 }

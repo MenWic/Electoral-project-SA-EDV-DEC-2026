@@ -6,6 +6,9 @@ import gt.edu.cunoc.electoral.TestcontainersConfiguration;
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.CitizenRecord;
 import gt.edu.cunoc.electoral.shared.persistence.ConstraintNames;
 import java.time.LocalDate;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +22,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -108,6 +112,23 @@ class PartidosIntegrationTests {
     }
 
     @Test
+    void onlyOneReviewerDecidesWhenManyReviewTheSamePartyAtTheSameTime() throws Exception {
+        String url = registered();
+
+        assertEquals(1, acceptedWhenReviewedAtTheSameTime(url, 8));
+        assertEquals(1, reviewsOf("PARTY"));
+    }
+
+    @Test
+    void onlyOneReviewerDecidesWhenManyReviewTheSameCandidacyAtTheSameTime() throws Exception {
+        review(registered(), "APPROVE");
+        String nomination = location(nominate("8888888880101", null));
+
+        assertEquals(1, acceptedWhenReviewedAtTheSameTime(nomination, 8));
+        assertEquals(1, reviewsOf("CANDIDACY"));
+    }
+
+    @Test
     void validatesBytesAndRole() throws Exception {
         party("Esperanza", "ESP", 7, PDF).andExpect(status().is(422));
         party("Esperanza", "ESP", 7, new byte[2097153]).andExpect(status().is(413));
@@ -190,9 +211,36 @@ class PartidosIntegrationTests {
     }
 
     private void review(String url, String decision) throws Exception {
-        mvc.perform(post(url + "/reviews").with(TestTokens.reviewer(2)).contentType(MediaType.APPLICATION_JSON)
+        tryReview(url, decision).andExpect(status().isOk());
+    }
+
+    private ResultActions tryReview(String url, String decision) throws Exception {
+        return mvc.perform(post(url + "/reviews").with(TestTokens.reviewer(2)).contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"decision":"%s","reason":"Revisión de prueba"}
-                        """.formatted(decision))).andExpect(status().isOk());
+                        """.formatted(decision)));
+    }
+
+    private long acceptedWhenReviewedAtTheSameTime(String url, int reviewers) throws Exception {
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(reviewers)) {
+            var statuses = IntStream.range(0, reviewers).mapToObj(reviewer -> pool.submit(() -> {
+                start.await();
+                return tryReview(url, "APPROVE").andReturn().getResponse().getStatus();
+            })).toList();
+            start.countDown();
+            long accepted = 0;
+            for (var status : statuses) {
+                accepted += status.get() == 200 ? 1 : 0;
+            }
+            return accepted;
+        }
+    }
+
+    private long reviewsOf(String requestType) {
+        return jdbc.sql("""
+                SELECT count(*) FROM partidos.review_records
+                WHERE request_type = :requestType AND to_status = 'APROBADO'
+                """).param("requestType", requestType).query(Long.class).single();
     }
 }

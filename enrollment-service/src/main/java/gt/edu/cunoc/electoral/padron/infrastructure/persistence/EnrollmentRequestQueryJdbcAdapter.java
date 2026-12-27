@@ -6,13 +6,17 @@ import gt.edu.cunoc.electoral.padron.domain.SagaStatus;
 import gt.edu.cunoc.electoral.padron.domain.SagaStep;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-// Lecturas de las solicitudes con SQL propio; los pasos se piden aparte, porque se muestran pocas a la vez
+// Lecturas de las solicitudes con SQL propio; los pasos de todas las leídas se piden en una sola consulta
 @Component
 class EnrollmentRequestQueryJdbcAdapter implements IEnrollmentRequestQueryRepository {
     private static final String SELECT = """
@@ -32,8 +36,9 @@ class EnrollmentRequestQueryJdbcAdapter implements IEnrollmentRequestQueryReposi
         return jdbc.sql(SELECT + " AND id = :id")
             .param("electionId", electionId)
             .param("id", requestId)
-            .query(this::toDetails)
-            .optional();
+            .query(EnrollmentRequestQueryJdbcAdapter::toRow)
+            .optional()
+            .map(row -> row.withSteps(stepsOf(List.of(row.id())).get(row.id())));
     }
 
     @Override
@@ -41,13 +46,14 @@ class EnrollmentRequestQueryJdbcAdapter implements IEnrollmentRequestQueryReposi
         return jdbc.sql(SELECT + " AND citizen_account_id = :citizenAccountId ORDER BY started_at DESC, id LIMIT 1")
             .param("electionId", electionId)
             .param("citizenAccountId", citizenAccountId)
-            .query(this::toDetails)
-            .optional();
+            .query(EnrollmentRequestQueryJdbcAdapter::toRow)
+            .optional()
+            .map(row -> row.withSteps(stepsOf(List.of(row.id())).get(row.id())));
     }
 
     @Override
     public List<EnrollmentRequestDetails> search(Long electionId, SagaStatus status, int page, int size) {
-        return jdbc.sql(SELECT + """
+        List<SagaRow> rows = jdbc.sql(SELECT + """
                   AND (CAST(:status AS text) IS NULL OR status = :status)
                 ORDER BY started_at DESC, id
                 LIMIT :size OFFSET :offset
@@ -56,25 +62,42 @@ class EnrollmentRequestQueryJdbcAdapter implements IEnrollmentRequestQueryReposi
             .param("status", status == null ? null : status.name())
             .param("size", size)
             .param("offset", (long) page * size)
-            .query(this::toDetails)
+            .query(EnrollmentRequestQueryJdbcAdapter::toRow)
             .list();
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        var steps = stepsOf(rows.stream().map(SagaRow::id).toList());
+        return rows.stream().map(row -> row.withSteps(steps.get(row.id()))).toList();
     }
 
-    private EnrollmentRequestDetails toDetails(ResultSet rs, int row) throws SQLException {
-        UUID id = rs.getObject("id", UUID.class);
-        return new EnrollmentRequestDetails(id, rs.getLong("citizen_account_id"),
-                SagaStatus.valueOf(rs.getString("status")), rs.getString("failure_reason"),
-                rs.getTimestamp("started_at").toInstant(), stepsOf(id));
-    }
-
-    private List<SagaStep> stepsOf(UUID id) {
-        return jdbc.sql("""
-                SELECT name, occurred_at FROM padron.enrollment_saga_steps
-                WHERE saga_id = :id ORDER BY position
+    private Map<UUID, List<SagaStep>> stepsOf(List<UUID> sagaIds) {
+        Map<UUID, List<SagaStep>> steps = new HashMap<>();
+        sagaIds.forEach(id -> steps.put(id, new ArrayList<>()));
+        jdbc.sql("""
+                SELECT saga_id, name, occurred_at FROM padron.enrollment_saga_steps
+                WHERE saga_id IN (:sagaIds) ORDER BY saga_id, position
                 """)
-            .param("id", id)
-            .query((rs, row) -> new SagaStep(SagaStep.Name.valueOf(rs.getString("name")),
-                    rs.getTimestamp("occurred_at").toInstant()))
-            .list();
+            .param("sagaIds", sagaIds)
+            .query(rs -> {
+                steps.get(rs.getObject("saga_id", UUID.class)).add(new SagaStep(
+                        SagaStep.Name.valueOf(rs.getString("name")), rs.getTimestamp("occurred_at").toInstant()));
+            });
+        return steps;
+    }
+
+    private static SagaRow toRow(ResultSet rs, int row) throws SQLException {
+        return new SagaRow(rs.getObject("id", UUID.class), rs.getLong("citizen_account_id"),
+                SagaStatus.valueOf(rs.getString("status")), rs.getString("failure_reason"),
+                rs.getTimestamp("started_at").toInstant());
+    }
+
+    // Fila de la solicitud antes de unirle sus pasos
+    private record SagaRow(UUID id, Long citizenAccountId, SagaStatus status, String failureReason,
+            Instant startedAt) {
+
+        EnrollmentRequestDetails withSteps(List<SagaStep> steps) {
+            return new EnrollmentRequestDetails(id, citizenAccountId, status, failureReason, startedAt, steps);
+        }
     }
 }

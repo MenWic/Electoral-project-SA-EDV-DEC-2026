@@ -95,10 +95,18 @@ return jdbc.sql("""
 ```
 Paginación: `LIMIT :size OFFSET :offset` con `size` ≤ 100 y orden de una lista permitida, desempate por `id`.
 
+Una lista se lee o se guarda sin una consulta por elemento: `WHERE id IN (...)` y agrupar (`histories` en
+`ReviewRecordPersistenceAdapter`), o `NamedParameterJdbcTemplate.batchUpdate` para insertar varias filas
+(`TallyRowJdbcAdapter`), porque `JdbcClient` no envía lotes.
+
 ## 7. Concurrencia
 Los mecanismos de la regla 12 de `AGENTS.md` no se cambian sin ADR: una mesa bloqueada para el cupo, PK compuesta para la
 participación y `FOR SHARE` / `FOR UPDATE` sobre la fila de la elección, que en votación es su copia local. Nada de
 "consultar y luego guardar" sin restricción que lo respalde, ni `synchronized`.
+
+**Bloquear antes de cargar.** Dentro de la transacción, la primera lectura de una entidad que se va a cambiar es la que
+la bloquea. Si ya estaba cargada, Hibernate toma el bloqueo pero devuelve el estado anterior, y dos revisores deciden a
+la vez. Si antes hace falta un dato suelto, se pide solo esa columna (`PartyJpaRepository.findElectionIdById`).
 
 ### Reservar un lugar
 El porqué está en el [ADR-0014](../adr/0014-cupo-de-la-mesa.md).

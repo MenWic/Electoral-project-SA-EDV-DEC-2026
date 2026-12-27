@@ -1,9 +1,7 @@
 package gt.edu.cunoc.electoral.voting.domain;
 
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 // Papeleta emitida: solo sabe la elección, el municipio y las selecciones, nunca quién votó ni cuándo
 // Se valida al emitirse contra la papeleta del votante y después no cambia
@@ -30,16 +28,18 @@ public final class CastBallot {
                         + ": una candidatura de su papeleta o el voto en blanco.");
             }
         }
-        Set<String> offered = ballot.stream()
-                .map(option -> option.position() + ":" + option.id())
-                .collect(Collectors.toSet());
         for (Selection selection : selections) {
-            if (!selection.isBlank() && !offered.contains(selection.position() + ":" + selection.optionId())) {
+            if (!selection.isBlank() && !isOffered(ballot, selection)) {
                 throw new InvalidBallotException("La opción " + selection.optionId() + " no pertenece a su papeleta "
                         + "para " + selection.position() + ".");
             }
         }
         return new CastBallot(id, electionId, municipalityCode, selections);
+    }
+
+    private static boolean isOffered(List<BallotOption> ballot, Selection selection) {
+        return ballot.stream().anyMatch(option -> option.position() == selection.position()
+                && option.id().equals(selection.optionId()));
     }
 
     public UUID getId() { return id; }

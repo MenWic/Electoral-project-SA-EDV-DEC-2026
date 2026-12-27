@@ -2,9 +2,9 @@ package gt.edu.cunoc.electoral.voting.domain;
 
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
+import java.util.TreeMap;
 import java.util.function.Function;
-import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 // Participación nacional, departamental y municipal a partir de los conteos por municipio
 public record ParticipationReport(ParticipationScope national, List<ParticipationScope> departments,
@@ -13,24 +13,27 @@ public record ParticipationReport(ParticipationScope national, List<Participatio
     public static ParticipationReport from(Map<String, Long> enrolledByMunicipality,
             Map<String, Long> ballotsByMunicipality) {
         return new ParticipationReport(
-                sum(ElectionResults.NATIONAL, enrolledByMunicipality, ballotsByMunicipality, code -> true),
+                ParticipationScope.of(ElectionResults.NATIONAL, total(enrolledByMunicipality),
+                        total(ballotsByMunicipality)),
                 byScope(enrolledByMunicipality, ballotsByMunicipality, code -> code.substring(0, 2)),
                 byScope(enrolledByMunicipality, ballotsByMunicipality, Function.identity()));
     }
 
     private static List<ParticipationScope> byScope(Map<String, Long> enrolled, Map<String, Long> ballots,
             Function<String, String> scopeOf) {
-        return new TreeSet<>(enrolled.keySet().stream().map(scopeOf).toList()).stream()
-                .map(scope -> sum(scope, enrolled, ballots, code -> scopeOf.apply(code).equals(scope)))
+        Map<String, Long> ballotsByScope = sumByScope(ballots, scopeOf);
+        return sumByScope(enrolled, scopeOf).entrySet().stream()
+                .map(scope -> ParticipationScope.of(scope.getKey(), scope.getValue(),
+                        ballotsByScope.getOrDefault(scope.getKey(), 0L)))
                 .toList();
     }
 
-    private static ParticipationScope sum(String scope, Map<String, Long> enrolled, Map<String, Long> ballots,
-            Predicate<String> inScope) {
-        long totalEnrolled = enrolled.entrySet().stream().filter(entry -> inScope.test(entry.getKey()))
-                .mapToLong(Map.Entry::getValue).sum();
-        long totalBallots = ballots.entrySet().stream().filter(entry -> inScope.test(entry.getKey()))
-                .mapToLong(Map.Entry::getValue).sum();
-        return ParticipationScope.of(scope, totalEnrolled, totalBallots);
+    private static Map<String, Long> sumByScope(Map<String, Long> byMunicipality, Function<String, String> scopeOf) {
+        return byMunicipality.entrySet().stream().collect(Collectors.groupingBy(
+                entry -> scopeOf.apply(entry.getKey()), TreeMap::new, Collectors.summingLong(Map.Entry::getValue)));
+    }
+
+    private static long total(Map<String, Long> byMunicipality) {
+        return byMunicipality.values().stream().mapToLong(Long::longValue).sum();
     }
 }

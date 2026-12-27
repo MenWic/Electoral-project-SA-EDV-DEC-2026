@@ -4,6 +4,9 @@ import gt.edu.cunoc.electoral.voting.core.port.out.ITallyRowRepository;
 import gt.edu.cunoc.electoral.voting.domain.Position;
 import gt.edu.cunoc.electoral.voting.domain.TallyRow;
 import java.util.List;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -11,28 +14,31 @@ import org.springframework.stereotype.Component;
 @Component
 class TallyRowJdbcAdapter implements ITallyRowRepository {
     private final JdbcClient jdbc;
+    // JdbcClient no envía lotes, y fila por fila habría un viaje a la base por cada una
+    private final NamedParameterJdbcTemplate batchJdbc;
 
-    TallyRowJdbcAdapter(JdbcClient jdbc) {
+    TallyRowJdbcAdapter(JdbcClient jdbc, NamedParameterJdbcTemplate batchJdbc) {
         this.jdbc = jdbc;
+        this.batchJdbc = batchJdbc;
     }
 
     @Override
     public void insertAll(Long electionId, List<TallyRow> rows) {
-        rows.forEach(row -> jdbc.sql("""
+        SqlParameterSource[] batch = rows.stream().map(row -> new MapSqlParameterSource()
+                .addValue("electionId", electionId)
+                .addValue("municipalityCode", row.municipalityCode())
+                .addValue("position", row.position().name())
+                .addValue("candidacyId", row.candidacyId())
+                .addValue("candidateNames", row.candidateNames())
+                .addValue("partyName", row.partyName())
+                .addValue("partyAcronym", row.partyAcronym())
+                .addValue("votes", row.votes())).toArray(SqlParameterSource[]::new);
+        batchJdbc.batchUpdate("""
                 INSERT INTO voting.tally_rows (election_id, municipality_code, position, candidacy_id,
                     candidate_names, party_name, party_acronym, votes)
                 VALUES (:electionId, :municipalityCode, :position, :candidacyId, :candidateNames, :partyName,
                     :partyAcronym, :votes)
-                """)
-            .param("electionId", electionId)
-            .param("municipalityCode", row.municipalityCode())
-            .param("position", row.position().name())
-            .param("candidacyId", row.candidacyId())
-            .param("candidateNames", row.candidateNames())
-            .param("partyName", row.partyName())
-            .param("partyAcronym", row.partyAcronym())
-            .param("votes", row.votes())
-            .update());
+                """, batch);
     }
 
     @Override

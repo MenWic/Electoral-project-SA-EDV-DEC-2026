@@ -42,8 +42,8 @@ class RegisterCandidacyUseCaseTests {
     @BeforeEach
     void setUp() {
         var elections = mock(IElectionLookup.class);
-        when(elections.getByCode("GT-2027")).thenReturn(new ElectionSummary(1L, "GT-2027", "General",
-                "CONFIGURACION", null, Instant.parse("2027-06-20T14:00:00Z"), null));
+        when(elections.getByCode("GT-2027")).thenReturn(new ElectionSummary(1L, "GT-2027",
+                Instant.parse("2027-06-20T14:00:00Z")));
         useCase = new RegisterCandidacyUseCase(elections, mock(IElectionGuard.class),
                 mock(IVotingStructureLookup.class), registry, parties, mock(ICandidacyRepository.class),
                 mock(IRequestQueryRepository.class), mock(IReviewRecordRepository.class), files, Clock.systemUTC());
