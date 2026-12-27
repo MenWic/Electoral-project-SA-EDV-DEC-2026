@@ -271,7 +271,7 @@ El 422 del final también es una buena respuesta: la mesa de la demo ya estaba l
 
 | Qué se provocó | Qué pasó |
 |---|---|
-| `electoral-api` detenido y encendido de nuevo durante la colección | El circuito estuvo abierto 12 s, probó y se cerró solo |
+| `electoral-api` detenido y encendido de nuevo durante la colección | El circuito estuvo abierto 14 s, probó y se cerró solo |
 | `electoral-api` encendido pero sin contestar, con 6 solicitudes a la vez | Las 6 reciben 504 en 1.4 s y abren el circuito. Las 6 siguientes reciben 503 en 0.2 s, casi todo de la consulta a RENAP. Al volver a contestar, las 6 reservas dudosas quedaron COMPENSADAS y ningún lugar se perdió |
 | Lo mismo, con solicitudes una tras otra | La primera gasta sus tres intentos y recibe 504 en 3.8 s, la segunda abre el circuito y la tercera recibe 503 en 0.2 s |
 | 300 votos mientras `electoral-api` no contesta | 300 aceptados: votar no depende de él |

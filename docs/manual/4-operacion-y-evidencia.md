@@ -73,7 +73,7 @@ Una petición se comprueba dos veces: el Gateway rechaza pronto lo que no trae u
 ## 12. Evidencia de funcionamiento
 | Qué pide el enunciado | Evidencia |
 |---|---|
-| Colección ejecutable por el Gateway, con casos negativos | `postman/` ([orden y datos](../../postman/README.md)). Corrida completa contra RENAP: 156 peticiones y 160 aserciones, todas correctas ([resumen](../evidencia/01-newman-resumen.png)). La única petición fallida es la que comprueba que `electoral-api` está detenido |
+| Colección ejecutable por el Gateway, con casos negativos | `postman/` ([orden y datos](../../postman/README.md)). Corrida completa contra RENAP: 160 aserciones, todas correctas ([resumen](../evidencia/01-newman-resumen.png)). La única petición fallida es la que comprueba que `electoral-api` está detenido |
 | SAGA exitosa y compensada | Carpeta 05 y [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) |
 | Circuito abierto y recuperado | Carpeta 05b, [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto) y [log](../evidencia/11-circuito.png) |
 | Evento duplicado ignorado | Carpeta 08 y [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
@@ -101,7 +101,7 @@ Las pruebas automatizadas dicen que una regla se cumple. Estas mediciones muestr
 | RabbitMQ y `electoral-api` sin responder | RabbitMQ detenido, y el proceso de `electoral-api` suspendido: acepta la conexión y no contesta | [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto) y [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
 | Conexiones del Gateway | Un servicio de prueba que tarda 1 s en responder | [ADR-0015](../adr/0015-conexiones-del-gateway.md) |
 
-Los tiempos, la carga y las caídas se midieron en una sola máquina de 4 núcleos y 15 GB, con una instancia por servicio y las peticiones por el Gateway. Ahí, RENAP se reemplazó por un simulador local que responde en 170 ms, para no cargar el servicio del curso. La colección completa sí usa el RENAP real, y ahí empadronarse tomó 259 ms.
+Los tiempos, la carga y las caídas se midieron en una sola máquina de 4 núcleos y 15 GB, con una instancia por servicio y las peticiones por el Gateway. Ahí, RENAP se reemplazó por un simulador local que responde en 170 ms, para no cargar el servicio del curso. La colección completa sí usa el RENAP real, y ahí empadronarse tomó 271 ms.
 
 > [!WARNING]
 > **Hasta dónde sirven estos números.** Comparan opciones y comprueban reglas, no dicen cuántos votantes soporta el sistema en producción. También mostraron un límite: en la primera corrida de 120 empadronamientos, con los servicios recién iniciados, 26 solicitudes esperaron más de 2 s una conexión del Gateway y recibieron 503. En la segunda no hubo ninguna. El cupo de 40 se respetó igual, y quien recibió 503 puede intentar de nuevo.
