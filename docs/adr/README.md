@@ -17,5 +17,6 @@ Formato: Fecha, Estado, Contexto, Alternativas, Decisión, Consecuencias positiv
 | [0011](0011-datos-entre-servicios-y-eventos.md) | Copias locales por eventos, Outbox y consumidores idempotentes | Aceptado |
 | [0012](0012-comunicacion-y-seguridad-entre-servicios.md) | Quien llama firma su propio token con clave exclusiva; cada servicio valida por sí mismo | Aceptado |
 | [0013](0013-resiliencia-entre-servicios.md) | Circuit Breaker al reservar y *fallback* al consultar la ocupación | Aceptado |
+| [0014](0014-cupo-de-la-mesa.md) | Reservar bloquea una sola mesa y `VotingTable` decide; reemplaza el `UPDATE` condicional del 0003 | Aceptado |
 
-Los ADR 0001 a 0008 describen el Proyecto 1 y siguen vigentes dentro del monolito, salvo lo que indica la fila «Relación» de los ADR 0009 a 0013.
+Los ADR 0001 a 0008 describen el Proyecto 1 y siguen vigentes dentro del monolito, salvo lo que indica la fila «Relación» de los ADR 0009 a 0014.

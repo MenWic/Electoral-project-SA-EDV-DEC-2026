@@ -7,7 +7,7 @@ sus fuentes y cómo comprobarlo.
 
 ## 1. Preparación (una vez por PR)
 1. Leer la descripción del PR y el bloque del plan al que pertenece. Lo que el PR dice que no hizo también se revisa.
-2. Traer la rama y correr `./mvnw verify`. Si no está en verde, el veredicto ya es "cambios necesarios".
+2. Traer la rama y correr `./mvnw verify` en cada servicio que cambia. Si no está en verde, el veredicto ya es "cambios necesarios".
 3. Ver el diff completo contra `develop` (`git diff develop...<rama> --stat` y luego por archivo).
 4. Identificar qué frases del enunciado toca el PR. Son la vara del rol 1.
 
@@ -21,9 +21,11 @@ sus fuentes y cómo comprobarlo.
   - no se agregó funcionalidad que nadie pidió.
 - **Señales de alarma:** reglas inventadas, un código HTTP distinto a la tabla, un caso del enunciado sin prueba ni petición en `postman/`.
 
-### Rol 2 · Arquitectura (¿respeta los límites que el Proyecto 2 va a necesitar?)
+### Rol 2 · Arquitectura (¿respeta los límites entre módulos y entre servicios?)
 - **Fuentes:**
-  - `AGENTS.md`, reglas 1 a 4, 11, 12 y 14;
+  - `AGENTS.md`, reglas 1 a 4, 11, 12, 14 y 23 a 28;
+  - [servicios.md](servicios.md), [llamadas-entre-servicios.md](llamadas-entre-servicios.md) y
+    [eventos-entre-servicios.md](eventos-entre-servicios.md);
   - `docs/adr/`;
   - [criterios-de-arquitectura.md](criterios-de-arquitectura.md).
 - **Comprobar:**
@@ -31,7 +33,9 @@ sus fuentes y cómo comprobarlo.
   - nadie escribe en el esquema de otro módulo;
   - las reacciones son AFTER_COMMIT + `REQUIRES_NEW` e idempotentes, con su `ensure…`;
   - RENAP y la subida de archivos van fuera de la transacción;
-  - la concurrencia usa los mecanismos de la regla 12.
+  - la concurrencia usa los mecanismos de la regla 12;
+  - entre servicios, HTTP para decidir y evento para avisar; ninguna relación HTTP nueva sin ADR;
+  - la SAGA no deja un lugar ocupado sin empadronamiento en ningún camino de fallo.
 - **Señales de alarma:**
   - un `moduleapi` que expone tipos de `domain`;
   - un slice que llama a otro;
@@ -58,12 +62,14 @@ sus fuentes y cómo comprobarlo.
   - abstracciones "por si acaso".
 
 ### Rol 4 · Seguridad y privacidad (¿se puede abusar o filtrar algo?)
-- **Fuentes:** `AGENTS.md`, reglas 13, 16, 17, 18 y 19.
+- **Fuentes:** `AGENTS.md`, reglas 13, 16 a 19, 25 y 26.
 - **Comprobar:**
   - el rol va en el Endpoint con `@PreAuthorize` y el dueño en el UseCase;
   - el actor sale del token;
   - no hay secretos en código, propiedades, pruebas, `.http`, Postman ni Compose;
   - los logs no llevan CUI, tokens ni datos del voto;
+  - cada servicio valida token y rol sin confiar en el Gateway, y `/internal/**` solo acepta `SERVICE`;
+  - ningún evento, encabezado ni log permite unir a una persona con su papeleta;
   - los listados públicos no exponen CUI ni fecha de nacimiento;
   - en voting: sin vínculo participación–papeleta, sin hora, `UUID.randomUUID()` y 201 sin id.
 - **Señales de alarma:**
@@ -80,6 +86,7 @@ sus fuentes y cómo comprobarlo.
   - cada regla nueva del dominio o del UseCase tiene su prueba unitaria, y cada prueba verifica un resultado;
   - `@WebMvcTest` cubre 400, 401 y 403;
   - la integración usa Testcontainers sin `@Transactional`;
+  - lo que toca servicios tiene sus pruebas de [pruebas.md §4](pruebas.md#4-entre-servicios-pruebas-que-no-se-recortan);
   - las migraciones son nuevas (nunca se edita una aplicada), con restricciones con nombre y en el esquema del módulo;
   - las unicidades y los cupos los garantiza la base de datos.
 - **Señales de alarma:**
