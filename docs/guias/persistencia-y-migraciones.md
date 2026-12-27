@@ -110,6 +110,9 @@ El porqué está en el [ADR-0014](../adr/0014-cupo-de-la-mesa.md).
 - **Id de la SAGA único:** si la misma solicitud llega dos veces, la segunda no ocupa otro lugar y devuelve la mesa ya asignada. Si encuentra la marca LIBERADA, se rechaza. Antes de responder 422 se busca la reserva por su id: el último lugar pudo ocuparlo esta misma solicitud.
 - Dentro no hay RENAP ni HTTP: el bloqueo dura lo que tarda una escritura.
 
+- **Transición:** `padron` sigue ocupando `padron.table_seats` hasta que se extraiga; la migración de ese bloque pasa su
+  ocupación a `elections.voting_tables`.
+
 ### Votar y cerrar
 Votar exige la copia local en ABIERTA **y** `now < closesAt`, con esa fila en `FOR SHARE`. Procesar `EleccionCerrada` la toma
 `FOR UPDATE`, así espera a los votos en curso antes de contar.

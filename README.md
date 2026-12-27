@@ -30,7 +30,7 @@ cp .env.example .env
 cp s3.example.json s3.json
 ```
 
-En `.env` completa `RENAP_CLIENT_ID` y `RENAP_CLIENT_SECRET`, usa un `JWT_SECRET` de al menos 32 bytes y mantén las claves S3 iguales a las de `s3.json`. `DOCKERHUB_USER` ya trae `menwic`, el propietario de la imagen publicada.
+En `.env` completa `RENAP_CLIENT_ID` y `RENAP_CLIENT_SECRET`, usa un `JWT_SECRET` y un `SERVICE_JWT_SECRET` distintos, de al menos 32 bytes cada uno, y mantén las claves S3 iguales a las de `s3.json`. `DOCKERHUB_USER` ya trae `menwic`, el propietario de la imagen publicada.
 
 ## 2. Arrancar la versión 1 desde Docker Hub
 
@@ -52,7 +52,7 @@ Para detenerla conservando los datos: `docker compose -p electoral-demo -f compo
 ## 3. Recorrer la demostración
 
 1. **Elección ya publicada.** El perfil `demo` carga `GT-2026-DEMO` con los datos mínimos del enunciado: 6 centros con 12 mesas en tres municipios, 6 partidos en todos los estados de revisión, 12 candidaturas, 50 empadronados y 30 votos. Consulta la [participación](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/participation) y los [resultados](http://127.0.0.1:8080/api/v1/elections/GT-2026-DEMO/results), y repite esta última con `Accept: application/pdf`. Los ciudadanos sembrados inician sesión con `Demo-2026` (por ejemplo, el CUI `8800000010101`). Detalle en [renap-datos-demo.md](docs/renap-datos-demo.md#semilla-del-perfil-demo).
-2. **Elección nueva de punta a punta.** Con el sistema completo de la sección 4 (la colección de la versión 1 está en la etiqueta `v1.0.0`), sigue las [instrucciones de Postman](postman/README.md) o ejecuta `scripts/postman.sh`. Las carpetas van en orden: 00 Salud, 01 Cuentas, 02 Elección y centros, 03 Partidos, 04 Candidaturas, 05 Programación y padrón, 06 Jornada y voto, 07 Cierre y resultados y 08 Notificaciones y eventos. Desde la creación hasta el cierre pasan cuatro intervalos de `phaseMinutes`, unos 8 minutos con el valor 2.
+2. **Elección nueva de punta a punta.** Con el sistema completo de la sección 4 (la colección de la versión 1 está en la etiqueta `v1.0.0`), sigue las [instrucciones de Postman](postman/README.md) o ejecuta `scripts/postman.sh`. Las carpetas van en orden: 00 Salud, 01 Cuentas, 02 Elección y centros, 03 Partidos, 04 Candidaturas, 05 Programación y padrón, 06 Jornada y voto, 07 Cierre y resultados, 08 Notificaciones y eventos y 09 Seguridad de cada servicio. Desde la creación hasta el cierre pasan cuatro intervalos de `phaseMinutes`, unos 8 minutos con el valor 2.
 3. **Fallos de RENAP.** Cambia el CUI de un registro por `9999999990001` (503 inmediato), `9999999990002` (500 inmediato) o `9999999990003` (503 tras 30 segundos). La API responde 503 en Problem Details y no registra nada.
 
 ## 4. Desarrollo local
