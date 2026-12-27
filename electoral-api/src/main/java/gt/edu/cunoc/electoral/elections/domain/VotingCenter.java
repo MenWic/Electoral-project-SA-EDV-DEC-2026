@@ -1,5 +1,7 @@
 package gt.edu.cunoc.electoral.elections.domain;
 
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
+
 // Centro de votación de una elección; su municipio es un código de RENAP validado al crearlo o moverlo
 public class VotingCenter {
     private final Long id;
@@ -8,10 +10,10 @@ public class VotingCenter {
     private String name;
     private String address;
     private String departmentCode;
-    private String municipalityCode;
+    private MunicipalityCode municipalityCode;
 
     public VotingCenter(Long id, Long electionId, String code, String name, String address,
-            String departmentCode, String municipalityCode) {
+            String departmentCode, MunicipalityCode municipalityCode) {
         this.id = id;
         this.electionId = electionId;
         this.code = code;
@@ -22,19 +24,20 @@ public class VotingCenter {
     }
 
     public static VotingCenter register(Long electionId, String code, String name, String address,
-            String departmentCode, String municipalityCode) {
+            String departmentCode, MunicipalityCode municipalityCode) {
         return new VotingCenter(null, electionId, Codes.normalize(code), name.strip(), address.strip(),
                 departmentCode, municipalityCode);
     }
 
-    public void describe(String newName, String newAddress, String newDepartmentCode, String newMunicipalityCode) {
+    public void describe(String newName, String newAddress, String newDepartmentCode,
+            MunicipalityCode newMunicipalityCode) {
         this.name = newName.strip();
         this.address = newAddress.strip();
         this.departmentCode = newDepartmentCode;
         this.municipalityCode = newMunicipalityCode;
     }
 
-    public boolean isIn(String otherMunicipalityCode) {
+    public boolean isIn(MunicipalityCode otherMunicipalityCode) {
         return municipalityCode.equals(otherMunicipalityCode);
     }
 
@@ -44,5 +47,5 @@ public class VotingCenter {
     public String getName() { return name; }
     public String getAddress() { return address; }
     public String getDepartmentCode() { return departmentCode; }
-    public String getMunicipalityCode() { return municipalityCode; }
+    public MunicipalityCode getMunicipalityCode() { return municipalityCode; }
 }

@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.voting.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +15,7 @@ class ElectionResultsTests {
     void computesPercentagesOverAllBallotsIncludingBlanks() {
         var result = ScopeResult.of("0101", List.of(
                 option("0101", 1L, "Ana", 2), option("0101", 2L, "Marta", 0),
-                TallyRow.blank("0101", Position.PRESIDENCIA, 1)));
+                blank("0101", 1)));
 
         assertThat(result.totalBallots()).isEqualTo(3);
         assertThat(result.options()).extracting(ScopeResult.OptionResult::candidateNames,
@@ -27,9 +28,9 @@ class ElectionResultsTests {
     @Test
     void addsUpMunicipalRowsForHigherLevels() {
         var results = ElectionResults.from(List.of(
-                option("0101", 1L, "Ana", 2), TallyRow.blank("0101", Position.PRESIDENCIA, 0),
-                option("0102", 1L, "Ana", 1), TallyRow.blank("0102", Position.PRESIDENCIA, 1),
-                option("0901", 1L, "Ana", 4), TallyRow.blank("0901", Position.PRESIDENCIA, 0)));
+                option("0101", 1L, "Ana", 2), blank("0101", 0),
+                option("0102", 1L, "Ana", 1), blank("0102", 1),
+                option("0901", 1L, "Ana", 4), blank("0901", 0)));
 
         assertThat(results.presidencyNational().totalBallots()).isEqualTo(8);
         assertThat(results.presidencyNational().options().getFirst().votes()).isEqualTo(7);
@@ -42,7 +43,7 @@ class ElectionResultsTests {
     @Test
     void reportsZeroPercentagesWhenAScopeHasNoBallots() {
         var result = ScopeResult.of("0101", List.of(option("0101", 1L, "Ana", 0),
-                TallyRow.blank("0101", Position.PRESIDENCIA, 0)));
+                blank("0101", 0)));
 
         assertThat(result.blankPercentage()).isEqualTo(new BigDecimal("0.00"));
         assertThat(result.options().getFirst().percentage()).isEqualTo(new BigDecimal("0.00"));
@@ -58,7 +59,12 @@ class ElectionResultsTests {
         assertThat(report.municipalities().get(1).ballots()).isZero();
     }
 
+    private static TallyRow blank(String municipality, long votes) {
+        return TallyRow.blank(new MunicipalityCode(municipality), Position.PRESIDENCIA, votes);
+    }
+
     private static TallyRow option(String municipality, Long candidacy, String names, long votes) {
-        return new TallyRow(municipality, Position.PRESIDENCIA, candidacy, names, "Partido", "P", votes);
+        return new TallyRow(new MunicipalityCode(municipality), Position.PRESIDENCIA, candidacy, names,
+                "Partido", "P", votes);
     }
 }

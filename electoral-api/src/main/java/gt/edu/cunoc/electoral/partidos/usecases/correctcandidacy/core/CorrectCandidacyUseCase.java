@@ -22,6 +22,8 @@ import gt.edu.cunoc.electoral.partidos.domain.IneligibleException;
 import gt.edu.cunoc.electoral.partidos.domain.Party;
 import gt.edu.cunoc.electoral.partidos.domain.Position;
 import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import gt.edu.cunoc.electoral.shared.values.Cui;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import java.time.Clock;
 import java.util.Arrays;
 import lombok.extern.slf4j.Slf4j;
@@ -71,14 +73,15 @@ public class CorrectCandidacyUseCase {
             throw new DuplicateRequestException("El ciudadano o el cargo ya tiene una candidatura activa.");
         }
         Candidate candidate = findCandidate(command.candidateCui());
-        Candidacy.validate(party, command.position(), command.municipalityCode(), candidate, election.startsAt());
+        var municipality = MunicipalityCode.ofNullable(command.municipalityCode());
+        Candidacy.validate(party, command.position(), municipality, candidate, election.startsAt());
 
         Candidacy saved = files.uploadThenSave(Arrays.asList(photo, legalDocument), uploaded -> {
             guard.lockAndCheck(election.id(), ElectionOperation.REGISTER_CANDIDACY);
             requireCentersForMayor(election.id(), command.position(), command.municipalityCode());
             ElectionSummary refreshed = elections.getById(election.id());
             Candidacy locked = candidacies.lock(current.id());
-            Candidacy corrected = locked.correct(party, command.position(), command.municipalityCode(), candidate,
+            Candidacy corrected = locked.correct(party, command.position(), municipality, candidate,
                     refreshed.startsAt(), uploaded.replace(photo, locked.photoFileId()),
                     uploaded.replace(legalDocument, locked.legalDocumentFileId()), clock.instant());
             Candidacy stored = candidacies.save(corrected);
@@ -92,8 +95,8 @@ public class CorrectCandidacyUseCase {
     private Candidate findCandidate(String cui) {
         CitizenRecord citizen = registry.findByCui(cui)
                 .orElseThrow(() -> new IneligibleException("El ciudadano no figura en el registro."));
-        return new Candidate(citizen.cui(), citizen.firstNames() + " " + citizen.lastNames(), citizen.birthDate(),
-                citizen.enabled());
+        return new Candidate(new Cui(citizen.cui()), citizen.firstNames() + " " + citizen.lastNames(),
+                citizen.birthDate(), citizen.enabled());
     }
 
     private void requireCentersForMayor(Long electionId, Position position, String municipalityCode) {

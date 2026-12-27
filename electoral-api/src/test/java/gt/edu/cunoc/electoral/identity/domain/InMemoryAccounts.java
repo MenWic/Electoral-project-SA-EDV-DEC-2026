@@ -12,7 +12,7 @@ public final class InMemoryAccounts implements IAccountRepository, IPasswordHash
 
     @Override
     public Optional<Account> findByCui(String cui) {
-        return accounts.stream().filter(a -> cui.equals(a.cui())).findFirst();
+        return accounts.stream().filter(a -> a.cui() != null && cui.equals(a.cui().value())).findFirst();
     }
 
     @Override

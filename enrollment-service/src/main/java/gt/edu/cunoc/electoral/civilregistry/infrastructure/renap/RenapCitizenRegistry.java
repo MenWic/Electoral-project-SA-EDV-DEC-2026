@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.civilregistry.infrastructure.renap;
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.CitizenRecord;
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.ICitizenRegistry;
 import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.RegistryUnavailableException;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +33,7 @@ class RenapCitizenRegistry implements ICitizenRegistry {
         Citizen citizen = page.content().getFirst();
         if (citizen == null || !cui.equals(citizen.cui()) || citizen.enabled() == null
                 || citizen.birthDate() == null || citizen.firstNames() == null || citizen.lastNames() == null
-                || citizen.departmentCode() == null || citizen.municipalityCode() == null) {
+                || citizen.departmentCode() == null || !MunicipalityCode.isValid(citizen.municipalityCode())) {
             throw incomplete();
         }
         return Optional.of(new CitizenRecord(cui, citizen.firstNames(), citizen.lastNames(), citizen.birthDate(),

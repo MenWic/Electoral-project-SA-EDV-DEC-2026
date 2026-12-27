@@ -29,8 +29,9 @@ public class RemoveVotingCenterUseCase {
         Election election = structure.lockForStructureChange(command.electionCode());
         VotingCenter center = centers.findByCode(election.getId(), command.centerCode())
                 .orElseThrow(VotingCenterNotFoundException::new);
-        if (centers.countInMunicipality(election.getId(), center.getMunicipalityCode()) == 1
-                && facts.hasActiveMayorCandidacies(election.getId(), center.getMunicipalityCode())) {
+        String municipality = center.getMunicipalityCode().value();
+        if (centers.countInMunicipality(election.getId(), municipality) == 1
+                && facts.hasActiveMayorCandidacies(election.getId(), municipality)) {
             throw new LastCenterRequiredException();
         }
         centers.delete(center);

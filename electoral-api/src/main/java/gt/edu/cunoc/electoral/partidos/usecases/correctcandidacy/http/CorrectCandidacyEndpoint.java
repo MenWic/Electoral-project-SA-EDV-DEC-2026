@@ -5,6 +5,8 @@ import gt.edu.cunoc.electoral.partidos.domain.Position;
 import gt.edu.cunoc.electoral.partidos.usecases.correctcandidacy.core.CorrectCandidacyCommand;
 import gt.edu.cunoc.electoral.partidos.usecases.correctcandidacy.core.CorrectCandidacyUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
+import gt.edu.cunoc.electoral.shared.values.Cui;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -50,7 +52,7 @@ class CorrectCandidacyEndpoint {
 
     private record CorrectCandidacyRequest(
             @Schema(description = "CUI del candidato, 13 dígitos", example = "1234567890101")
-            @NotNull(message = "Indique el CUI") @Pattern(regexp = "[0-9]{13}", message = "Se requieren trece dígitos")
+            @NotNull(message = "Indique el CUI") @Pattern(regexp = Cui.FORMAT, message = "Se requieren trece dígitos")
             String candidateCui,
 
             @Schema(description = "Cargo", example = "PRESIDENCIA")
@@ -58,7 +60,7 @@ class CorrectCandidacyEndpoint {
             Position position,
 
             @Schema(description = "Municipio RENAP, solo para alcaldía", example = "0101")
-            @Pattern(regexp = "[0-9]{4}", message = "Se requieren cuatro dígitos")
+            @Pattern(regexp = MunicipalityCode.FORMAT, message = "Se requieren cuatro dígitos")
             String municipalityCode,
 
             @Schema(description = "Nueva fotografía PNG o JPEG (opcional)")

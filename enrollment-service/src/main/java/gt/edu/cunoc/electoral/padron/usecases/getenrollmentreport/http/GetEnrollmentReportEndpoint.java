@@ -7,6 +7,7 @@ import gt.edu.cunoc.electoral.padron.usecases.getenrollmentreport.core.GetEnroll
 import gt.edu.cunoc.electoral.padron.usecases.getenrollmentreport.core.GetEnrollmentReportResult;
 import gt.edu.cunoc.electoral.padron.usecases.getenrollmentreport.core.GetEnrollmentReportUseCase;
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -42,7 +43,8 @@ class GetEnrollmentReportEndpoint {
             @RequestParam(required = false)
             @Pattern(regexp = "\\d{2}", message = "El departamento es un código de 2 dígitos") String departmentCode,
             @RequestParam(required = false)
-            @Pattern(regexp = "\\d{4}", message = "El municipio es un código de 4 dígitos") String municipalityCode,
+            @Pattern(regexp = MunicipalityCode.FORMAT, message = "El municipio es un código de 4 dígitos")
+            String municipalityCode,
             @RequestParam(required = false) String centerCode,
             @RequestParam(required = false) String tableCode,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "La página empieza en 0") int page,

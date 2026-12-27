@@ -8,6 +8,7 @@ import gt.edu.cunoc.electoral.elections.core.exception.VotingCenterNotFoundExcep
 import gt.edu.cunoc.electoral.elections.core.port.out.IVotingCenterRepository;
 import gt.edu.cunoc.electoral.elections.domain.Election;
 import gt.edu.cunoc.electoral.elections.domain.VotingCenter;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -37,16 +38,17 @@ public class UpdateVotingCenterUseCase {
             Election election = structure.lockForStructureChange(command.electionCode());
             VotingCenter center = centers.findByCode(election.getId(), command.centerCode())
                     .orElseThrow(VotingCenterNotFoundException::new);
-            if (!center.isIn(command.municipalityCode())
-                    && centers.countInMunicipality(election.getId(), center.getMunicipalityCode()) == 1
-                    && facts.hasActiveMayorCandidacies(election.getId(), center.getMunicipalityCode())) {
+            var destination = new MunicipalityCode(command.municipalityCode());
+            String current = center.getMunicipalityCode().value();
+            if (!center.isIn(destination)
+                    && centers.countInMunicipality(election.getId(), current) == 1
+                    && facts.hasActiveMayorCandidacies(election.getId(), current)) {
                 throw new LastCenterRequiredException();
             }
-            center.describe(command.name(), command.address(), command.departmentCode(),
-                    command.municipalityCode());
+            center.describe(command.name(), command.address(), command.departmentCode(), destination);
             VotingCenter saved = centers.save(center);
             return new UpdateVotingCenterResult(saved.getCode(), saved.getName(), saved.getAddress(),
-                    saved.getDepartmentCode(), saved.getMunicipalityCode());
+                    saved.getDepartmentCode(), saved.getMunicipalityCode().value());
         });
     }
 }

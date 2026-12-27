@@ -1,5 +1,6 @@
 package gt.edu.cunoc.electoral.voting.infrastructure.persistence;
 
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import gt.edu.cunoc.electoral.voting.core.port.out.IEnrolledVoterRepository;
 import gt.edu.cunoc.electoral.voting.core.readmodel.MunicipalityEnrollment;
 import gt.edu.cunoc.electoral.voting.domain.EnrolledVoter;
@@ -27,7 +28,7 @@ class EnrolledVoterJdbcAdapter implements IEnrolledVoterRepository {
             .param("electionId", voter.electionId())
             .param("citizenAccountId", voter.citizenAccountId())
             .param("tableId", voter.tableId())
-            .param("municipalityCode", voter.municipalityCode())
+            .param("municipalityCode", voter.municipalityCode().value())
             .update();
     }
 
@@ -40,7 +41,8 @@ class EnrolledVoterJdbcAdapter implements IEnrolledVoterRepository {
                 """)
             .param("electionId", electionId)
             .param("citizenAccountId", citizenAccountId)
-            .query(EnrolledVoter.class)
+            .query((rs, row) -> new EnrolledVoter(rs.getLong("election_id"), rs.getLong("citizen_account_id"),
+                    rs.getLong("table_id"), new MunicipalityCode(rs.getString("municipality_code"))))
             .optional();
     }
 

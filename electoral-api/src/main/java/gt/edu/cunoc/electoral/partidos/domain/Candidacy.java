@@ -1,16 +1,18 @@
 package gt.edu.cunoc.electoral.partidos.domain;
 
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
+import gt.edu.cunoc.electoral.shared.values.Cui;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import java.time.Instant;
 import java.time.LocalDate;
 
 // Candidatura de un partido aprobado: guarda los datos del candidato verificados en RENAP
-public record Candidacy(Long id, Long partyId, Long electionId, Position position, String municipalityCode,
-        String candidateCui, String candidateNames, LocalDate birthDate, Long photoFileId,
+public record Candidacy(Long id, Long partyId, Long electionId, Position position, MunicipalityCode municipalityCode,
+        Cui candidateCui, String candidateNames, LocalDate birthDate, Long photoFileId,
         Long legalDocumentFileId, ReviewProcess review) {
 
     // Se llama antes de subir archivos para fallar rápido y otra vez al crear o corregir
-    public static void validate(Party party, Position position, String municipalityCode, Candidate candidate,
+    public static void validate(Party party, Position position, MunicipalityCode municipalityCode, Candidate candidate,
             Instant electionStartsAt) {
         party.requireApproval();
         if (position == Position.ALCALDIA && municipalityCode == null) {
@@ -27,8 +29,8 @@ public record Candidacy(Long id, Long partyId, Long electionId, Position positio
         }
     }
 
-    public static Candidacy register(Party party, Position position, String municipalityCode, Candidate candidate,
-            Instant electionStartsAt, Long photoFileId, Long legalDocumentFileId, Instant at) {
+    public static Candidacy register(Party party, Position position, MunicipalityCode municipalityCode,
+            Candidate candidate, Instant electionStartsAt, Long photoFileId, Long legalDocumentFileId, Instant at) {
         validate(party, position, municipalityCode, candidate, electionStartsAt);
         var review = new ReviewProcess(null);
         review.submit(party.representativeAccountId(), at);
@@ -36,7 +38,7 @@ public record Candidacy(Long id, Long partyId, Long electionId, Position positio
                 candidate.names(), candidate.birthDate(), photoFileId, legalDocumentFileId, review);
     }
 
-    public Candidacy correct(Party party, Position position, String municipalityCode, Candidate candidate,
+    public Candidacy correct(Party party, Position position, MunicipalityCode municipalityCode, Candidate candidate,
             Instant electionStartsAt, Long photoFileId, Long legalDocumentFileId, Instant at) {
         validate(party, position, municipalityCode, candidate, electionStartsAt);
         review.resubmit(party.representativeAccountId(), at);

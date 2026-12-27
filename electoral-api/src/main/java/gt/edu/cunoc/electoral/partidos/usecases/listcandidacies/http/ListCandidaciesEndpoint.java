@@ -6,6 +6,7 @@ import gt.edu.cunoc.electoral.partidos.domain.ReviewStatus;
 import gt.edu.cunoc.electoral.partidos.usecases.listcandidacies.core.ListCandidaciesQuery;
 import gt.edu.cunoc.electoral.partidos.usecases.listcandidacies.core.ListCandidaciesUseCase;
 import gt.edu.cunoc.electoral.shared.security.Actor;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -40,7 +41,8 @@ class ListCandidaciesEndpoint {
             @Parameter(example = "APROBADO") @RequestParam(required = false) ReviewStatus status,
             @Parameter(example = "ALCALDIA") @RequestParam(required = false) Position position,
             @Parameter(example = "0101") @RequestParam(required = false)
-            @Pattern(regexp = "[0-9]{4}", message = "El municipio es un código de 4 dígitos") String municipalityCode,
+            @Pattern(regexp = MunicipalityCode.FORMAT, message = "El municipio es un código de 4 dígitos")
+            String municipalityCode,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "La página empieza en 0") int page,
             @RequestParam(defaultValue = "20") @Min(value = 1, message = "Mínimo 1")
             @Max(value = 100, message = "Máximo 100") int size,

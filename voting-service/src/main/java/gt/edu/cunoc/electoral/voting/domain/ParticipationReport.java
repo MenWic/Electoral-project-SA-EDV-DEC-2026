@@ -1,5 +1,6 @@
 package gt.edu.cunoc.electoral.voting.domain;
 
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -15,7 +16,8 @@ public record ParticipationReport(ParticipationScope national, List<Participatio
         return new ParticipationReport(
                 ParticipationScope.of(ElectionResults.NATIONAL, total(enrolledByMunicipality),
                         total(ballotsByMunicipality)),
-                byScope(enrolledByMunicipality, ballotsByMunicipality, code -> code.substring(0, 2)),
+                byScope(enrolledByMunicipality, ballotsByMunicipality,
+                        code -> new MunicipalityCode(code).departmentCode()),
                 byScope(enrolledByMunicipality, ballotsByMunicipality, Function.identity()));
     }
 

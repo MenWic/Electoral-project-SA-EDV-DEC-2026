@@ -1,6 +1,8 @@
 package gt.edu.cunoc.electoral.padron.domain;
 
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
+import gt.edu.cunoc.electoral.shared.values.Cui;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -10,14 +12,15 @@ public class Enrollment {
     private final Long id;
     private final Long electionId;
     private final Long citizenAccountId;
-    private final String citizenCui;
-    private final String municipalityCode;
+    private final Cui citizenCui;
+    private final MunicipalityCode municipalityCode;
     private final boolean enabledVerified;
     private AssignedTable assignedTable;
     private final Instant enrolledAt;
 
-    public Enrollment(Long id, Long electionId, Long citizenAccountId, String citizenCui, String municipalityCode,
-            boolean enabledVerified, AssignedTable assignedTable, Instant enrolledAt) {
+    public Enrollment(Long id, Long electionId, Long citizenAccountId, Cui citizenCui,
+            MunicipalityCode municipalityCode, boolean enabledVerified, AssignedTable assignedTable,
+            Instant enrolledAt) {
         this.id = id;
         this.electionId = electionId;
         this.citizenAccountId = citizenAccountId;
@@ -29,8 +32,9 @@ public class Enrollment {
     }
 
     // Verifica la elegibilidad con los datos de RENAP; la mesa la asigna después electoral-api
-    public static Enrollment request(Long electionId, Long citizenAccountId, String citizenCui,
-            String municipalityCode, boolean enabled, LocalDate birthDate, Instant electionStartsAt, Instant now) {
+    public static Enrollment request(Long electionId, Long citizenAccountId, Cui citizenCui,
+            MunicipalityCode municipalityCode, boolean enabled, LocalDate birthDate, Instant electionStartsAt,
+            Instant now) {
         if (!enabled) {
             throw new CitizenNotEnabledException();
         }
@@ -50,8 +54,8 @@ public class Enrollment {
     public Long getId() { return id; }
     public Long getElectionId() { return electionId; }
     public Long getCitizenAccountId() { return citizenAccountId; }
-    public String getCitizenCui() { return citizenCui; }
-    public String getMunicipalityCode() { return municipalityCode; }
+    public Cui getCitizenCui() { return citizenCui; }
+    public MunicipalityCode getMunicipalityCode() { return municipalityCode; }
     public boolean isEnabledVerified() { return enabledVerified; }
     public AssignedTable getAssignedTable() { return assignedTable; }
     public Instant getEnrolledAt() { return enrolledAt; }

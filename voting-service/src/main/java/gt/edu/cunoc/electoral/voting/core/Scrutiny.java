@@ -1,5 +1,6 @@
 package gt.edu.cunoc.electoral.voting.core;
 
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import gt.edu.cunoc.electoral.voting.core.port.out.IBallotOptionRepository;
 import gt.edu.cunoc.electoral.voting.core.port.out.ICastBallotRepository;
 import gt.edu.cunoc.electoral.voting.core.port.out.IEnrolledVoterRepository;
@@ -42,13 +43,14 @@ class Scrutiny {
         List<TallyRow> consolidated = new ArrayList<>();
         for (MunicipalityEnrollment municipality : voters.enrolledByMunicipality(electionId)) {
             String code = municipality.municipalityCode();
+            var municipalityCode = new MunicipalityCode(code);
             ballot.stream()
-                    .filter(option -> option.isOfferedIn(code))
-                    .map(option -> TallyRow.of(code, option,
+                    .filter(option -> option.isOfferedIn(municipalityCode))
+                    .map(option -> TallyRow.of(municipalityCode, option,
                             votes.getOrDefault(new Choice(code, option.position(), option.id()), 0L)))
                     .forEach(consolidated::add);
             for (Position position : Position.values()) {
-                consolidated.add(TallyRow.blank(code, position,
+                consolidated.add(TallyRow.blank(municipalityCode, position,
                         votes.getOrDefault(new Choice(code, position, null), 0L)));
             }
         }

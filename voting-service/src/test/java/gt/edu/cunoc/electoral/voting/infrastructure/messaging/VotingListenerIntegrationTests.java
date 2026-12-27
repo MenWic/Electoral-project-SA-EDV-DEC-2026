@@ -5,6 +5,7 @@ import static org.awaitility.Awaitility.await;
 
 import gt.edu.cunoc.electoral.TestcontainersConfiguration;
 import gt.edu.cunoc.electoral.shared.messaging.EventTopology;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import gt.edu.cunoc.electoral.voting.core.port.out.IBallotOptionRepository;
 import gt.edu.cunoc.electoral.voting.core.port.out.IElectionCopyRepository;
 import gt.edu.cunoc.electoral.voting.core.port.out.IEnrolledVoterRepository;
@@ -106,7 +107,8 @@ class VotingListenerIntegrationTests {
 
         await().until(() -> output.getAll().contains(
                 "Evento repetido, se descarta: EmpadronamientoConfirmado " + event));
-        assertThat(voters.findVoter(28L, 61L)).contains(new EnrolledVoter(28L, 61L, 4L, "0101"));
+        assertThat(voters.findVoter(28L, 61L)).contains(new EnrolledVoter(28L, 61L, 4L,
+                new MunicipalityCode("0101")));
     }
 
     @Test

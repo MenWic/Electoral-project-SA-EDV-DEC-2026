@@ -1,15 +1,16 @@
 package gt.edu.cunoc.electoral.partidos.domain;
 
 import gt.edu.cunoc.electoral.shared.errors.ForbiddenException;
+import gt.edu.cunoc.electoral.shared.values.Cui;
 import java.time.Instant;
 
 // Partido político de una elección: su representante no cambia y su solicitud pasa por revisión
 public record Party(Long id, Long electionId, String name, String acronym, String phone,
-        Long representativeAccountId, String representativeCui, Long logoFileId, Long legalDocumentFileId,
+        Long representativeAccountId, Cui representativeCui, Long logoFileId, Long legalDocumentFileId,
         ReviewProcess review) {
 
     public static Party register(Long electionId, String name, String acronym, String phone,
-            Long representativeAccountId, String representativeCui, Long logoFileId, Long legalDocumentFileId,
+            Long representativeAccountId, Cui representativeCui, Long logoFileId, Long legalDocumentFileId,
             Instant at) {
         var review = new ReviewProcess(null);
         review.submit(representativeAccountId, at);

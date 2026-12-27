@@ -1,5 +1,6 @@
 package gt.edu.cunoc.electoral.voting.infrastructure.persistence;
 
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import gt.edu.cunoc.electoral.voting.core.port.out.IBallotOptionRepository;
 import gt.edu.cunoc.electoral.voting.domain.BallotOption;
 import gt.edu.cunoc.electoral.voting.domain.Position;
@@ -30,7 +31,8 @@ class BallotOptionJdbcAdapter implements IBallotOptionRepository {
                 .addValue("electionId", option.electionId())
                 .addValue("candidacyId", option.candidacyId())
                 .addValue("position", option.position().name())
-                .addValue("municipalityCode", option.municipalityCode())
+                .addValue("municipalityCode", option.municipalityCode() == null ? null
+                        : option.municipalityCode().value())
                 .addValue("candidateNames", option.candidateNames())
                 .addValue("partyName", option.partyName())
                 .addValue("partyAcronym", option.partyAcronym())).toArray(SqlParameterSource[]::new);
@@ -67,7 +69,8 @@ class BallotOptionJdbcAdapter implements IBallotOptionRepository {
 
     private static BallotOption toOption(ResultSet rs, int row) throws SQLException {
         return new BallotOption(rs.getLong("id"), rs.getLong("election_id"), rs.getLong("candidacy_id"),
-                Position.valueOf(rs.getString("position")), rs.getString("municipality_code"),
+                Position.valueOf(rs.getString("position")),
+                MunicipalityCode.ofNullable(rs.getString("municipality_code")),
                 rs.getString("candidate_names"), rs.getString("party_name"), rs.getString("party_acronym"));
     }
 }

@@ -53,7 +53,7 @@ public class CastVoteUseCase {
             throw new AlreadyVotedException();
         }
         CastBallot ballot = CastBallot.cast(UUID.randomUUID(), electionId, voter.municipalityCode(),
-                options.ballotOf(electionId, voter.municipalityCode()), command.selections());
+                options.ballotOf(electionId, voter.municipalityCode().value()), command.selections());
 
         participations.save(new Participation(electionId, command.citizenAccountId(), voter.tableId()));
         ballots.save(ballot);

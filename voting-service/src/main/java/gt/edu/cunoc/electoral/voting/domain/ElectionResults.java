@@ -17,8 +17,9 @@ public record ElectionResults(ScopeResult presidencyNational, List<ScopeResult> 
         List<TallyRow> presidency = rows.stream().filter(row -> row.position() == Position.PRESIDENCIA).toList();
         List<TallyRow> mayor = rows.stream().filter(row -> row.position() == Position.ALCALDIA).toList();
         return new ElectionResults(ScopeResult.of(NATIONAL, presidency),
-                byScope(presidency, TallyRow::departmentCode), byScope(presidency, TallyRow::municipalityCode),
-                byScope(mayor, TallyRow::municipalityCode));
+                byScope(presidency, TallyRow::departmentCode),
+                byScope(presidency, row -> row.municipalityCode().value()),
+                byScope(mayor, row -> row.municipalityCode().value()));
     }
 
     private static List<ScopeResult> byScope(List<TallyRow> rows, Function<TallyRow, String> scope) {

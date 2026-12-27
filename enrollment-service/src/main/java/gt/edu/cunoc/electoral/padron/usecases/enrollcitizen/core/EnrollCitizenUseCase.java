@@ -26,6 +26,8 @@ import gt.edu.cunoc.electoral.padron.domain.EnrollmentSaga;
 import gt.edu.cunoc.electoral.shared.errors.BusinessRuleException;
 import gt.edu.cunoc.electoral.shared.errors.OperationNotCompletedException;
 import gt.edu.cunoc.electoral.shared.errors.OperationPendingException;
+import gt.edu.cunoc.electoral.shared.values.Cui;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
 import java.time.Clock;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
@@ -90,9 +92,9 @@ public class EnrollCitizenUseCase {
         try {
             CitizenRecord citizen = registry.findByCui(command.citizenCui())
                     .orElseThrow(CitizenNotInRegistryException::new);
-            var enrollment = Enrollment.request(election.electionId(), command.citizenAccountId(), citizen.cui(),
-                    citizen.municipalityCode(), citizen.enabled(), citizen.birthDate(), election.startsAt(),
-                    clock.instant());
+            var enrollment = Enrollment.request(election.electionId(), command.citizenAccountId(),
+                    new Cui(citizen.cui()), new MunicipalityCode(citizen.municipalityCode()), citizen.enabled(),
+                    citizen.birthDate(), election.startsAt(), clock.instant());
             progress.record(saga.getId(), current -> current.verifyCitizen(clock.instant()));
             return enrollment;
         } catch (BusinessRuleException notEligible) {
@@ -113,7 +115,7 @@ public class EnrollCitizenUseCase {
         progress.record(saga.getId(), current -> current.requestSeat(clock.instant()));
         try {
             AssignedTable table = seats.reserve(saga.getId(), enrollment.getElectionId(),
-                    enrollment.getMunicipalityCode());
+                    enrollment.getMunicipalityCode().value());
             progress.record(saga.getId(), current -> current.reserveSeat(clock.instant()));
             return table;
         } catch (NoSeatsAvailableException | EnrollmentClosedException rejected) {
@@ -170,6 +172,6 @@ public class EnrollCitizenUseCase {
     private static CitizenEnrolled toEvent(Enrollment enrollment) {
         AssignedTable table = enrollment.getAssignedTable();
         return new CitizenEnrolled(enrollment.getElectionId(), enrollment.getCitizenAccountId(), table.tableId(),
-                table.centerName(), table.centerAddress(), table.tableCode(), table.municipalityCode());
+                table.centerName(), table.centerAddress(), table.tableCode(), table.municipalityCode().value());
     }
 }

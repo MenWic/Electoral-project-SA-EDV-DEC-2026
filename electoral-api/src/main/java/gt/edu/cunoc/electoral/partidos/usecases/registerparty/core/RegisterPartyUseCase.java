@@ -14,6 +14,7 @@ import gt.edu.cunoc.electoral.partidos.core.readmodel.RequestStatus;
 import gt.edu.cunoc.electoral.partidos.domain.FileKind;
 import gt.edu.cunoc.electoral.partidos.domain.Party;
 import gt.edu.cunoc.electoral.partidos.domain.RequestType;
+import gt.edu.cunoc.electoral.shared.values.Cui;
 import java.time.Clock;
 import java.util.Arrays;
 import lombok.extern.slf4j.Slf4j;
@@ -56,7 +57,7 @@ public class RegisterPartyUseCase {
         Party saved = files.uploadThenSave(Arrays.asList(logo, legalDocument), uploaded -> {
             guard.lockAndCheck(election.id(), ElectionOperation.REGISTER_PARTY);
             Party party = Party.register(election.id(), command.name(), command.acronym(), command.phone(),
-                    representativeId, command.representative().cui(), uploaded.save(logo),
+                    representativeId, new Cui(command.representative().cui()), uploaded.save(logo),
                     uploaded.save(legalDocument), clock.instant());
             Party stored = parties.save(party);
             reviews.append(RequestType.PARTY, stored.id(), party.review().pendingRecords());
