@@ -6,6 +6,9 @@ import gt.edu.cunoc.electoral.voting.domain.Position;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -13,28 +16,31 @@ import org.springframework.stereotype.Component;
 @Component
 class BallotOptionJdbcAdapter implements IBallotOptionRepository {
     private final JdbcClient jdbc;
+    // JdbcClient no envía lotes, y fila por fila habría un viaje a la base por cada una
+    private final NamedParameterJdbcTemplate batchJdbc;
 
-    BallotOptionJdbcAdapter(JdbcClient jdbc) {
+    BallotOptionJdbcAdapter(JdbcClient jdbc, NamedParameterJdbcTemplate batchJdbc) {
         this.jdbc = jdbc;
+        this.batchJdbc = batchJdbc;
     }
 
     @Override
     public void insertMissing(List<BallotOption> options) {
-        options.forEach(option -> jdbc.sql("""
+        SqlParameterSource[] batch = options.stream().map(option -> new MapSqlParameterSource()
+                .addValue("electionId", option.electionId())
+                .addValue("candidacyId", option.candidacyId())
+                .addValue("position", option.position().name())
+                .addValue("municipalityCode", option.municipalityCode())
+                .addValue("candidateNames", option.candidateNames())
+                .addValue("partyName", option.partyName())
+                .addValue("partyAcronym", option.partyAcronym())).toArray(SqlParameterSource[]::new);
+        batchJdbc.batchUpdate("""
                 INSERT INTO voting.ballot_options (election_id, candidacy_id, position, municipality_code,
                     candidate_names, party_name, party_acronym)
                 VALUES (:electionId, :candidacyId, :position, :municipalityCode, :candidateNames, :partyName,
                     :partyAcronym)
                 ON CONFLICT ON CONSTRAINT uk_ballot_options_candidacy DO NOTHING
-                """)
-            .param("electionId", option.electionId())
-            .param("candidacyId", option.candidacyId())
-            .param("position", option.position().name())
-            .param("municipalityCode", option.municipalityCode())
-            .param("candidateNames", option.candidateNames())
-            .param("partyName", option.partyName())
-            .param("partyAcronym", option.partyAcronym())
-            .update());
+                """, batch);
     }
 
     @Override

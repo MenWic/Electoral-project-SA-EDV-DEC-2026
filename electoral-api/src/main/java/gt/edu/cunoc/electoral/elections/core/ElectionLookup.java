@@ -30,8 +30,6 @@ class ElectionLookup implements IElectionLookup {
     }
 
     private static ElectionSummary toSummary(Election election) {
-        return new ElectionSummary(election.getId(), election.getCode(), election.getName(),
-                election.getStatus().name(), election.getCalendar().enrollmentDeadline(),
-                election.getCalendar().startsAt(), election.getCalendar().closesAt());
+        return new ElectionSummary(election.getId(), election.getCode(), election.getCalendar().startsAt());
     }
 }

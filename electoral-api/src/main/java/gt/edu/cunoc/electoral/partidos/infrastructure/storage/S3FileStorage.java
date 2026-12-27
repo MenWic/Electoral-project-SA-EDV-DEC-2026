@@ -55,6 +55,7 @@ class S3FileStorage implements IFileStorage, ApplicationRunner, AutoCloseable {
         try {
             client.putObject(b -> b.bucket(bucket).key(key).contentType(contentType), RequestBody.fromBytes(bytes));
         } catch (SdkException failure) {
+            log.warn("No se pudo subir un archivo a S3: {}", failure.getClass().getSimpleName());
             throw new StorageUnavailableException();
         }
     }
@@ -64,6 +65,7 @@ class S3FileStorage implements IFileStorage, ApplicationRunner, AutoCloseable {
         try {
             return client.getObjectAsBytes(b -> b.bucket(bucket).key(key)).asByteArray();
         } catch (SdkException failure) {
+            log.warn("No se pudo leer un archivo de S3: {}", failure.getClass().getSimpleName());
             throw new StorageUnavailableException();
         }
     }

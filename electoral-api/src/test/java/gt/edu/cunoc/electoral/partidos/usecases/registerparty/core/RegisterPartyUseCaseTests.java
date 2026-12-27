@@ -43,8 +43,8 @@ class RegisterPartyUseCaseTests {
     @BeforeEach
     void setUp() {
         var elections = mock(IElectionLookup.class);
-        when(elections.getByCode("GT-2027")).thenReturn(new ElectionSummary(1L, "GT-2027", "General",
-                "CONFIGURACION", null, Instant.parse("2027-06-20T14:00:00Z"), null));
+        when(elections.getByCode("GT-2027")).thenReturn(new ElectionSummary(1L, "GT-2027",
+                Instant.parse("2027-06-20T14:00:00Z")));
         var metadata = mock(IStoredFileRepository.class);
         when(metadata.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         var clock = Clock.fixed(Instant.parse("2027-01-10T15:00:00Z"), ZoneOffset.UTC);
