@@ -43,7 +43,7 @@ Quien escribe el código la recorre completa antes de entregar. Lo que no se cum
 
 ## Documentación
 - [ ] Si cambió una decisión: ADR nuevo o actualizado y el manual técnico al día.
-- [ ] Si cambió un flujo, un contrato, una tabla o un mensaje de error: su fuente en `docs/diagramas/src/` al día (`.mmd`
+- [ ] Si cambió un flujo, un contrato, una tabla o un mensaje de error: su fuente en `docs/diagramas/src/` al día (`.mmd`, `secuencias.json`
       o `tarjetas.json`, con los nombres reales de clases y paquetes) y el SVG regenerado con `scripts/diagramas.sh <nombre>`.
 - [ ] Si cambió un endpoint o un evento: `docs/openapi/<servicio>.yaml` o el catálogo de eventos del manual, al día.
 - [ ] En los diagramas C4, correo, archivos y RENAP van fuera del límite del sistema; Docker, solo en el de despliegue.

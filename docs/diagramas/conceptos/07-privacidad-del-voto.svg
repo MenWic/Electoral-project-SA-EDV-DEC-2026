@@ -17,7 +17,7 @@
 <text x="670" y="121" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Sabe su correo</text>
 <text x="670" y="139" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">No sabe si votó</text>
 <rect x="24" y="190" width="912" height="414" rx="10" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
-<text x="44" y="217" text-anchor="start" font-size="15" font-weight="700" fill="#7e22ce" font-style="normal">voting-service · solo conoce números de cuenta, sin CUI, nombre ni correo</text>
+<text x="44" y="217" text-anchor="start" font-size="15" font-weight="700" fill="#7e22ce" font-style="normal">voting-service · guarda números de cuenta; nunca CUI, nombre ni correo</text>
 <text x="44" y="298" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Durante</text>
 <text x="44" y="317" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">la jornada</text>
 <rect x="150" y="236" width="280" height="146" rx="10" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5"/>
@@ -80,8 +80,8 @@
 <text x="515" y="343" text-anchor="middle" font-size="12.5" font-weight="600" fill="#b91c1c" font-style="normal">transacción</text>
 <text x="515" y="472" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">Scrutiny copia,</text>
 <text x="515" y="489" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">borra e inserta en</text>
-<text x="515" y="506" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">orden aleatorio:</text>
-<text x="515" y="523" text-anchor="middle" font-size="12.5" font-weight="600" fill="#15803d" font-style="normal">ya no coinciden</text>
+<text x="515" y="506" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">orden aleatorio: al</text>
+<text x="515" y="523" text-anchor="middle" font-size="12.5" font-weight="600" fill="#15803d" font-style="normal">consultar, no coinciden</text>
 <text x="44" y="588" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">Los números son un ejemplo. xmin es la columna oculta donde PostgreSQL guarda qué transacción escribió la fila</text>
 <rect x="24" y="622" width="912" height="35" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
 <text x="38" y="646" font-size="13" fill="#0f172a"><tspan font-weight="700">Hacia afuera solo salen conteos:</tspan> votar no publica eventos, no envía correos, no se registra en logs y responde 201 sin cuerpo.</text></svg>

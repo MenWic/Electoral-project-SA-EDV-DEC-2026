@@ -161,9 +161,9 @@ Aquí se ve la inversión de dependencia de [4.2](1-problema-y-decisiones.md#42-
 > [!NOTE]
 > **Qué demuestra:** un trámite repartido en dos servicios termina completo o no deja nada, y el cupo nunca se excede ([D10](1-problema-y-decisiones.md#d10--quién-conduce-el-empadronamiento) y [D15](1-problema-y-decisiones.md#d15--qué-se-bloquea-para-no-pasarse-del-cupo)).
 
-**Programar.** `TransitionElectionUseCase` lee la elección con `FOR UPDATE` y llama a `Election.schedule`, que verifica las condiciones del enunciado. En la misma transacción guarda `EleccionProgramada` en el Outbox. Con ese evento `enrollment-service` abre el empadronamiento y `voting-service` arma la papeleta con las candidaturas aprobadas. Lo PENDIENTE u OBSERVADO queda fuera.
+**Programar.** `TransitionElectionUseCase` bloquea la elección y llama a `Election.schedule`, que verifica las condiciones del enunciado. En la misma transacción guarda `EleccionProgramada` en el Outbox. Con ese evento `enrollment-service` abre el empadronamiento y `voting-service` arma la papeleta con las candidaturas aprobadas. Lo PENDIENTE u OBSERVADO queda fuera.
 
-![Estados de la elección](../diagramas/04-estados-eleccion.svg)
+![Estados de la elección](../diagramas/arquitectura/08-estados-eleccion.svg)
 
 **Empadronarse, cuando todo sale bien.** `EnrollCitizenUseCase` conduce el trámite. Guarda cada paso, y anota que va a reservar **antes** de llamar: así, una caída a la mitad deja escrito que quizá haya un lugar que devolver. Ninguna transacción queda abierta mientras se espera a RENAP o a `electoral-api`.
 
@@ -197,7 +197,7 @@ En la demo, el registro del ciudadano `electoral.demo.failing-cui` falla siempre
 
 Se eligió contar de más y no de menos: el error posible es rechazar a alguien por un lugar que se está liberando, nunca asignar dos veces el mismo.
 
-**El cupo con muchas solicitudes a la vez.** `ReserveSeatUseCase` bloquea una sola mesa con `FOR UPDATE`, `VotingTable.reserve` decide si queda lugar y la base lo respalda con `CHECK (occupied <= capacity)`. Cada solicitud empieza por una mesa distinta según el id de su SAGA, así no forman una sola fila. Con 50 solicitudes sobre 10 lugares quedan exactamente 10.
+**El cupo con muchas solicitudes a la vez.** `ReserveSeatUseCase` bloquea una sola mesa con `FOR NO KEY UPDATE`, `VotingTable.reserve` decide si queda lugar y la base lo respalda con `CHECK (occupied <= capacity)`. Cada solicitud empieza por una mesa distinta según el id de su SAGA, así no forman una sola fila. Con 50 solicitudes sobre 10 lugares quedan exactamente 10.
 
 **Modelo de consistencia en una tabla**
 
@@ -208,7 +208,7 @@ Se eligió contar de más y no de menos: el error posible es rechazar a alguien 
 | Padrón, fin de la SAGA y evento juntos | Una transacción local | `EnrollCitizenUseCase.register` |
 | Un empadronamiento por ciudadano, aunque envíe dos a la vez | Restricción única e índice parcial de SAGA viva | `uk_enrollments_citizen`, `uk_enrollment_sagas_live` |
 | Una papeleta por ciudadano | Clave primaria en la misma transacción que la papeleta | `CastVoteUseCase` |
-| Ninguna operación cruza un cambio de fase | `FOR SHARE` en las operaciones, `FOR UPDATE` en las transiciones, en cada base | `ElectionGuard.lockAndCheck`, `VotingDay.close` |
+| Ninguna operación cruza un cambio de fase | `FOR SHARE` en las operaciones y bloqueo exclusivo en las transiciones, en cada base | `ElectionGuard.lockAndCheck`, `VotingDay.close` |
 | Ningún hecho confirmado se pierde | El evento se guarda con el cambio y se envía después | `OutboxWriter`, `OutboxRelay` |
 | Ningún evento se aplica dos veces | Su `eventId` se guarda con el efecto | `IncomingEvents`, `pk_processed_events` |
 
@@ -267,7 +267,7 @@ Repartir el sistema agrega lugares por donde se podría filtrar un voto: otras b
 |---|---|---|---|
 | `electoral-api` | Sí, cuenta y CUI | No | No |
 | `enrollment-service` | Sí, padrón con CUI | No | No |
-| `voting-service` | Solo un número de cuenta, sin CUI, nombre ni correo | Sí | Sí, sin dueño |
+| `voting-service` | Guarda solo un número de cuenta. El CUI le llega en el token y no lo almacena | Sí | Sí, sin dueño |
 | `notifications-service` | Cuenta y correo | No | No |
 | `gateway` | La cuenta del token, de paso | Reenvía la petición y no la registra | No la guarda |
 
@@ -293,7 +293,7 @@ Repartir el sistema agrega lugares por donde se podría filtrar un voto: otras b
 > [!WARNING]
 > **Lo que queda, documentado.** Las medidas protegen de cualquier usuario del sistema y de los demás servicios. No protegen del todo de alguien con acceso administrativo a la base o al disco de `voting-service`:
 > - **Durante la jornada** podría unir una participación con su papeleta por `xmin`. Es el precio de escribirlas juntas, que el enunciado exige.
-> - **Después del cierre** las filas anteriores ya no se ven con consultas, pero siguen en los archivos de la base hasta que PostgreSQL limpia la tabla, y en su registro de transacciones hasta que lo recicla.
+> - **Después del cierre** las filas anteriores ya no aparecen en ninguna consulta, pero sus bytes pueden seguir en los archivos de la base hasta que otros datos los sobrescriban, y en el registro de transacciones hasta que PostgreSQL lo recicla. Limpiar la tabla con `VACUUM` no los borra.
 > - **Con muy pocos votantes** en un municipio, el resultado publicado puede revelar un voto. Lo produce el nivel de detalle que pide el enunciado, no el diseño.
 
 El porqué está en [ADR-0004](../adr/0004-privacidad-del-voto.md). Las pruebas lo vigilan: esquema sin columnas de ciudadano, logs sin rastro del voto, ningún evento al votar y ningún `xmin` común después del cierre.

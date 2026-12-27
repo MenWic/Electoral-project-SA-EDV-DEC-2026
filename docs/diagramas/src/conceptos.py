@@ -217,7 +217,7 @@ def vote_privacy():
     card(c, 340, 74, 280, 92, "enrollment-service", "enrollment-service", ["Sabe su CUI, centro y mesa", "No sabe si votó"], icon="id")
     card(c, 656, 74, 280, 92, "notifications-service", "notifications-service", ["Sabe su correo", "No sabe si votó"], icon="mail")
     c.rect(24, 190, 912, 414, *COLORS["voting-service"], width=2)
-    c.text(44, 217, "voting-service · solo conoce números de cuenta, sin CUI, nombre ni correo", 15, 700, COLORS["voting-service"][1])
+    c.text(44, 217, "voting-service · guarda números de cuenta; nunca CUI, nombre ni correo", 15, 700, COLORS["voting-service"][1])
 
     def rows(x, y, w, title, header, values, colors):
         c.rect(x, y, w, 146, "#ffffff", COLORS["voting-service"][1])
@@ -246,8 +246,8 @@ def vote_privacy():
     c.text(515, 343, "transacción", 12.5, 600, COLORS["bad"][1], "middle")
     c.text(515, 472, "Scrutiny copia,", 12.5, 600, anchor="middle")
     c.text(515, 489, "borra e inserta en", 12.5, 600, anchor="middle")
-    c.text(515, 506, "orden aleatorio:", 12.5, 600, anchor="middle")
-    c.text(515, 523, "ya no coinciden", 12.5, 600, COLORS["good"][1], "middle")
+    c.text(515, 506, "orden aleatorio: al", 12.5, 600, anchor="middle")
+    c.text(515, 523, "consultar, no coinciden", 12.5, 600, COLORS["good"][1], "middle")
     c.text(44, 588, "Los números son un ejemplo. xmin es la columna oculta donde PostgreSQL guarda qué transacción escribió la fila", 12.5, 500, MUTED)
     c.note(24, 622, 912, ["Hacia afuera solo salen conteos:| votar no publica eventos, no envía correos, no se registra en logs y responde 201 sin cuerpo."])
     c.save(FOLDER)

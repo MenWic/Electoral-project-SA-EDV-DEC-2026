@@ -1,0 +1,797 @@
+{
+  "06-secuencia-saga-exitosa": {
+    "title": "SAGA del empadronamiento · camino exitoso",
+    "tag": "ENROLLMENT-SERVICE / 06",
+    "participants": [
+      {
+        "id": "C",
+        "name": "Ciudadano",
+        "sub": "vía gateway",
+        "kind": "person",
+        "x": 90,
+        "w": 132
+      },
+      {
+        "id": "E",
+        "name": "enrollment-service",
+        "sub": "EnrollCitizenUseCase",
+        "kind": "enrollment-service",
+        "x": 245,
+        "w": 154
+      },
+      {
+        "id": "DB",
+        "name": "Base enrollment",
+        "sub": "padron, messaging",
+        "kind": "system",
+        "x": 445,
+        "w": 140
+      },
+      {
+        "id": "R",
+        "name": "RENAP",
+        "sub": "externo",
+        "kind": "external",
+        "x": 584,
+        "w": 110
+      },
+      {
+        "id": "M",
+        "name": "electoral-api",
+        "sub": "ReserveSeatUseCase",
+        "kind": "electoral-api",
+        "x": 733,
+        "w": 154
+      }
+    ],
+    "rails": [
+      {
+        "id": "saga",
+        "title": "SAGA",
+        "x": 832
+      },
+      {
+        "id": "seat",
+        "title": "Lugar",
+        "x": 890
+      }
+    ],
+    "steps": [
+      {
+        "state": {
+          "seat": [
+            "libre",
+            "plain"
+          ]
+        }
+      },
+      {
+        "phase": "Paso 1 · Recibir la solicitud"
+      },
+      {
+        "from": "C",
+        "to": "E",
+        "label": "POST /enrollments",
+        "kind": "call"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "findByCode, existsFor\nfase, plazo y no repetido",
+        "kind": "call"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "save(saga)\nguarda SOLICITUD_ACEPTADA",
+        "kind": "call",
+        "to_state": {
+          "saga": [
+            "INICIADA",
+            "electoral-api"
+          ]
+        }
+      },
+      {
+        "phase": "Paso 2 · Validar al ciudadano, fuera de toda transacción"
+      },
+      {
+        "from": "E",
+        "to": "R",
+        "label": "ICitizenRegistry.findByCui\npor OAuth 2.0",
+        "kind": "call"
+      },
+      {
+        "from": "R",
+        "to": "E",
+        "label": "habilitado, nacimiento y municipio",
+        "kind": "return"
+      },
+      {
+        "phase": "Paso 3 · Reservar un lugar en una mesa de su municipio"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "requestSeat()\nguarda RESERVA_INTENTADA",
+        "kind": "call"
+      },
+      {
+        "from": "E",
+        "to": "M",
+        "label": "PUT /internal/v1/seat-reservations/{sagaId}\ntoken SERVICE y Circuit Breaker",
+        "kind": "call"
+      },
+      {
+        "from": "M",
+        "to": "M",
+        "label": "VotingTable.reserve()\nbloquea una sola mesa",
+        "kind": "call",
+        "side": "left",
+        "to_state": {
+          "seat": [
+            "ocupado, sin confirmar",
+            "wait"
+          ]
+        }
+      },
+      {
+        "from": "M",
+        "to": "E",
+        "label": "mesa y centro asignados",
+        "kind": "return"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "reserveSeat()\nguarda LUGAR_RESERVADO",
+        "kind": "call"
+      },
+      {
+        "phase": "Pasos 4 y 5 · Registrar en el padrón y confirmar"
+      },
+      {
+        "group": "register() · una sola transacción local",
+        "kind": "good"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "complete()\nguarda PADRON_REGISTRADO",
+        "kind": "call"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "save(enrollment)\nel ciudadano y su mesa",
+        "kind": "call"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "OutboxWriter\nel evento queda guardado",
+        "kind": "call",
+        "to_state": {
+          "saga": [
+            "COMPLETADA",
+            "good"
+          ],
+          "seat": [
+            "confirmado",
+            "good"
+          ]
+        }
+      },
+      {
+        "end": true
+      },
+      {
+        "from": "E",
+        "to": "C",
+        "label": "201 · centro y mesa",
+        "kind": "return"
+      },
+      {
+        "note": [
+          "Después, en cerca de un segundo:| OutboxRelay envía EmpadronamientoConfirmado a RabbitMQ.",
+          "voting-service copia al votante, sin CUI, y notifications-service prepara el correo."
+        ]
+      }
+    ]
+  },
+  "06b-secuencia-saga-compensada": {
+    "title": "SAGA del empadronamiento · los dos caminos que se compensan",
+    "tag": "ENROLLMENT-SERVICE / 06B",
+    "participants": [
+      {
+        "id": "C",
+        "name": "Ciudadano",
+        "sub": "vía gateway",
+        "kind": "person",
+        "x": 90,
+        "w": 132
+      },
+      {
+        "id": "E",
+        "name": "enrollment-service",
+        "sub": "EnrollCitizenUseCase",
+        "kind": "enrollment-service",
+        "x": 245,
+        "w": 154
+      },
+      {
+        "id": "DB",
+        "name": "Base enrollment",
+        "sub": "padron, messaging",
+        "kind": "system",
+        "x": 445,
+        "w": 140
+      },
+      {
+        "id": "R",
+        "name": "RENAP",
+        "sub": "externo",
+        "kind": "external",
+        "x": 584,
+        "w": 110
+      },
+      {
+        "id": "M",
+        "name": "electoral-api",
+        "sub": "ReserveSeatUseCase",
+        "kind": "electoral-api",
+        "x": 733,
+        "w": 154
+      }
+    ],
+    "rails": [
+      {
+        "id": "saga",
+        "title": "SAGA",
+        "x": 832
+      },
+      {
+        "id": "seat",
+        "title": "Lugar",
+        "x": 890
+      }
+    ],
+    "steps": [
+      {
+        "note": [
+          "Hasta aquí es igual al camino exitoso:| solicitud aceptada, ciudadano verificado y RESERVA_INTENTADA."
+        ]
+      },
+      {
+        "state": {
+          "saga": [
+            "INICIADA",
+            "electoral-api"
+          ],
+          "seat": [
+            "ocupado",
+            "wait"
+          ]
+        }
+      },
+      {
+        "group": "A · El lugar quedó reservado y falla el registro en el padrón",
+        "kind": "bad"
+      },
+      {
+        "from": "M",
+        "to": "E",
+        "label": "mesa y centro asignados",
+        "kind": "return"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "save(enrollment) falla\nse revierte la transacción",
+        "kind": "call"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "startCompensation(motivo)\nguarda el motivo",
+        "kind": "call",
+        "to_state": {
+          "saga": [
+            "COMPENSANDO",
+            "wait"
+          ]
+        }
+      },
+      {
+        "from": "E",
+        "to": "M",
+        "label": "DELETE …/seat-reservations/{sagaId}\nSeatCompensation.releaseSeatOf",
+        "kind": "call"
+      },
+      {
+        "from": "M",
+        "to": "E",
+        "label": "204 · lugar libre",
+        "kind": "return",
+        "to_state": {
+          "seat": [
+            "libre",
+            "plain"
+          ]
+        }
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "compensate()\nguarda LUGAR_LIBERADO",
+        "kind": "call",
+        "to_state": {
+          "saga": [
+            "COMPENSADA",
+            "external"
+          ]
+        }
+      },
+      {
+        "from": "E",
+        "to": "C",
+        "label": "503 · motivo\ny requestId",
+        "kind": "return"
+      },
+      {
+        "space": 26
+      },
+      {
+        "end": true
+      },
+      {
+        "state": {
+          "saga": [
+            "INICIADA",
+            "electoral-api"
+          ],
+          "seat": [
+            "¿ocupado?",
+            "wait"
+          ]
+        }
+      },
+      {
+        "group": "B · La reserva no respondió: su resultado es incierto",
+        "kind": "bad"
+      },
+      {
+        "from": "E",
+        "to": "M",
+        "label": "PUT …/seat-reservations/{sagaId}\nsin respuesta, ni en el reintento",
+        "kind": "call"
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "startCompensation(motivo)\nguarda el motivo",
+        "kind": "call",
+        "to_state": {
+          "saga": [
+            "COMPENSANDO",
+            "wait"
+          ]
+        }
+      },
+      {
+        "from": "E",
+        "to": "C",
+        "label": "504 · consulte\nsu solicitud",
+        "kind": "return"
+      },
+      {
+        "group": "SagaRecovery · cada 5 segundos, hasta lograrlo",
+        "kind": "voting-service"
+      },
+      {
+        "from": "E",
+        "to": "M",
+        "label": "DELETE …/seat-reservations/{sagaId}\nrepetir no libera dos lugares",
+        "kind": "call"
+      },
+      {
+        "from": "M",
+        "to": "E",
+        "label": "204 · aunque la reserva nunca llegara",
+        "kind": "return",
+        "to_state": {
+          "seat": [
+            "libre",
+            "plain"
+          ]
+        }
+      },
+      {
+        "from": "E",
+        "to": "DB",
+        "label": "compensate()\nguarda LUGAR_LIBERADO",
+        "kind": "call",
+        "to_state": {
+          "saga": [
+            "COMPENSADA",
+            "external"
+          ]
+        }
+      },
+      {
+        "end": true
+      },
+      {
+        "end": true
+      },
+      {
+        "note": [
+          "Si enrollment-service cae a la mitad,| SagaRecovery toma la SAGA cuando vence su tiempo:",
+          "la compensa si ya había pedido un lugar, o la deja FALLIDA si nunca lo pidió."
+        ]
+      }
+    ]
+  },
+  "07-secuencia-voto": {
+    "title": "Voto secreto · nada sale de voting-service",
+    "tag": "VOTING-SERVICE / 07",
+    "participants": [
+      {
+        "id": "E",
+        "name": "Endpoint",
+        "sub": "CastVoteEndpoint",
+        "kind": "person",
+        "x": 134,
+        "w": 220
+      },
+      {
+        "id": "U",
+        "name": "Caso de uso",
+        "sub": "CastVoteUseCase",
+        "kind": "voting-service",
+        "x": 450,
+        "w": 220
+      },
+      {
+        "id": "DB",
+        "name": "Base voting",
+        "sub": "copias, participación y urna",
+        "kind": "system",
+        "x": 826,
+        "w": 220
+      }
+    ],
+    "steps": [
+      {
+        "note": [
+          "POST /api/v1/elections/{code}/votes:| una opción por cargo. La cuenta sale del token, nunca del cuerpo."
+        ]
+      },
+      {
+        "from": "E",
+        "to": "U",
+        "label": "execute(command)",
+        "kind": "call"
+      },
+      {
+        "group": "@Transactional · una sola transacción local",
+        "kind": "voting-service"
+      },
+      {
+        "from": "U",
+        "to": "DB",
+        "label": "findByCodeForShare\nel cierre espera a este voto",
+        "kind": "call"
+      },
+      {
+        "from": "U",
+        "to": "U",
+        "label": "requireVotingOpen(now)\nABIERTA y antes de closesAt, o 409",
+        "kind": "call"
+      },
+      {
+        "from": "U",
+        "to": "DB",
+        "label": "findVoter en enrolled_voters\nempadronado, o 422",
+        "kind": "call"
+      },
+      {
+        "from": "U",
+        "to": "DB",
+        "label": "participations.exists\nno ha votado, o 409",
+        "kind": "call"
+      },
+      {
+        "from": "U",
+        "to": "U",
+        "label": "CastBallot.cast(UUID.randomUUID())\nuna opción por cargo, o 422",
+        "kind": "call"
+      },
+      {
+        "from": "U",
+        "to": "DB",
+        "label": "INSERT participations · quién votó\nclave primaria: una por ciudadano, sin hora",
+        "kind": "call"
+      },
+      {
+        "from": "U",
+        "to": "DB",
+        "label": "INSERT cast_ballots y ballot_selections · qué se votó\nUUID v4, sin ciudadano ni hora",
+        "kind": "call"
+      },
+      {
+        "end": true
+      },
+      {
+        "from": "U",
+        "to": "E",
+        "label": "sin resultado",
+        "kind": "return"
+      },
+      {
+        "note": [
+          "201 sin cuerpo, id ni Location:| tampoco hay eventos, correos ni logs del voto.",
+          "Diez votos a la vez del mismo ciudadano:| la clave primaria deja pasar uno y el resto recibe 409."
+        ]
+      }
+    ]
+  },
+  "08-secuencia-fases-de-la-eleccion": {
+    "title": "Las fases de la elección, de un servicio a otro",
+    "tag": "SISTEMA ELECTORAL / 08",
+    "participants": [
+      {
+        "id": "A",
+        "name": "Administrador",
+        "sub": "vía gateway",
+        "kind": "person",
+        "x": 104,
+        "w": 160
+      },
+      {
+        "id": "EL",
+        "name": "electoral-api",
+        "sub": "Election",
+        "kind": "electoral-api",
+        "x": 316,
+        "w": 170
+      },
+      {
+        "id": "EN",
+        "name": "enrollment-service",
+        "sub": "PadronListener",
+        "kind": "enrollment-service",
+        "x": 536,
+        "w": 170
+      },
+      {
+        "id": "VO",
+        "name": "voting-service",
+        "sub": "VotingDay",
+        "kind": "voting-service",
+        "x": 770,
+        "w": 170
+      }
+    ],
+    "rails": [
+      {
+        "id": "phase",
+        "title": "Fase",
+        "x": 880
+      }
+    ],
+    "steps": [
+      {
+        "from": "A",
+        "to": "EL",
+        "label": "transitions · SCHEDULE\nqueda PROGRAMADA",
+        "kind": "call",
+        "to_state": {
+          "phase": [
+            "PROGRAMADA",
+            "enrollment-service"
+          ]
+        }
+      },
+      {
+        "from": "EL",
+        "to": "EN",
+        "label": "EleccionProgramada\nabre el empadronamiento",
+        "kind": "event"
+      },
+      {
+        "from": "EL",
+        "to": "VO",
+        "label": "EleccionProgramada\nprepare: papeleta congelada y hora de cierre",
+        "kind": "event"
+      },
+      {
+        "from": "EN",
+        "to": "VO",
+        "label": "EmpadronamientoConfirmado\ncopia al votante",
+        "kind": "event"
+      },
+      {
+        "from": "A",
+        "to": "EL",
+        "label": "transitions · OPEN\nqueda ABIERTA",
+        "kind": "call",
+        "to_state": {
+          "phase": [
+            "ABIERTA",
+            "voting-service"
+          ]
+        }
+      },
+      {
+        "from": "EL",
+        "to": "VO",
+        "label": "EleccionAbierta\nopen: empieza a recibir papeletas",
+        "kind": "event"
+      },
+      {
+        "from": "A",
+        "to": "EL",
+        "label": "transitions · CLOSE\nqueda CERRADA",
+        "kind": "call",
+        "to_state": {
+          "phase": [
+            "CERRADA",
+            "wait"
+          ]
+        }
+      },
+      {
+        "from": "EL",
+        "to": "VO",
+        "label": "EleccionCerrada\nclose: espera los votos en curso, reordena y cuenta",
+        "kind": "event"
+      },
+      {
+        "from": "A",
+        "to": "VO",
+        "label": "POST …/results/publications · PRELIMINAR y después DEFINITIVO\nPublishResultsUseCase",
+        "kind": "call"
+      },
+      {
+        "from": "VO",
+        "to": "EL",
+        "label": "ResultadosDefinitivosPublicados\npublish: queda PUBLICADA",
+        "kind": "event",
+        "to_state": {
+          "phase": [
+            "PUBLICADA",
+            "good"
+          ]
+        }
+      },
+      {
+        "note": [
+          "Si un evento llega tarde, la hora manda:| desde closesAt votación ya no acepta papeletas,",
+          "aunque el aviso del cierre todavía no haya llegado."
+        ]
+      }
+    ]
+  },
+  "17b-d12-resultado": {
+    "title": "El viaje de un evento, de una base a otra",
+    "tag": "D12 / 17B",
+    "participants": [
+      {
+        "id": "U",
+        "name": "Caso de uso",
+        "sub": "servicio que publica",
+        "kind": "enrollment-service",
+        "x": 100,
+        "w": 152
+      },
+      {
+        "id": "DB",
+        "name": "Su base",
+        "sub": "outbox_events",
+        "kind": "system",
+        "x": 290,
+        "w": 152
+      },
+      {
+        "id": "O",
+        "name": "OutboxRelay",
+        "sub": "cada segundo",
+        "kind": "enrollment-service",
+        "x": 480,
+        "w": 152
+      },
+      {
+        "id": "Q",
+        "name": "RabbitMQ",
+        "sub": "electoral.events",
+        "kind": "broker",
+        "x": 670,
+        "w": 152
+      },
+      {
+        "id": "L",
+        "name": "Consumidor",
+        "sub": "IncomingEvents",
+        "kind": "voting-service",
+        "x": 860,
+        "w": 152
+      }
+    ],
+    "steps": [
+      {
+        "group": "Guardar · una transacción en el servicio que publica",
+        "kind": "good"
+      },
+      {
+        "from": "U",
+        "to": "DB",
+        "label": "guarda el cambio\nsu propio dato",
+        "kind": "call"
+      },
+      {
+        "from": "U",
+        "to": "DB",
+        "label": "OutboxWriter\nel evento, junto al cambio",
+        "kind": "call"
+      },
+      {
+        "end": true
+      },
+      {
+        "phase": "Enviar · si RabbitMQ está caído, el evento espera en la base"
+      },
+      {
+        "from": "O",
+        "to": "DB",
+        "label": "findPending\nhasta 50, en orden",
+        "kind": "call"
+      },
+      {
+        "from": "O",
+        "to": "Q",
+        "label": "publica y espera\nla confirmación",
+        "kind": "call"
+      },
+      {
+        "from": "O",
+        "to": "DB",
+        "label": "markPublished\nsi cae antes, repite",
+        "kind": "call"
+      },
+      {
+        "from": "Q",
+        "to": "L",
+        "label": "entrega el evento\nal menos una vez",
+        "kind": "event"
+      },
+      {
+        "group": "Aplicar · una transacción en el servicio que consume",
+        "kind": "voting-service"
+      },
+      {
+        "from": "L",
+        "to": "L",
+        "label": "INSERT processed_events\n¿ya estaba? se descarta",
+        "kind": "call",
+        "side": "left"
+      },
+      {
+        "from": "L",
+        "to": "L",
+        "label": "aplica su efecto\nen sus propias tablas",
+        "kind": "call",
+        "side": "left"
+      },
+      {
+        "end": true
+      },
+      {
+        "note": [
+          "Si el efecto falla,| se revierte todo y se reintenta 3 veces con espera creciente.",
+          "Después el mensaje queda en la cola electoral.events.failed, para que una persona lo revise."
+        ]
+      }
+    ]
+  }
+}
