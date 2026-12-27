@@ -7,6 +7,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import java.time.Instant;
 
+// Paso de una SAGA y cuándo ocurrió
 @Embeddable
 record SagaStepEmbeddable(
         @Enumerated(EnumType.STRING) @Column(name = "name", nullable = false) SagaStep.Name name,

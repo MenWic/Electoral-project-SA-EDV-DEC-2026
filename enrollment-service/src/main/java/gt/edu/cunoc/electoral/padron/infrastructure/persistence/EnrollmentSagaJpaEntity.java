@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
 
+// Fila de una SAGA de empadronamiento con sus pasos
 @Entity
 @Table(name = "enrollment_sagas", schema = "padron")
 @Getter

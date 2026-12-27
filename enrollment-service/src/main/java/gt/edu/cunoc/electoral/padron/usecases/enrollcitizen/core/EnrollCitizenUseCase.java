@@ -107,6 +107,7 @@ public class EnrollCitizenUseCase {
     }
 
     private AssignedTable reserveSeat(EnrollmentSaga saga, Enrollment enrollment) {
+        // Sin tiempo para la respuesta no se pide el lugar: quedaría reservado para una solicitud vencida
         if (!saga.hasTimeFor(limits.seatCallLimit(), clock.instant())) {
             var noTime = new SeatNotReservedException();
             fail(saga, noTime.getMessage());
