@@ -19,7 +19,7 @@ El objetivo es que cada regla viva en un solo lugar, con un nombre del negocio, 
 | ¿Puede este objeto pasar a este estado? | método del agregado (`election.open(now)`), lanza excepción si no aplica |
 | ¿Este dato tiene un formato válido por sí mismo? | value object con validación en el constructor (`Cui`, `MunicipalityCode`) |
 | ¿Hay otro registro igual? | restricción en la BD + traducción en el UseCase o el adaptador |
-| ¿Queda lugar en la mesa? | `VotingTable.reserve(...)` con las mesas bloqueadas, y `CHECK` en la BD como respaldo |
+| ¿Queda lugar en la mesa? | `VotingTable.reserve()` con esa mesa bloqueada, y `CHECK` en la BD como respaldo |
 | ¿En qué paso va el empadronamiento? ¿Se debe compensar? | `EnrollmentSaga`, que solo admite las transiciones del ADR-0010 |
 | ¿Se reintenta el correo y cuándo? | `Notification`, con sus intentos y su próxima espera |
 | ¿Es la fase o el plazo correcto? | `IElectionGuard` de `elections` |

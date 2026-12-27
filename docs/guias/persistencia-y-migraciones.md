@@ -95,7 +95,20 @@ return jdbc.sql("""
 Paginación: `LIMIT :size OFFSET :offset` con `size` ≤ 100 y orden de una lista permitida, desempate por `id`.
 
 ## 7. Concurrencia
-Las reglas de la regla 12 de `AGENTS.md` no se cambian sin ADR: mesas bloqueadas en orden de id para el cupo (el
-mismo orden siempre evita interbloqueos), PK compuesta para la participación, `FOR SHARE` / `FOR UPDATE` sobre la fila
-de la elección, que en votación es su copia local. Nada de "consultar y luego guardar"
-sin restricción que lo respalde, ni `synchronized`.
+Los mecanismos de la regla 12 de `AGENTS.md` no se cambian sin ADR: una mesa bloqueada para el cupo, PK compuesta para la
+participación y `FOR SHARE` / `FOR UPDATE` sobre la fila de la elección, que en votación es su copia local. Nada de
+"consultar y luego guardar" sin restricción que lo respalde, ni `synchronized`.
+
+### Reservar un lugar
+El porqué está en el [ADR-0014](../adr/0014-cupo-de-la-mesa.md).
+1. Se leen **sin bloquear** las mesas del municipio con lugar, ordenadas por centro y mesa. Se empieza por una posición calculada con el id de la SAGA: así las solicitudes simultáneas se reparten y no compiten todas por la misma mesa.
+2. Por cada mesa, una transacción corta: revalidar la elección con `lockAndCheck`, guardar la reserva con el id de la SAGA, bloquear **esa** mesa `FOR UPDATE`, `table.reserve()` y guardar.
+3. Si la mesa se llenó entretanto, la transacción se revierte completa y se prueba la siguiente. Tras probar todas, 422.
+
+- **Una mesa por transacción:** retener dos permitiría que dos solicitudes se esperen entre sí. También por eso reservar y liberar toman primero la fila de la reserva y después la mesa.
+- **Id de la SAGA único:** si la misma solicitud llega dos veces, la segunda no ocupa otro lugar y devuelve la mesa ya asignada. Si encuentra la marca LIBERADA, se rechaza. Antes de responder 422 se busca la reserva por su id: el último lugar pudo ocuparlo esta misma solicitud.
+- Dentro no hay RENAP ni HTTP: el bloqueo dura lo que tarda una escritura.
+
+### Votar y cerrar
+Votar exige la copia local en ABIERTA **y** `now < closesAt`, con esa fila en `FOR SHARE`. Procesar `EleccionCerrada` la toma
+`FOR UPDATE`, así espera a los votos en curso antes de contar.

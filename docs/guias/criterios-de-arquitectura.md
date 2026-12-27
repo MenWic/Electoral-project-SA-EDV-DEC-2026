@@ -47,7 +47,7 @@ Que un flujo sea crítico no lo convierte en SAGA: una elección cerrada no se r
 ## 5. DDD selectivo
 - Modelo rico donde hay reglas e invariantes (elección, revisión, papeleta); dominio delgado donde es registro y consulta. El modelo anémico con reglas repetidas en los UseCase es el antipatrón a evitar.
 - La invariante vive en la raíz del agregado y, si importa, también en la BD (doble defensa: método + `CHECK`/`UNIQUE`).
-- Unicidad global y cupos no son de un agregado: los garantiza la BD y el UseCase traduce la violación.
+- La unicidad global no es de un agregado: la garantiza la BD y el UseCase traduce la violación. El cupo sí lo es: lo decide `VotingTable` con su fila bloqueada, y la BD lo respalda.
 - Value objects solo donde validan algo; no convertir cada primitivo en clase.
 - Un repositorio por agregado; las lecturas no reconstruyen agregados (`JdbcClient` → readmodel).
 
@@ -61,7 +61,7 @@ Que un flujo sea crítico no lo convierte en SAGA: una elección cerrada no se r
 |---|---|
 | Profundidad de capas: sin interfaz de entrada, `@Service` en el UseCase | Dependencias hacia adentro y entre módulos solo por `moduleapi` (ArchUnit) |
 | Modelo rico fuera de los seis casos que exige el enunciado (regla 8) | Secreto del voto (regla 13) |
-| Readmodels o JdbcClient en lecturas en lugar de pasar por el agregado | Concurrencia según ADR-0003 (regla 12) |
+| Readmodels o JdbcClient en lecturas en lugar de pasar por el agregado | Concurrencia según ADR-0003 y ADR-0014 (regla 12) |
 | Nombres de paquetes internos cuando un caso no encaja en la plantilla | Problem Details, 401/403 en cada servicio, sin secretos ni datos sensibles en logs |
 | Recortes de alcance según el plan (filtros finos, PDF, historial) | Las pruebas de integración exigidas y `./mvnw verify` en verde |
 

@@ -5,7 +5,7 @@ PostgreSQL 17 con Flyway, Spring Security con JWT, Spring Cloud (Gateway y Eurek
 tres servicios extraídos de él, todos con Vertical Slice Architecture y REPR dentro de cada módulo. Paquete raíz en
 todos: `gt.edu.cunoc.electoral`. Pruebas: `./mvnw test` dentro de la carpeta del servicio (Docker encendido: las de
 integración usan Testcontainers). Decisiones de arquitectura en `docs/adr/`: 0001 a 0008 rigen dentro del monolito,
-salvo lo que cambian 0009 a 0013.
+salvo lo que cambian 0009 a 0014.
 Si una regla de aquí choca con el enunciado del proyecto (`docs/enunciados/`), manda el enunciado: avisar en lugar de
 elegir. El del Proyecto 1 sigue vigente en lo que el del Proyecto 2 no modifica.
 
@@ -95,11 +95,12 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
     agregados; `JdbcClient` con parámetros con nombre para lecturas y SQL específico. Restricciones con nombre (`pk_`,
     `uk_`, `ck_`, `ix_`). Flyway `V<n>__<descripcion>.sql`, nunca editar una aplicada, `ddl-auto=validate`. Datos demo
     solo en `db/demo` con el perfil `demo`.
-12. Concurrencia (no cambiar sin ADR): para el cupo se bloquean las mesas del municipio `FOR UPDATE` en orden de id,
-    `VotingTable` decide si reserva y `CHECK (occupied <= capacity)` lo respalda; reservar y liberar son idempotentes por
-    el id de la SAGA. Papeleta única por la PK de participación y la misma transacción. En el monolito, `lockAndCheck`
-    toma `FOR SHARE` sobre la elección y las transiciones `FOR UPDATE`; en votación ocurre igual sobre su copia local:
-    votar la comparte y procesar el cierre la toma en exclusiva. Un bloqueo nunca cruza servicios.
+12. Concurrencia (no cambiar sin ADR): reservar un lugar bloquea **una sola mesa** `FOR UPDATE`, nunca el municipio;
+    `VotingTable` decide y `CHECK (occupied <= capacity)` lo respalda; si se llenó, se prueba la siguiente en otra
+    transacción corta. Reservar y liberar son idempotentes por el id de la SAGA. Papeleta única por la PK de
+    participación y la misma transacción. En el monolito, `lockAndCheck` toma `FOR SHARE` sobre la elección y las
+    transiciones `FOR UPDATE`; en votación ocurre igual sobre su copia local: votar la comparte y procesar el cierre la
+    toma en exclusiva. Un bloqueo nunca cruza servicios. Pasos en el ADR-0014 y en `docs/guias/persistencia-y-migraciones.md`.
     Nada de "consultar y luego guardar" sin protección, ni `synchronized`.
 13. **Secreto del voto (no negociable):** participación y papeleta sin vínculo y sin hora; papeleta con
     `UUID.randomUUID()` (nunca v7 ni IDENTITY); votar no publica eventos, no escribe en el Outbox ni envía correos, y

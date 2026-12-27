@@ -52,6 +52,8 @@ monolito); 10 votos del mismo ciudadano → 1 participación y 1 papeleta; unici
 |---|---|
 | **SAGA compensada** (obligatoria): falla el registro después de reservar | Lugar libre y SAGA `COMPENSADA` |
 | Reserva sin respuesta | 504, `COMPENSANDO` y luego `COMPENSADA`; nunca `FALLIDA` |
+| Reservar dos veces con el mismo id, también a la vez | Un solo lugar ocupado y la misma mesa en ambas respuestas |
+| Reservas simultáneas en un municipio con varias mesas | Se llenan todas sin excederse, sin interbloqueos y sin un 422 mientras quede lugar |
 | Liberar dos veces, y liberar antes de que llegue la reserva | Se libera un solo lugar; la reserva tardía se rechaza |
 | **Evento repetido** (obligatoria) | Un solo efecto: un correo, una fila en el padrón local |
 | RabbitMQ caído | El trámite se confirma y el evento sale al volver |
