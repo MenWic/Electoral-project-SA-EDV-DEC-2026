@@ -294,7 +294,7 @@ def decision_card(card, y):
 
 SCHEMA_COLORS = {
     "identity": ("#fdf2f8", "#be185d"), "elections": ("#eff6ff", "#1d4ed8"), "partidos": ("#fefce8", "#a16207"),
-    "padron": ("#f0fdf4", "#15803d"), "voting": ("#faf5ff", "#7e22ce"), "results": ("#ecfeff", "#0e7490"),
+    "padron": ("#f0fdf4", "#15803d"), "voting": ("#faf5ff", "#7e22ce"), "messaging": ("#fff7ed", "#c2410c"),
     "notifications": ("#f5f5f4", "#57534e"),
 }
 
@@ -437,11 +437,15 @@ def sequence_card(card, y):
         label_h = len(lines) * 16
         if source == target:
             top = cursor
-            loop_w = 34
-            body.append(f'<path d="M{source},{top + label_h} h{loop_w} v18 h-{loop_w - 2}" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#seq-arrow)"/>')
+            # Si la etiqueta no cabe a la derecha, la vuelta se dibuja hacia la izquierda
+            fits = source + 42 + max(len(line) for line in lines) * 7.4 < WIDTH - MARGIN
+            side = 1 if fits else -1
+            loop_w = 34 * side
+            body.append(f'<path d="M{source},{top + label_h} h{loop_w} v18 h{2 * side - loop_w}" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#seq-arrow)"/>')
             for index, line in enumerate(lines):
-                body.append(text(source + loop_w + 8, top + 12 + index * 16 + label_h / 2, line, size=12.5,
-                                 family=MONO if index == 0 else SANS, color=INK if index == 0 else MUTED))
+                body.append(text(source + loop_w + 8 * side, top + 12 + index * 16 + label_h / 2, line, size=12.5,
+                                 family=MONO if index == 0 else SANS, color=INK if index == 0 else MUTED,
+                                 anchor="start" if fits else "end"))
             arrow_y = top + label_h
             cursor = top + label_h + 34
         else:

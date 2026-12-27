@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | Manual técnico: [D6](../manual/1-problema-y-decisiones.md#d6--copiamos-renap-o-lo-consultamos) y [9.1 Estrategia de integración](../manual/3-sistema-en-funcionamiento.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas) |
+| Detalle | Manual técnico: [Parte V](../manual/5-evolucion-y-decisiones.md#13-las-decisiones-del-proyecto-1-hoy) y [9.1 Estrategia de integración](../manual/3-sistema-en-funcionamiento.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas) |
 
 ## Contexto
 RENAP simulado: OAuth2 client_credentials (token 15 min, sin refresh, scope obligatorio), 60 req/min con ráfaga 20, fallos y demoras aleatorias y CUI con fallos deterministas. Se usa al crear cuenta, registrar candidatura y empadronarse, y para catálogos territoriales. El enunciado pide documentar duplicados, vigencia, errores de conexión y datos personales, y que ninguna operación quede incompleta.

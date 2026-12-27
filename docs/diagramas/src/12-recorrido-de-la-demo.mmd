@@ -2,46 +2,51 @@
 title: Recorrido de la demostración · carpetas de la colección de Postman
 ---
 flowchart TB
-    %% Cada columna es una fase de la elección; dentro, las carpetas de la colección en orden y el módulo que responde
+    %% Cada columna es una fase de la elección; dentro, las carpetas de la colección en orden y el servicio que responde
     classDef folder fill:#ffffff,stroke:#334155,color:#0f172a
     classDef phase fill:#f8fafc,stroke:#94a3b8,color:#0f172a
 
     subgraph pre["Antes de crear la elección"]
         direction TB
         f00["`**00 Salud**
-        Actuator · 401 sin token`"]:::folder
+        Actuator · 401 del Gateway`"]:::folder
         f01["`**01 Cuentas**
-        identity → civilregistry → RENAP
+        electoral-api → RENAP
         fallos 503 y timeout`"]:::folder
         f00 --> f01
     end
     subgraph conf["CONFIGURACION"]
         direction TB
         f02["`**02 Elección y centros**
-        elections · calendario, territorio, mesas`"]:::folder
+        electoral-api · calendario, mesas`"]:::folder
         f03["`**03 Partidos**
-        partidos · archivos S3, revisión, correo`"]:::folder
+        electoral-api · archivos S3, revisión`"]:::folder
         f04["`**04 Candidaturas**
-        partidos · reglas, ICandidacyFacts`"]:::folder
+        electoral-api · reglas, ICandidacyFacts`"]:::folder
         f02 --> f03 --> f04
     end
     subgraph prog["PROGRAMADA"]
         direction TB
         f05["`**05 Programación y padrón**
-        ElectionProgrammed · cupo concurrente`"]:::folder
+        enrollment-service · SAGA exitosa y compensada`"]:::folder
+        f05b["`**05b Circuito abierto**
+        electoral-api detenido y de vuelta`"]:::folder
+        f05 --> f05b
     end
     subgraph open["ABIERTA"]
         direction TB
         f06["`**06 Jornada y voto**
-        voting · papeleta única y secreta`"]:::folder
+        voting-service · papeleta única y secreta`"]:::folder
     end
     subgraph closed["CERRADA → PUBLICADA"]
         direction TB
         f07["`**07 Cierre y resultados**
-        ElectionClosed · escrutinio, JSON y PDF`"]:::folder
-        f08["`**08 Correos**
-        Mailpit · registro de notificaciones`"]:::folder
-        f07 --> f08
+        voting-service · escrutinio, JSON y PDF`"]:::folder
+        f08["`**08 Notificaciones y eventos**
+        notifications-service · evento repetido`"]:::folder
+        f09["`**09 Seguridad de cada servicio**
+        directo, sin Gateway · 401, 403 y 404`"]:::folder
+        f07 --> f08 --> f09
     end
 
     pre --> conf --> prog --> open --> closed

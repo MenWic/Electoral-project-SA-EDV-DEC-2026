@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PublishResultsUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">voting-service</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.voting.usecases.publishresults.core</a> &gt; <span class="el_source">PublishResultsUseCase.java</span></div><h1>PublishResultsUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.voting.usecases.publishresults.core;
+
+import gt.edu.cunoc.electoral.voting.core.event.FinalResultsPublished;
+import gt.edu.cunoc.electoral.voting.core.exception.ElectionNotFoundException;
+import gt.edu.cunoc.electoral.voting.core.port.out.IElectionCopyRepository;
+import gt.edu.cunoc.electoral.voting.core.port.out.IResultsPublicationRepository;
+import gt.edu.cunoc.electoral.voting.domain.ElectionCopy;
+import gt.edu.cunoc.electoral.voting.domain.ResultsPublication;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;publicar resultados&quot;: primero los preliminares y después los definitivos, con el mismo escrutinio
+// Los definitivos avisan a electoral-api, que lleva la elección a PUBLICADA
+@Service
+<span class="fc" id="L17">@Slf4j</span>
+public class PublishResultsUseCase {
+    private final IElectionCopyRepository elections;
+    private final IResultsPublicationRepository publications;
+    private final ApplicationEventPublisher events;
+
+    public PublishResultsUseCase(IElectionCopyRepository elections, IResultsPublicationRepository publications,
+<span class="fc" id="L24">            ApplicationEventPublisher events) {</span>
+<span class="fc" id="L25">        this.elections = elections;</span>
+<span class="fc" id="L26">        this.publications = publications;</span>
+<span class="fc" id="L27">        this.events = events;</span>
+<span class="fc" id="L28">    }</span>
+
+    @Transactional
+    public PublishResultsResult execute(PublishResultsCommand command) {
+        // Con la fila bloqueada, dos publicaciones simultáneas no pasan las dos
+<span class="fc" id="L33">        ElectionCopy election = elections.findByCodeForUpdate(command.electionCode())</span>
+<span class="fc" id="L34">                .orElseThrow(ElectionNotFoundException::new);</span>
+<span class="fc" id="L35">        election.requireClosed();</span>
+<span class="fc" id="L36">        ResultsPublication publication = publications.findByElection(election.getElectionId());</span>
+<span class="pc bpc" id="L37" title="1 of 3 branches missed.">        switch (command.release()) {</span>
+<span class="fc" id="L38">            case PRELIMINAR -&gt; publication.publishPreliminary();</span>
+            case DEFINITIVO -&gt; {
+<span class="fc" id="L40">                publication.publishFinal();</span>
+<span class="fc" id="L41">                events.publishEvent(new FinalResultsPublished(election.getElectionId()));</span>
+            }
+        }
+<span class="fc" id="L44">        publications.save(publication);</span>
+<span class="fc" id="L45">        log.info(&quot;Elección {}: resultados en {}&quot;, election.getCode(), publication.getStatus());</span>
+<span class="fc" id="L46">        return new PublishResultsResult(election.getCode(), publication.getStatus().name());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

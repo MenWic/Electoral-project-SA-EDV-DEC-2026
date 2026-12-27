@@ -87,7 +87,7 @@ Entre las dos formas de arrancar, ejecuta antes `scripts/down.sh`: usan los mism
 scripts/test.sh                   # ./mvnw verify en cada servicio; con un nombre, solo ese
 ```
 
-Necesita Docker encendido: Testcontainers levanta su propio PostgreSQL 17 y su RabbitMQ. Las pruebas usan valores ficticios y no necesitan credenciales de RENAP. `verify` ejecuta las pruebas unitarias, de API, de integración y de arquitectura (ArchUnit), y en los servicios de negocio falla si la cobertura de dominio y casos de uso baja del 50 %. El reporte queda en `electoral-api/target/site/jacoco/index.html`; la copia de la entrega está en [docs/cobertura](docs/cobertura/index.html).
+Necesita Docker encendido: Testcontainers levanta su propio PostgreSQL 17 y su RabbitMQ. Las pruebas usan valores ficticios y no necesitan credenciales de RENAP. `verify` ejecuta las pruebas unitarias, de API, de integración y de arquitectura (ArchUnit), y en los servicios de negocio falla si la cobertura de dominio y casos de uso baja del 50 %. El reporte queda en `<servicio>/target/site/jacoco/index.html`; la copia de la entrega está en [docs/cobertura](docs/cobertura/README.md).
 
 ## 6. Publicar las imágenes
 
@@ -117,17 +117,17 @@ Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salid
 | `scripts/mail.sh` | envía un correo de prueba a Mailpit por SMTP |
 | `scripts/postman.sh` | corre la colección de Postman con Newman; acepta nombres de carpeta |
 | `scripts/openapi.sh` | exporta el contrato de cada servicio a `docs/openapi`, con el sistema arriba |
-| `scripts/diagramas.sh` | genera los SVG de `docs/diagramas`: diagramas Mermaid y tarjetas de `tarjetas.json` (necesita Python 3); acepta nombres de figura |
+| `scripts/diagramas.sh` | genera los SVG de `docs/diagramas`: arquitectura, diagramas Mermaid y tarjetas de `tarjetas.json` (necesita Python 3); acepta nombres de figura |
 
 ## Evidencia
 
-La evidencia de funcionamiento es la colección de Postman en `postman/`: carpetas por flujo del enunciado, en orden, con casos negativos y un entorno local sin secretos. Herramienta, orden de ejecución y datos en [postman/README.md](postman/README.md). Las peticiones de `http/` (cliente HTTP de IntelliJ) se conservan como apoyo y sus archivos de prueba (`http/files`) los usa también Postman. Las capturas de cada flujo, de los correos, de los archivos y del registro de notificaciones están en [docs/evidencia](docs/evidencia/README.md).
+La evidencia de funcionamiento es la colección de Postman en `postman/`: carpetas por flujo del enunciado, en orden, con casos negativos y un entorno local sin secretos. Herramienta, orden de ejecución y datos en [postman/README.md](postman/README.md). Las peticiones de `http/` (cliente HTTP de IntelliJ) se conservan como apoyo y sus archivos de prueba (`http/files`) los usa también Postman. Las capturas de Eureka, RabbitMQ, el circuito, los correos y el registro de notificaciones están en [docs/evidencia](docs/evidencia/README.md).
 
 ## Documentación
 
 - `docs/enunciados/`: lo que pide el curso en cada etapa ([Proyecto 1](docs/enunciados/enunciado-1.pdf)). La etiqueta `v1.0.0` conserva el código y la documentación de esa entrega.
 - `AGENTS.md`: reglas de desarrollo; `docs/guias/`: criterios, plantillas y checklist.
-- `docs/manual-tecnico.md`: índice del manual técnico, con sus cinco partes en `docs/manual/` (problema, decisiones enfrentadas, blueprint del código, recorrido de la demo, RENAP, consistencia y privacidad del voto).
+- `docs/manual-tecnico.md`: índice del manual técnico, con sus seis partes en `docs/manual/` (decisiones enfrentadas, blueprint del código, recorrido de la demo con la SAGA y el circuito, privacidad del voto, seguridad, evidencia y catálogo de eventos).
 - `docs/openapi/`: contrato OpenAPI de cada servicio. Los endpoints internos llevan la etiqueta `Interno` y la ruta `/internal/v1`: solo los usa otro servicio y el Gateway no los publica.
 - `docs/adr/`: decisiones de arquitectura; de la 0009 a la 0014, las de la separación en servicios ([índice](docs/adr/README.md)).
 - Swagger UI en http://127.0.0.1:8081/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.

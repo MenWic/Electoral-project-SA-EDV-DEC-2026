@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Genera los SVG de docs/diagramas: diagramas Mermaid (src/*.mmd) y tarjetas (src/tarjetas.json)
+# y arquitectura (src/arquitectura.py)
 # Sin argumentos todos, o solo los indicados por nombre
 # Uso: scripts/diagramas.sh | scripts/diagramas.sh 04-estados-eleccion 30-http-salud-y-cuentas
 # Requiere Node y npx, y Python 3 para las tarjetas; en contenedores sin sandbox, PUPPETEER_CONFIG apunta a un JSON
@@ -11,6 +12,7 @@ names=("$@")
 if [ ${#names[@]} -eq 0 ]; then
   for source in src/*.mmd; do names+=("$(basename "$source" .mmd)"); done
   python3 src/tarjetas.py
+  python3 src/arquitectura.py
 fi
 
 for name in "${names[@]}"; do

@@ -46,7 +46,7 @@
           "  \"traceId\": \"c94dc7b9dce74ae29bd398c3f95507c6\"",
           "}"
         ],
-        "shows": "El fallo del proveedor se traduce a 503 sin crear la cuenta: 142 ms con el 503 inmediato y 5,0 s con el CUI lento (9999999990003), cortado por el tiempo de lectura de 5 s.",
+        "shows": "El fallo del proveedor se traduce a 503 sin crear la cuenta: de inmediato con este CUI, y a los 5,0 s con el CUI lento (9999999990003), cortado por el tiempo máximo de lectura.",
         "by": "RegisterCitizenUseCase → ICitizenRegistry → RenapClient"
       },
       {
@@ -55,7 +55,7 @@
         "title": "CUI inhabilitado en RENAP",
         "actor": "anónimo",
         "status": 422,
-        "reason": "Unprocessable Entity",
+        "reason": "Unprocessable Content",
         "request": [
           "{",
           "  \"cui\": \"4192986100101\",",
@@ -149,7 +149,7 @@
         "title": "PDF presentado como logo",
         "actor": "CITIZEN",
         "status": 422,
-        "reason": "Unprocessable Entity",
+        "reason": "Unprocessable Content",
         "request": [
           "multipart/form-data",
           "name=Horizonte  acronym=HZ  phone=55551234",
@@ -194,23 +194,23 @@
       },
       {
         "method": "GET",
-        "path": "/api/v1/parties/7/legal-document",
+        "path": "/api/v1/candidacies/16/legal-document",
         "title": "Documento legal sin sesión",
         "actor": "anónimo",
-        "status": 404,
-        "reason": "Not Found",
+        "status": 401,
+        "reason": "Unauthorized",
         "response": [
           "{",
-          "  \"type\": \"https://electoral.example/problems/not-found\",",
-          "  \"title\": \"Recurso no encontrado\",",
-          "  \"status\": 404,",
-          "  \"detail\": \"No se encontró la solicitud o el recurso.\",",
-          "  \"instance\": \"/api/v1/parties/7/legal-document\",",
-          "  \"traceId\": \"be100245567d4321ab23f6d2f42d7eed\"",
+          "  \"type\": \"https://electoral.example/problems/unauthorized\",",
+          "  \"title\": \"Autenticación requerida\",",
+          "  \"status\": 401,",
+          "  \"detail\": \"Se requiere un token válido.\",",
+          "  \"instance\": \"/api/v1/candidacies/16/legal-document\",",
+          "  \"traceId\": \"a286d5bbb31c47ecaafab7308f811605\"",
           "}"
         ],
-        "shows": "El partido está aprobado y su logo es público, pero el documento no: quien no puede verlo recibe 404, que no revela que existe.",
-        "by": "RequestAccess"
+        "shows": "El Gateway lo detiene en la entrada: el documento no es una ruta pública. Con sesión, quien no puede verlo recibe 404 de RequestAccess, que no revela que existe.",
+        "by": "gateway · SecurityConfig"
       }
     ]
   },
@@ -223,7 +223,7 @@
         "title": "El representante como candidato",
         "actor": "CITIZEN · representante",
         "status": 422,
-        "reason": "Unprocessable Entity",
+        "reason": "Unprocessable Content",
         "request": [
           "multipart/form-data",
           "candidateCui=2456789010901  position=PRESIDENCIA",
@@ -289,18 +289,16 @@
     ]
   },
   "34-http-padron": {
-    "title": "05 Programación y padrón · asignación de mesa",
+    "title": "05 Programación y padrón · la SAGA que termina y la que se compensa",
     "cards": [
       {
         "method": "POST",
-        "path": "/api/v1/elections/GT-12200921/enrollments",
+        "path": "/api/v1/elections/GT-12270305/enrollments",
         "title": "Empadronarse",
         "actor": "CITIZEN",
         "status": 201,
         "reason": "Created",
         "response": [
-          "Location: /api/v1/elections/GT-12200921/enrollments/me",
-          "",
           "{",
           "  \"municipalityCode\": \"0901\",",
           "  \"centerCode\": \"C-0901-01\",",
@@ -309,12 +307,58 @@
           "  \"tableCode\": \"M-01\"",
           "}"
         ],
-        "shows": "Sin cuerpo en la petición: el ciudadano sale del token y su municipio, de RENAP. La mesa es la del municipio con más lugares libres.",
-        "by": "EnrollCitizenUseCase → TableSeatJdbcAdapter.occupy"
+        "shows": "Sin cuerpo en la petición: el ciudadano sale del token y su municipio, de RENAP. La SAGA completa cabe en una respuesta.",
+        "by": "EnrollCitizenUseCase → SeatReservationsHttpAdapter"
       },
       {
         "method": "POST",
-        "path": "/api/v1/elections/GT-12200921/enrollments",
+        "path": "/api/v1/elections/GT-12270305/enrollments",
+        "title": "Falla provocada después de reservar",
+        "actor": "CITIZEN · CUI de la demostración",
+        "status": 503,
+        "reason": "Service Unavailable",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/external-service\",",
+          "  \"title\": \"Servicio no disponible\",",
+          "  \"status\": 503,",
+          "  \"detail\": \"No se pudo registrar el empadronamiento en el padrón. El lugar reservado se liberó.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12270305/enrollments\",",
+          "  \"requestId\": \"d30ea1a1-4c2f-4a62-997c-ad02c704012d\",",
+          "  \"traceId\": \"ee23a6de1eba405f9174379df6aaf30b\"",
+          "}"
+        ],
+        "shows": "Dice qué pasó con el lugar y trae el requestId para consultar la solicitud.",
+        "by": "EnrollCitizenUseCase.register → SeatCompensation"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/elections/GT-12270305/enrollment-requests/d30ea1a1-4c2f-4a62-997c-ad02c704012d",
+        "title": "Consultar la solicitud compensada",
+        "actor": "CITIZEN · dueño de la solicitud",
+        "status": 200,
+        "reason": "OK",
+        "response": [
+          "{",
+          "  \"requestId\": \"d30ea1a1-4c2f-4a62-997c-ad02c704012d\",",
+          "  \"status\": \"COMPENSADA\",",
+          "  \"failureReason\": \"No se pudo registrar el empadronamiento en el padrón.\",",
+          "  \"startedAt\": \"2026-12-27T03:06:53-06:00\",",
+          "  \"steps\": [",
+          "    \"SOLICITUD_ACEPTADA · 03:06:53.424\",",
+          "    \"CIUDADANO_VERIFICADO · 03:06:54.709\",",
+          "    \"RESERVA_INTENTADA · 03:06:54.720\",",
+          "    \"LUGAR_RESERVADO · 03:06:54.894\",",
+          "    \"LUGAR_LIBERADO · 03:06:54.954\"",
+          "  ]",
+          "}"
+        ],
+        "shows": "Los pasos quedan con su hora: el lugar estuvo reservado 59 milisegundos. El administrador ve todas en …/enrollment-requests.",
+        "by": "GetEnrollmentRequestUseCase"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12270305/enrollments",
         "title": "Empadronarse otra vez",
         "actor": "CITIZEN",
         "status": 409,
@@ -325,11 +369,11 @@
           "  \"title\": \"Conflicto\",",
           "  \"status\": 409,",
           "  \"detail\": \"El ciudadano ya está empadronado en esta elección.\",",
-          "  \"instance\": \"/api/v1/elections/GT-12200921/enrollments\",",
-          "  \"traceId\": \"ec04701178aa46b788f939c9a98357a5\"",
+          "  \"instance\": \"/api/v1/elections/GT-12270305/enrollments\",",
+          "  \"traceId\": \"44125501814c4ea48a668c18f83eb6a3\"",
           "}"
         ],
-        "shows": "uk_enrollments_citizen; el lugar tomado se revierte con la misma transacción.",
+        "shows": "Se responde con la base propia, sin llamar a RENAP ni reservar nada.",
         "by": "EnrollCitizenUseCase"
       }
     ]
@@ -339,62 +383,55 @@
     "cards": [
       {
         "method": "POST",
-        "path": "/api/v1/elections/GT-12200921/votes",
+        "path": "/api/v1/elections/GT-12270305/votes",
         "title": "Votar",
         "actor": "CITIZEN",
         "status": 201,
-        "reason": "Created · sin cuerpo, sin Location",
+        "reason": "Created",
+        "response": [],
+        "shows": "La respuesta no lleva id ni Location, y votar no publica eventos ni escribe en el log que se recibió un voto.",
+        "by": "CastVoteUseCase → CastBallot.cast",
         "request": [
           "{ \"selections\": [",
           "    { \"position\": \"PRESIDENCIA\", \"optionId\": 10 },",
           "    { \"position\": \"ALCALDIA\", \"optionId\": 11 } ] }"
-        ],
-        "shows": "La respuesta no lleva id ni Location, y votar no publica eventos ni escribe en el log quién votó.",
-        "by": "CastVoteUseCase → CastBallot.cast"
+        ]
       },
       {
         "method": "POST",
-        "path": "/api/v1/elections/GT-12200921/votes",
+        "path": "/api/v1/elections/GT-12270305/votes",
         "title": "Votar otra vez",
         "actor": "CITIZEN",
         "status": 409,
         "reason": "Conflict",
-        "request": [
-          "{ \"selections\": [",
-          "    { \"position\": \"PRESIDENCIA\", \"blank\": true },",
-          "    { \"position\": \"ALCALDIA\", \"blank\": true } ] }"
-        ],
         "response": [
           "{",
           "  \"type\": \"https://electoral.example/problems/conflict\",",
           "  \"title\": \"Conflicto\",",
           "  \"status\": 409,",
           "  \"detail\": \"El ciudadano ya votó en esta elección.\",",
-          "  \"instance\": \"/api/v1/elections/GT-12200921/votes\",",
-          "  \"traceId\": \"7bc79fc92d15494ca5e571c4591c9f10\"",
+          "  \"instance\": \"/api/v1/elections/GT-12270305/votes\",",
+          "  \"traceId\": \"0ac4c72788ed43b2affa1976b523ae32\"",
           "}"
         ],
-        "shows": "Lo decide la PK de participations en la misma transacción que la papeleta, aunque lleguen diez envíos a la vez.",
+        "shows": "Lo garantiza la clave primaria de participations en la misma transacción que la papeleta, aunque lleguen diez envíos a la vez.",
         "by": "CastVoteUseCase"
       },
       {
         "method": "POST",
-        "path": "/api/v1/elections/GT-12200921/votes",
+        "path": "/api/v1/elections/GT-12270305/votes",
         "title": "Papeleta sin alcaldía",
         "actor": "CITIZEN",
         "status": 422,
-        "reason": "Unprocessable Entity",
-        "request": [
-          "{ \"selections\": [ { \"position\": \"PRESIDENCIA\", \"optionId\": 10 } ] }"
-        ],
+        "reason": "Unprocessable Content",
         "response": [
           "{",
           "  \"type\": \"https://electoral.example/problems/business-rule\",",
           "  \"title\": \"Regla de negocio incumplida\",",
           "  \"status\": 422,",
           "  \"detail\": \"La papeleta debe tener exactamente una opción para ALCALDIA: una candidatura de su papeleta o el voto en blanco.\",",
-          "  \"instance\": \"/api/v1/elections/GT-12200921/votes\",",
-          "  \"traceId\": \"5d93857937ee4d0b9ec414b8529ffde6\"",
+          "  \"instance\": \"/api/v1/elections/GT-12270305/votes\",",
+          "  \"traceId\": \"86c30c6807a047e6afdfc9ab42e10889\"",
           "}"
         ],
         "shows": "Una opción por cargo, sea candidatura o blanco.",
@@ -407,57 +444,81 @@
     "cards": [
       {
         "method": "POST",
-        "path": "/api/v1/elections/GT-12200921/transitions",
+        "path": "/api/v1/elections/GT-12270305/results/publications",
         "title": "Publicar definitivos antes de preliminares",
         "actor": "ADMIN",
         "status": 409,
         "reason": "Conflict",
-        "request": [
-          "{",
-          "  \"action\": \"PUBLISH_FINAL_RESULTS\"",
-          "}"
-        ],
         "response": [
           "{",
           "  \"type\": \"https://electoral.example/problems/conflict\",",
           "  \"title\": \"Conflicto\",",
           "  \"status\": 409,",
           "  \"detail\": \"Los resultados definitivos requieren publicar antes los preliminares.\",",
-          "  \"instance\": \"/api/v1/elections/GT-12200921/transitions\",",
-          "  \"traceId\": \"bbb03c7001cb4ac197542aa5092075dd\"",
+          "  \"instance\": \"/api/v1/elections/GT-12270305/results/publications\",",
+          "  \"traceId\": \"6c1da4c0e874447c9fe27730074f2a2e\"",
           "}"
         ],
-        "shows": "SIN_PUBLICAR → PRELIMINAR → DEFINITIVO sobre las mismas filas de conteo.",
-        "by": "Election.publishFinalResults"
+        "shows": "SIN_PUBLICAR → PRELIMINAR → DEFINITIVO, siempre sobre el mismo conteo.",
+        "by": "ResultsPublication.publishFinal"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12270305/results/publications",
+        "title": "Publicar definitivos",
+        "actor": "ADMIN",
+        "status": 200,
+        "reason": "OK",
+        "response": [
+          "{",
+          "  \"electionCode\": \"GT-12270305\",",
+          "  \"publicationStatus\": \"DEFINITIVO\"",
+          "}"
+        ],
+        "shows": "En la misma transacción se guarda el evento ResultadosDefinitivosPublicados.",
+        "by": "PublishResultsUseCase"
       },
       {
         "method": "GET",
-        "path": "/api/v1/elections/GT-2026-DEMO/results",
-        "title": "Resultados definitivos de la demo · presidencia nacional",
+        "path": "/api/v1/elections/GT-12270305",
+        "title": "La elección, en electoral-api",
         "actor": "anónimo",
         "status": 200,
         "reason": "OK",
         "response": [
-          "\"publicationStatus\": \"DEFINITIVO\",",
-          "\"presidency\": { \"national\": {",
-          "  \"totalBallots\": 30,",
-          "  \"options\": [",
-          "    { \"partyAcronym\": \"SOL\",  \"votes\": 11, \"percentage\": 36.67 },",
-          "    { \"partyAcronym\": \"RIO\",  \"votes\": 8,  \"percentage\": 26.67 },",
-          "    { \"partyAcronym\": \"LUNA\", \"votes\": 7,  \"percentage\": 23.33 } ],",
-          "  \"blank\": { \"votes\": 4, \"percentage\": 13.33 } } }  …"
+          "{",
+          "  \"code\": \"GT-12270305\",",
+          "  \"name\": \"Elecciones Generales 2027 (simulación)\",",
+          "  \"status\": \"PUBLICADA\"",
+          "}"
         ],
-        "shows": "El porcentaje se calcula sobre todas las papeletas del ámbito, blanco incluido, con dos decimales HALF_UP. Con Accept: application/pdf responde el mismo conteo en PDF.",
-        "by": "GetResultsUseCase → Percentage · ExportFinalResultsUseCase para el PDF"
+        "shows": "electoral-api recibió el evento y llevó la elección a PUBLICADA por su cuenta.",
+        "by": "ElectionsListener → Election.publish"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12270305/results/publications",
+        "title": "Publicar definitivos",
+        "actor": "ADMIN",
+        "status": 200,
+        "reason": "OK",
+        "response": [
+          "{",
+          "  \"electionCode\": \"GT-12270305\",",
+          "  \"publicationStatus\": \"DEFINITIVO\"",
+          "}"
+        ],
+        "shows": "En la misma transacción se guarda el evento ResultadosDefinitivosPublicados.",
+        "by": "PublishResultsUseCase"
       }
     ]
   },
   "37-http-notificaciones": {
-    "title": "08 Correos · registro de cada aviso con su estado",
+    "title": "08 Notificaciones y eventos · un registro por hecho, con su estado",
     "cards": [
       {
         "method": "GET",
-        "path": "/api/v1/notifications",
+        "path": "/api/v1/notifications?size=100",
         "title": "Registro de notificaciones",
         "actor": "ADMIN",
         "status": 200,
@@ -465,434 +526,42 @@
         "response": [
           "[",
           "  {",
-          "    \"id\": 7,",
+          "    \"id\": 82,",
           "    \"recipient\": \"ciudadana@example.org\",",
           "    \"subject\": \"Confirmación de empadronamiento\",",
           "    \"kind\": \"ENROLLMENT\",",
-          "    \"referenceId\": 2,",
+          "    \"referenceId\": 3,",
           "    \"status\": \"ENVIADA\",",
           "    \"attempts\": 1,",
           "    \"failureReason\": null,",
-          "    \"createdAt\": \"2026-12-20T15:25:47.667738Z\",",
-          "    \"lastAttemptAt\": \"2026-12-20T15:25:47.677834Z\"",
+          "    \"createdAt\": \"2026-12-27T09:06:56.440940Z\",",
+          "    \"lastAttemptAt\": \"2026-12-27T09:06:57.321206Z\",",
+          "    \"nextAttemptAt\": null",
           "  }",
-          "  …",
           "]"
         ],
-        "shows": "Cada aviso queda con destinatario, trámite, estado, intentos y fecha. Si el SMTP falla queda FALLIDA con su motivo, y el trámite ya confirmado no se revierte.",
-        "by": "NotificationsListener → EmailNotifier → SmtpEmailSender"
-      }
-    ]
-  },
-  "14-d1-decision": {
-    "cards": [
+        "shows": "Un aviso del registro. El cuerpo del correo no se devuelve, y al terminar se borra también de la base.",
+        "by": "ListNotificationsUseCase"
+      },
       {
-        "question": "¿Cómo partimos el sistema para que hoy sea un solo despliegue y mañana se pueda separar en servicios?",
-        "options": [
-          {
-            "name": "Un módulo por entidad (10 u 11)",
-            "chosen": false,
-            "gains": [
-              "Módulos pequeños"
-            ],
-            "loses": [
-              "Una regla toca varios módulos",
-              "Más eventos y más riesgo de ciclos"
-            ]
-          },
-          {
-            "name": "5 o 6 módulos",
-            "chosen": false,
-            "gains": [
-              "Menos piezas"
-            ],
-            "loses": [
-              "RENAP en shared con lógica de negocio",
-              "La papeleta sale de voting"
-            ]
-          },
-          {
-            "name": "8 módulos, uno por capacidad de negocio",
-            "chosen": true,
-            "gains": [
-              "Cada garantía cabe en una transacción local",
-              "Cada módulo es un servicio candidato"
-            ],
-            "loses": [
-              "Copiar mesas y papeleta al programar"
-            ]
-          },
-          {
-            "name": "Microservicios desde el inicio",
-            "chosen": false,
-            "gains": [
-              "Despliegue independiente"
-            ],
-            "loses": [
-              "El enunciado lo excluye",
-              "Red, latencia y operación sin necesidad"
-            ]
-          }
+        "method": "POST",
+        "path": ":15672/api/exchanges/%2F/electoral.events/publish",
+        "title": "El mismo evento, por segunda vez",
+        "actor": "consola de RabbitMQ",
+        "status": 200,
+        "reason": "OK",
+        "response": [
+          "{",
+          "  \"routed\": true",
+          "}"
         ],
-        "verdict": {
-          "chosen": "un monolito modular de 8 módulos, uno por capacidad, con una sola base y un esquema por módulo.",
-          "because": "el cupo y la papeleta única se resuelven en una transacción local, y cada módulo ya es el servicio del Proyecto 2.",
-          "accept": "copiar mesas y papeleta al programar, y un módulo pequeño (civilregistry) solo para RENAP.",
-          "adr": "ADR-0001"
-        }
-      }
-    ]
-  },
-  "15-d2-decision": {
-    "cards": [
-      {
-        "question": "Al programar o cerrar, otros módulos tienen que reaccionar. ¿Quién escribe esos datos y en qué transacción?",
-        "options": [
-          {
-            "name": "Solo llamadas directas",
-            "chosen": false,
-            "gains": [
-              "Fácil de seguir"
-            ],
-            "loses": [
-              "elections dependería de quienes reaccionan",
-              "Aparecen ciclos"
-            ]
-          },
-          {
-            "name": "Un evento dentro de la misma transacción",
-            "chosen": false,
-            "gains": [
-              "Todo o nada"
-            ],
-            "loses": [
-              "Una transacción escribe en 4 esquemas",
-              "No se puede separar en el Proyecto 2"
-            ]
-          },
-          {
-            "name": "Llamar para decidir, publicar eventos para reaccionar",
-            "chosen": true,
-            "gains": [
-              "Cada transacción toca un solo módulo",
-              "Prepara el paso a mensajería"
-            ],
-            "loses": [
-              "Milisegundos sin copia, cubiertos por ensure…"
-            ]
-          },
-          {
-            "name": "Broker de mensajes",
-            "chosen": false,
-            "gains": [
-              "Desacople total"
-            ],
-            "loses": [
-              "Infraestructura que el volumen no justifica"
-            ]
-          }
-        ],
-        "verdict": {
-          "chosen": "llamar al contrato del otro módulo para decidir, y publicar un evento que se procesa después del commit para reaccionar.",
-          "because": "cada transacción escribe en un solo esquema y el grafo de módulos queda sin ciclos.",
-          "accept": "por unos milisegundos la copia puede faltar; quien la necesita la completa con un método ensure….",
-          "adr": "ADR-0002"
-        }
-      }
-    ]
-  },
-  "16-d3-decision": {
-    "cards": [
-      {
-        "question": "¿Cómo se ve en la base de datos quién es dueño de cada dato?",
-        "options": [
-          {
-            "name": "Un esquema con prefijos",
-            "chosen": false,
-            "gains": [
-              "Nada que configurar"
-            ],
-            "loses": [
-              "El dueño es solo una convención",
-              "FK entre módulos que impiden separarlos"
-            ]
-          },
-          {
-            "name": "Un esquema por módulo, sin FK entre esquemas",
-            "chosen": true,
-            "gains": [
-              "El dueño se ve en la base",
-              "Separar un módulo no rompe ninguna FK"
-            ],
-            "loses": [
-              "La integridad entre módulos la cuida el código"
-            ]
-          },
-          {
-            "name": "Una base por módulo",
-            "chosen": false,
-            "gains": [
-              "Aislamiento total"
-            ],
-            "loses": [
-              "Sin transacción local para el cupo ni para el bloqueo de la elección"
-            ]
-          }
-        ],
-        "verdict": {
-          "chosen": "un esquema por módulo, referencias entre módulos solo por id y copias congeladas donde hace falta.",
-          "because": "la propiedad se ve en la base y el cupo sigue resolviéndose en una transacción local.",
-          "accept": "que la base no compruebe las referencias entre esquemas.",
-          "adr": "ADR-0005"
-        }
-      }
-    ]
-  },
-  "17-d4-decision": {
-    "cards": [
-      {
-        "question": "¿Cómo garantizamos el cupo de la mesa y una sola papeleta cuando llegan muchas solicitudes a la vez?",
-        "options": [
-          {
-            "name": "Consultar y luego guardar, o synchronized",
-            "chosen": false,
-            "gains": [
-              "Fácil de leer"
-            ],
-            "loses": [
-              "Pierde actualizaciones bajo Read Committed",
-              "No sirve con dos instancias"
-            ]
-          },
-          {
-            "name": "Bloqueo optimista con reintentos",
-            "chosen": false,
-            "gains": [
-              "Sin bloqueos largos"
-            ],
-            "loses": [
-              "Reintentos y respuestas inciertas bajo carga"
-            ]
-          },
-          {
-            "name": "SELECT … FOR UPDATE SKIP LOCKED",
-            "chosen": false,
-            "gains": [
-              "Rápido"
-            ],
-            "loses": [
-              "Puede decir “sin cupo” con lugares libres"
-            ]
-          },
-          {
-            "name": "UPDATE condicional, clave primaria y bloqueo de la elección",
-            "chosen": true,
-            "gains": [
-              "Exacto con cualquier número de instancias",
-              "Se prueba con Testcontainers"
-            ],
-            "loses": [
-              "Solicitudes a la misma mesa esperan su turno"
-            ]
-          }
-        ],
-        "verdict": {
-          "chosen": "que decida la base: UPDATE condicional para el cupo, la clave primaria para la papeleta y un bloqueo de la fila de la elección frente a los cambios de fase.",
-          "because": "es exacto aunque haya varias instancias de la API, y se demuestra con 50 solicitudes simultáneas.",
-          "accept": "que las solicitudes a una misma mesa esperen unos milisegundos.",
-          "adr": "ADR-0003"
-        }
-      }
-    ]
-  },
-  "18-d5-decision": {
-    "cards": [
-      {
-        "question": "¿Qué podría relacionar a un ciudadano con su voto, además de una columna en común?",
-        "options": [
-          {
-            "name": "Dos tablas separadas",
-            "chosen": false,
-            "gains": [
-              "Cumple la letra del enunciado"
-            ],
-            "loses": [
-              "Hora, ids secuenciales, logs y orden físico siguen delatando"
-            ]
-          },
-          {
-            "name": "Separar, encerrar en voting y cerrar cada vector",
-            "chosen": true,
-            "gains": [
-              "Cubre tablas, eventos, logs, reportes y correos"
-            ],
-            "loses": [
-              "Sin auditoría de la hora de cada voto"
-            ]
-          },
-          {
-            "name": "Cifrado o mezcla por lotes",
-            "chosen": false,
-            "gains": [
-              "Garantía más fuerte"
-            ],
-            "loses": [
-              "Complejidad desproporcionada para el alcance"
-            ]
-          }
-        ],
-        "verdict": {
-          "chosen": "separar participación y papeleta, dejar la papeleta solo dentro de voting y cerrar cada vector de correlación.",
-          "because": "el enunciado pide que nada (tabla, evento, log, reporte ni correo) relacione al ciudadano con sus selecciones.",
-          "accept": "no registrar la hora de cada voto.",
-          "adr": "ADR-0004"
-        }
-      }
-    ]
-  },
-  "19-d6-decision": {
-    "cards": [
-      {
-        "question": "RENAP falla y se demora a propósito, y sus datos son personales. ¿Copiamos el registro o lo consultamos?",
-        "options": [
-          {
-            "name": "Consultar en el momento del trámite",
-            "chosen": true,
-            "gains": [
-              "Sin copia de datos personales",
-              "Dato vigente en cada trámite"
-            ],
-            "loses": [
-              "El trámite depende de que RENAP responda"
-            ]
-          },
-          {
-            "name": "Migración inicial",
-            "chosen": false,
-            "gains": [
-              "Independencia de RENAP"
-            ],
-            "loses": [
-              "Datos personales duplicados",
-              "La copia envejece"
-            ]
-          },
-          {
-            "name": "Sincronización periódica",
-            "chosen": false,
-            "gains": [
-              "Copia siempre fresca"
-            ],
-            "loses": [
-              "Gasta la cuota del servicio",
-              "Otro proceso que vigilar"
-            ]
-          }
-        ],
-        "verdict": {
-          "chosen": "consultar RENAP en el momento del trámite, siempre antes de abrir la transacción, y solo desde civilregistry.",
-          "because": "no guardamos datos personales que no usamos y cada trámite trabaja con el dato vigente.",
-          "accept": "si RENAP no responde, el trámite devuelve 503 y la persona lo intenta después.",
-          "adr": "ADR-0006"
-        }
-      }
-    ]
-  },
-  "20-d7-decision": {
-    "cards": [
-      {
-        "question": "¿Qué servicio envía los correos y cuál guarda los archivos?",
-        "options": [
-          {
-            "name": "Mailpit y SeaweedFS en contenedores",
-            "chosen": true,
-            "gains": [
-              "Sin cuentas ni secretos",
-              "Se ven en la demo: bandeja y filer"
-            ],
-            "loses": [
-              "Para producción hay que cambiar de proveedor"
-            ]
-          },
-          {
-            "name": "SMTP en la nube y AWS S3 o R2",
-            "chosen": false,
-            "gains": [
-              "Igual que producción"
-            ],
-            "loses": [
-              "Cuentas, secretos y costo para una demo"
-            ]
-          },
-          {
-            "name": "MinIO para los archivos",
-            "chosen": false,
-            "gains": [
-              "Muy conocido"
-            ],
-            "loses": [
-              "La edición Community quedó archivada"
-            ]
-          }
-        ],
-        "verdict": {
-          "chosen": "Mailpit para el correo y SeaweedFS para los archivos, en contenedores, cada uno detrás de su puerto.",
-          "because": "funcionan sin cuentas ni secretos y hablan protocolos estándar (SMTP y S3).",
-          "accept": "que pasar a producción sea cambiar variables de entorno, no código.",
-          "adr": "ADR-0007"
-        }
-      }
-    ]
-  },
-  "21-d8-decision": {
-    "cards": [
-      {
-        "question": "“Representante” no es un rol: es quien registró el partido. ¿Dónde se decide quién puede hacer qué?",
-        "options": [
-          {
-            "name": "Todo en SecurityConfig",
-            "chosen": false,
-            "gains": [
-              "Un solo lugar"
-            ],
-            "loses": [
-              "No sabe de quién es cada partido",
-              "Un archivo que crece con cada endpoint"
-            ]
-          },
-          {
-            "name": "Rol en el Endpoint y dueño en el caso de uso",
-            "chosen": true,
-            "gains": [
-              "Cada regla junto al caso que la usa",
-              "El slice queda completo en su carpeta"
-            ],
-            "loses": [
-              "La comprobación de dueño se escribe en cada caso"
-            ]
-          },
-          {
-            "name": "Permisos por recurso en la base (ACL)",
-            "chosen": false,
-            "gains": [
-              "Muy flexible"
-            ],
-            "loses": [
-              "Tablas y reglas de más para tres roles"
-            ]
-          }
-        ],
-        "verdict": {
-          "chosen": "dos niveles: el rol en cada Endpoint con @PreAuthorize y la propiedad del recurso en el caso de uso.",
-          "because": "cada regla vive junto al caso que la necesita, y lo que alguien no puede ver responde 404 para no revelar que existe.",
-          "accept": "escribir la comprobación de dueño en cada caso de uso que la necesita.",
-          "adr": "ADR-0008"
-        }
+        "shows": "RabbitMQ lo entrega otra vez, con el mismo eventId. notifications-service escribe «Evento repetido, se descarta» y el registro sigue teniendo un solo aviso.",
+        "by": "IncomingEvents → pk_processed_events"
       }
     ]
   },
   "09a-modelo-elections": {
-    "title": "Esquema elections · 3 tablas",
+    "title": "electoral-api · base electoral · esquema elections · 4 tablas",
     "cards": [
       {
         "table": "elections.elections",
@@ -951,12 +620,6 @@
             "closes_at",
             "",
             ""
-          ],
-          [
-            "TIMESTAMPTZ",
-            "preliminary_published_at",
-            "",
-            "nulo hasta publicar"
           ]
         ]
       },
@@ -1010,7 +673,7 @@
       },
       {
         "table": "elections.voting_tables",
-        "purpose": "mesas y su capacidad",
+        "purpose": "mesas, su capacidad y sus lugares ocupados",
         "columns": [
           [
             "BIGINT",
@@ -1035,6 +698,36 @@
             "capacity",
             "",
             "mayor que 0"
+          ],
+          [
+            "INTEGER",
+            "occupied",
+            "",
+            "0 a capacity"
+          ]
+        ]
+      },
+      {
+        "table": "elections.seat_reservations",
+        "purpose": "un lugar por SAGA",
+        "columns": [
+          [
+            "UUID",
+            "saga_id",
+            "PK",
+            "id de la SAGA: la repetición no toma otro lugar"
+          ],
+          [
+            "BIGINT",
+            "table_id",
+            "FK",
+            "nulo si se liberó antes de llegar"
+          ],
+          [
+            "VARCHAR",
+            "status",
+            "",
+            "RESERVADA | LIBERADA"
           ]
         ]
       },
@@ -1047,13 +740,21 @@
           [
             "fk",
             "voting_tables.center_id → voting_centers.id (ON DELETE CASCADE)"
+          ],
+          [
+            "fk",
+            "seat_reservations.table_id → voting_tables.id"
+          ],
+          [
+            "id",
+            "seat_reservations.saga_id → la SAGA de enrollment-service"
           ]
         ]
       }
     ]
   },
   "09b-modelo-partidos": {
-    "title": "Esquema partidos · 4 tablas",
+    "title": "electoral-api · base electoral · esquema partidos · 4 tablas",
     "cards": [
       {
         "table": "partidos.parties",
@@ -1311,513 +1012,6 @@
       }
     ]
   },
-  "09c-modelo-padron": {
-    "title": "Esquema padron · 2 tablas",
-    "cards": [
-      {
-        "table": "padron.table_seats",
-        "purpose": "copia congelada de cada mesa con su ocupación",
-        "columns": [
-          [
-            "BIGINT",
-            "id",
-            "PK",
-            ""
-          ],
-          [
-            "BIGINT",
-            "election_id",
-            "UK",
-            "con table_id"
-          ],
-          [
-            "BIGINT",
-            "table_id",
-            "UK",
-            "copia de voting_tables"
-          ],
-          [
-            "VARCHAR",
-            "table_code",
-            "",
-            ""
-          ],
-          [
-            "BIGINT",
-            "center_id",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "center_code",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "center_name",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "center_address",
-            "",
-            ""
-          ],
-          [
-            "CHAR",
-            "department_code",
-            "",
-            ""
-          ],
-          [
-            "CHAR",
-            "municipality_code",
-            "",
-            ""
-          ],
-          [
-            "INTEGER",
-            "capacity",
-            "",
-            ""
-          ],
-          [
-            "INTEGER",
-            "occupied",
-            "",
-            "0 a capacity"
-          ]
-        ]
-      },
-      {
-        "table": "padron.enrollments",
-        "purpose": "un empadronamiento por ciudadano",
-        "columns": [
-          [
-            "BIGINT",
-            "id",
-            "PK",
-            ""
-          ],
-          [
-            "BIGINT",
-            "election_id",
-            "UK",
-            "con citizen_account_id"
-          ],
-          [
-            "BIGINT",
-            "citizen_account_id",
-            "UK",
-            ""
-          ],
-          [
-            "CHAR",
-            "citizen_cui",
-            "",
-            ""
-          ],
-          [
-            "CHAR",
-            "municipality_code",
-            "",
-            "verificado en RENAP"
-          ],
-          [
-            "BOOLEAN",
-            "enabled_verified",
-            "",
-            "verificado en RENAP"
-          ],
-          [
-            "BIGINT",
-            "table_seat_id",
-            "FK",
-            ""
-          ],
-          [
-            "TIMESTAMPTZ",
-            "enrolled_at",
-            "",
-            ""
-          ]
-        ]
-      },
-      {
-        "links": [
-          [
-            "fk",
-            "enrollments.table_seat_id → table_seats.id"
-          ],
-          [
-            "id",
-            "table_seats.table_id → elections.voting_tables (copia al programar)"
-          ],
-          [
-            "id",
-            "enrollments.citizen_account_id → identity.accounts"
-          ]
-        ]
-      }
-    ]
-  },
-  "09d-modelo-voting": {
-    "title": "Esquema voting · 5 tablas · quién votó y qué se votó, sin vínculo",
-    "cards": [
-      {
-        "table": "voting.participations",
-        "purpose": "quién votó",
-        "columns": [
-          [
-            "BIGINT",
-            "election_id",
-            "PK",
-            "PK compuesta"
-          ],
-          [
-            "BIGINT",
-            "citizen_account_id",
-            "PK",
-            "una por ciudadano"
-          ],
-          [
-            "BIGINT",
-            "table_id",
-            "",
-            ""
-          ]
-        ]
-      },
-      {
-        "table": "voting.cast_ballots",
-        "purpose": "qué se votó, sin dueño",
-        "columns": [
-          [
-            "UUID",
-            "id",
-            "PK",
-            "v4, sin orden ni hora"
-          ],
-          [
-            "BIGINT",
-            "election_id",
-            "",
-            ""
-          ],
-          [
-            "CHAR",
-            "municipality_code",
-            "",
-            ""
-          ]
-        ]
-      },
-      {
-        "table": "voting.ballot_selections",
-        "purpose": "una opción por cargo",
-        "columns": [
-          [
-            "UUID",
-            "ballot_id",
-            "PK,FK",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "position",
-            "PK",
-            "un cargo por fila"
-          ],
-          [
-            "BIGINT",
-            "option_id",
-            "FK",
-            "nulo = voto en blanco"
-          ]
-        ]
-      },
-      {
-        "table": "voting.ballot_options",
-        "purpose": "copia congelada de la papeleta",
-        "columns": [
-          [
-            "BIGINT",
-            "id",
-            "PK",
-            ""
-          ],
-          [
-            "BIGINT",
-            "election_id",
-            "UK",
-            "con candidacy_id"
-          ],
-          [
-            "BIGINT",
-            "candidacy_id",
-            "UK",
-            "copia de la candidatura"
-          ],
-          [
-            "VARCHAR",
-            "position",
-            "",
-            ""
-          ],
-          [
-            "CHAR",
-            "municipality_code",
-            "",
-            "solo ALCALDIA"
-          ],
-          [
-            "TEXT",
-            "candidate_names",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "party_name",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "party_acronym",
-            "",
-            ""
-          ]
-        ]
-      },
-      {
-        "table": "voting.shuffled_elections",
-        "purpose": "marca: papeletas reordenadas",
-        "columns": [
-          [
-            "BIGINT",
-            "election_id",
-            "PK",
-            "papeletas reordenadas"
-          ]
-        ]
-      },
-      {
-        "links": [
-          [
-            "fk",
-            "ballot_selections.ballot_id → cast_ballots.id"
-          ],
-          [
-            "fk",
-            "ballot_selections.option_id → ballot_options.id"
-          ],
-          [
-            "id",
-            "ballot_options.candidacy_id → partidos.candidacies (copia al programar)"
-          ],
-          [
-            "id",
-            "participations.citizen_account_id → identity.accounts"
-          ]
-        ]
-      }
-    ]
-  },
-  "09e-modelo-identity-results-notifications": {
-    "title": "Esquemas identity, results y notifications · 1 tabla cada uno",
-    "cards": [
-      {
-        "table": "identity.accounts",
-        "purpose": "personal y ciudadanos",
-        "columns": [
-          [
-            "BIGINT",
-            "id",
-            "PK",
-            "identity"
-          ],
-          [
-            "VARCHAR",
-            "role",
-            "",
-            "ADMIN | REVIEWER | CITIZEN"
-          ],
-          [
-            "VARCHAR",
-            "username",
-            "UK",
-            "solo personal"
-          ],
-          [
-            "VARCHAR",
-            "cui",
-            "UK",
-            "solo ciudadano, 13 dígitos"
-          ],
-          [
-            "VARCHAR",
-            "email",
-            "",
-            "solo ciudadano"
-          ],
-          [
-            "VARCHAR",
-            "password_hash",
-            "",
-            "BCrypt"
-          ],
-          [
-            "TIMESTAMPTZ",
-            "created_at",
-            "",
-            ""
-          ]
-        ]
-      },
-      {
-        "table": "results.tally_rows",
-        "purpose": "conteos del escrutinio",
-        "columns": [
-          [
-            "BIGINT",
-            "id",
-            "PK",
-            ""
-          ],
-          [
-            "BIGINT",
-            "election_id",
-            "UK",
-            "ámbito único"
-          ],
-          [
-            "CHAR",
-            "municipality_code",
-            "UK",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "position",
-            "UK",
-            ""
-          ],
-          [
-            "BIGINT",
-            "candidacy_id",
-            "UK",
-            "nulo = en blanco"
-          ],
-          [
-            "TEXT",
-            "candidate_names",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "party_name",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "party_acronym",
-            "",
-            ""
-          ],
-          [
-            "BIGINT",
-            "votes",
-            "",
-            "mayor o igual a 0"
-          ]
-        ]
-      },
-      {
-        "table": "notifications.notifications",
-        "purpose": "registro de cada aviso",
-        "columns": [
-          [
-            "BIGINT",
-            "id",
-            "PK",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "recipient",
-            "",
-            "nulo sin contacto"
-          ],
-          [
-            "VARCHAR",
-            "subject",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "kind",
-            "",
-            "PARTY_REVIEW | CANDIDACY_REVIEW | ENROLLMENT"
-          ],
-          [
-            "BIGINT",
-            "reference_id",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "status",
-            "",
-            "PENDIENTE | ENVIADA | FALLIDA"
-          ],
-          [
-            "INTEGER",
-            "attempts",
-            "",
-            ""
-          ],
-          [
-            "VARCHAR",
-            "failure_reason",
-            "",
-            ""
-          ],
-          [
-            "TIMESTAMPTZ",
-            "created_at",
-            "",
-            ""
-          ],
-          [
-            "TIMESTAMPTZ",
-            "last_attempt_at",
-            "",
-            ""
-          ]
-        ]
-      },
-      {
-        "links": [
-          [
-            "id",
-            "tally_rows.candidacy_id → partidos.candidacies (nulo = blanco)"
-          ],
-          [
-            "id",
-            "notifications.reference_id → solicitud o empadronamiento"
-          ]
-        ]
-      }
-    ]
-  },
   "22-codigo-endpoint": {
     "cards": [
       {
@@ -1898,7 +1092,7 @@
         "layer": "domain",
         "role": "DOMINIO · domain",
         "lines": [
-          "// Raíz del agregado: la elección avanza por fases y solo el administrador la mueve",
+          "// Raíz del agregado: la elección avanza por fases",
           "public class Election {",
           "    private final Long id;",
           "    private final String code;",
@@ -1906,7 +1100,7 @@
           "    private ElectionStatus status;",
           "",
           "    public static Election configure(String code, String name, ElectionCalendar calendar) {",
-          "        return new Election(null, Codes.normalize(code), name.strip(), calendar, ElectionStatus.CONFIGURACION, null);",
+          "        return new Election(null, Codes.normalize(code), name.strip(), calendar, ElectionStatus.CONFIGURACION);",
           "    }",
           "",
           "    public void open(Instant now) {",
@@ -1992,38 +1186,56 @@
   "27-codigo-contrato": {
     "cards": [
       {
-        "file": "elections/core/moduleapi · padron/core/event",
+        "file": "elections/core/moduleapi/IElectionGuard.java",
         "layer": "contract",
-        "role": "CONTRATO Y REACCIÓN",
+        "role": "CONTRATO ENTRE MÓDULOS",
         "lines": [
-          "// elections/core/moduleapi/IElectionGuard.java · fase y reloj evaluados en un solo lugar",
+          "// Fase y reloj evaluados en un solo lugar; partidos lo usa sin conocer la tabla ni el agregado",
           "public interface IElectionGuard {",
           "    // Sin bloqueo: para fallar rápido antes de llamar a RENAP o subir archivos",
           "    void check(Long electionId, ElectionOperation operation);",
           "    // Toma FOR SHARE sobre la elección hasta el commit; exige una transacción activa",
           "    void lockAndCheck(Long electionId, ElectionOperation operation);",
+          "}"
+        ]
+      },
+      {
+        "file": "padron/core/event/CitizenEnrolled.java · enrollment-service",
+        "layer": "contract",
+        "role": "EVENTO ENTRE SERVICIOS",
+        "lines": [
+          "// No lleva el CUI ni información sobre preferencias de voto",
+          "public record CitizenEnrolled(Long electionId, Long citizenAccountId, Long tableId, String centerName,",
+          "        String centerAddress, String tableCode, String municipalityCode) implements OutgoingEvent {",
+          "    @Override",
+          "    public String type() {",
+          "        return \"EmpadronamientoConfirmado\";",
+          "    }",
+          "}"
+        ]
+      },
+      {
+        "file": "voting/infrastructure/messaging/VotingListener.java · voting-service",
+        "layer": "infra",
+        "role": "CONSUMIDOR",
+        "lines": [
+          "// Todo lo que voting escucha de otros servicios",
+          "@RabbitListener(queues = EventTopology.VOTING_QUEUE)",
+          "void on(@Payload EventEnvelope event, @Header(name = \"X-Trace-Id\", required = false) String traceId) {",
+          "    // handle anota el eventId y aplica el efecto en la misma transacción: el repetido se descarta",
+          "    incoming.handle(event, traceId, () -> dispatch(event));",
           "}",
           "",
-          "// elections/core/moduleapi/ElectionProgrammed.java · evento en pasado, solo ids",
-          "public record ElectionProgrammed(Long electionId) { }",
-          "",
-          "// padron/core/event/PadronListener.java · reacción después del commit, en su propia transacción",
-          "@Component",
-          "class PadronListener {",
-          "    private final SeatCopier seatCopier;",
-          "",
-          "    @TransactionalEventListener",
-          "    @Transactional(propagation = Propagation.REQUIRES_NEW)",
-          "    void on(ElectionProgrammed event) {",
-          "        seatCopier.ensureCopied(event.electionId());",
-          "    }",
+          "private void copy(CitizenEnrolled enrolled) {",
+          "    voters.saveIfAbsent(new EnrolledVoter(enrolled.electionId(), enrolled.citizenAccountId(),",
+          "            enrolled.tableId(), enrolled.municipalityCode()));",
           "}"
         ]
       }
     ]
   },
   "10-anatomia-de-un-slice": {
-    "title": "Un caso de uso de punta a punta · empadronarse (padron/enrollcitizen)",
+    "title": "Un caso de uso de punta a punta · empadronarse (enrollment-service)",
     "cards": [
       {
         "tree": [
@@ -2053,14 +1265,14 @@
             "core/EnrollCitizenCommand.java",
             "core",
             "",
-            "cuenta y CUI ya traducidos"
+            "elección, cuenta y CUI"
           ],
           [
             2,
             "core/EnrollCitizenUseCase.java",
             "core",
             "2",
-            "orquesta: guard, RENAP, transacción"
+            "orquesta: verificar, reservar, registrar"
           ],
           [
             2,
@@ -2071,31 +1283,45 @@
           ],
           [
             1,
-            "domain/Enrollment.java",
+            "domain/EnrollmentSaga.java",
             "domain",
             "3",
+            "qué puede pasar después de cada paso"
+          ],
+          [
+            1,
+            "domain/Enrollment.java",
+            "domain",
+            "4",
             "habilitado y 18 años al inicio (422)"
           ],
           [
             1,
-            "domain/TableSeat.java",
-            "domain",
+            "core/SagaProgress.java",
+            "core",
             "",
-            "la mesa congelada y su cupo"
+            "guarda cada paso con la fila bloqueada"
           ],
           [
             1,
-            "core/SeatCopier.java",
+            "core/port/out/ISeatReservations.java",
             "core",
-            "",
-            "ensureCopied: red de seguridad"
-          ],
-          [
-            1,
-            "core/port/out/ITableSeatRepository.java",
-            "core",
-            "4",
+            "5",
             "lo que el caso necesita de afuera"
+          ],
+          [
+            1,
+            "infrastructure/http/",
+            "",
+            "",
+            ""
+          ],
+          [
+            2,
+            "SeatReservationsHttpAdapter.java",
+            "infra",
+            "6",
+            "reintento, circuito y traducción"
           ],
           [
             1,
@@ -2106,44 +1332,44 @@
           ],
           [
             2,
-            "TableSeatJdbcAdapter.java",
-            "infra",
-            "5",
-            "UPDATE … WHERE occupied < capacity"
-          ],
-          [
-            2,
             "EnrollmentPersistenceAdapter.java",
             "infra",
-            "",
+            "7",
             "uk_enrollments_citizen → 409"
           ],
           [
             1,
-            "core/moduleapi/CitizenEnrolled.java",
+            "core/event/CitizenEnrolled.java",
             "contract",
-            "6",
-            "evento para notifications"
+            "8",
+            "evento para votación y notificaciones"
           ],
           [
-            0,
-            "elections/core/moduleapi/IElectionGuard.java",
-            "contract",
-            "7",
-            "fase y plazo · FOR SHARE"
+            1,
+            "core/SeatCompensation.java",
+            "core",
+            "9",
+            "libera el lugar si algo falló"
+          ],
+          [
+            1,
+            "core/SagaRecovery.java",
+            "core",
+            "",
+            "termina lo que quedó a medias"
           ],
           [
             0,
             "civilregistry/core/moduleapi/ICitizenRegistry.java",
             "contract",
-            "8",
+            "",
             "RENAP detrás de la capa anticorrupción"
           ],
           [
             0,
             "shared/errors/GlobalExceptionHandler.java",
             "infra",
-            "9",
+            "",
             "excepción → Problem Details con traceId"
           ]
         ]
@@ -2157,115 +1383,143 @@
         "tree": [
           [
             0,
+            "gateway/",
+            "infra",
+            "",
+            "única entrada: rutas, JWT y traceId"
+          ],
+          [
+            0,
+            "discovery-server/",
+            "infra",
+            "",
+            "Eureka"
+          ],
+          [
+            0,
             "electoral-api/",
+            "core",
+            "",
+            "monolito modular"
+          ],
+          [
+            1,
+            "src/main/java/…/identity/ elections/",
+            "core",
+            "",
+            "cuentas; elección, centros, mesas y cupo"
+          ],
+          [
+            1,
+            "src/main/java/…/partidos/ civilregistry/",
+            "core",
+            "",
+            "partidos y candidaturas; puerta a RENAP"
+          ],
+          [
+            0,
+            "enrollment-service/",
+            "core",
+            "",
+            "padrón y SAGA"
+          ],
+          [
+            1,
+            "src/main/java/…/padron/ civilregistry/",
+            "core",
+            "",
+            "empadronar; RENAP solo para ciudadanos"
+          ],
+          [
+            0,
+            "voting-service/",
+            "core",
+            "",
+            "voto, escrutinio y resultados"
+          ],
+          [
+            0,
+            "notifications-service/",
+            "core",
+            "",
+            "correos con reintentos"
+          ],
+          [
+            0,
+            "(en cada servicio de negocio)",
             "",
             "",
             ""
           ],
           [
             1,
-            "src/main/java/gt/edu/cunoc/electoral/",
-            "",
-            "",
-            ""
-          ],
-          [
-            2,
-            "elections/ partidos/ padron/ voting/",
-            "core",
-            "",
-            "un paquete por módulo, con su contrato"
-          ],
-          [
-            2,
-            "results/ identity/ notifications/",
-            "core",
-            "",
-            ""
-          ],
-          [
-            2,
-            "civilregistry/",
-            "infra",
-            "",
-            "capa anticorrupción frente a RENAP"
-          ],
-          [
-            2,
-            "shared/",
+            "src/main/java/…/shared/ configuration/",
             "contract",
             "",
-            "errores, seguridad, trazas, hora"
-          ],
-          [
-            2,
-            "configuration/",
-            "infra",
-            "",
-            "propiedades y beans transversales: reloj, async, OpenAPI"
+            "errores, seguridad, trazas, mensajería"
           ],
           [
             1,
             "src/main/resources/db/migration/",
             "infra",
             "",
-            "V1–V8: un esquema por módulo"
+            "sus propias migraciones"
           ],
           [
             1,
             "src/main/resources/db/demo/",
             "infra",
             "",
-            "semilla del perfil demo"
+            "datos del perfil demo"
           ],
           [
             1,
             "src/test/java/…",
             "core",
             "",
-            "unitarias, MockMvc, Testcontainers, ArchUnit"
+            "unitarias, API, integración, ArchUnit"
           ],
           [
             1,
-            "postman/",
+            "Dockerfile · mvnw · pom.xml",
+            "infra",
+            "",
+            "cada carpeta se construye sola"
+          ],
+          [
+            0,
+            "postman/ · http/",
             "http",
             "",
-            "colección 00–08 y entorno sin secretos"
+            "colección por flujo y entorno sin secretos"
           ],
           [
-            1,
-            "http/",
-            "http",
-            "",
-            "peticiones .http por módulo"
-          ],
-          [
-            1,
+            0,
             "docs/",
             "domain",
             "",
-            "manual, ADR, guías, diagramas, evidencia"
+            "manual, ADR, OpenAPI, guías, evidencia"
           ],
           [
-            1,
+            0,
             "scripts/",
             "infra",
             "",
-            "up, run, test, postman, diagramas"
+            "up, run, test, postman, openapi"
           ],
           [
-            1,
+            0,
             "compose.yaml · compose.demo.yaml",
             "infra",
             "",
-            "desarrollo e imagen publicada"
+            "construir, o usar las imágenes publicadas"
           ],
           [
-            1,
-            "Dockerfile · pom.xml · AGENTS.md",
-            "infra",
+            0,
+            "AGENTS.md",
+            "domain",
             "",
-            "imagen, dependencias y reglas"
+            "reglas de desarrollo"
           ]
         ]
       }
@@ -2288,7 +1542,7 @@
             "usecases/",
             "",
             "",
-            "un slice por operación (12)"
+            "un slice por operación (17)"
           ],
           [
             2,
@@ -2316,7 +1570,7 @@
             "installvotingtable/…  transitionelection/…",
             "core",
             "",
-            "… y 9 slices más, misma forma"
+            "… y 14 slices más, misma forma"
           ],
           [
             1,
@@ -2379,14 +1633,14 @@
             "moduleapi/IElectionGuard · IElectionLookup",
             "contract",
             "",
-            "lo único que ven otros módulos"
+            "lo que ven otros módulos"
           ],
           [
             2,
-            "moduleapi/ElectionProgrammed · ElectionClosed",
+            "moduleapi/ElectionProgrammed · …Opened · …Closed",
             "contract",
             "",
-            "eventos en pasado, solo ids"
+            "eventos en pasado que van al Outbox"
           ],
           [
             2,
@@ -2449,7 +1703,7 @@
   "26b-codigo-entidad-mapper": {
     "cards": [
       {
-        "file": "elections/infrastructure/persistence/ElectionJpaEntity.java · ElectionPersistenceMapper.java",
+        "file": "elections/…/persistence/ElectionJpaEntity · ElectionPersistenceMapper",
         "layer": "infra",
         "role": "ENTIDAD Y MAPPER · infraestructura",
         "lines": [
@@ -2468,7 +1722,7 @@
           "    @Enumerated(EnumType.STRING)",
           "    @Column(nullable = false, length = 20)",
           "    private ElectionStatus status;",
-          "    // name, plazos del calendario y preliminary_published_at",
+          "    // name y los plazos del calendario",
           "",
           "    protected ElectionJpaEntity() { }",
           "}",
@@ -2480,8 +1734,7 @@
           "    static Election toDomain(ElectionJpaEntity entity) {",
           "        ElectionCalendar calendar = new ElectionCalendar(entity.getPartyDeadline(), entity.getCandidacyDeadline(),",
           "                entity.getEnrollmentDeadline(), entity.getStartsAt(), entity.getClosesAt());",
-          "        return new Election(entity.getId(), entity.getCode(), entity.getName(), calendar, entity.getStatus(),",
-          "                entity.getPreliminaryPublishedAt());",
+          "        return new Election(entity.getId(), entity.getCode(), entity.getName(), calendar, entity.getStatus());",
           "    }",
           "    // toEntity hace el camino inverso",
           "}"
@@ -2515,6 +1768,7 @@
           "        case ConflictException ignored -> 409;",
           "        case BusinessRuleException ignored -> 422;",
           "        case ExternalServiceException ignored -> 503;",
+          "        // en enrollment-service, además: OperationPendingException -> 504",
           "        // 401, 403 y 413 siguen la misma forma",
           "        default -> 500;",
           "    };",
@@ -2524,139 +1778,8 @@
       }
     ]
   },
-  "06-secuencia-empadronamiento": {
-    "title": "Empadronamiento · padron/usecases/enrollcitizen",
-    "cards": [
-      {
-        "participants": [
-          {
-            "id": "E",
-            "name": "Endpoint",
-            "sub": "EnrollCitizenEndpoint",
-            "color": "client"
-          },
-          {
-            "id": "U",
-            "name": "UseCase",
-            "sub": "EnrollCitizenUseCase",
-            "color": "padron"
-          },
-          {
-            "id": "M",
-            "name": "Otros módulos",
-            "sub": "elections · civilregistry",
-            "color": "elections"
-          },
-          {
-            "id": "DB",
-            "name": "PostgreSQL",
-            "sub": "esquema padron",
-            "color": "db"
-          }
-        ],
-        "steps": [
-          {
-            "note": "POST /api/v1/elections/{code}/enrollments · la cuenta y el CUI salen del token",
-            "over": [
-              "E",
-              "U"
-            ]
-          },
-          {
-            "from": "E",
-            "to": "U",
-            "label": "execute(command)",
-            "kind": "call"
-          },
-          {
-            "from": "U",
-            "to": "M",
-            "label": "IElectionGuard.check\nsin bloqueo: falla rápido",
-            "kind": "call"
-          },
-          {
-            "from": "U",
-            "to": "DB",
-            "label": "existsFor\nya empadronado → 409",
-            "kind": "call"
-          },
-          {
-            "from": "U",
-            "to": "M",
-            "label": "ICitizenRegistry.findByCui\nRENAP caído → 503",
-            "kind": "call"
-          },
-          {
-            "from": "U",
-            "to": "U",
-            "label": "Enrollment.request\nhabilitado y 18 años → 422",
-            "kind": "call"
-          },
-          {
-            "group": "tx",
-            "label": "transactionTemplate · todo o nada"
-          },
-          {
-            "from": "U",
-            "to": "M",
-            "label": "lockAndCheck\nFOR SHARE sobre la elección",
-            "kind": "call"
-          },
-          {
-            "from": "U",
-            "to": "DB",
-            "label": "SeatCopier.ensureCopied\nlas mesas ya están copiadas",
-            "kind": "call"
-          },
-          {
-            "group": "loop",
-            "label": "mesas con más lugares libres primero"
-          },
-          {
-            "from": "U",
-            "to": "DB",
-            "label": "occupy\nUPDATE … WHERE occupied < capacity",
-            "kind": "call"
-          },
-          {
-            "from": "DB",
-            "to": "U",
-            "label": "1 fila: asignada\n0 filas: la siguiente mesa",
-            "kind": "return"
-          },
-          {
-            "end": true
-          },
-          {
-            "from": "U",
-            "to": "DB",
-            "label": "save\nuk_enrollments_citizen → 409",
-            "kind": "call"
-          },
-          {
-            "from": "U",
-            "to": "U",
-            "label": "publishEvent(CitizenEnrolled)\nse entrega después del commit",
-            "kind": "call"
-          },
-          {
-            "end": true
-          },
-          {
-            "from": "U",
-            "to": "E",
-            "label": "EnrollCitizenResult\ncentro y mesa",
-            "kind": "return"
-          },
-          {
-            "note": "201 Created · después del commit NotificationsListener envía el correo; si falla queda FALLIDA y el empadronamiento se conserva"
-          }
-        ]
-      }
-    ]
-  },
   "07-secuencia-voto": {
-    "title": "Voto secreto · voting/usecases/castvote",
+    "title": "Voto secreto · voting/usecases/castvote · nada sale de voting-service",
     "cards": [
       {
         "participants": [
@@ -2668,26 +1791,20 @@
           },
           {
             "id": "U",
-            "name": "UseCase",
+            "name": "Caso de uso",
             "sub": "CastVoteUseCase",
             "color": "voting"
           },
           {
-            "id": "M",
-            "name": "Otros módulos",
-            "sub": "elections · padron",
-            "color": "elections"
-          },
-          {
             "id": "DB",
-            "name": "PostgreSQL",
-            "sub": "esquema voting",
+            "name": "Base voting",
+            "sub": "copias, participación, urna",
             "color": "db"
           }
         ],
         "steps": [
           {
-            "note": "POST /api/v1/elections/{code}/votes · una opción por cargo",
+            "note": "POST /api/v1/elections/{code}/votes · una opción por cargo; la cuenta sale del token",
             "over": [
               "E",
               "U"
@@ -2701,30 +1818,30 @@
           },
           {
             "group": "after",
-            "label": "@Transactional · una sola transacción"
+            "label": "@Transactional · una sola transacción local"
           },
           {
             "from": "U",
-            "to": "M",
-            "label": "lockAndCheck\nFOR SHARE: el cierre espera",
+            "to": "DB",
+            "label": "findByCodeForShare\nel cierre espera a este voto",
             "kind": "call"
           },
           {
             "from": "U",
-            "to": "M",
-            "label": "IEnrollmentLookup.findVoter\nno empadronado → 422",
+            "to": "U",
+            "label": "requireVotingOpen(now)\nABIERTA y antes de closesAt → 409",
+            "kind": "call"
+          },
+          {
+            "from": "U",
+            "to": "DB",
+            "label": "findVoter en enrolled_voters\nno empadronado → 422",
             "kind": "call"
           },
           {
             "from": "U",
             "to": "DB",
             "label": "participations.exists\nya votó → 409",
-            "kind": "call"
-          },
-          {
-            "from": "U",
-            "to": "DB",
-            "label": "BallotCopier.ensureCopied\nla papeleta ya está copiada",
             "kind": "call"
           },
           {
@@ -2736,13 +1853,13 @@
           {
             "from": "U",
             "to": "DB",
-            "label": "INSERT participations\nPK compuesta, sin hora",
+            "label": "INSERT participations\nclave primaria: una por ciudadano, sin hora",
             "kind": "call"
           },
           {
             "from": "U",
             "to": "DB",
-            "label": "INSERT cast_ballots y selections\nUUID v4, sin ciudadano ni hora",
+            "label": "INSERT cast_ballots y ballot_selections\nUUID v4, sin ciudadano ni hora",
             "kind": "call"
           },
           {
@@ -2755,493 +1872,1892 @@
             "kind": "return"
           },
           {
-            "note": "201 Created sin cuerpo, id ni Location · diez votos a la vez: la PK deja pasar uno y el resto recibe 409 · sin eventos, correos ni logs del voto"
+            "note": "201 Created sin cuerpo, id ni Location · diez votos a la vez: la clave primaria deja pasar uno y el resto recibe 409 · sin eventos, correos ni logs del voto"
           }
         ]
       }
     ]
   },
-  "08-secuencia-programar-cerrar": {
-    "title": "Programar y cerrar · reacciones después del commit",
+  "14-d9-decision": {
     "cards": [
       {
-        "participants": [
+        "question": "¿Qué sale del monolito y en cuántos servicios?",
+        "options": [
           {
-            "id": "EL",
-            "name": "elections",
-            "sub": "TransitionElectionUseCase",
-            "color": "elections"
+            "name": "Un servicio por cada módulo",
+            "chosen": false,
+            "gains": [
+              "Máxima independencia"
+            ],
+            "loses": [
+              "Siete servicios que operar para una sola persona",
+              "elections y partidos se consultan todo el tiempo: serían llamadas de red"
+            ]
           },
           {
-            "id": "PA",
-            "name": "padron",
-            "sub": "PadronListener",
-            "color": "padron"
+            "name": "Empadronamiento y votación juntos",
+            "chosen": false,
+            "gains": [
+              "Una base, una imagen y una copia menos"
+            ],
+            "loses": [
+              "El CUI y las papeletas quedan en la misma base",
+              "Se escala o se detiene todo a la vez, aunque sus picos sean en fases distintas"
+            ]
           },
           {
-            "id": "VO",
-            "name": "voting",
-            "sub": "VotingListener",
-            "color": "voting"
+            "name": "Votación como fachada del padrón",
+            "chosen": false,
+            "gains": [
+              "Sin copia: lo consulta por cada voto"
+            ],
+            "loses": [
+              "Si cae el padrón nadie vota",
+              "Cada consulta deja quién vota y a qué hora"
+            ]
           },
           {
-            "id": "RE",
-            "name": "results",
-            "sub": "ResultsListener",
-            "color": "results"
+            "name": "Tres servicios: empadronamiento, votación y notificaciones",
+            "chosen": true,
+            "gains": [
+              "Cada pico se atiende y se escala por separado",
+              "El CUI nunca llega a la base de los votos",
+              "Un correo caído no toca ningún trámite"
+            ],
+            "loses": [
+              "Más piezas que operar",
+              "Datos copiados que llegan con segundos de retraso"
+            ]
           }
         ],
-        "steps": [
+        "verdict": {
+          "chosen": "tres servicios de negocio fuera del monolito, que conserva cuentas, elecciones, mesas y partidos.",
+          "because": "se separa solo lo que tiene otra carga (empadronar y votar) u otra forma de fallar (el correo).",
+          "accept": "consistencia eventual entre servicios y más piezas que levantar.",
+          "adr": "ADR-0009"
+        }
+      }
+    ]
+  },
+  "14b-d9-resultado": {
+    "title": "D9 · Cuatro servicios de negocio, cada uno con su base",
+    "cards": [
+      {
+        "columns": 4,
+        "head": "gateway :8080 · única entrada   ·   discovery-server :8761 · Eureka",
+        "tiles": [
           {
-            "group": "tx",
-            "label": "POST …/transitions · SCHEDULE"
+            "name": "electoral-api",
+            "color": "elections",
+            "lines": [
+              "`identity`",
+              "`elections`",
+              "`partidos`",
+              "`civilregistry`",
+              "cupo de las mesas",
+              "base electoral"
+            ]
           },
           {
-            "from": "EL",
-            "to": "EL",
-            "label": "Election.schedule\nFOR UPDATE · CONFIGURACION → PROGRAMADA",
-            "kind": "call"
+            "name": "enrollment",
+            "color": "padron",
+            "badge": "SAGA",
+            "lines": [
+              "`padron`",
+              "`civilregistry`",
+              "pico: PROGRAMADA",
+              "guarda el CUI",
+              "",
+              "base enrollment"
+            ]
           },
           {
-            "from": "EL",
-            "to": "PA",
-            "label": "ElectionProgrammed\nSeatCopier.ensureCopied → table_seats",
-            "kind": "event"
+            "name": "voting",
+            "color": "voting",
+            "lines": [
+              "`voting`",
+              "papeleta y escrutinio",
+              "pico: ABIERTA",
+              "sin CUI",
+              "",
+              "base voting"
+            ]
           },
           {
-            "from": "EL",
-            "to": "VO",
-            "label": "ElectionProgrammed\nBallotCopier.ensureCopied → ballot_options",
-            "kind": "event"
-          },
-          {
-            "end": true
-          },
-          {
-            "group": "tx",
-            "label": "POST …/transitions · CLOSE"
-          },
-          {
-            "from": "EL",
-            "to": "EL",
-            "label": "Election.close\nFOR UPDATE espera los votos en curso · ABIERTA → CERRADA",
-            "kind": "call"
-          },
-          {
-            "from": "EL",
-            "to": "VO",
-            "label": "ElectionClosed\nBallotShuffler.ensureShuffled reordena papeletas",
-            "kind": "event"
-          },
-          {
-            "from": "EL",
-            "to": "RE",
-            "label": "ElectionClosed\nScrutiny.ensureConsolidated → tally_rows",
-            "kind": "event"
-          },
-          {
-            "end": true
-          },
-          {
-            "note": "Cada reacción es @TransactionalEventListener (AFTER_COMMIT) + REQUIRES_NEW e idempotente. Si una se perdió, el mismo ensure… corre la primera vez que se necesita el dato"
+            "name": "notifications",
+            "color": "notifications",
+            "lines": [
+              "`notifications`",
+              "correos y su registro",
+              "depende del SMTP",
+              "reintenta solo",
+              "",
+              "base notifications"
+            ]
           }
+        ],
+        "foot": "HTTP interno solo para el lugar en la mesa; todo lo demás se avisa por eventos en RabbitMQ"
+      }
+    ]
+  },
+  "15-d10-decision": {
+    "cards": [
+      {
+        "question": "El lugar está en un servicio y el padrón en otro: ¿quién conduce el trámite?",
+        "options": [
+          {
+            "name": "Coreografía: cada servicio reacciona a eventos",
+            "chosen": false,
+            "gains": [
+              "Los servicios no se conocen entre sí"
+            ],
+            "loses": [
+              "Nadie conoce el trámite completo: su estado hay que reconstruirlo",
+              "No está claro quién libera un lugar si nadie responde",
+              "Sin RabbitMQ nadie termina de empadronarse"
+            ]
+          },
+          {
+            "name": "Transacción en dos fases (2PC)",
+            "chosen": false,
+            "gains": [
+              "Todo o nada, como en una sola base"
+            ],
+            "loses": [
+              "Retiene bloqueos en las dos bases mientras espera",
+              "Si el coordinador cae, las filas quedan trabadas"
+            ]
+          },
+          {
+            "name": "Orquestación desde enrollment-service",
+            "chosen": true,
+            "gains": [
+              "El trámite se lee de arriba abajo en una clase",
+              "Estado, pasos y motivo quedan guardados y se consultan",
+              "Hay un responsable de compensar"
+            ],
+            "loses": [
+              "enrollment-service conoce el contrato de la reserva"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "una SAGA orquestada por EnrollCitizenUseCase, con su estado en la base.",
+          "because": "son dos participantes y el enunciado pide consultar cada ejecución: con un solo conductor es directo.",
+          "accept": "que empadronar dependa de que electoral-api responda.",
+          "adr": "ADR-0010"
+        }
+      }
+    ]
+  },
+  "15b-d10-respuesta": {
+    "cards": [
+      {
+        "question": "¿Respondemos en el momento o con 202 y que consulte después?",
+        "options": [
+          {
+            "name": "202 Accepted y consultar después",
+            "chosen": false,
+            "gains": [
+              "Podría encolar un pico muy grande"
+            ],
+            "loses": [
+              "Dos pasos para todos, aunque casi siempre termina en menos de un segundo"
+            ]
+          },
+          {
+            "name": "Respuesta directa con tiempo máximo",
+            "chosen": true,
+            "gains": [
+              "201 con centro y mesa en el momento",
+              "Si queda la duda, 504 con el id para consultarla"
+            ],
+            "loses": [
+              "Ocupa un hilo por solicitud, hasta 12 s"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "responder en el momento, con un máximo configurable de 12 segundos.",
+          "because": "el ciudadano sale con su mesa asignada; la consulta de estado queda para el caso incierto.",
+          "accept": "que en un pico sostenido se rechacen solicitudes en vez de encolarlas.",
+          "adr": "ADR-0010"
+        }
+      }
+    ]
+  },
+  "16-d11-decision": {
+    "cards": [
+      {
+        "question": "¿De dónde saca votación el padrón y la fase de la elección?",
+        "options": [
+          {
+            "name": "Consultar por HTTP en cada voto",
+            "chosen": false,
+            "gains": [
+              "El dato siempre está al día"
+            ],
+            "loses": [
+              "Si cae empadronamiento, nadie vota",
+              "Una llamada de red por voto",
+              "Deja en otro servicio quién vota y a qué hora"
+            ]
+          },
+          {
+            "name": "Leer la base del otro servicio",
+            "chosen": false,
+            "gains": [
+              "Sin copia ni llamada"
+            ],
+            "loses": [
+              "Lo prohíbe el enunciado",
+              "Un cambio de tabla rompe a los dos"
+            ]
+          },
+          {
+            "name": "Copia local alimentada por eventos",
+            "chosen": true,
+            "gains": [
+              "Votar no depende de ningún otro servicio",
+              "Lectura local por clave primaria",
+              "La copia no lleva CUI"
+            ],
+            "loses": [
+              "Datos duplicados",
+              "Llega con un segundo o dos de retraso"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "que cada servicio guarde una copia pequeña de lo que necesita, alimentada por eventos.",
+          "because": "el padrón ya no cambia cuando empieza la jornada: copiarlo no envejece y votar queda aislado.",
+          "accept": "unos segundos entre empadronarse y aparecer en votación, siempre antes de la jornada.",
+          "adr": "ADR-0011"
+        }
+      }
+    ]
+  },
+  "17-d12-decision": {
+    "cards": [
+      {
+        "question": "¿Cómo se asegura que un evento salga si RabbitMQ no está?",
+        "options": [
+          {
+            "name": "Publicar dentro de la transacción",
+            "chosen": false,
+            "gains": [
+              "Muy simple"
+            ],
+            "loses": [
+              "Si la transacción se revierte, se avisó algo que no pasó"
+            ]
+          },
+          {
+            "name": "Publicar después de confirmar",
+            "chosen": false,
+            "gains": [
+              "Sin tabla ni tarea extra"
+            ],
+            "loses": [
+              "Si el proceso cae en medio, el evento se pierde: un empadronado no podría votar"
+            ]
+          },
+          {
+            "name": "Outbox: guardar el evento junto con el cambio",
+            "chosen": true,
+            "gains": [
+              "El cambio y su aviso se confirman juntos",
+              "Con RabbitMQ caído el trámite sigue y el aviso espera"
+            ],
+            "loses": [
+              "Una inserción más y cerca de 1 s de retraso",
+              "Puede enviarse dos veces: el consumidor descarta el repetido"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "guardar el evento en messaging.outbox_events y enviarlo después con OutboxRelay.",
+          "because": "no es obligatorio, pero perder EmpadronamientoConfirmado o EleccionCerrada no se puede reparar pidiendo que el usuario repita.",
+          "accept": "una tabla y una tarea en cada servicio que publica.",
+          "adr": "ADR-0011"
+        }
+      }
+    ]
+  },
+  "18-d13-decision": {
+    "cards": [
+      {
+        "question": "Cuando un servicio llama a otro, ¿con qué credencial se identifica?",
+        "options": [
+          {
+            "name": "Reenviar el token del ciudadano",
+            "chosen": false,
+            "gains": [
+              "Sin credencial nueva"
+            ],
+            "loses": [
+              "La compensación automática no tiene ciudadano",
+              "Un ciudadano podría reservar lugares por su cuenta"
+            ]
+          },
+          {
+            "name": "Token de servicio emitido por el monolito",
+            "chosen": false,
+            "gains": [
+              "Un solo emisor"
+            ],
+            "loses": [
+              "Hace falta otra credencial para pedirlo",
+              "Una llamada más y otra cosa que puede fallar"
+            ]
+          },
+          {
+            "name": "Par de llaves (RS256)",
+            "chosen": false,
+            "gains": [
+              "Quien valida no puede firmar"
+            ],
+            "loses": [
+              "No mejora este caso: solo hay una relación interna y quien valida es el dueño del recurso"
+            ]
+          },
+          {
+            "name": "Token firmado por quien llama, con clave propia",
+            "chosen": true,
+            "gains": [
+              "Dura 1 minuto y se firma en cada llamada",
+              "Su clave solo abre las rutas internas"
+            ],
+            "loses": [
+              "Una clave más que configurar"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "que enrollment-service firme su token, con rol SERVICE y una clave distinta de la de los usuarios.",
+          "because": "si una clave se filtra, solo abre lo suyo: la de servicio no crea usuarios ni la de usuarios reserva lugares.",
+          "accept": "administrar dos secretos.",
+          "adr": "ADR-0012"
+        }
+      }
+    ]
+  },
+  "19-d14-decision": {
+    "cards": [
+      {
+        "question": "Si electoral-api no responde, ¿qué hace empadronamiento?",
+        "options": [
+          {
+            "name": "Esperar sin límite",
+            "chosen": false,
+            "gains": [
+              "Nada que configurar"
+            ],
+            "loses": [
+              "Los hilos se agotan y cae también empadronamiento"
+            ]
+          },
+          {
+            "name": "Solo reintentar",
+            "chosen": false,
+            "gains": [
+              "Cubre un fallo de un instante"
+            ],
+            "loses": [
+              "Con el servicio caído, cada solicitud espera y multiplica la carga"
+            ]
+          },
+          {
+            "name": "Reintento corto, Circuit Breaker y respuesta parcial",
+            "chosen": true,
+            "gains": [
+              "Un fallo de un instante no se nota",
+              "Con el servicio caído responde 503 sin esperar",
+              "Se recupera solo",
+              "El reporte del padrón sale sin la ocupación, y lo dice"
+            ],
+            "loses": [
+              "Umbrales que ajustar",
+              "Unos segundos de rechazo aunque ya haya vuelto"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "tiempos máximos, un reintento, Circuit Breaker al reservar y fallback en el reporte del padrón.",
+          "because": "si algo está caído no tiene sentido seguir llamándolo; se responde claro y se prueba cada 10 segundos.",
+          "accept": "que durante el corte nadie se empadrone: sin lugar confirmado no hay empadronamiento.",
+          "adr": "ADR-0013"
+        }
+      }
+    ]
+  },
+  "20-d15-decision": {
+    "cards": [
+      {
+        "question": "Con un registro masivo, ¿qué se bloquea para no pasarse del cupo?",
+        "options": [
+          {
+            "name": "UPDATE condicional (Proyecto 1)",
+            "chosen": false,
+            "gains": [
+              "Exacto y corto"
+            ],
+            "loses": [
+              "La regla vive en SQL y no en el dominio, que ahora debe protegerla",
+              "Todos empiezan por la misma mesa"
+            ]
+          },
+          {
+            "name": "Bloquear todas las mesas del municipio",
+            "chosen": false,
+            "gains": [
+              "Reparto perfecto"
+            ],
+            "loses": [
+              "Todo el municipio hace una sola fila"
+            ]
+          },
+          {
+            "name": "Bloqueo optimista",
+            "chosen": false,
+            "gains": [
+              "Nadie espera"
+            ],
+            "loses": [
+              "En el pico, muchos chocan y repiten el trabajo"
+            ]
+          },
+          {
+            "name": "Bloquear una sola mesa por transacción",
+            "chosen": true,
+            "gains": [
+              "La regla vive en VotingTable.reserve",
+              "Las solicitudes se reparten entre las mesas",
+              "Nunca retiene dos mesas: sin interbloqueos"
+            ],
+            "loses": [
+              "Cerca de llenarse puede probar varias mesas"
+            ]
+          }
+        ],
+        "verdict": {
+          "chosen": "bloquear una mesa, empezando por una distinta según el id de la SAGA.",
+          "because": "solo se esperan entre sí quienes compiten por la misma mesa.",
+          "accept": "que un municipio con una sola mesa atienda de una en una.",
+          "adr": "ADR-0014"
+        }
+      }
+    ]
+  },
+  "09e-modelo-identity-y-messaging": {
+    "title": "electoral-api · esquema identity, y messaging en cada servicio",
+    "cards": [
+      {
+        "table": "identity.accounts",
+        "purpose": "personal y ciudadanos",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            "identity"
+          ],
+          [
+            "VARCHAR",
+            "role",
+            "",
+            "ADMIN | REVIEWER | CITIZEN"
+          ],
+          [
+            "VARCHAR",
+            "username",
+            "UK",
+            "solo personal"
+          ],
+          [
+            "VARCHAR",
+            "cui",
+            "UK",
+            "solo ciudadano, 13 dígitos"
+          ],
+          [
+            "VARCHAR",
+            "email",
+            "",
+            "solo ciudadano"
+          ],
+          [
+            "VARCHAR",
+            "password_hash",
+            "",
+            "BCrypt"
+          ],
+          [
+            "TIMESTAMPTZ",
+            "created_at",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "messaging.outbox_events",
+        "purpose": "eventos por enviar y enviados",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            "orden de envío"
+          ],
+          [
+            "UUID",
+            "event_id",
+            "UK",
+            "identifica el hecho"
+          ],
+          [
+            "VARCHAR",
+            "type",
+            "",
+            "nombre del evento"
+          ],
+          [
+            "TEXT",
+            "envelope",
+            "",
+            "sobre completo en JSON"
+          ],
+          [
+            "VARCHAR",
+            "trace_id",
+            "",
+            "petición que lo originó"
+          ],
+          [
+            "TIMESTAMPTZ",
+            "created_at",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "published_at",
+            "",
+            "nulo = pendiente de enviar"
+          ]
+        ]
+      },
+      {
+        "table": "messaging.processed_events",
+        "purpose": "eventos ya aplicados",
+        "columns": [
+          [
+            "UUID",
+            "event_id",
+            "PK",
+            "si ya está, el evento se descarta"
+          ],
+          [
+            "TIMESTAMPTZ",
+            "processed_at",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "id",
+            "messaging se repite en cada base; en notifications solo está processed_events"
+          ]
         ]
       }
     ]
   },
-  "17b-d4-resultado": {
-    "title": "D4 · Dos solicitudes por el último lugar de la mesa",
+  "09c-modelo-enrollment": {
+    "title": "enrollment-service · base enrollment · esquema padron · 4 tablas",
+    "cards": [
+      {
+        "table": "padron.enrollments",
+        "purpose": "el padrón: un empadronamiento por ciudadano",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "UK",
+            "con citizen_account_id"
+          ],
+          [
+            "BIGINT",
+            "citizen_account_id",
+            "UK",
+            ""
+          ],
+          [
+            "CHAR",
+            "citizen_cui",
+            "",
+            "solo aquí; votación no lo conoce"
+          ],
+          [
+            "BOOLEAN",
+            "enabled_verified",
+            "",
+            "verificado en RENAP"
+          ],
+          [
+            "BIGINT",
+            "table_id",
+            "",
+            "mesa reservada en electoral-api"
+          ],
+          [
+            "VARCHAR",
+            "table_code, center_code",
+            "",
+            "copia de la mesa asignada"
+          ],
+          [
+            "VARCHAR",
+            "center_name, center_address",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "department_code, municipality_code",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "enrolled_at",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "padron.enrollment_sagas",
+        "purpose": "una fila por ejecución",
+        "columns": [
+          [
+            "UUID",
+            "id",
+            "PK",
+            "viaja a electoral-api como clave de idempotencia"
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "UK",
+            "una sola SAGA viva por ciudadano"
+          ],
+          [
+            "BIGINT",
+            "citizen_account_id",
+            "UK",
+            "índice parcial uk_enrollment_sagas_live"
+          ],
+          [
+            "VARCHAR",
+            "status",
+            "",
+            "de INICIADA a COMPLETADA, FALLIDA o COMPENSADA"
+          ],
+          [
+            "VARCHAR",
+            "failure_reason",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "started_at",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "expires_at",
+            "",
+            "después la toma la recuperación"
+          ]
+        ]
+      },
+      {
+        "table": "padron.enrollment_saga_steps",
+        "purpose": "los pasos de cada ejecución",
+        "columns": [
+          [
+            "UUID",
+            "saga_id",
+            "PK,FK",
+            ""
+          ],
+          [
+            "INTEGER",
+            "position",
+            "PK",
+            "orden"
+          ],
+          [
+            "VARCHAR",
+            "name",
+            "",
+            "SOLICITUD_ACEPTADA … LUGAR_LIBERADO"
+          ],
+          [
+            "TIMESTAMPTZ",
+            "occurred_at",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "padron.election_copies",
+        "purpose": "copia de EleccionProgramada",
+        "columns": [
+          [
+            "BIGINT",
+            "election_id",
+            "PK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "code",
+            "UK",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "enrollment_deadline",
+            "",
+            "límite para empadronarse"
+          ],
+          [
+            "TIMESTAMPTZ",
+            "starts_at",
+            "",
+            "a esa fecha se calcula la mayoría de edad"
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "fk",
+            "enrollment_saga_steps.saga_id → enrollment_sagas.id"
+          ],
+          [
+            "id",
+            "enrollments.table_id → elections.voting_tables (otro servicio)"
+          ],
+          [
+            "id",
+            "enrollments.citizen_account_id → identity.accounts (otro servicio)"
+          ]
+        ]
+      }
+    ]
+  },
+  "09d-modelo-voting-voto": {
+    "title": "voting-service · base voting · quién votó y qué se votó, sin vínculo",
+    "cards": [
+      {
+        "table": "voting.enrolled_voters",
+        "purpose": "copia del padrón, sin CUI",
+        "columns": [
+          [
+            "BIGINT",
+            "election_id",
+            "PK",
+            "PK compuesta"
+          ],
+          [
+            "BIGINT",
+            "citizen_account_id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "table_id",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "",
+            "decide qué papeleta recibe"
+          ]
+        ]
+      },
+      {
+        "table": "voting.participations",
+        "purpose": "quién votó",
+        "columns": [
+          [
+            "BIGINT",
+            "election_id",
+            "PK",
+            "PK compuesta"
+          ],
+          [
+            "BIGINT",
+            "citizen_account_id",
+            "PK",
+            "una por ciudadano"
+          ],
+          [
+            "BIGINT",
+            "table_id",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "voting.cast_ballots",
+        "purpose": "qué se votó, sin dueño",
+        "columns": [
+          [
+            "UUID",
+            "id",
+            "PK",
+            "v4, sin orden ni hora"
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "",
+            ""
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "voting.ballot_selections",
+        "purpose": "una opción por cargo",
+        "columns": [
+          [
+            "UUID",
+            "ballot_id",
+            "PK,FK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "position",
+            "PK",
+            "un cargo por fila"
+          ],
+          [
+            "BIGINT",
+            "option_id",
+            "FK",
+            "nulo = voto en blanco"
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "fk",
+            "ballot_selections.ballot_id → cast_ballots.id"
+          ],
+          [
+            "fk",
+            "ballot_selections.option_id → ballot_options.id"
+          ],
+          [
+            "id",
+            "participations y cast_ballots no comparten ninguna columna que identifique al ciudadano"
+          ]
+        ]
+      }
+    ]
+  },
+  "09f-modelo-voting-copias-y-resultados": {
+    "title": "voting-service · base voting · copias locales y resultados",
+    "cards": [
+      {
+        "table": "voting.election_copies",
+        "purpose": "copia de la elección y su fase",
+        "columns": [
+          [
+            "BIGINT",
+            "election_id",
+            "PK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "code",
+            "UK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "name",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "closes_at",
+            "",
+            "desde esa hora no se acepta un voto"
+          ],
+          [
+            "VARCHAR",
+            "status",
+            "",
+            "PROGRAMADA | ABIERTA | CERRADA"
+          ]
+        ]
+      },
+      {
+        "table": "voting.ballot_options",
+        "purpose": "la papeleta congelada",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "UK",
+            "con candidacy_id"
+          ],
+          [
+            "BIGINT",
+            "candidacy_id",
+            "UK",
+            "copia de la candidatura"
+          ],
+          [
+            "VARCHAR",
+            "position",
+            "",
+            "PRESIDENCIA | ALCALDIA"
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "",
+            "solo ALCALDIA"
+          ],
+          [
+            "TEXT",
+            "candidate_names",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "party_name, party_acronym",
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "table": "voting.tally_rows",
+        "purpose": "conteos del escrutinio",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "election_id",
+            "UK",
+            "ámbito único"
+          ],
+          [
+            "CHAR",
+            "municipality_code",
+            "UK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "position",
+            "UK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "candidacy_id",
+            "UK",
+            "nulo = en blanco"
+          ],
+          [
+            "TEXT",
+            "candidate_names",
+            "",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "party_name, party_acronym",
+            "",
+            ""
+          ],
+          [
+            "BIGINT",
+            "votes",
+            "",
+            "mayor o igual a 0"
+          ]
+        ]
+      },
+      {
+        "table": "voting.results_publications",
+        "purpose": "estado de publicación",
+        "columns": [
+          [
+            "BIGINT",
+            "election_id",
+            "PK",
+            "sin fila = SIN_PUBLICAR"
+          ],
+          [
+            "VARCHAR",
+            "status",
+            "",
+            "PRELIMINAR | DEFINITIVO"
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "id",
+            "ballot_options.candidacy_id → partidos.candidacies (copia de EleccionProgramada)"
+          ],
+          [
+            "id",
+            "election_copies.election_id → elections.elections (otro servicio)"
+          ]
+        ]
+      }
+    ]
+  },
+  "09g-modelo-notifications": {
+    "title": "notifications-service · base notifications · esquema notifications · 2 tablas",
+    "cards": [
+      {
+        "table": "notifications.notifications",
+        "purpose": "registro de cada aviso",
+        "columns": [
+          [
+            "BIGINT",
+            "id",
+            "PK",
+            ""
+          ],
+          [
+            "BIGINT",
+            "account_id",
+            "",
+            "a quién se avisa"
+          ],
+          [
+            "VARCHAR",
+            "recipient",
+            "",
+            "correo usado; nulo hasta conocerlo"
+          ],
+          [
+            "VARCHAR",
+            "subject",
+            "",
+            ""
+          ],
+          [
+            "TEXT",
+            "body",
+            "",
+            "se borra al terminar"
+          ],
+          [
+            "VARCHAR",
+            "kind",
+            "",
+            "PARTY_REVIEW | CANDIDACY_REVIEW | ENROLLMENT"
+          ],
+          [
+            "BIGINT",
+            "reference_id",
+            "",
+            "trámite relacionado"
+          ],
+          [
+            "VARCHAR",
+            "status",
+            "",
+            "PENDIENTE | ENVIADA | FALLIDA"
+          ],
+          [
+            "INTEGER",
+            "attempts",
+            "",
+            "intentos hechos"
+          ],
+          [
+            "VARCHAR",
+            "failure_reason",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "created_at, last_attempt_at",
+            "",
+            ""
+          ],
+          [
+            "TIMESTAMPTZ",
+            "next_attempt_at",
+            "",
+            "solo si está PENDIENTE"
+          ],
+          [
+            "VARCHAR",
+            "trace_id",
+            "",
+            "petición que lo originó"
+          ]
+        ]
+      },
+      {
+        "table": "notifications.contacts",
+        "purpose": "copia de CuentaRegistrada",
+        "columns": [
+          [
+            "BIGINT",
+            "account_id",
+            "PK",
+            ""
+          ],
+          [
+            "VARCHAR",
+            "email",
+            "",
+            "correo de contacto"
+          ]
+        ]
+      },
+      {
+        "links": [
+          [
+            "id",
+            "notifications.account_id → identity.accounts (otro servicio)"
+          ]
+        ]
+      }
+    ]
+  },
+  "06-secuencia-saga-exitosa": {
+    "title": "SAGA del empadronamiento · camino exitoso",
     "cards": [
       {
         "participants": [
           {
-            "id": "A",
-            "name": "Solicitud A",
-            "sub": "EnrollCitizenUseCase",
-            "color": "padron"
+            "id": "C",
+            "name": "Ciudadano",
+            "sub": "vía gateway",
+            "color": "client"
           },
           {
-            "id": "B",
-            "name": "Solicitud B",
+            "id": "E",
+            "name": "enrollment-service",
             "sub": "EnrollCitizenUseCase",
             "color": "padron"
           },
           {
             "id": "DB",
-            "name": "PostgreSQL",
-            "sub": "padron.table_seats",
+            "name": "Base enrollment",
+            "sub": "padron, messaging",
             "color": "db"
+          },
+          {
+            "id": "R",
+            "name": "RENAP",
+            "sub": "externo",
+            "color": "external"
+          },
+          {
+            "id": "M",
+            "name": "electoral-api",
+            "sub": "ReserveSeatUseCase",
+            "color": "elections"
           }
         ],
         "steps": [
           {
-            "group": "bad",
-            "label": "✘ Descartado · consultar y luego guardar"
-          },
-          {
-            "from": "A",
-            "to": "DB",
-            "label": "SELECT occupied\nlee 9 de 10",
+            "from": "C",
+            "to": "E",
+            "label": "POST /enrollments",
             "kind": "call"
           },
           {
-            "from": "B",
+            "from": "E",
             "to": "DB",
-            "label": "SELECT occupied\nlee 9 de 10",
+            "label": "findByCode, existsFor\nfase, plazo y no repetido",
             "kind": "call"
           },
           {
-            "from": "A",
+            "from": "E",
             "to": "DB",
-            "label": "UPDATE occupied = 10",
+            "label": "save(INICIADA)\nSOLICITUD_ACEPTADA",
             "kind": "call"
           },
           {
-            "from": "B",
-            "to": "DB",
-            "label": "UPDATE occupied = 10\npisa el valor de A",
+            "from": "E",
+            "to": "R",
+            "label": "ICitizenRegistry.findByCui\nfuera de toda transacción",
             "kind": "call"
           },
           {
-            "note": "dos empadronados y un solo lugar: actualización perdida"
+            "from": "R",
+            "to": "E",
+            "label": "habilitado, nacimiento y municipio",
+            "kind": "return"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "requestSeat()\nRESERVA_INTENTADA",
+            "kind": "call"
+          },
+          {
+            "from": "E",
+            "to": "M",
+            "label": "PUT /internal/v1/seat-reservations/{sagaId}\ntoken SERVICE · Circuit Breaker",
+            "kind": "call"
+          },
+          {
+            "from": "M",
+            "to": "M",
+            "label": "VotingTable.reserve()\nbloquea una sola mesa",
+            "kind": "call"
+          },
+          {
+            "from": "M",
+            "to": "E",
+            "label": "mesa y centro asignados",
+            "kind": "return"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "reserveSeat()\nLUGAR_RESERVADO",
+            "kind": "call"
+          },
+          {
+            "group": "tx",
+            "label": "register · una sola transacción local"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "complete()\nCOMPLETADA",
+            "kind": "call"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "save(enrollment)\nel padrón",
+            "kind": "call"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "OutboxWriter\nEmpadronamientoConfirmado",
+            "kind": "call"
           },
           {
             "end": true
           },
           {
-            "group": "good",
-            "label": "✔ Elegido · UPDATE condicional en TableSeatJdbcAdapter.occupy"
-          },
-          {
-            "from": "A",
-            "to": "DB",
-            "label": "UPDATE … SET occupied = occupied + 1\nWHERE occupied < capacity",
-            "kind": "call"
-          },
-          {
-            "from": "DB",
-            "to": "A",
-            "label": "1 fila · lugar tomado",
+            "from": "E",
+            "to": "C",
+            "label": "201 · centro y mesa",
             "kind": "return"
           },
           {
-            "from": "B",
-            "to": "DB",
-            "label": "el mismo UPDATE\nespera el bloqueo de la fila",
-            "kind": "call"
-          },
-          {
-            "from": "DB",
-            "to": "B",
-            "label": "0 filas · prueba otra mesa\no 422 sin cupo",
-            "kind": "return"
-          },
-          {
-            "note": "CHECK (occupied <= capacity) respalda la regla en la base"
-          },
-          {
-            "end": true
+            "note": "OutboxRelay envía EmpadronamientoConfirmado a RabbitMQ en cerca de 1 s: voting-service copia al votante y notifications-service prepara el correo"
           }
         ]
       }
     ]
   },
-  "19b-d6-resultado": {
-    "title": "D6 · RENAP se consulta antes de abrir la transacción",
+  "06b-secuencia-saga-compensada": {
+    "title": "SAGA del empadronamiento · los dos caminos que se compensan",
+    "cards": [
+      {
+        "participants": [
+          {
+            "id": "C",
+            "name": "Ciudadano",
+            "sub": "vía gateway",
+            "color": "client"
+          },
+          {
+            "id": "E",
+            "name": "enrollment-service",
+            "sub": "EnrollCitizenUseCase",
+            "color": "padron"
+          },
+          {
+            "id": "DB",
+            "name": "Base enrollment",
+            "sub": "padron, messaging",
+            "color": "db"
+          },
+          {
+            "id": "R",
+            "name": "RENAP",
+            "sub": "externo",
+            "color": "external"
+          },
+          {
+            "id": "M",
+            "name": "electoral-api",
+            "sub": "ReserveSeatUseCase",
+            "color": "elections"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Hasta aquí igual: SAGA INICIADA, ciudadano verificado y RESERVA_INTENTADA guardada"
+          },
+          {
+            "group": "bad",
+            "label": "A · El lugar quedó reservado y falla el registro en el padrón"
+          },
+          {
+            "from": "M",
+            "to": "E",
+            "label": "mesa y centro asignados",
+            "kind": "return"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "save(enrollment) falla\nse revierte la transacción",
+            "kind": "call"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "startCompensation(motivo)\nCOMPENSANDO",
+            "kind": "call"
+          },
+          {
+            "from": "E",
+            "to": "M",
+            "label": "DELETE …/seat-reservations/{sagaId}\nSeatCompensation.releaseSeatOf",
+            "kind": "call"
+          },
+          {
+            "from": "M",
+            "to": "E",
+            "label": "204 · lugar libre",
+            "kind": "return"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "compensate()\nCOMPENSADA · LUGAR_LIBERADO",
+            "kind": "call"
+          },
+          {
+            "from": "E",
+            "to": "C",
+            "label": "503 · motivo\ny requestId",
+            "kind": "return"
+          },
+          {
+            "end": true
+          },
+          {
+            "group": "bad",
+            "label": "B · La reserva no respondió: su resultado es incierto"
+          },
+          {
+            "from": "E",
+            "to": "M",
+            "label": "PUT …/seat-reservations/{sagaId}\nsin respuesta, ni en el reintento",
+            "kind": "call"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "startCompensation(motivo)\nCOMPENSANDO",
+            "kind": "call"
+          },
+          {
+            "from": "E",
+            "to": "C",
+            "label": "504 · consulte\nsu solicitud",
+            "kind": "return"
+          },
+          {
+            "group": "after",
+            "label": "SagaRecovery · cada 5 s, hasta lograrlo"
+          },
+          {
+            "from": "E",
+            "to": "M",
+            "label": "DELETE …/seat-reservations/{sagaId}\nrepetir no libera dos lugares",
+            "kind": "call"
+          },
+          {
+            "from": "M",
+            "to": "E",
+            "label": "204 · aunque la reserva nunca llegara",
+            "kind": "return"
+          },
+          {
+            "from": "E",
+            "to": "DB",
+            "label": "compensate()\nCOMPENSADA",
+            "kind": "call"
+          },
+          {
+            "end": true
+          },
+          {
+            "end": true
+          },
+          {
+            "note": "Si enrollment-service cae a la mitad, SagaRecovery toma la SAGA al vencer su tiempo: la compensa si pidió un lugar, o la deja FALLIDA si nunca lo pidió"
+          }
+        ]
+      }
+    ]
+  },
+  "17b-d12-resultado": {
+    "title": "El viaje de un evento · del cambio en una base al efecto en otra",
     "cards": [
       {
         "participants": [
           {
             "id": "U",
-            "name": "UseCase",
-            "sub": "EnrollCitizenUseCase",
+            "name": "Caso de uso",
+            "sub": "servicio que publica",
             "color": "padron"
           },
           {
-            "id": "C",
-            "name": "Capa anticorrupción",
-            "sub": "ICitizenRegistry",
-            "color": "civilregistry"
-          },
-          {
-            "id": "R",
-            "name": "RENAP",
-            "sub": "simulador externo",
-            "color": "external"
-          },
-          {
             "id": "DB",
-            "name": "PostgreSQL",
-            "sub": "esquema padron",
+            "name": "Su base",
+            "sub": "outbox_events",
             "color": "db"
+          },
+          {
+            "id": "O",
+            "name": "OutboxRelay",
+            "sub": "cada 1 s",
+            "color": "padron"
+          },
+          {
+            "id": "Q",
+            "name": "RabbitMQ",
+            "sub": "electoral.events",
+            "color": "client"
+          },
+          {
+            "id": "L",
+            "name": "Consumidor",
+            "sub": "IncomingEvents",
+            "color": "voting"
           }
         ],
         "steps": [
           {
-            "from": "U",
-            "to": "U",
-            "label": "guard.check\nsin bloqueo",
-            "kind": "call"
+            "group": "tx",
+            "label": "una transacción"
           },
           {
             "from": "U",
-            "to": "C",
-            "label": "findByCui(cui)",
+            "to": "DB",
+            "label": "guarda el cambio\nsu propio dato",
             "kind": "call"
           },
           {
-            "from": "C",
-            "to": "R",
-            "label": "QUERY /v1/citizens\nel CUI va en el cuerpo",
+            "from": "U",
+            "to": "DB",
+            "label": "OutboxWriter\nel evento",
             "kind": "call"
-          },
-          {
-            "group": "bad",
-            "label": "si RENAP falla o tarda más de 5 s"
-          },
-          {
-            "from": "R",
-            "to": "C",
-            "label": "503 · 500 · timeout",
-            "kind": "return"
-          },
-          {
-            "from": "C",
-            "to": "U",
-            "label": "ExternalServiceException\nla API responde 503",
-            "kind": "return"
-          },
-          {
-            "note": "no se abrió ninguna transacción: no hay nada que deshacer",
-            "over": [
-              "U",
-              "DB"
-            ]
           },
           {
             "end": true
           },
           {
-            "group": "good",
-            "label": "si RENAP responde"
+            "from": "O",
+            "to": "DB",
+            "label": "findPending\nhasta 50, en orden",
+            "kind": "call"
           },
           {
-            "from": "R",
-            "to": "C",
-            "label": "municipio y habilitación",
-            "kind": "return"
+            "from": "O",
+            "to": "Q",
+            "label": "envía y espera\nla confirmación",
+            "kind": "call"
           },
           {
-            "from": "C",
-            "to": "U",
-            "label": "CitizenRecord\nnuestro modelo, no el de RENAP",
-            "kind": "return"
+            "from": "O",
+            "to": "DB",
+            "label": "markPublished\nsi cae antes, repite",
+            "kind": "call"
+          },
+          {
+            "from": "Q",
+            "to": "L",
+            "label": "entrega el evento\nal menos una vez",
+            "kind": "event"
           },
           {
             "group": "tx",
-            "label": "transactionTemplate · transacción corta"
+            "label": "una transacción"
           },
           {
-            "from": "U",
-            "to": "DB",
-            "label": "lockAndCheck\nFOR SHARE",
+            "from": "L",
+            "to": "L",
+            "label": "INSERT processed_events\n¿ya estaba? se descarta",
             "kind": "call"
           },
           {
-            "from": "U",
-            "to": "DB",
-            "label": "occupy\nUPDATE condicional",
-            "kind": "call"
-          },
-          {
-            "from": "U",
-            "to": "DB",
-            "label": "save enrollment\ncommit",
+            "from": "L",
+            "to": "L",
+            "label": "aplica su efecto\nen sus propias tablas",
             "kind": "call"
           },
           {
             "end": true
           },
           {
-            "end": true
+            "note": "Si el efecto falla, se revierte todo y se reintenta 3 veces con espera creciente. Después el mensaje queda en electoral.events.failed"
           }
         ]
       }
     ]
   },
-  "14b-d1-resultado": {
-    "title": "D1 · Ocho capacidades, ocho módulos, un solo despliegue",
+  "08-secuencia-fases-de-la-eleccion": {
+    "title": "Las fases de la elección, de un servicio a otro",
     "cards": [
       {
-        "columns": 4,
-        "head": "electoral-api · un despliegue · una base PostgreSQL con un esquema por módulo",
-        "tiles": [
+        "participants": [
           {
-            "name": "elections",
-            "color": "elections",
-            "lines": [
-              "fases y calendario",
-              "centros y mesas",
-              "`IElectionGuard`"
-            ]
+            "id": "A",
+            "name": "Administrador",
+            "sub": "vía gateway",
+            "color": "client"
           },
           {
-            "name": "partidos",
-            "color": "partidos",
-            "lines": [
-              "partidos y candidaturas",
-              "revisión y archivos",
-              "`ICandidacyLookup`"
-            ]
+            "id": "EL",
+            "name": "electoral-api",
+            "sub": "Election",
+            "color": "elections"
           },
           {
-            "name": "padron",
-            "color": "padron",
-            "lines": [
-              "empadronamiento",
-              "cupo de mesa",
-              "`IEnrollmentLookup`"
-            ]
+            "id": "EN",
+            "name": "enrollment-service",
+            "sub": "PadronListener",
+            "color": "padron"
           },
           {
-            "name": "voting",
-            "color": "voting",
-            "lines": [
-              "participación",
-              "papeleta secreta",
-              "`IBallotTally`"
-            ]
-          },
-          {
-            "name": "identity",
-            "color": "identity",
-            "lines": [
-              "cuentas y login",
-              "JWT",
-              "`IAccountLookup`"
-            ]
-          },
-          {
-            "name": "civilregistry",
-            "color": "civilregistry",
-            "badge": "ACL",
-            "lines": [
-              "única puerta",
-              "hacia RENAP",
-              "`ICitizenRegistry`"
-            ]
-          },
-          {
-            "name": "results",
-            "color": "results",
-            "badge": "hoja",
-            "lines": [
-              "escrutinio",
-              "publicación y PDF",
-              "nadie depende de él"
-            ]
-          },
-          {
-            "name": "notifications",
-            "color": "notifications",
-            "badge": "hoja",
-            "lines": [
-              "correos",
-              "y su registro",
-              "nadie depende de él"
-            ]
+            "id": "VO",
+            "name": "voting-service",
+            "sub": "VotingDay",
+            "color": "voting"
           }
         ],
-        "foot": "▼ Proyecto 2 · cada módulo pasa a ser un servicio con su propia base: los contratos de hoy son las API de mañana"
+        "steps": [
+          {
+            "from": "A",
+            "to": "EL",
+            "label": "transitions · SCHEDULE\nPROGRAMADA",
+            "kind": "call"
+          },
+          {
+            "from": "EL",
+            "to": "EN",
+            "label": "EleccionProgramada\nplazo de empadronamiento",
+            "kind": "event"
+          },
+          {
+            "from": "EL",
+            "to": "VO",
+            "label": "EleccionProgramada\nprepare: papeleta congelada y hora de cierre",
+            "kind": "event"
+          },
+          {
+            "from": "EN",
+            "to": "VO",
+            "label": "EmpadronamientoConfirmado\ncopia al votante",
+            "kind": "event"
+          },
+          {
+            "from": "A",
+            "to": "EL",
+            "label": "transitions · OPEN\nABIERTA",
+            "kind": "call"
+          },
+          {
+            "from": "EL",
+            "to": "VO",
+            "label": "EleccionAbierta\nopen: empieza a recibir papeletas",
+            "kind": "event"
+          },
+          {
+            "from": "A",
+            "to": "EL",
+            "label": "transitions · CLOSE\nCERRADA",
+            "kind": "call"
+          },
+          {
+            "from": "EL",
+            "to": "VO",
+            "label": "EleccionCerrada\nclose: espera los votos en curso, reordena y cuenta",
+            "kind": "event"
+          },
+          {
+            "from": "A",
+            "to": "VO",
+            "label": "POST /elections/{code}/results/publications · PRELIMINAR y después DEFINITIVO\nPublishResultsUseCase",
+            "kind": "call"
+          },
+          {
+            "from": "VO",
+            "to": "EL",
+            "label": "ResultadosDefinitivosPublicados\npublish: PUBLICADA",
+            "kind": "event"
+          },
+          {
+            "note": "Cada evento pasa por el Outbox. Si llega tarde, la hora manda: al llegar closesAt votación deja de aceptar papeletas aunque el aviso del cierre no haya llegado"
+          }
+        ]
       }
     ]
   },
-  "16b-d3-resultado": {
-    "title": "D3 · Una base, siete esquemas, cada uno con un solo dueño",
+  "24b-codigo-saga": {
     "cards": [
       {
-        "columns": 4,
-        "head": "PostgreSQL 17 · 7 esquemas · 19 tablas · migraciones V1 a V8",
-        "tiles": [
-          {
-            "name": "elections",
-            "color": "elections",
-            "badge": "3",
-            "lines": [
-              "`elections`",
-              "`voting_centers`",
-              "`voting_tables`"
-            ]
-          },
-          {
-            "name": "partidos",
-            "color": "partidos",
-            "badge": "4",
-            "lines": [
-              "`parties`",
-              "`candidacies`",
-              "`review_records`",
-              "`stored_files`"
-            ]
-          },
-          {
-            "name": "padron",
-            "color": "padron",
-            "badge": "2",
-            "dashed": true,
-            "lines": [
-              "`enrollments`",
-              "`table_seats` (copia)"
-            ]
-          },
-          {
-            "name": "voting",
-            "color": "voting",
-            "badge": "5",
-            "dashed": true,
-            "lines": [
-              "`participations`",
-              "`cast_ballots`",
-              "`ballot_selections`",
-              "`ballot_options` (copia)",
-              "`shuffled_elections`"
-            ]
-          },
-          {
-            "name": "identity",
-            "color": "identity",
-            "badge": "1",
-            "lines": [
-              "`accounts`"
-            ]
-          },
-          {
-            "name": "notifications",
-            "color": "notifications",
-            "badge": "1",
-            "lines": [
-              "`notifications`"
-            ]
-          },
-          {
-            "name": "results",
-            "color": "results",
-            "badge": "1",
-            "lines": [
-              "`tally_rows`"
-            ]
-          },
-          {
-            "name": "entre esquemas",
-            "color": "external",
-            "lines": [
-              "sin claves foráneas",
-              "solo ids",
-              "borde punteado = copia"
-            ]
-          }
+        "file": "padron/domain/EnrollmentSaga.java · enrollment-service",
+        "layer": "domain",
+        "role": "DOMINIO · la SAGA protege su estado",
+        "lines": [
+          "// Se guarda antes de llamar: si el proceso cae durante la reserva, queda claro que hay que liberarla",
+          "public void requestSeat(Instant now) {",
+          "    requireStarted();",
+          "    reach(SagaStep.Name.RESERVA_INTENTADA, now);",
+          "}",
+          "",
+          "// Solo si es seguro que no quedó un lugar ocupado",
+          "public void fail(String reason) {",
+          "    requireStarted();",
+          "    if (reached(SagaStep.Name.LUGAR_RESERVADO)) {",
+          "        throw new IllegalStateException(\"Con un lugar reservado la SAGA se compensa\");",
+          "    }",
+          "    status = SagaStatus.FALLIDA;",
+          "    failureReason = reason;",
+          "}",
+          "",
+          "// La usa la recuperación. Si la ejecución terminó por su cuenta entretanto, no la toca",
+          "public void expire(Instant now) {",
+          "    if (status != SagaStatus.INICIADA || now.isBefore(expiresAt)) {",
+          "        return;",
+          "    }",
+          "    String reason = \"La solicitud no terminó a tiempo.\";",
+          "    if (reached(SagaStep.Name.RESERVA_INTENTADA)) {",
+          "        startCompensation(reason);",
+          "    } else {",
+          "        fail(reason);",
+          "    }",
+          "}"
+        ]
+      }
+    ]
+  },
+  "34b-http-circuito": {
+    "title": "05b Circuito abierto · con electoral-api detenido",
+    "cards": [
+      {
+        "method": "POST",
+        "path": "/api/v1/elections/GT-12270305/enrollments",
+        "title": "Empadronarse con el circuito abierto",
+        "actor": "CITIZEN",
+        "status": 503,
+        "reason": "Service Unavailable",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/external-service\",",
+          "  \"title\": \"Servicio no disponible\",",
+          "  \"status\": 503,",
+          "  \"detail\": \"La asignación de mesas no está disponible. Intente de nuevo en unos minutos.\",",
+          "  \"instance\": \"/api/v1/elections/GT-12270305/enrollments\",",
+          "  \"requestId\": \"8ff13c86-9090-4488-aeb4-fee5db36b2b9\",",
+          "  \"traceId\": \"e9f71ac5d1f2426ab6866c8e435811a5\"",
+          "}"
         ],
-        "foot": "Cada módulo escribe solo en su esquema; lo que necesita de otro lo pide a su contrato o lo copia al programar"
+        "shows": "195 ms en total, casi todos de la consulta a RENAP: a electoral-api ya no se le llama.",
+        "by": "SeatReservationsHttpAdapter → CallNotPermittedException"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/elections/GT-12270305/enrollment-requests/me",
+        "title": "¿Y quedó un lugar tomado?",
+        "actor": "CITIZEN",
+        "status": 200,
+        "reason": "OK",
+        "response": [
+          "{",
+          "  \"requestId\": \"8ff13c86-9090-4488-aeb4-fee5db36b2b9\",",
+          "  \"status\": \"FALLIDA\",",
+          "  \"failureReason\": \"La asignación de mesas no está disponible. Intente de nuevo en unos minutos.\",",
+          "  \"startedAt\": \"2026-12-27T03:07:01-06:00\",",
+          "  \"steps\": [",
+          "    \"SOLICITUD_ACEPTADA · 03:07:01.886\",",
+          "    \"CIUDADANO_VERIFICADO · 03:07:02.051\",",
+          "    \"RESERVA_INTENTADA · 03:07:02.056\"",
+          "  ]",
+          "}"
+        ],
+        "shows": "FALLIDA y no COMPENSADA: ningún intento llegó a salir, así que es seguro que no hay nada que liberar.",
+        "by": "EnrollmentSaga.fail"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/elections/GT-12270305/enrollments?municipalityCode=0901&page=0&size=20",
+        "title": "Reporte del padrón, respuesta parcial",
+        "actor": "ADMIN",
+        "status": 200,
+        "reason": "OK",
+        "response": [
+          "{",
+          "  \"totalEnrolled\": 2,",
+          "  \"occupancyKnown\": false,",
+          "  \"totalCapacity\": null,",
+          "  \"totalAvailable\": null,",
+          "  \"page\": 0,",
+          "  \"size\": 20,",
+          "  \"items\": \"… los empadronados\"",
+          "}"
+        ],
+        "shows": "El fallback: entrega lo que es suyo y declara lo que no sabe. Nunca inventa un cero.",
+        "by": "TableOccupancyHttpAdapter"
+      }
+    ]
+  },
+  "41-http-seguridad": {
+    "title": "09 Seguridad de cada servicio · peticiones que no pasan por el Gateway",
+    "cards": [
+      {
+        "method": "POST",
+        "path": ":8084/api/v1/elections/GT-2026-DEMO/votes",
+        "title": "Directo a voting-service, sin token",
+        "actor": "anónimo · puerto 8084",
+        "status": 401,
+        "reason": "Unauthorized",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/unauthorized\",",
+          "  \"title\": \"Autenticación requerida\",",
+          "  \"status\": 401,",
+          "  \"detail\": \"Se requiere un token válido.\",",
+          "  \"instance\": \"/api/v1/elections/GT-2026-DEMO/votes\",",
+          "  \"traceId\": \"74397809fe3e411f9cf69c6cee7b7f4d\"",
+          "}"
+        ],
+        "shows": "Saltarse el Gateway no sirve de nada: el servicio valida por sí mismo.",
+        "by": "voting-service · SecurityConfig"
+      },
+      {
+        "method": "POST",
+        "path": ":8084/api/v1/elections/GT-2026-DEMO/votes",
+        "title": "Directo a voting-service, con otro rol",
+        "actor": "ADMIN · puerto 8084",
+        "status": 403,
+        "reason": "Forbidden",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/forbidden\",",
+          "  \"title\": \"Acceso denegado\",",
+          "  \"status\": 403,",
+          "  \"detail\": \"No tiene permiso para esta operación.\",",
+          "  \"instance\": \"/api/v1/elections/GT-2026-DEMO/votes\",",
+          "  \"traceId\": \"dd2d3ae8b19c48b8a830059ea9e2a301\"",
+          "}"
+        ],
+        "shows": "Credencial válida, sin permiso: solo un ciudadano vota.",
+        "by": "CastVoteEndpoint · @PreAuthorize"
+      },
+      {
+        "method": "PUT",
+        "path": ":8081/internal/v1/seat-reservations/437ab811-45e6-422b-9a2b-6f5d3a2c4362",
+        "title": "Una ruta interna con token de usuario",
+        "actor": "ADMIN · puerto 8081",
+        "status": 403,
+        "reason": "Forbidden",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/forbidden\",",
+          "  \"title\": \"Acceso denegado\",",
+          "  \"status\": 403,",
+          "  \"detail\": \"No tiene permiso para esta operación.\",",
+          "  \"instance\": \"/internal/v1/seat-reservations/437ab811-45e6-422b-9a2b-6f5d3a2c4362\",",
+          "  \"traceId\": \"d8b43cf12053460d8f12a686fc1c383b\"",
+          "}"
+        ],
+        "shows": "Ni el administrador entra: /internal solo acepta el rol SERVICE.",
+        "by": "electoral-api · SecurityConfig"
+      },
+      {
+        "method": "DELETE",
+        "path": "/internal/v1/seat-reservations/9cf2be18-ba02-4d9a-9a1c-d836fe71f179",
+        "title": "La misma ruta interna, por el Gateway",
+        "actor": "ADMIN",
+        "status": 404,
+        "reason": "Not Found",
+        "response": [
+          "{",
+          "  \"type\": \"https://electoral.example/problems/not-found\",",
+          "  \"title\": \"Recurso no encontrado\",",
+          "  \"status\": 404,",
+          "  \"detail\": \"La ruta no existe.\",",
+          "  \"instance\": \"/internal/v1/seat-reservations/9cf2be18-ba02-4d9a-9a1c-d836fe71f179\",",
+          "  \"traceId\": \"b78285e765d548ada2d304f4b86d6054\"",
+          "}"
+        ],
+        "shows": "No hay ruta hacia /internal: para el cliente no existe.",
+        "by": "gateway"
       }
     ]
   }

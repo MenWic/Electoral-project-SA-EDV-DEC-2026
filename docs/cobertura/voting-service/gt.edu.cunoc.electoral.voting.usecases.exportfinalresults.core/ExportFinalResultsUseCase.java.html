@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ExportFinalResultsUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">voting-service</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.voting.usecases.exportfinalresults.core</a> &gt; <span class="el_source">ExportFinalResultsUseCase.java</span></div><h1>ExportFinalResultsUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.voting.usecases.exportfinalresults.core;
+
+import gt.edu.cunoc.electoral.voting.core.exception.ElectionNotFoundException;
+import gt.edu.cunoc.electoral.voting.core.port.out.IElectionCopyRepository;
+import gt.edu.cunoc.electoral.voting.core.port.out.IResultsPublicationRepository;
+import gt.edu.cunoc.electoral.voting.core.port.out.ITallyRowRepository;
+import gt.edu.cunoc.electoral.voting.domain.ElectionCopy;
+import gt.edu.cunoc.electoral.voting.domain.ElectionResults;
+import gt.edu.cunoc.electoral.voting.usecases.exportfinalresults.core.port.out.IResultsPdfRenderer;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;exportar resultados definitivos en PDF&quot;: solo con los definitivos publicados
+@Service
+public class ExportFinalResultsUseCase {
+    private final IElectionCopyRepository elections;
+    private final IResultsPublicationRepository publications;
+    private final ITallyRowRepository rows;
+    private final IResultsPdfRenderer renderer;
+
+    public ExportFinalResultsUseCase(IElectionCopyRepository elections, IResultsPublicationRepository publications,
+<span class="fc" id="L22">            ITallyRowRepository rows, IResultsPdfRenderer renderer) {</span>
+<span class="fc" id="L23">        this.elections = elections;</span>
+<span class="fc" id="L24">        this.publications = publications;</span>
+<span class="fc" id="L25">        this.rows = rows;</span>
+<span class="fc" id="L26">        this.renderer = renderer;</span>
+<span class="fc" id="L27">    }</span>
+
+    @Transactional(readOnly = true)
+    public byte[] execute(ExportFinalResultsQuery query) {
+<span class="fc" id="L31">        ElectionCopy election = elections.findByCode(query.electionCode())</span>
+<span class="fc" id="L32">                .orElseThrow(ElectionNotFoundException::new);</span>
+<span class="fc" id="L33">        publications.findByElection(election.getElectionId()).requireFinal();</span>
+<span class="fc" id="L34">        return renderer.render(election.getCode(), election.getName(),</span>
+<span class="fc" id="L35">                ElectionResults.from(rows.rowsOf(election.getElectionId())));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
