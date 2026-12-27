@@ -38,6 +38,8 @@ En Docker los logs salen en JSON, un objeto por línea, listos para una herramie
 ## 11. Seguridad
 Una petición se comprueba dos veces: el Gateway rechaza pronto lo que no trae un token válido, y el servicio vuelve a validarlo y decide el permiso. Así, llegar directo a un servicio no abre nada.
 
+![Dos credenciales y dos comprobaciones](../diagramas/conceptos/08-dos-credenciales.svg)
+
 | Quién | Qué comprueba |
 |---|---|
 | `gateway` | Firma, emisor y vencimiento del token en toda ruta que no sea pública. No conoce roles |

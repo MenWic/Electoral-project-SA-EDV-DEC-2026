@@ -119,7 +119,7 @@ class Canvas:
             self.text(cursor, y, name, 13, 500, MUTED)
             cursor += len(name) * 7.2 + 28
 
-    def save(self):
+    def save(self, folder=OUTPUT):
         def tip(name, color):
             return (f'<marker id="{name}" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" '
                     f'markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="{color}"/></marker>')
@@ -128,8 +128,8 @@ class Canvas:
                f'role="img" aria-label="{escape(self.title)}"><title>{escape(self.title)}</title>'
                f'<defs>{tip("tip", LINE)}{tip("event", EVENT)}</defs>'
                f'<rect width="100%" height="100%" fill="#ffffff"/>' + "\n".join(self.parts) + "</svg>\n")
-        OUTPUT.joinpath(f"{self.name}.svg").write_text(svg, encoding="utf-8")
-        print(f"docs/diagramas/arquitectura/{self.name}.svg")
+        folder.joinpath(f"{self.name}.svg").write_text(svg, encoding="utf-8")
+        print(folder.relative_to(HERE.parents[2]) / f"{self.name}.svg")
 
 
 def context():
@@ -209,6 +209,7 @@ def containers():
     c.arrow([(688, 560), (688, 764)], dashed=True, both=True)
     c.arrow([(874, 764), (874, 560)], dashed=True)
     c.box(372, 764, 512, 78, "broker", "RabbitMQ", "Contenedor · exchange electoral.events y una cola por servicio",
+          ["Dos puntas: publica y consume. Una punta: solo consume"],
           icons=["rabbit"])
     c.box(24, 950, 146, 86, "external", "Archivos", "Sistema externo", ["SeaweedFS"], ["bucket"])
     c.box(186, 950, 250, 86, "external", "RENAP (simulador)", "Sistema externo", ["Ciudadanos y territorio"], ["id"])
@@ -451,9 +452,48 @@ def circuit_states():
     c.save()
 
 
+def election_states():
+    c = Canvas("08-estados-eleccion", "Estados de la elección · Election", 480, "ELECTORAL-API / 08")
+    states = [("external", "CONFIGURACION", ["Centros, mesas,", "partidos y", "candidaturas"]),
+              ("enrollment-service", "PROGRAMADA", ["Papeleta fija.", "Los ciudadanos", "se empadronan"]),
+              ("voting-service", "ABIERTA", ["Se vota hasta", "closesAt"]),
+              ("wait", "CERRADA", ["Se cuenta y se", "publican los", "preliminares"]),
+              ("good", "PUBLICADA", ["Resultados", "definitivos,", "sin retorno"])]
+    changes = [("schedule", "SCHEDULE", ["Venció el plazo de candidaturas", "Hay una presidencial aprobada",
+                                         "Cada municipio con centros tiene", "alcaldía aprobada", "Cada centro tiene una mesa"], "EleccionProgramada"),
+               ("open", "OPEN", ["Llegó startsAt"], "EleccionAbierta"),
+               ("close", "CLOSE", ["Llegó closesAt"], "EleccionCerrada"),
+               ("publish", "la anuncia voting-service", ["Se publicaron los resultados", "definitivos"], "ResultadosDefinitivosPublicados")]
+    for index, (kind, name, lines) in enumerate(states):
+        x = 24 + index * 192
+        fill, stroke = COLORS[kind]
+        c.rect(x, 80, 144, 118, fill, stroke, radius=14, width=2)
+        c.text(x + 72, 108, name, 14, 700, stroke, "middle")
+        for row, line in enumerate(lines):
+            c.text(x + 72, 134 + row * 18, line, 12.5, anchor="middle")
+        if index < 4:
+            c.arrow([(x + 144, 139), (x + 192, 139)])
+            c.parts.append(f'<circle cx="{x + 166}" cy="139" r="11" fill="{LINE}" stroke="#ffffff" stroke-width="2"/>')
+            c.text(x + 166, 143, str(index + 1), 11.5, 700, "#ffffff", "middle")
+    columns = [(24, 252), (292, 140), (448, 140), (604, 332)]
+    for index, ((method, action, rules, event), (x, w)) in enumerate(zip(changes, columns)):
+        c.rect(x, 222, w, 174, "#ffffff", "#94a3b8")
+        c.text(x + 14, 247, f"{index + 1} · {method}()", 14, 700)
+        c.text(x + 14, 266, action, 12.5, 500, MUTED)
+        for row, rule in enumerate(rules):
+            c.text(x + 14, 290 + row * 18, rule, 12.5)
+        c.text(x + 14, 384, event, 12.5 if index else 13, 700, EVENT)
+    c.text(24, 424, "El administrador pide los cambios 1 a 3 en POST /api/v1/elections/{code}/transitions. "
+           "TransitionElectionUseCase guarda", 13, color=MUTED)
+    c.text(24, 443, "el nuevo estado y su evento en la misma transacción. Ninguna fase se salta ni vuelve atrás. "
+           "En naranja, el evento de cada cambio", 13, color=MUTED)
+    c.save()
+
+
 DIAGRAMS = {"01-contexto": context, "02-contenedores": containers, "03-modulos-y-contratos": modules,
             "03b-eventos": events, "04-componentes-empadronamiento": components, "05-despliegue": deployment,
-            "06-estados-saga": saga_states, "07-circuito": circuit_states}
+            "06-estados-saga": saga_states, "07-circuito": circuit_states,
+            "08-estados-eleccion": election_states}
 
 if __name__ == "__main__":
     for wanted in sys.argv[1:] or DIAGRAMS:

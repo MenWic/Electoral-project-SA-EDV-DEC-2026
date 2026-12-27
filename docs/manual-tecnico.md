@@ -6,6 +6,10 @@
 ## Cómo recorrer este manual
 Se lee de principio a fin como una sola historia: **primero el problema, luego las decisiones que lo resuelven, después el código que las aplica y por último el sistema funcionando**. Cada parte abre con sus tres ideas clave y cierra con el enlace a la siguiente. Si solo tenés unos minutos, empezá por la parte que responde tu pregunta.
 
+**El sistema en una imagen.** Seis ideas sostienen la arquitectura. Cada rama dice dónde se decidió, en qué parte se ve funcionando y con qué se cumple.
+
+![Mapa mental de la arquitectura](diagramas/conceptos/01-mapa-mental.svg)
+
 El manual del Proyecto 1 se conserva completo, con su código, en la etiqueta [`v1.0.0`](../../v1.0.0/docs/manual-tecnico.md).
 
 ### [Parte I · El problema y las decisiones](manual/1-problema-y-decisiones.md)
