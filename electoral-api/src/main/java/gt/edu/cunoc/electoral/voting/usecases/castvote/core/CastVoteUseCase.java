@@ -4,15 +4,15 @@ import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionSummary;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
-import gt.edu.cunoc.electoral.padron.core.moduleapi.IEnrollmentLookup;
-import gt.edu.cunoc.electoral.padron.core.moduleapi.VoterPlacement;
 import gt.edu.cunoc.electoral.voting.core.BallotCopier;
 import gt.edu.cunoc.electoral.voting.core.exception.AlreadyVotedException;
 import gt.edu.cunoc.electoral.voting.core.exception.VoterNotEnrolledException;
 import gt.edu.cunoc.electoral.voting.core.port.out.IBallotOptionRepository;
 import gt.edu.cunoc.electoral.voting.core.port.out.ICastBallotRepository;
+import gt.edu.cunoc.electoral.voting.core.port.out.IEnrolledVoterRepository;
 import gt.edu.cunoc.electoral.voting.core.port.out.IParticipationRepository;
 import gt.edu.cunoc.electoral.voting.domain.CastBallot;
+import gt.edu.cunoc.electoral.voting.domain.EnrolledVoter;
 import gt.edu.cunoc.electoral.voting.domain.Participation;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -25,18 +25,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class CastVoteUseCase {
     private final IElectionLookup elections;
     private final IElectionGuard guard;
-    private final IEnrollmentLookup enrollments;
+    private final IEnrolledVoterRepository voters;
     private final BallotCopier ballotCopier;
     private final IBallotOptionRepository options;
     private final IParticipationRepository participations;
     private final ICastBallotRepository ballots;
 
-    public CastVoteUseCase(IElectionLookup elections, IElectionGuard guard, IEnrollmentLookup enrollments,
+    public CastVoteUseCase(IElectionLookup elections, IElectionGuard guard, IEnrolledVoterRepository voters,
             BallotCopier ballotCopier, IBallotOptionRepository options, IParticipationRepository participations,
             ICastBallotRepository ballots) {
         this.elections = elections;
         this.guard = guard;
-        this.enrollments = enrollments;
+        this.voters = voters;
         this.ballotCopier = ballotCopier;
         this.options = options;
         this.participations = participations;
@@ -47,7 +47,7 @@ public class CastVoteUseCase {
     public void execute(CastVoteCommand command) {
         ElectionSummary election = elections.getByCode(command.electionCode());
         guard.lockAndCheck(election.id(), ElectionOperation.CAST_VOTE);
-        VoterPlacement voter = enrollments.findVoter(election.id(), command.citizenAccountId())
+        EnrolledVoter voter = voters.findVoter(election.id(), command.citizenAccountId())
                 .orElseThrow(VoterNotEnrolledException::new);
         // Antes de validar las selecciones: un reintento recibe 409 aunque cambie su papeleta
         if (participations.exists(election.id(), command.citizenAccountId())) {

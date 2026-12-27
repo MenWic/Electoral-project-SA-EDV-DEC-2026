@@ -7,7 +7,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 import javax.crypto.SecretKey;
@@ -122,7 +124,9 @@ class SecurityConfig {
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(AUTHORIZED_SERVICE),
                 new JwtClaimValidator<String>("sub", AUTHORIZED_SERVICE::equals),
-                new JwtAudienceValidator(THIS_SERVICE)));
+                new JwtAudienceValidator(THIS_SERVICE),
+                // Sin esto, un token sin vencimiento valdría para siempre
+                new JwtClaimValidator<Instant>("exp", Objects::nonNull)));
         return decoder;
     }
 

@@ -56,13 +56,18 @@ public class TransitionElectionUseCase {
                 saved.getStatus());
         // Los módulos que reaccionan lo hacen después del commit (copias congeladas, escrutinio y reordenamiento)
         switch (command.transition()) {
-            case SCHEDULE -> events.publishEvent(new ElectionProgrammed(saved.getId()));
+            case SCHEDULE -> events.publishEvent(toProgrammedEvent(saved));
             case CLOSE -> events.publishEvent(new ElectionClosed(saved.getId()));
             default -> { }
         }
         var publication = saved.publicationState();
         return new TransitionElectionResult(saved.getCode(), saved.getStatus().name(),
                 publication == null ? null : publication.name());
+    }
+
+    private static ElectionProgrammed toProgrammedEvent(Election election) {
+        return new ElectionProgrammed(election.getId(), election.getCode(),
+                election.getCalendar().enrollmentDeadline(), election.getCalendar().startsAt());
     }
 
     private ScheduleReadiness readinessOf(Long electionId) {

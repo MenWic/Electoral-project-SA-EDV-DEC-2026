@@ -40,7 +40,7 @@ class ResultsIntegrationTests {
     void openElectionWithTwoVotes() throws Exception {
         jdbc.sql("""
                 TRUNCATE results.tally_rows, voting.ballot_selections, voting.cast_ballots, voting.participations,
-                    voting.ballot_options, voting.shuffled_elections, padron.enrollments, padron.table_seats,
+                    voting.ballot_options, voting.shuffled_elections, voting.enrolled_voters,
                     elections.elections CASCADE
                 """).update();
         var fixtures = new ElectionFixtures(jdbc);
@@ -53,7 +53,7 @@ class ResultsIntegrationTests {
         fixtures.approvedCandidacy(electionId, azul, "ALCALDIA", "0101", "Luis Pérez");
         assertThat(transition("SCHEDULE")).isEqualTo(200);
         for (int n = 1; n <= 3; n++) {
-            assertThat(send("POST", "/enrollments", citizen(n), "").statusCode()).isEqualTo(201);
+            fixtures.enrolledVoter(electionId, 6000 + n, "0101");
         }
         moveDates("enrollment_deadline = now() - interval '2 minutes', starts_at = now() - interval '1 minute'");
         assertThat(transition("OPEN")).isEqualTo(200);

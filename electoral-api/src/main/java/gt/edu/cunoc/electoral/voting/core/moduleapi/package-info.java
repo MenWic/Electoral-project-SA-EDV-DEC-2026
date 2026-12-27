@@ -1,2 +1,2 @@
-/** Conteos agregados de votos para results mediante IBallotTally. */
+/** Agregados para results: conteos de votos con IBallotTally y empadronados con IEnrollmentStats. */
 package gt.edu.cunoc.electoral.voting.core.moduleapi;

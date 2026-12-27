@@ -7,7 +7,7 @@ mkdir -p logs
 log="logs/docker-$(date +%Y%m%d-%H%M%S).log"
 
 services=("$@")
-if [ ${#services[@]} -eq 0 ]; then services=(discovery-server gateway electoral-api notifications-service); fi
+if [ ${#services[@]} -eq 0 ]; then services=(discovery-server gateway electoral-api enrollment-service notifications-service); fi
 
 echo "Log: $log"
 docker compose logs -f --no-color "${services[@]}" 2>&1 | tee "$log"

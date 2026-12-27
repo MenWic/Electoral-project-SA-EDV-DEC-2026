@@ -13,7 +13,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 // Verifica el arranque con los adaptadores reales sin realizar llamadas externas
-@SpringBootTest
+@SpringBootTest(properties = "spring.rabbitmq.listener.simple.auto-startup=false")
 @Import(RealRegistryContextTests.Database.class)
 class RealRegistryContextTests {
     @Autowired

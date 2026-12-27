@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 // Lecturas de ocupación con SQL propio: cada mesa junto a su centro, o los totales de un territorio
+// CAST para que PostgreSQL conozca el tipo del filtro aunque sea null
 @Component
 class TableOccupancyQueryJdbcAdapter implements ITableOccupancyQueryRepository {
     private static final String TABLES = """
@@ -29,8 +30,9 @@ class TableOccupancyQueryJdbcAdapter implements ITableOccupancyQueryRepository {
     @Override
     public List<TablePlacement> tablesIn(Long electionId, String municipalityCode) {
         return jdbc.sql(TABLES + """
-                WHERE c.election_id = :electionId AND c.municipality_code = :municipalityCode
-                ORDER BY c.code, t.code
+                WHERE c.election_id = :electionId
+                  AND (CAST(:municipalityCode AS text) IS NULL OR c.municipality_code = :municipalityCode)
+                ORDER BY c.municipality_code, c.code, t.code
                 """)
             .param("electionId", electionId)
             .param("municipalityCode", municipalityCode)
@@ -46,7 +48,6 @@ class TableOccupancyQueryJdbcAdapter implements ITableOccupancyQueryRepository {
             .optional();
     }
 
-    // CAST para que PostgreSQL conozca el tipo del filtro aunque sea null
     @Override
     public OccupancySummary summaryOf(Long electionId, OccupancyFilter filter) {
         return jdbc.sql("""

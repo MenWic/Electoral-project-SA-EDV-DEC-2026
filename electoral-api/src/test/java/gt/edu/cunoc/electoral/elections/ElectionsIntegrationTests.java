@@ -153,7 +153,7 @@ class ElectionsIntegrationTests {
     }
 
     @Test
-    void schedulesAndLetsPadronCopyTheFrozenTables() throws Exception {
+    void schedulesAndAnnouncesTheProgrammedElection() throws Exception {
         var fixtures = new ElectionFixtures(jdbc);
         Long electionId = fixtures.electionReadyToSchedule("GT-2027");
         fixtures.centerWithTable(electionId, "0101", 10);
@@ -163,8 +163,14 @@ class ElectionsIntegrationTests {
 
         transition("SCHEDULE").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PROGRAMADA"));
 
-        assertThat(jdbc.sql("SELECT COUNT(*) FROM padron.table_seats WHERE election_id = :id")
-                .param("id", electionId).query(Long.class).single()).isEqualTo(1);
+        assertThat(jdbc.sql("""
+                SELECT envelope FROM messaging.outbox_events
+                 WHERE type = 'EleccionProgramada' ORDER BY id DESC LIMIT 1
+                """).query(String.class).single()).contains("\"electionId\":" + electionId,
+                        "\"code\":\"GT-2027\"", "\"enrollmentDeadline\"", "\"startsAt\"");
+        mvc.perform(get("/api/v1/elections/GT-2027/table-occupancy").with(admin(1)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].tableCode").value("M-1"))
+                .andExpect(jsonPath("$[0].occupied").value(0)).andExpect(jsonPath("$[0].available").value(10));
     }
 
     @Test

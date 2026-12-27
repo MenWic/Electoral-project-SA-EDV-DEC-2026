@@ -27,7 +27,7 @@ DECLARE
     demo_id bigint;
     reviewer_id bigint;
     account_id bigint;
-    seat_id bigint;
+    assigned_table_id bigint;
     item record;
     image_id bigint;
     document_id bigint;
@@ -57,7 +57,8 @@ BEGIN
     INSERT INTO elections.voting_tables (center_id, code, capacity)
     SELECT c.id, 'M-' || n, 10
     FROM elections.voting_centers c CROSS JOIN generate_series(1, 2) AS n
-    WHERE c.election_id = demo_id;
+    WHERE c.election_id = demo_id
+    ORDER BY c.id, n;
 
     -- Cuenta de personal solo para firmar el historial de la semilla; su clave es aleatoria y nadie la conoce
     INSERT INTO identity.accounts (role, username, password_hash, created_at)
@@ -134,15 +135,9 @@ BEGIN
         FROM pg_temp.demo_history(item.status, item.reason, account_id, reviewer_id, '2026-04-15 12:00-06') AS h;
     END LOOP;
 
-    -- Copia congelada de las mesas, como la deja PadronListener al programar
-    INSERT INTO padron.table_seats (election_id, table_id, table_code, center_id, center_code, center_name,
-        center_address, department_code, municipality_code, capacity)
-    SELECT demo_id, t.id, t.code, c.id, c.code, c.name, c.address, c.department_code, c.municipality_code, t.capacity
-    FROM elections.voting_centers c JOIN elections.voting_tables t ON t.center_id = c.id
-    WHERE c.election_id = demo_id;
-
     -- 50 ciudadanos: 20 en Guatemala, 15 en Santa Catarina Pinula y 15 en Quetzaltenango.
-    -- Cada uno ocupa la mesa con más lugares libres de su municipio, el mismo criterio de EnrollCitizenUseCase
+    -- Se reparten en turno entre las mesas de su municipio. Su padrón, con los mismos ids, lo siembra
+    -- enrollment-service (R__demo_padron.sql): si cambia el orden de esta semilla, cambia también la otra
     FOR item IN
         SELECT n, CASE WHEN n <= 20 THEN '0101' WHEN n <= 35 THEN '0102' ELSE '0901' END AS municipality
         FROM generate_series(1, 50) AS n
@@ -151,15 +146,14 @@ BEGIN
         VALUES ('CITIZEN', '88' || lpad(item.n::text, 7, '0') || item.municipality,
             'ciudadano' || lpad(item.n::text, 2, '0') || '@correo.test', demo_password, '2026-05-10 08:00-06')
         RETURNING id INTO account_id;
-        UPDATE padron.table_seats SET occupied = occupied + 1
-        WHERE id = (SELECT id FROM padron.table_seats
-                    WHERE election_id = demo_id AND municipality_code = item.municipality AND occupied < capacity
-                    ORDER BY capacity - occupied DESC, center_code, table_code LIMIT 1)
-        RETURNING id INTO seat_id;
-        INSERT INTO padron.enrollments (election_id, citizen_account_id, citizen_cui, municipality_code,
-            enabled_verified, table_seat_id, enrolled_at)
-        VALUES (demo_id, account_id, '88' || lpad(item.n::text, 7, '0') || item.municipality, item.municipality,
-            true, seat_id, '2026-05-15 09:00-06');
+        UPDATE elections.voting_tables SET occupied = occupied + 1
+        WHERE id = (SELECT t.id FROM elections.voting_tables t JOIN elections.voting_centers c ON c.id = t.center_id
+                    WHERE c.election_id = demo_id AND c.municipality_code = item.municipality
+                      AND t.occupied < t.capacity
+                    ORDER BY t.capacity - t.occupied DESC, c.code, t.code LIMIT 1)
+        RETURNING id INTO assigned_table_id;
+        INSERT INTO voting.enrolled_voters (election_id, citizen_account_id, table_id, municipality_code)
+        VALUES (demo_id, account_id, assigned_table_id, item.municipality);
     END LOOP;
 
     -- Papeleta congelada al programar, como la deja VotingListener: solo candidaturas aprobadas
@@ -171,10 +165,10 @@ BEGIN
 
     -- Votaron 30: los primeros 12 de Guatemala, 9 de Santa Catarina Pinula y 9 de Quetzaltenango
     INSERT INTO voting.participations (election_id, citizen_account_id, table_id)
-    SELECT demo_id, e.citizen_account_id, s.table_id
-    FROM padron.enrollments e JOIN padron.table_seats s ON s.id = e.table_seat_id
-    WHERE e.election_id = demo_id
-      AND substr(e.citizen_cui, 3, 7)::int IN (SELECT generate_series(1, 12) UNION SELECT generate_series(21, 29)
+    SELECT demo_id, v.citizen_account_id, v.table_id
+    FROM voting.enrolled_voters v JOIN identity.accounts a ON a.id = v.citizen_account_id
+    WHERE v.election_id = demo_id
+      AND substr(a.cui, 3, 7)::int IN (SELECT generate_series(1, 12) UNION SELECT generate_series(21, 29)
                                                UNION SELECT generate_series(36, 44));
 
     -- Las papeletas se generan por separado y en orden aleatorio para preservar el secreto del voto.
@@ -205,7 +199,7 @@ BEGIN
 
     -- El escrutinio conserva las opciones sin votos y el blanco de cada cargo, como Scrutiny al cerrar
     WITH municipalities AS (
-        SELECT DISTINCT municipality_code FROM padron.table_seats WHERE election_id = demo_id
+        SELECT DISTINCT municipality_code FROM elections.voting_centers WHERE election_id = demo_id
     ), choices AS (
         SELECT m.municipality_code, o.position, o.id AS option_id
         FROM municipalities m JOIN voting.ballot_options o

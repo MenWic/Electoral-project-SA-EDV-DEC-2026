@@ -1,11 +1,11 @@
 package gt.edu.cunoc.electoral.results.core;
 
-import gt.edu.cunoc.electoral.padron.core.moduleapi.IEnrollmentStats;
-import gt.edu.cunoc.electoral.padron.core.moduleapi.MunicipalityEnrollment;
 import gt.edu.cunoc.electoral.results.core.port.out.ITallyRowRepository;
 import gt.edu.cunoc.electoral.results.domain.Position;
 import gt.edu.cunoc.electoral.results.domain.TallyRow;
 import gt.edu.cunoc.electoral.voting.core.moduleapi.IBallotTally;
+import gt.edu.cunoc.electoral.voting.core.moduleapi.IEnrollmentStats;
+import gt.edu.cunoc.electoral.voting.core.moduleapi.MunicipalityEnrollment;
 import gt.edu.cunoc.electoral.voting.core.moduleapi.TallyCount;
 import gt.edu.cunoc.electoral.voting.core.moduleapi.TallyOption;
 import java.util.ArrayList;

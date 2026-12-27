@@ -31,7 +31,8 @@ class OutboxWriter {
     @Transactional(propagation = Propagation.MANDATORY)
     public void on(OutgoingEvent event) {
         Instant now = clock.instant();
-        var envelope = new EventEnvelope(UUID.randomUUID(), event.type(), event.version(), now, event);
+        var envelope = new EventEnvelope(UUID.randomUUID(), event.type(), event.version(), now,
+                json.valueToTree(event));
         jdbc.sql("""
                 INSERT INTO messaging.outbox_events (event_id, type, envelope, trace_id, created_at)
                 VALUES (:eventId, :type, :envelope, :traceId, :now)
