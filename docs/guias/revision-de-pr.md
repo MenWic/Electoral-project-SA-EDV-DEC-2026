@@ -6,8 +6,8 @@ Esta guía la usa quien revisa, para contrastar con criterio y no por impresión
 sus fuentes y cómo comprobarlo.
 
 ## 1. Preparación (una vez por PR)
-1. Leer la descripción del PR y el bloque del plan al que pertenece. Lo que el PR dice que no hizo también se revisa.
-2. Traer la rama y correr `./mvnw verify` en cada servicio que cambia. Si no está en verde, el veredicto ya es "cambios necesarios".
+1. Leer la descripción del PR. Lo que el PR dice que no hizo también se revisa.
+2. Traer la rama y correr `./mvnw verify` en cada servicio que cambia. Si no está en verde, el PR no se fusiona.
 3. Ver el diff completo contra `develop` (`git diff develop...<rama> --stat` y luego por archivo).
 4. Identificar qué frases del enunciado toca el PR. Son la vara del rol 1.
 
@@ -103,35 +103,34 @@ sus fuentes y cómo comprobarlo.
 | Nota | Sugerencia u observación para más adelante | Solo informa |
 
 ## 4. Comentario en el PR
-Un solo comentario de revisión, en español y en frases completas:
+Los roles y las severidades ordenan la revisión, no el comentario. Lo que se publica describe el sistema: qué se
+comprobó, qué hay que corregir y qué límites quedan. Un solo comentario, en español y en frases completas:
 
 ```text
-Veredicto: listo para merge | cambios necesarios
+**Comportamiento comprobado** con el sistema en marcha, sobre `<commit>`.
 
-Verificado: ./mvnw verify en verde (N pruebas), roles 1 a 5.
+- **Qué se probó:** resultado observado, con sus números.
 
-Bloqueantes
-- archivo:línea · qué pasa · qué regla o frase del enunciado rompe · cómo corregirlo
+**Por corregir**
+- `archivo:línea` · qué pasa, qué efecto tiene y cómo corregirlo.
 
-Menores
-- ...
-
-Notas
-- ...
+**Límites**
+- Qué no cubre el cambio y qué consecuencia tiene.
 ```
 
-- Si no hay bloqueantes, el veredicto es "listo para merge" aunque haya menores, siempre que queden anotados.
-- Cada hallazgo cita su fuente (regla de `AGENTS.md`, guía, ADR o enunciado). Lo que no tiene fuente se marca como nota.
-- La evidencia se cita por su resultado y su fuente (`verify` con N pruebas, Newman en la descripción del PR). Un
-  pendiente se escribe como tarea del proyecto ("falta publicar la etiqueta multiplataforma"), no como límite de
-  quien revisa.
+- Cada sección aparece solo si tiene contenido.
+- Un hallazgo se explica por su efecto. La regla, el ADR o la frase del enunciado se citan cuando ayudan a entenderlo.
+- Un problema ya resuelto se cuenta como comportamiento actual, con el commit que lo corrigió si aporta.
+- No se repite lo que ya dice la descripción, ni se lista lo que no pasó ("sin bloqueantes").
 
-## 5. Tono de descripciones y comentarios
-Las descripciones, los comentarios y las revisiones son parte de la entrega: los lee quien califica. Hablan del
-código, la evidencia y las decisiones, con tono profesional.
-- No mencionan el equipo, el sistema operativo ni las herramientas de quien trabaja (máquina, sesión, contenedor,
-  proxy, asistentes), ni a quién le toca probar algo.
-- No dicen "no se pudo probar aquí" ni por qué: si algo queda pendiente, se nombra como tarea del proyecto o se
-  coordina fuera del repositorio.
-- No incluyen credenciales, datos personales ni detalles del entorno local más allá de lo que documenta el README.
+## 5. Redacción de títulos, descripciones, comentarios y commits
+Forman parte de la entrega y los lee quien califica. Responden a cuatro preguntas: qué cambia en el sistema, por qué,
+cómo se comprueba y qué límites tiene.
+
+- El título de un PR nombra el cambio en el sistema, sin códigos internos.
+- El proceso de trabajo queda fuera: quién lo pidió o lo revisó, los roles, los nombres internos de etapas, las
+  conversaciones y las mejoras de criterio.
+- También las herramientas y el equipo de quien trabaja: máquina, sesión, proxy, asistentes.
+- Un pendiente se escribe como tarea del proyecto ("falta publicar la imagen arm64"), no como límite de quien trabaja.
+- Sin credenciales, datos personales ni detalles del entorno local más allá de lo que documenta el README.
 - Si un hallazgo revela que una guía no cubría el caso, la guía se ajusta en el mismo PR o en uno `docs/...` inmediato.

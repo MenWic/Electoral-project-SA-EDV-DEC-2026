@@ -14,6 +14,7 @@ import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.CitizenRecord;
 import gt.edu.cunoc.electoral.padron.core.SagaRecovery;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -169,6 +170,14 @@ class EnrollmentIntegrationTests {
         assertThat(statusOf(reserved, 32)).isEqualTo("COMPENSADA");
         assertThat(statusOf(beforeSeat, 33)).isEqualTo("FALLIDA");
         assertThat(ElectoralApiStub.occupied()).isZero();
+    }
+
+    // Token y consulta lentos, de 2.9 s cada uno: con electoral-api sano todavía alcanza el tiempo para reservar
+    @Test
+    void enrollsEvenWhenRenapIsSlow() throws Exception {
+        FakeCivilRegistryConfiguration.respondsAfter(cui(44), Duration.ofMillis(5_800));
+
+        assertThat(enroll(44).getStatus()).isEqualTo(201);
     }
 
     // Lo que ve el ciudadano mientras electoral-api está caído: respuesta inmediata, sin lugar tomado y con su solicitud

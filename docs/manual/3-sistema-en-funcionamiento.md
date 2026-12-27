@@ -239,9 +239,9 @@ Se detiene `electoral-api` con la elección PROGRAMADA. Solo se protege la llama
 
 | Qué | Valor | Por qué |
 |---|---|---|
-| Tiempo máximo por llamada | 500 ms para conectar y 1.5 s para leer | Reservar toma milisegundos: esperar más no ayuda |
+| Tiempo máximo por llamada | 500 ms para conectar y 1 s para leer | Reservar toma milisegundos: esperar más no ayuda |
 | Reintentos | 2, tras 200 y 400 ms, solo ante 503, tiempo agotado o conexión rechazada | Cubre un fallo de un instante. Un 400, 401, 403, 404 o 409 daría lo mismo otra vez |
-| Se abre | Con la mitad o más de fallos en las últimas 10 llamadas, desde la quinta | Una solicitud gasta hasta tres intentos: hacen falta dos sin respuesta para cerrar el paso a las demás |
+| Se abre | Con 60 % o más de fallos en las últimas 10 llamadas, desde la sexta | Una solicitud gasta hasta tres intentos: una sola nunca cierra el paso a las demás, y dos seguidas sin respuesta siempre lo abren |
 | Espera abierto | 10 s | Da tiempo a reiniciar sin que nadie espere |
 | Prueba | 2 llamadas reales | Si las dos responden, se cierra |
 
@@ -255,11 +255,11 @@ Con el circuito abierto el empadronamiento responde 503 sin llamar: `electoral-a
 |---|---|---|
 | Conexiones del Gateway | 50 por servicio, 200 en total | La biblioteca abre 5 y atendería de cinco en cinco. Con un cupo por servicio, uno lento no deja sin conexiones a los demás ([ADR-0015](../adr/0015-conexiones-del-gateway.md)) |
 | Espera por una conexión libre | 2 s | Con el cupo lleno conviene un 503 pronto que una fila que no avanza |
-| Respuesta en el Gateway | 15 s | Más que cualquier operación interna: el que decide rendirse es el servicio, que sabe qué quedó hecho |
-| Empadronarse, completo | 12 s | Lo que ya no cabe no se inicia |
-| Reservar o liberar, con reintentos | 7 s | Tres intentos de hasta 2 s y sus dos pausas suman 6.6 s |
+| Respuesta en el Gateway | 15 s | Más que los 12 s de empadronarse: el que decide rendirse es el servicio, que sabe qué quedó hecho. Excepción: una candidatura consulta RENAP y sube dos archivos; con ambos al límite, el Gateway responde 504 antes |
+| Empadronarse, completo | 12 s | Lo que ya no cabe no se inicia: la reserva aparta 5.2 s y a RENAP le quedan 6.8 s. Si tarda más, 503 sin pedir el lugar |
+| Reservar o liberar, con reintentos | 5.2 s | Tres intentos de hasta 1.5 s y sus dos pausas suman 5.1 s |
 | Token de RENAP renovado por otra solicitud | 2 s | Sin tope, la espera ajena se sumaría a la propia |
-| Subir o leer un archivo | 6 s | Una solicitud sube hasta dos y debe responder antes que el Gateway |
+| Subir o leer un archivo | 6 s | Una solicitud sube hasta dos: 12 s en total |
 
 El **segundo patrón** es el *fallback* del reporte del padrón. Los empadronados son de `enrollment-service` y se entregan siempre; la ocupación es de `electoral-api` y, si no responde, va vacía con `occupancyKnown: false`. El reporte avisa que le falta un dato y no lo inventa.
 

@@ -69,8 +69,8 @@ La carpeta 05b necesita que `electoral-api` no esté, y la colección no puede d
 peticiones se omiten y el recorrido completo no se interrumpe. Para verla, con la elección PROGRAMADA (después de la carpeta 05):
 
 1. `docker compose stop electoral-api`
-2. Ejecuta **Con electoral-api detenido**. El primer empadronamiento llama tres veces; con las dos primeras del
-   segundo son cinco fallidas y el circuito se abre. El tercero responde 503 sin llamar. En el log: `Circuito electoral-api: State transition from CLOSED to OPEN`.
+2. Ejecuta **Con electoral-api detenido**. El primer empadronamiento llama tres veces y el circuito sigue
+   cerrado; durante el segundo se abre, y el tercero responde 503 sin llamar. En el log: `Circuito electoral-api: State transition from CLOSED to OPEN`.
 3. `docker compose start electoral-api`
 4. Ejecuta **Con electoral-api de vuelta**. La primera petición espera a que el servicio se registre en Eureka; las
    dos siguientes vuelven a pasar y responden 422, porque la mesa ya está llena. En el log, `HALF_OPEN` y `CLOSED`.

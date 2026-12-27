@@ -185,3 +185,5 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
   el PR, la rama se cierra. `develop` pasa a `main` por PR al cerrar una entrega. Nunca commits directos en
   `main` ni en `develop`. Mensajes convencionales (`feat(partidos): ...`). Autor: la cuenta del dueño del
   repositorio, sin coautores ni menciones a asistentes de IA en commits ni PR. El merge lo hace el dueño.
+- Commits, PR y comentarios hablan del sistema: qué cambia, por qué, cómo se comprueba y qué límites tiene. Nunca del
+  proceso de trabajo (`docs/guias/revision-de-pr.md`, sección 5).
