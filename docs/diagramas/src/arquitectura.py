@@ -439,7 +439,7 @@ def circuit_states():
         for index, line in enumerate(lines):
             c.text(x + 118, 203 + index * 19, line, 13, anchor="middle")
     c.arrow([(260, 200), (362, 200)])
-    c.label(311, 172, "50 % falla,\ndesde la\nquinta", 12)
+    c.label(311, 172, "60 % falla,\ndesde la\nsexta", 12)
     c.arrow([(598, 200), (700, 200)])
     c.label(649, 188, "10 s", 12)
     c.arrow([(780, 268), (780, 310), (480, 310), (480, 268)])

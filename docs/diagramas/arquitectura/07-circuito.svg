@@ -18,9 +18,9 @@
 <text x="818" y="241" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">su resultado.</text>
 <polyline points="260,200 362,200" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
 <rect x="269.04" y="160" width="83.92" height="50" rx="4" fill="#ffffff"/>
-<text x="311" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" font-style="normal">50 % falla,</text>
+<text x="311" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" font-style="normal">60 % falla,</text>
 <text x="311" y="188" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" font-style="normal">desde la</text>
-<text x="311" y="204" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" font-style="normal">quinta</text>
+<text x="311" y="204" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" font-style="normal">sexta</text>
 <polyline points="598,200 700,200" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
 <rect x="630.56" y="176" width="36.88" height="18" rx="4" fill="#ffffff"/>
 <text x="649" y="188" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" font-style="normal">10 s</text>
