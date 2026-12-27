@@ -2,7 +2,6 @@ package gt.edu.cunoc.electoral.elections.core;
 
 import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionSummary;
 import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionLookup;
-import gt.edu.cunoc.electoral.elections.core.moduleapi.ResultsPublication;
 import gt.edu.cunoc.electoral.elections.core.port.out.IElectionRepository;
 import gt.edu.cunoc.electoral.elections.domain.Election;
 import java.util.Optional;
@@ -31,10 +30,8 @@ class ElectionLookup implements IElectionLookup {
     }
 
     private static ElectionSummary toSummary(Election election) {
-        var publication = election.publicationState();
         return new ElectionSummary(election.getId(), election.getCode(), election.getName(),
                 election.getStatus().name(), election.getCalendar().enrollmentDeadline(),
-                election.getCalendar().startsAt(), election.getCalendar().closesAt(),
-                publication == null ? null : ResultsPublication.valueOf(publication.name()));
+                election.getCalendar().startsAt(), election.getCalendar().closesAt());
     }
 }

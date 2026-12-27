@@ -1,6 +1,6 @@
 package gt.edu.cunoc.electoral.partidos.core.port.out;
 
-import gt.edu.cunoc.electoral.partidos.core.moduleapi.ApprovedCandidacy;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ApprovedCandidacy;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.CandidacyView;
 import gt.edu.cunoc.electoral.partidos.core.readmodel.PartyView;
 import gt.edu.cunoc.electoral.partidos.domain.Position;

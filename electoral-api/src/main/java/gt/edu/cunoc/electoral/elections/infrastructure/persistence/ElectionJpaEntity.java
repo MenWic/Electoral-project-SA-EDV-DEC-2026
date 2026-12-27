@@ -45,14 +45,10 @@ class ElectionJpaEntity {
     @Column(name = "closes_at", nullable = false)
     private Instant closesAt;
 
-    @Column(name = "preliminary_published_at")
-    private Instant preliminaryPublishedAt;
-
     protected ElectionJpaEntity() { }
 
     ElectionJpaEntity(Long id, String code, String name, ElectionStatus status, Instant partyDeadline,
-            Instant candidacyDeadline, Instant enrollmentDeadline, Instant startsAt, Instant closesAt,
-            Instant preliminaryPublishedAt) {
+            Instant candidacyDeadline, Instant enrollmentDeadline, Instant startsAt, Instant closesAt) {
         this.id = id;
         this.code = code;
         this.name = name;
@@ -62,6 +58,5 @@ class ElectionJpaEntity {
         this.enrollmentDeadline = enrollmentDeadline;
         this.startsAt = startsAt;
         this.closesAt = closesAt;
-        this.preliminaryPublishedAt = preliminaryPublishedAt;
     }
 }

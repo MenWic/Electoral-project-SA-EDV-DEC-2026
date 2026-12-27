@@ -17,7 +17,6 @@
         <springdoc.version>3.2.1</springdoc.version>
         <lombok.version>1.18.48</lombok.version>
         <aws.version>2.61.4</aws.version>
-        <openpdf.version>4.0.1</openpdf.version>
         <archunit.version>1.5.1</archunit.version>
         <jacoco.version>0.8.16</jacoco.version>
     </properties>
@@ -99,11 +98,6 @@
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.librepdf</groupId>
-            <artifactId>openpdf</artifactId>
-            <version>${openpdf.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

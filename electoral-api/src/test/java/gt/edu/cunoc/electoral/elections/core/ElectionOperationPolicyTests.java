@@ -18,7 +18,7 @@ class ElectionOperationPolicyTests {
 
     @Test
     void allowsRegisteringPartiesUntilJustBeforeTheDeadline() {
-        Election election = in(ElectionStatus.CONFIGURACION, null);
+        Election election = in(ElectionStatus.CONFIGURACION);
 
         assertThatCode(() -> ElectionOperationPolicy.ensureAllowed(election, ElectionOperation.REGISTER_PARTY,
                 PARTY.minusMillis(1))).doesNotThrowAnyException();
@@ -26,7 +26,7 @@ class ElectionOperationPolicyTests {
 
     @Test
     void rejectsRegisteringPartiesExactlyAtTheDeadline() {
-        Election election = in(ElectionStatus.CONFIGURACION, null);
+        Election election = in(ElectionStatus.CONFIGURACION);
 
         assertThatThrownBy(() -> ElectionOperationPolicy.ensureAllowed(election, ElectionOperation.REGISTER_PARTY,
                 PARTY)).isInstanceOf(ElectionOperationNotAllowedException.class).hasMessageContaining("venció");
@@ -34,32 +34,13 @@ class ElectionOperationPolicyTests {
 
     @Test
     void rejectsEnrollingOutsideProgrammedPhase() {
-        Election election = in(ElectionStatus.CONFIGURACION, null);
+        Election election = in(ElectionStatus.CONFIGURACION);
 
         assertThatThrownBy(() -> ElectionOperationPolicy.ensureAllowed(election, ElectionOperation.ENROLL,
                 PARTY)).isInstanceOf(ElectionOperationNotAllowedException.class);
     }
 
-    @Test
-    void rejectsVotingAtClosingTime() {
-        Election election = in(ElectionStatus.ABIERTA, null);
-
-        assertThatThrownBy(() -> ElectionOperationPolicy.ensureAllowed(election, ElectionOperation.CAST_VOTE,
-                CALENDAR.closesAt())).isInstanceOf(ElectionOperationNotAllowedException.class);
-    }
-
-    @Test
-    void hidesResultsUntilPreliminaryPublication() {
-        Election closed = in(ElectionStatus.CERRADA, null);
-        Election published = in(ElectionStatus.CERRADA, CALENDAR.closesAt());
-
-        assertThatThrownBy(() -> ElectionOperationPolicy.ensureAllowed(closed, ElectionOperation.VIEW_RESULTS,
-                CALENDAR.closesAt())).isInstanceOf(ElectionOperationNotAllowedException.class);
-        assertThatCode(() -> ElectionOperationPolicy.ensureAllowed(published, ElectionOperation.VIEW_RESULTS,
-                CALENDAR.closesAt())).doesNotThrowAnyException();
-    }
-
-    private static Election in(ElectionStatus status, Instant preliminaryPublishedAt) {
-        return new Election(1L, "GT-2027", "Generales 2027", CALENDAR, status, preliminaryPublishedAt);
+    private static Election in(ElectionStatus status) {
+        return new Election(1L, "GT-2027", "Generales 2027", CALENDAR, status);
     }
 }

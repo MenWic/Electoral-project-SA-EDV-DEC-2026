@@ -30,11 +30,10 @@ class ListElectionsEndpoint {
 
     private static ElectionItem toItem(ElectionDetails election) {
         return new ElectionItem(election.code(), election.name(), election.status(),
-                GuatemalaTime.toOffset(election.startsAt()), GuatemalaTime.toOffset(election.closesAt()),
-                election.resultsPublication());
+                GuatemalaTime.toOffset(election.startsAt()), GuatemalaTime.toOffset(election.closesAt()));
     }
 
     private record ElectionItem(String code, String name, String status, OffsetDateTime startsAt,
-            OffsetDateTime closesAt, String resultsPublication) {
+            OffsetDateTime closesAt) {
     }
 }
