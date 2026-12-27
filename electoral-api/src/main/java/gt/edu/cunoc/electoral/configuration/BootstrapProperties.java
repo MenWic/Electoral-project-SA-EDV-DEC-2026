@@ -38,7 +38,7 @@ public record BootstrapProperties(
         return name != null && name.matches("[^:,\\s]{1,100}") && !Cui.isValid(name);
     }
 
-    // BCrypt solo usa los primeros 72 bytes: una contraseña más larga perdería el resto sin avisar
+    // BCrypt admite hasta 72 bytes: aquí se detecta al arrancar, con un mensaje que dice qué revisar
     private boolean validPassword(String password) {
         return password != null && !password.isBlank() && password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
