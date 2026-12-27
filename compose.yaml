@@ -30,7 +30,6 @@ services:
       RABBIT_USER: ${RABBIT_USER:?}
       RABBIT_PASSWORD: ${RABBIT_PASSWORD:?}
       S3_ENDPOINT: http://seaweedfs:8333
-      DB_USER: ${DB_USER:?}
       DB_PASSWORD: ${DB_PASSWORD:?}
       JWT_SECRET: ${JWT_SECRET:?}
       SERVICE_JWT_SECRET: ${SERVICE_JWT_SECRET:?}
@@ -55,8 +54,8 @@ services:
     depends_on:
       discovery-server:
         condition: service_healthy
-      postgres:
-        condition: service_healthy
+      databases:
+        condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
   notifications-service:
@@ -137,27 +136,27 @@ services:
     image: postgres:17
     # El log no guarda los valores de la fila que causó un error: dirían qué cuenta votó o qué CUI se registró
     command: postgres -c log_error_verbosity=terse
+    # El administrador (postgres) solo crea las bases: ningún servicio entra con él
     environment:
-      POSTGRES_DB: electoral
-      POSTGRES_USER: ${DB_USER:?}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d electoral"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
       interval: 5s
       timeout: 3s
       retries: 20
-  # Crea la base y el usuario de cada servicio extraído y termina: Exited (0) es lo esperado
+  # Crea la base y el usuario de cada servicio y termina: Exited (0) es lo esperado
   databases:
     image: postgres:17
     environment:
       PGHOST: postgres
-      PGUSER: ${DB_USER:?}
-      PGPASSWORD: ${DB_PASSWORD:?}
-      PGDATABASE: electoral
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?}
       NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?}
       ENROLLMENT_DB_PASSWORD: ${ENROLLMENT_DB_PASSWORD:?}
       VOTING_DB_PASSWORD: ${VOTING_DB_PASSWORD:?}
@@ -205,15 +204,15 @@ services:
     profiles: [tools]
     environment:
       FLYWAY_URL: jdbc:postgresql://postgres:5432/electoral
-      FLYWAY_USER: ${DB_USER:?}
+      FLYWAY_USER: electoral
       FLYWAY_PASSWORD: ${DB_PASSWORD:?}
       # Mismos esquemas que spring.flyway.schemas para compartir el historial con la API
       FLYWAY_SCHEMAS: elections,partidos,identity,messaging
     volumes:
       - ./electoral-api/src/main/resources/db:/flyway/db:ro
     depends_on:
-      postgres:
-        condition: service_healthy
+      databases:
+        condition: service_completed_successfully
 volumes:
   postgres-data:
   seaweed-data:
