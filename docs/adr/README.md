@@ -12,4 +12,10 @@ Formato: Fecha, Estado, Contexto, Alternativas, Decisión, Consecuencias positiv
 | [0006](0006-estrategia-renap.md) | RENAP bajo demanda con fotografía; catálogos en caché en memoria; ACL en `civilregistry` | Aceptado |
 | [0007](0007-servicios-de-correo-y-archivos.md) | Mailpit para correo; SeaweedFS (S3) para archivos | Aceptado |
 | [0008](0008-autorizacion-por-rol-y-recurso.md) | Rol con `@PreAuthorize` en el Endpoint; dueño del recurso en el caso de uso; 404 para lo que no se puede ver | Aceptado |
+| [0009](0009-extraccion-de-servicios.md) | Monolito, empadronamiento, votación y notificaciones, cada uno con su base; la ocupación se queda en el monolito | Aceptado |
+| [0010](0010-saga-del-empadronamiento.md) | SAGA orquestada por empadronamiento, con respuesta directa y compensación idempotente | Aceptado |
+| [0011](0011-datos-entre-servicios-y-eventos.md) | Copias locales por eventos, Outbox y consumidores idempotentes | Aceptado |
+| [0012](0012-comunicacion-y-seguridad-entre-servicios.md) | Quien llama firma su propio token con clave exclusiva; cada servicio valida por sí mismo | Aceptado |
+| [0013](0013-resiliencia-entre-servicios.md) | Circuit Breaker al reservar y *fallback* al consultar la ocupación | Aceptado |
 
+Los ADR 0001 a 0008 describen el Proyecto 1 y siguen vigentes dentro del monolito, salvo lo que indica la fila «Relación» de los ADR 0009 a 0013.
