@@ -2306,6 +2306,88 @@
           }
         },
         {
+          "name": "Observar presidencia (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reviewerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/candidacies/{{presidentId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"OBSERVE\",\n  \"reason\": \"La foto no es reciente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Corregir presidencia y reenviar (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Vuelve a PENDIENTE\", () => pm.expect(pm.response.json().status).to.eql(\"PENDIENTE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/candidacies/{{presidentId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "candidateCui",
+                  "type": "text",
+                  "value": "{{presidentCui}}"
+                },
+                {
+                  "key": "position",
+                  "type": "text",
+                  "value": "PRESIDENCIA"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "http/files/logo.png"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Aprobar presidencia (200)",
           "event": [
             {
@@ -2977,7 +3059,7 @@
     },
     {
       "name": "05b Circuito abierto",
-      "description": "electoral-api se detiene y se vuelve a levantar mientras la elección está PROGRAMADA: el empadronamiento responde 503 sin dejar nada a medias, el circuito se abre a la cuarta llamada fallida y se cierra al volver el servicio. Los cambios de estado quedan en el log de enrollment-service.\n\nCon electoral-api arriba, estas peticiones se omiten. Pasos en postman/README.md",
+      "description": "electoral-api se detiene y se vuelve a levantar mientras la elección está PROGRAMADA: el empadronamiento responde 503 sin dejar nada a medias, el circuito se abre durante el segundo empadronamiento y se cierra al volver el servicio. Los cambios de estado quedan en el log de enrollment-service.\n\nCon electoral-api arriba, estas peticiones se omiten. Pasos en postman/README.md",
       "item": [
         {
           "name": "Con electoral-api detenido",
@@ -4322,6 +4404,49 @@
                 }
               }
             }
+          }
+        },
+        {
+          "name": "Notificaciones directo sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notificationsApiUrl}}/api/v1/notifications"
+          }
+        },
+        {
+          "name": "Notificaciones directo como ciudadano (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{citizenToken}}"
+              }
+            ],
+            "url": "{{notificationsApiUrl}}/api/v1/notifications"
           }
         },
         {

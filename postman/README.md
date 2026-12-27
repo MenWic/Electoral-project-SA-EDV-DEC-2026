@@ -10,7 +10,7 @@ Evidencia ejecutable del enunciado: cada carpeta es un flujo, en el orden en que
 ## Antes de empezar
 
 1. Sistema arriba (`scripts/up.sh`) y readiness en 200. `baseUrl` apunta al Gateway. Solo la carpeta 09 va directa a los servicios
-   (`electoralApiUrl`, `enrollmentApiUrl` y `votingApiUrl`), para comprobar que se protegen por sí mismos.
+   (`electoralApiUrl`, `enrollmentApiUrl`, `votingApiUrl` y `notificationsApiUrl`), para comprobar que se protegen por sí mismos.
    `mailpitUrl` y `rabbitUrl` son la bandeja de correo y la consola de RabbitMQ.
    Justo después de arrancar, un 503 significa que el servicio aún se está registrando en Eureka: repite en unos segundos.
 2. Si cambiaste usuarios o contraseñas en tu `.env`, cámbialos también en el entorno. No guardes ahí credenciales reales.
@@ -43,13 +43,13 @@ Usa Newman con `npx` (necesita Node) y guarda la salida en `logs/postman-*.log`.
 | 01 Cuentas | login de administrador y revisor, registro y login de tres ciudadanos | CUI inválido (400), duplicado (409), inhabilitado (422), RENAP 503, 500 y lento (503), contraseña incorrecta (401) |
 | 02 Elección y centros | elección con plazos a `phaseMinutes`, centro, mesas, capacidad | segunda elección (409), sin token (401), ciudadano (403), municipio ajeno al departamento (422), capacidad 0 (400), abrir en CONFIGURACION (409) |
 | 03 Partidos | inscribir, observar, corregir, aprobar, rechazar, historial, descargas | PDF como logo (422), 3 MB (413), pendiente oculto (404), nombre duplicado (409), dos partidos (409), sin motivo (422), ciudadano revisa (403), corrección ajena (403), aprobado final (409), documento sin sesión (401, lo rechaza el Gateway) |
-| 04 Candidaturas | presidencia y alcaldía, aprobar, foto, listados públicos, mis solicitudes | municipio sin centros, menor de edad, el representante, partido rechazado (422), otra presidencia (409), borrar el último centro (409) |
+| 04 Candidaturas | presidencia y alcaldía, observar, corregir, aprobar, foto, listados públicos, mis solicitudes | municipio sin centros, menor de edad, el representante, partido rechazado (422), otra presidencia (409), borrar el último centro (409) |
 | 05 Programación y padrón | programar, un empadronamiento que falla y se compensa, empadronar dos ciudadanos, estado de las solicitudes, reporte y ocupación | falla después de reservar (503), repetir (409), sin token (401), administrador (403), solicitud ajena (404), reporte y solicitudes como ciudadano (403) |
 | 05b Circuito abierto | con `electoral-api` detenido: el circuito se abre y el reporte sigue sin la ocupación; de vuelta: el circuito se recupera | empadronarse sin `electoral-api` (503) y con el circuito abierto (503), sin reservas a medias |
 | 06 Jornada y voto | abrir, participación pública, mi papeleta, votar y voto en blanco del segundo ciudadano | papeleta sin un cargo (422), administrador (403), votar otra vez (409) |
 | 07 Cierre y resultados | cerrar (escrutinio automático), publicar preliminares y definitivos, resultados en JSON y PDF, y elección PUBLICADA | definitivos antes de preliminares (409), resultados antes de preliminares (409), PDF antes de definitivos (409) |
 | 08 Notificaciones y eventos | correos recibidos en Mailpit, registro con estados e intentos (admin) y un mismo evento publicado dos veces en RabbitMQ, que deja un solo registro y un solo correo | registro sin token (401), como ciudadano (403) |
-| 09 Seguridad de cada servicio | peticiones directas a `electoral-api`, `enrollment-service` y `voting-service`, y rutas internas que el Gateway no publica (404) | sin token (401), rol sin permiso (403), una persona en una ruta interna (403) |
+| 09 Seguridad de cada servicio | peticiones directas a los cuatro servicios, y rutas internas que el Gateway no publica (404) | sin token (401), rol sin permiso (403), una persona en una ruta interna (403) |
 
 ## Datos y tiempos
 
@@ -69,8 +69,8 @@ La carpeta 05b necesita que `electoral-api` no esté, y la colección no puede d
 peticiones se omiten y el recorrido completo no se interrumpe. Para verla, con la elección PROGRAMADA (después de la carpeta 05):
 
 1. `docker compose stop electoral-api`
-2. Ejecuta **Con electoral-api detenido**. Cada empadronamiento hace dos llamadas; a la cuarta que falla el circuito se
-   abre, y el tercer empadronamiento responde 503 sin llamar. En el log: `Circuito electoral-api: State transition from CLOSED to OPEN`.
+2. Ejecuta **Con electoral-api detenido**. El primer empadronamiento llama tres veces; con las dos primeras del
+   segundo son cinco fallidas y el circuito se abre. El tercero responde 503 sin llamar. En el log: `Circuito electoral-api: State transition from CLOSED to OPEN`.
 3. `docker compose start electoral-api`
 4. Ejecuta **Con electoral-api de vuelta**. La primera petición espera a que el servicio se registre en Eureka; las
    dos siguientes vuelven a pasar y responden 422, porque la mesa ya está llena. En el log, `HALF_OPEN` y `CLOSED`.
