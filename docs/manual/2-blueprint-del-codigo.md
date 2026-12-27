@@ -190,11 +190,11 @@ Dos fronteras deliberadas:
 
 | Servicio | Pruebas | Líneas cubiertas en dominio y casos de uso |
 |---|---|---|
-| `electoral-api` | 144 | 89.2 % |
-| `enrollment-service` | 58 | 95.7 % |
+| `electoral-api` | 156 | 89.2 % |
+| `enrollment-service` | 66 | 95.7 % |
 | `voting-service` | 45 | 99.6 % |
 | `notifications-service` | 30 | 96.6 % |
-| `gateway` | 35 | No aplica: no tiene dominio |
+| `gateway` | 37 | No aplica: no tiene dominio |
 | `discovery-server` | 1 | No aplica |
 
 El mínimo exigido es 50 %. El detalle por clase está en [docs/cobertura](../cobertura/README.md).

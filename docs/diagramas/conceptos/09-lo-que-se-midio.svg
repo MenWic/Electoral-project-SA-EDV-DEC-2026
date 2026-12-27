@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="742" viewBox="0 0 960 742" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Lo que se midió con el sistema funcionando"><title>Lo que se midió con el sistema funcionando</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Lo que se midió con el sistema funcionando</text>
+<text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">IDEAS / 09</text>
+<text x="24" y="88" text-anchor="start" font-size="15" font-weight="700" fill="#0f172a" font-style="normal">Tiempo de respuesta por el Gateway</text>
+<text x="24" y="108" text-anchor="start" font-size="13" font-weight="400" fill="#475569" font-style="normal">Barra: la mitad responde antes. Raya: 95 de cada 100 responden antes</text>
+<rect x="300" y="122" width="1" height="206" rx="0" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="0"/>
+<text x="24" y="139" text-anchor="start" font-size="13.5" font-weight="600" fill="#0f172a" font-style="normal">Votar</text>
+<text x="288" y="139" text-anchor="end" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">de uno en uno</text>
+<rect x="300" y="126" width="5.75" height="18" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<path d="M305.75 135H309.2M309.2 129v12" stroke="#334155" stroke-width="2" fill="none"/>
+<text x="319.2" y="139" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">5 ms · 8 ms</text>
+<text x="24" y="168" text-anchor="start" font-size="13.5" font-weight="600" fill="#0f172a" font-style="normal">Votar</text>
+<text x="288" y="168" text-anchor="end" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">50 a la vez</text>
+<rect x="300" y="155" width="166.75" height="18" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<path d="M466.75 164H638.0999999999999M638.0999999999999 158v12" stroke="#334155" stroke-width="2" fill="none"/>
+<text x="648.0999999999999" y="168" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">145 ms · 294 ms</text>
+<text x="24" y="197" text-anchor="start" font-size="13.5" font-weight="600" fill="#0f172a" font-style="normal">Ver mi papeleta</text>
+<text x="288" y="197" text-anchor="end" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">50 a la vez</text>
+<rect x="300" y="184" width="57.49999999999999" height="18" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<path d="M357.5 193H409.25M409.25 187v12" stroke="#334155" stroke-width="2" fill="none"/>
+<text x="419.25" y="197" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">50 ms · 95 ms</text>
+<text x="24" y="226" text-anchor="start" font-size="13.5" font-weight="600" fill="#0f172a" font-style="normal">Ver la participación</text>
+<text x="288" y="226" text-anchor="end" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">50 a la vez</text>
+<rect x="300" y="213" width="93.14999999999999" height="18" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<path d="M393.15 222H481.7M481.7 216v12" stroke="#334155" stroke-width="2" fill="none"/>
+<text x="491.7" y="226" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">81 ms · 158 ms</text>
+<text x="24" y="255" text-anchor="start" font-size="13.5" font-weight="600" fill="#0f172a" font-style="normal">Listar elecciones</text>
+<text x="288" y="255" text-anchor="end" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">50 a la vez</text>
+<rect x="300" y="242" width="127.64999999999999" height="18" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<path d="M427.65 251H658.8M658.8 245v12" stroke="#334155" stroke-width="2" fill="none"/>
+<text x="668.8" y="255" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">111 ms · 312 ms</text>
+<text x="24" y="284" text-anchor="start" font-size="13.5" font-weight="600" fill="#0f172a" font-style="normal">Iniciar sesión</text>
+<text x="288" y="284" text-anchor="end" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">10 a la vez</text>
+<rect x="300" y="271" width="317.4" height="18" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<path d="M617.4 280H765.75M765.75 274v12" stroke="#334155" stroke-width="2" fill="none"/>
+<text x="775.75" y="284" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">276 ms · 405 ms</text>
+<text x="24" y="313" text-anchor="start" font-size="13.5" font-weight="600" fill="#0f172a" font-style="normal">Empadronarse</text>
+<text x="288" y="313" text-anchor="end" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">de uno en uno</text>
+<rect x="300" y="300" width="249.54999999999998" height="18" rx="3" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<path d="M549.55 309H562.2M562.2 303v12" stroke="#334155" stroke-width="2" fill="none"/>
+<text x="572.2" y="313" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">217 ms · 228 ms</text>
+<text x="24" y="366" text-anchor="start" font-size="15" font-weight="700" fill="#0f172a" font-style="normal">Muchas solicitudes a la vez: el resultado es exacto</text>
+<rect x="24" y="380" width="219" height="104" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="38" y="405" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a" font-style="normal">120 piden 40 lugares</text>
+<text x="38" y="459" text-anchor="start" font-size="38" font-weight="700" fill="#15803d" font-style="normal">40</text>
+<text x="96" y="440" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">entran. Los otros 80</text>
+<text x="96" y="459" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">reciben un rechazo</text>
+<rect x="255" y="380" width="219" height="104" rx="10" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="269" y="405" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a" font-style="normal">Una cuenta vota 50 veces</text>
+<text x="269" y="459" text-anchor="start" font-size="38" font-weight="700" fill="#7e22ce" font-style="normal">1</text>
+<text x="301" y="440" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">papeleta. Las otras 49</text>
+<text x="301" y="459" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">reciben 409</text>
+<rect x="486" y="380" width="219" height="104" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="500" y="405" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a" font-style="normal">8 revisores, una solicitud</text>
+<text x="500" y="459" text-anchor="start" font-size="38" font-weight="700" fill="#a16207" font-style="normal">1</text>
+<text x="532" y="440" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">decisión. Las otras 7</text>
+<text x="532" y="459" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">se rechazan</text>
+<rect x="717" y="380" width="219" height="104" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="731" y="405" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a" font-style="normal">Un evento llega 2 veces</text>
+<text x="731" y="459" text-anchor="start" font-size="38" font-weight="700" fill="#ea580c" font-style="normal">1</text>
+<text x="763" y="440" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">registro y un solo</text>
+<text x="763" y="459" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">correo</text>
+<text x="24" y="522" text-anchor="start" font-size="15" font-weight="700" fill="#0f172a" font-style="normal">Con una parte caída o lenta: lo demás sigue</text>
+<rect x="24" y="536" width="296" height="124" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="38" y="561" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">RabbitMQ detenido</text>
+<text x="38" y="583" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">10 de 10 se empadronan</text>
+<text x="38" y="601" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">200 de 200 votan</text>
+<text x="38" y="619" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">La copia de votación queda al día</text>
+<text x="38" y="637" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">6.7 s después de reiniciarlo</text>
+<rect x="332" y="536" width="296" height="124" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="346" y="561" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">electoral-api no contesta</text>
+<text x="346" y="583" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">300 de 300 votan</text>
+<text x="346" y="601" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">Empadronarse falla en 1.4 s y,</text>
+<text x="346" y="619" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">con el circuito abierto, en 0.2 s</text>
+<text x="346" y="637" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">Ningún lugar queda perdido</text>
+<rect x="640" y="536" width="296" height="124" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="654" y="561" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">Un servicio tarda 1 s</text>
+<text x="654" y="583" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">100 solicitudes juntas al Gateway</text>
+<text x="654" y="601" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">Con 5 conexiones: 20.1 s</text>
+<text x="654" y="619" text-anchor="start" font-size="13.5" font-weight="400" fill="#0f172a" font-style="normal">Con 50 conexiones: 2.2 s</text>
+<text x="480" y="692" text-anchor="middle" font-size="13" font-weight="500" fill="#475569" font-style="normal">Las condiciones de cada medición están en la sección 12.1 del manual</text>
+<text x="480" y="714" text-anchor="middle" font-size="13" font-weight="500" fill="#475569" font-style="normal">Una sola máquina de 4 núcleos: sirven para comparar y comprobar, no como capacidad de producción</text></svg>

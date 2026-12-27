@@ -4,7 +4,7 @@ Las capturas corresponden a la versión 2.0.0 con el perfil `demo`. Las de la ca
 
 | Archivo | Qué demuestra | Requisito del enunciado |
 | --- | --- | --- |
-| [01-newman-resumen.png](01-newman-resumen.png) | La colección completa por el Gateway: 155 aserciones sin fallos. La petición fallida comprueba que `electoral-api` está detenido en la carpeta 05b. | Colección ejecutable con casos negativos. |
+| [01-newman-resumen.png](01-newman-resumen.png) | La colección completa por el Gateway: 160 aserciones sin fallos. La petición fallida comprueba que `electoral-api` está detenido en la carpeta 05b. | Colección ejecutable con casos negativos. |
 | [02-mailpit-bandeja.png](02-mailpit-bandeja.png) | La bandeja reúne los avisos de partidos, candidaturas y empadronamiento, con un solo correo por cada evento repetido. | Envío de notificaciones e idempotencia. |
 | [03-mailpit-empadronamiento.png](03-mailpit-empadronamiento.png) | La confirmación identifica el centro y la mesa sin revelar preferencias. | Confirmación del empadronamiento y secreto del voto. |
 | [04-seaweedfs-filer.png](04-seaweedfs-filer.png) | El bucket contiene los archivos de partidos y candidaturas. | Almacenamiento de logos, fotografías y documentos. |

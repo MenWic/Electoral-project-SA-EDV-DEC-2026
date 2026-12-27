@@ -105,6 +105,8 @@ La fase y el reloj se evalúan en un solo lugar, `ElectionGuard`, detrás de `IE
 
 Partidos y candidaturas comparten un mismo proceso de revisión, `ReviewProcess`, por composición. Cada transición queda en `review_records`.
 
+**Medido.** Ocho revisores deciden la misma solicitud a la vez: se acepta una decisión y las otras siete se rechazan. `ReviewProcess` decide siempre sobre el estado vigente, porque la fila se bloquea antes de leerla.
+
 ![Estados de partidos y candidaturas](../diagramas/05-estados-solicitud.svg)
 
 La visibilidad la decide `RequestAccess`: el público solo ve lo aprobado y lo que no puede ver responde 404, para no revelar que existe. El logo de un partido aprobado es público; el documento legal solo lo descargan el representante, los revisores y el administrador. Sin token, el Gateway responde 401 antes. Cada decisión del revisor guarda el evento `RevisionResuelta` en el Outbox, en la misma transacción, y `notifications-service` envía el correo ([9.8](#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos)).
@@ -197,7 +199,18 @@ En la demo, el registro del ciudadano `electoral.demo.failing-cui` falla siempre
 
 Se eligió contar de más y no de menos: el error posible es rechazar a alguien por un lugar que se está liberando, nunca asignar dos veces el mismo.
 
-**El cupo con muchas solicitudes a la vez.** `ReserveSeatUseCase` bloquea una sola mesa con `FOR NO KEY UPDATE`, `VotingTable.reserve` decide si queda lugar y la base lo respalda con `CHECK (occupied <= capacity)`. Cada solicitud empieza por una mesa distinta según el id de su SAGA, así no forman una sola fila. Con 50 solicitudes sobre 10 lugares quedan exactamente 10.
+**El cupo con muchas solicitudes a la vez.** `ReserveSeatUseCase` bloquea una sola mesa con `FOR NO KEY UPDATE`, `VotingTable.reserve` decide si queda lugar y la base lo respalda con `CHECK (occupied <= capacity)`. Cada solicitud empieza por una mesa distinta según el id de su SAGA, así no forman una sola fila.
+
+**Medido.** 120 ciudadanos se empadronan a la vez en dos mesas que suman 40 lugares ([condiciones](4-operacion-y-evidencia.md#121-lo-que-se-midió)):
+
+| Dónde se cuenta | Resultado |
+|---|---|
+| Respuestas | 40 con 201 y 80 con 422 por falta de cupo, todas en 2.1 s |
+| Lugares ocupados en `electoral-api` | 40 |
+| Empadronados en `enrollment-service` | 40 |
+| Copia del padrón en `voting-service` | 40 |
+
+Sin competencia, empadronarse tarda unos 220 ms, y la mayor parte es la consulta a RENAP.
 
 **Modelo de consistencia en una tabla**
 
@@ -212,7 +225,7 @@ Se eligió contar de más y no de menos: el error posible es rechazar a alguien 
 | Ningún hecho confirmado se pierde | El evento se guarda con el cambio y se envía después | `OutboxWriter`, `OutboxRelay` |
 | Ningún evento se aplica dos veces | Su `eventId` se guarda con el efecto | `IncomingEvents`, `pk_processed_events` |
 
-Dentro de un servicio la consistencia es inmediata. Entre servicios es **eventual**: cerca de un segundo, lo que tarda el Outbox en enviar.
+Dentro de un servicio la consistencia es inmediata. Entre servicios es **eventual**: cerca de un segundo, lo que tarda el Outbox en enviar. Con RabbitMQ detenido la espera crece, pero no se pierde nada ([medido en 9.8](#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos)).
 
 ---
 
@@ -254,6 +267,16 @@ El **segundo patrón** es el *fallback* del reporte del padrón. Los empadronado
 
 El 422 del final también es una buena respuesta: la mesa de la demo ya estaba llena, y `electoral-api` lo dijo bien. Un rechazo del negocio no cuenta como fallo.
 
+**Medido.** [Condiciones](4-operacion-y-evidencia.md#121-lo-que-se-midió) de cada prueba:
+
+| Qué se provocó | Qué pasó |
+|---|---|
+| `electoral-api` detenido y encendido de nuevo durante la colección | El circuito estuvo abierto 14 s, probó y se cerró solo |
+| `electoral-api` encendido pero sin contestar, con 6 solicitudes a la vez | Las 6 reciben 504 en 1.4 s y abren el circuito. Las 6 siguientes reciben 503 en 0.2 s, casi todo de la consulta a RENAP. Al volver a contestar, las 6 reservas dudosas quedaron COMPENSADAS y ningún lugar se perdió |
+| Lo mismo, con solicitudes una tras otra | La primera gasta sus tres intentos y recibe 504 en 3.8 s, la segunda abre el circuito y la tercera recibe 503 en 0.2 s |
+| 300 votos mientras `electoral-api` no contesta | 300 aceptados: votar no depende de él |
+| 100 solicitudes a la vez por el Gateway a un servicio que tarda 1 s | 20.1 s con las 5 conexiones que abre la biblioteca y 2.2 s con 50 |
+
 ---
 
 ## 9.6 Jornada y voto: privacidad del voto · 06 Jornada y voto
@@ -264,7 +287,9 @@ El 422 del final también es una buena respuesta: la mesa de la demo ya estaba l
 
 ![Secuencia del voto](../diagramas/07-secuencia-voto.svg)
 
-**Una sola papeleta.** Participación y papeleta se insertan en la misma transacción. Un segundo envío choca con la clave primaria de participación y responde 409, aunque lleguen 10 a la vez.
+**Una sola papeleta.** Participación y papeleta se insertan en la misma transacción. Un segundo envío choca con la clave primaria de participación y responde 409.
+
+**Medido.** La misma cuenta envía 50 papeletas a la vez: una recibe 201 y 49 reciben 409. Con 1000 votantes distintos, 50 a la vez, entran los 1000 en 3.1 s, con tantas participaciones como papeletas ([condiciones](4-operacion-y-evidencia.md#121-lo-que-se-midió)).
 
 **Votar a tiempo.** Manda la hora de cierre de la copia: si `EleccionCerrada` se atrasa, desde `closesAt` tampoco se acepta un voto.
 
@@ -339,6 +364,8 @@ La revisión guarda su cambio y el evento `RevisionResuelta` en la misma transac
 **Si `notifications-service` está detenido**, los mensajes esperan en su cola y se procesan al volver:
 
 ![Un mensaje espera en la cola de notifications-service](../evidencia/09-rabbitmq-cola-en-espera.png)
+
+**Medido.** Con RabbitMQ detenido, 10 ciudadanos se empadronan y 200 votan sin un solo error. Los 10 eventos esperan en el Outbox, y 6.7 s después de reiniciar RabbitMQ los 10 ya están en la copia de `voting-service` ([condiciones](4-operacion-y-evidencia.md#121-lo-que-se-midió)).
 
 **Si el correo no sale**, el aviso sigue PENDIENTE y se reintenta a los 10, 20, 40 y 80 segundos. Al quinto intento fallido queda FALLIDA. Esta respuesta de `GET /api/v1/notifications` se tomó apagando y encendiendo Mailpit, y muestra los tres estados: uno que todavía se reintenta, uno que se entregó al quinto intento y uno que los agotó.
 
