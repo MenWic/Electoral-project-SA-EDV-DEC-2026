@@ -162,11 +162,11 @@ def foreign_data():
 
 
 def failure_map():
-    c = Canvas("05-que-pasa-si-algo-cae", "Qué sigue funcionando cuando algo cae", 670, "IDEAS / 05")
+    c = Canvas("05-que-pasa-si-algo-cae", "Qué sigue funcionando cuando algo cae", 720, "IDEAS / 05")
     columns = [["Iniciar", "sesión"], ["Administrar", "la elección"], ["Postular", "candidatos"], ["Empa-", "dronarse"],
                ["Votar"], ["Ver", "resultados"], ["Recibir", "correos"]]
     rows = [("gateway", "✕✕✕✕✕✕●"), ("electoral-api", "✕✕✕✕●●●"), ("enrollment-service", "●◐●✕●●●"), ("voting-service", "●◐●●✕✕●"),
-            ("notifications-service", "●●●●●●◐"), ("RabbitMQ", "●◐●◐●●◐"), ("RENAP", "●●✕✕●●●"),
+            ("notifications-service", "●●●●●●◐"), ("RabbitMQ", "●◐●◐●●◐"), ("discovery-server", "●●●●●●●"), ("RENAP", "●●✕✕●●●"),
             ("Almacén de archivos", "●●✕●●●●"), ("PostgreSQL", "✕✕✕✕✕✕✕")]
     c.text(24, 104, "Si cae…", 14, 700, MUTED)
     kinds = {"●": ("good", "sigue"), "◐": ("wait", "después"), "✕": ("bad", "no")}
@@ -181,8 +181,8 @@ def failure_map():
             fill, stroke = COLORS[kind]
             c.rect(228 + column * 102, y, 94, 40, fill, stroke, radius=8, width=2.5 if (row, column) == (1, 4) else 1.2)
             c.text(275 + column * 102, y + 25, word, 13, 700, stroke, "middle")
-    c.note(24, 586, 912, ["Votar solo depende del Gateway, de voting-service y de su base:| con la sesión ya iniciada, ninguna otra caída lo detiene."], "good")
-    c.text(24, 652, "«después»: el cambio se confirma y su efecto llega cuando el servicio vuelve, porque el evento espera en el Outbox o en su cola", 13, 500, MUTED)
+    c.note(24, 636, 912, ["Con la jornada abierta y la sesión iniciada,| votar solo depende del Gateway, de voting-service y de su base."], "good")
+    c.text(24, 702, "«después»: el cambio se confirma y su efecto llega cuando el servicio vuelve, porque el evento espera en el Outbox o en su cola", 13, 500, MUTED)
     c.save(FOLDER)
 
 
@@ -240,9 +240,9 @@ def vote_privacy():
          [("papeleta a", "801"), ("papeleta b", "802"), ("papeleta c", "803")], marks)
     rows(600, 416, 316, "cast_ballots · reordenadas", ("papeleta sin dueño", "xmin"),
          [("papeleta c", "950"), ("papeleta a", "950"), ("papeleta b", "950")], ["external"] * 3)
-    c.text(515, 292, "ninguna columna", 12.5, 600, anchor="middle")
-    c.text(515, 309, "en común, pero la", 12.5, 600, anchor="middle")
-    c.text(515, 326, "base anota la misma", 12.5, 600, anchor="middle")
+    c.text(515, 292, "ninguna columna une", 12.5, 600, anchor="middle")
+    c.text(515, 309, "cuenta y papeleta, pero", 12.5, 600, anchor="middle")
+    c.text(515, 326, "la base anota la misma", 12.5, 600, anchor="middle")
     c.text(515, 343, "transacción", 12.5, 600, COLORS["bad"][1], "middle")
     c.text(515, 472, "Scrutiny copia,", 12.5, 600, anchor="middle")
     c.text(515, 489, "borra e inserta en", 12.5, 600, anchor="middle")

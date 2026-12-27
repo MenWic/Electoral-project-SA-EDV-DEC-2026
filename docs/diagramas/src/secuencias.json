@@ -108,6 +108,12 @@
         "kind": "return"
       },
       {
+        "from": "E",
+        "to": "DB",
+        "label": "verifyCitizen()\nCIUDADANO_VERIFICADO",
+        "kind": "call"
+      },
+      {
         "phase": "Paso 3 · Reservar un lugar en una mesa de su municipio"
       },
       {
@@ -216,7 +222,7 @@
         "name": "enrollment-service",
         "sub": "EnrollCitizenUseCase",
         "kind": "enrollment-service",
-        "x": 245,
+        "x": 262,
         "w": 154
       },
       {
@@ -224,21 +230,13 @@
         "name": "Base enrollment",
         "sub": "padron, messaging",
         "kind": "system",
-        "x": 445,
+        "x": 490,
         "w": 140
-      },
-      {
-        "id": "R",
-        "name": "RENAP",
-        "sub": "externo",
-        "kind": "external",
-        "x": 584,
-        "w": 110
       },
       {
         "id": "M",
         "name": "electoral-api",
-        "sub": "ReserveSeatUseCase",
+        "sub": "/internal/v1",
         "kind": "electoral-api",
         "x": 733,
         "w": 154
@@ -287,6 +285,12 @@
       {
         "from": "E",
         "to": "DB",
+        "label": "reserveSeat()\nguarda LUGAR_RESERVADO",
+        "kind": "call"
+      },
+      {
+        "from": "E",
+        "to": "DB",
         "label": "save(enrollment) falla\nse revierte la transacción",
         "kind": "call"
       },
@@ -305,7 +309,7 @@
       {
         "from": "E",
         "to": "M",
-        "label": "DELETE …/seat-reservations/{sagaId}\nSeatCompensation.releaseSeatOf",
+        "label": "DELETE …/seat-reservations/{sagaId}\nSeatCompensation llama a ReleaseSeatUseCase",
         "kind": "call"
       },
       {

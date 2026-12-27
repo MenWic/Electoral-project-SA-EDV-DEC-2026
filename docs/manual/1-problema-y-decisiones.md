@@ -324,7 +324,7 @@ La tabla explica cada caso:
 | `notifications-service` o el SMTP | El envío de correos | Todos los trámites. Los avisos se envían al volver |
 | RabbitMQ | Nada se rechaza, pero los cambios no se propagan | Los trámites confirman y sus eventos esperan en el Outbox |
 | `discovery-server` | Descubrir instancias nuevas | Lo que cada servicio ya conocía de su última consulta |
-| RENAP | Crear cuentas, postular candidaturas y empadronarse (503) | Iniciar sesión, revisar, votar y publicar |
+| RENAP | Crear cuentas, postular candidaturas y empadronarse (503). También crear centros, si el catálogo de municipios todavía no se había cargado; después se usa la copia en memoria | Iniciar sesión, revisar, votar y publicar |
 | Almacenamiento de archivos | Inscribir o corregir partidos y candidaturas, y descargar sus archivos | Todo lo que no lleva archivos: revisar, programar, empadronarse, votar y publicar |
 | PostgreSQL | Todo: las cuatro bases comparten servidor | Nada. Si la caída dura unos minutos, un evento puede agotar sus reintentos y quedar en la [cola de fallidos](6-catalogo-de-eventos.md#colas), desde donde se reenvía a mano. El enunciado permite compartirlo; con un servidor por base, cada caída quedaría aislada |
 

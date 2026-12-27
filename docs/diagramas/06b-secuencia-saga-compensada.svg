@@ -1,142 +1,136 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1216" viewBox="0 0 960 1216" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="SAGA del empadronamiento · los dos caminos que se compensan"><title>SAGA del empadronamiento · los dos caminos que se compensan</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1274" viewBox="0 0 960 1274" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="SAGA del empadronamiento · los dos caminos que se compensan"><title>SAGA del empadronamiento · los dos caminos que se compensan</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
 <text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">SAGA del empadronamiento · los dos caminos que se compensan</text>
 <text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">ENROLLMENT-SERVICE / 06B</text>
-<rect x="24.0" y="659" width="786.0" height="423" rx="10" fill="#fee2e2" fill-opacity="0.45" stroke="#b91c1c" stroke-width="1.5"/>
-<rect x="34.0" y="871" width="766.0" height="195" rx="10" fill="#f3e8ff" fill-opacity="0.45" stroke="#7e22ce" stroke-width="1.5"/>
-<rect x="24.0" y="207" width="786.0" height="436" rx="10" fill="#fee2e2" fill-opacity="0.45" stroke="#b91c1c" stroke-width="1.5"/>
-<line x1="90" y1="136" x2="90" y2="1168" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<rect x="24.0" y="717" width="786.0" height="423" rx="10" fill="#fee2e2" fill-opacity="0.45" stroke="#b91c1c" stroke-width="1.5"/>
+<rect x="34.0" y="929" width="766.0" height="195" rx="10" fill="#f3e8ff" fill-opacity="0.45" stroke="#7e22ce" stroke-width="1.5"/>
+<rect x="24.0" y="207" width="786.0" height="494" rx="10" fill="#fee2e2" fill-opacity="0.45" stroke="#b91c1c" stroke-width="1.5"/>
+<line x1="90" y1="136" x2="90" y2="1226" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
 <rect x="24.0" y="72" width="132" height="64" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
 <text x="90" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Ciudadano</text>
 <text x="90" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">vía gateway</text>
-<line x1="245" y1="136" x2="245" y2="1168" stroke="#15803d" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<rect x="168.0" y="72" width="154" height="64" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
-<text x="245" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">enrollment-service</text>
-<text x="245" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">EnrollCitizenUseCase</text>
-<line x1="445" y1="136" x2="445" y2="244" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="445" y1="262" x2="445" y2="401" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="445" y1="419" x2="445" y2="418" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="445" y1="436" x2="445" y2="459" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="445" y1="477" x2="445" y2="696" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="445" y1="714" x2="445" y2="713" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="445" y1="731" x2="445" y2="908" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="445" y1="926" x2="445" y2="925" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="445" y1="943" x2="445" y2="966" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="445" y1="984" x2="445" y2="1168" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<rect x="375.0" y="72" width="140" height="64" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
-<text x="445" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Base enrollment</text>
-<text x="445" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">padron, messaging</text>
-<line x1="584" y1="136" x2="584" y2="401" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="584" y1="419" x2="584" y2="418" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="584" y1="436" x2="584" y2="696" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="584" y1="714" x2="584" y2="713" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="584" y1="731" x2="584" y2="908" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="584" y1="926" x2="584" y2="925" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="584" y1="943" x2="584" y2="966" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<line x1="584" y1="984" x2="584" y2="1168" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<rect x="529.0" y="72" width="110" height="64" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
-<text x="584" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">RENAP</text>
-<text x="584" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">externo</text>
-<line x1="733" y1="136" x2="733" y2="1168" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="262" y1="136" x2="262" y2="1226" stroke="#15803d" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<rect x="185.0" y="72" width="154" height="64" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="262" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">enrollment-service</text>
+<text x="262" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">EnrollCitizenUseCase</text>
+<line x1="490" y1="136" x2="490" y2="244" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="490" y1="262" x2="490" y2="459" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="490" y1="477" x2="490" y2="476" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="490" y1="494" x2="490" y2="517" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="490" y1="535" x2="490" y2="754" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="490" y1="772" x2="490" y2="771" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="490" y1="789" x2="490" y2="966" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="490" y1="984" x2="490" y2="983" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="490" y1="1001" x2="490" y2="1024" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="490" y1="1042" x2="490" y2="1226" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<rect x="420.0" y="72" width="140" height="64" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+<text x="490" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Base enrollment</text>
+<text x="490" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">padron, messaging</text>
+<line x1="733" y1="136" x2="733" y2="1226" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
 <rect x="656.0" y="72" width="154" height="64" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
 <text x="733" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">electoral-api</text>
-<text x="733" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">ReserveSeatUseCase</text>
+<text x="733" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">/internal/v1</text>
 <rect x="24.0" y="156" width="786.0" height="35" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
 <text x="38.0" y="180" font-size="13" fill="#0f172a"><tspan font-weight="700">Hasta aquí es igual al camino exitoso:</tspan> solicitud aceptada, ciudadano verificado y RESERVA_INTENTADA.</text>
-<polyline points="733,266 245,266" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
-<text x="483.0" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">mesa y centro asignados</text>
+<polyline points="733,266 262,266" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<text x="491.5" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">mesa y centro asignados</text>
 <circle cx="733" cy="266" r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
 <text x="733" y="270" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">1</text>
-<polyline points="245,324 445,324" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
-<text x="351.0" y="298" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">save(enrollment) falla</text>
-<text x="351.0" y="315" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">se revierte la transacción</text>
-<circle cx="245" cy="324" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="328" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">2</text>
-<polyline points="245,382 445,382" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
-<text x="351.0" y="356" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">startCompensation(motivo)</text>
-<text x="351.0" y="373" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">guarda el motivo</text>
-<circle cx="245" cy="382" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="386" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">3</text>
-<polyline points="245,440 733,440" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
-<text x="495.0" y="414" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">DELETE …/seat-reservations/{sagaId}</text>
-<text x="495.0" y="431" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">SeatCompensation.releaseSeatOf</text>
-<circle cx="245" cy="440" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="444" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">4</text>
-<polyline points="733,481 245,481" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
-<text x="483.0" y="472" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">204 · lugar libre</text>
-<circle cx="733" cy="481" r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
-<text x="733" y="485" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">5</text>
-<polyline points="245,539 445,539" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
-<text x="351.0" y="513" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">compensate()</text>
-<text x="351.0" y="530" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">guarda LUGAR_LIBERADO</text>
-<circle cx="245" cy="539" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="543" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">6</text>
-<polyline points="245,597 90,597" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
-<text x="161.5" y="571" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">503 · motivo</text>
-<text x="161.5" y="588" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">y requestId</text>
-<circle cx="245" cy="597" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="601" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">7</text>
+<polyline points="262,324 490,324" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="382.0" y="298" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">reserveSeat()</text>
+<text x="382.0" y="315" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">guarda LUGAR_RESERVADO</text>
+<circle cx="262" cy="324" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="328" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">2</text>
+<polyline points="262,382 490,382" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="382.0" y="356" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">save(enrollment) falla</text>
+<text x="382.0" y="373" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">se revierte la transacción</text>
+<circle cx="262" cy="382" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="386" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">3</text>
+<polyline points="262,440 490,440" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="382.0" y="414" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">startCompensation(motivo)</text>
+<text x="382.0" y="431" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">guarda el motivo</text>
+<circle cx="262" cy="440" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="444" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">4</text>
+<polyline points="262,498 733,498" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="503.5" y="472" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">DELETE …/seat-reservations/{sagaId}</text>
+<text x="503.5" y="489" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">SeatCompensation llama a ReleaseSeatUseCase</text>
+<circle cx="262" cy="498" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="502" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">5</text>
+<polyline points="733,539 262,539" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<text x="491.5" y="530" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">204 · lugar libre</text>
+<circle cx="733" cy="539" r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="733" y="543" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">6</text>
+<polyline points="262,597 490,597" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="382.0" y="571" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">compensate()</text>
+<text x="382.0" y="588" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">guarda LUGAR_LIBERADO</text>
+<circle cx="262" cy="597" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="601" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">7</text>
+<polyline points="262,655 90,655" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<text x="170.0" y="629" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">503 · motivo</text>
+<text x="170.0" y="646" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">y requestId</text>
+<circle cx="262" cy="655" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="659" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">8</text>
 <rect x="24.0" y="207" width="475.40000000000003" height="25" rx="8" fill="#b91c1c" stroke="#b91c1c" stroke-width="1.5"/>
 <text x="36.0" y="224" text-anchor="start" font-size="13" font-weight="700" fill="#ffffff" font-style="normal">A · El lugar quedó reservado y falla el registro en el padrón</text>
-<polyline points="245,735 733,735" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
-<text x="495.0" y="709" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">PUT …/seat-reservations/{sagaId}</text>
-<text x="495.0" y="726" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">sin respuesta, ni en el reintento</text>
-<circle cx="245" cy="735" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="739" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">8</text>
-<polyline points="245,793 445,793" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
-<text x="351.0" y="767" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">startCompensation(motivo)</text>
-<text x="351.0" y="784" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">guarda el motivo</text>
-<circle cx="245" cy="793" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="797" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">9</text>
-<polyline points="245,851 90,851" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
-<text x="161.5" y="825" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">504 · consulte</text>
-<text x="161.5" y="842" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">su solicitud</text>
-<circle cx="245" cy="851" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="855" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">10</text>
-<polyline points="245,947 733,947" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
-<text x="495.0" y="921" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">DELETE …/seat-reservations/{sagaId}</text>
-<text x="495.0" y="938" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">repetir no libera dos lugares</text>
-<circle cx="245" cy="947" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="951" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">11</text>
-<polyline points="733,988 245,988" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
-<text x="483.0" y="979" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">204 · aunque la reserva nunca llegara</text>
-<circle cx="733" cy="988" r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
-<text x="733" y="992" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">12</text>
-<polyline points="245,1046 445,1046" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
-<text x="351.0" y="1020" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">compensate()</text>
-<text x="351.0" y="1037" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">guarda LUGAR_LIBERADO</text>
-<circle cx="245" cy="1046" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
-<text x="245" y="1050" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">13</text>
-<rect x="34.0" y="871" width="364.40000000000003" height="25" rx="8" fill="#7e22ce" stroke="#7e22ce" stroke-width="1.5"/>
-<text x="46.0" y="888" text-anchor="start" font-size="13" font-weight="700" fill="#ffffff" font-style="normal">SagaRecovery · cada 5 segundos, hasta lograrlo</text>
-<rect x="24.0" y="659" width="416.20000000000005" height="25" rx="8" fill="#b91c1c" stroke="#b91c1c" stroke-width="1.5"/>
-<text x="36.0" y="676" text-anchor="start" font-size="13" font-weight="700" fill="#ffffff" font-style="normal">B · La reserva no respondió: su resultado es incierto</text>
-<rect x="24.0" y="1098" width="786.0" height="54" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
-<text x="38.0" y="1122" font-size="13" fill="#0f172a"><tspan font-weight="700">Si enrollment-service cae a la mitad,</tspan> SagaRecovery toma la SAGA cuando vence su tiempo:</text>
-<text x="38.0" y="1141" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">la compensa si ya había pedido un lugar, o la deja FALLIDA si nunca lo pidió.</text>
+<polyline points="262,793 733,793" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="503.5" y="767" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">PUT …/seat-reservations/{sagaId}</text>
+<text x="503.5" y="784" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">sin respuesta, ni en el reintento</text>
+<circle cx="262" cy="793" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="797" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">9</text>
+<polyline points="262,851 490,851" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="382.0" y="825" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">startCompensation(motivo)</text>
+<text x="382.0" y="842" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">guarda el motivo</text>
+<circle cx="262" cy="851" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="855" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">10</text>
+<polyline points="262,909 90,909" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<text x="170.0" y="883" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">504 · consulte</text>
+<text x="170.0" y="900" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">su solicitud</text>
+<circle cx="262" cy="909" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="913" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">11</text>
+<polyline points="262,1005 733,1005" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="503.5" y="979" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">DELETE …/seat-reservations/{sagaId}</text>
+<text x="503.5" y="996" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">repetir no libera dos lugares</text>
+<circle cx="262" cy="1005" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="1009" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">12</text>
+<polyline points="733,1046 262,1046" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<text x="491.5" y="1037" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">204 · aunque la reserva nunca llegara</text>
+<circle cx="733" cy="1046" r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="733" y="1050" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">13</text>
+<polyline points="262,1104 490,1104" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="382.0" y="1078" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">compensate()</text>
+<text x="382.0" y="1095" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">guarda LUGAR_LIBERADO</text>
+<circle cx="262" cy="1104" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="262" y="1108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">14</text>
+<rect x="34.0" y="929" width="364.40000000000003" height="25" rx="8" fill="#7e22ce" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="46.0" y="946" text-anchor="start" font-size="13" font-weight="700" fill="#ffffff" font-style="normal">SagaRecovery · cada 5 segundos, hasta lograrlo</text>
+<rect x="24.0" y="717" width="416.20000000000005" height="25" rx="8" fill="#b91c1c" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="36.0" y="734" text-anchor="start" font-size="13" font-weight="700" fill="#ffffff" font-style="normal">B · La reserva no respondió: su resultado es incierto</text>
+<rect x="24.0" y="1156" width="786.0" height="54" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="38.0" y="1180" font-size="13" fill="#0f172a"><tspan font-weight="700">Si enrollment-service cae a la mitad,</tspan> SagaRecovery toma la SAGA cuando vence su tiempo:</text>
+<text x="38.0" y="1199" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">la compensa si ya había pedido un lugar, o la deja FALLIDA si nunca lo pidió.</text>
 <text x="854" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#475569" font-style="normal">SAGA</text>
-<rect x="832" y="207" width="44" height="176" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
-<text transform="translate(859 296.5) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">INICIADA</text>
-<rect x="832" y="386" width="44" height="154" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
-<text transform="translate(859 464.5) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207">COMPENSANDO</text>
-<rect x="832" y="543" width="44" height="113" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-<text transform="translate(859 601.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748b">COMPENSADA</text>
-<rect x="832" y="659" width="44" height="135" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
-<text transform="translate(859 728.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">INICIADA</text>
-<rect x="832" y="797" width="44" height="250" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
-<text transform="translate(859 923.5) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207">COMPENSANDO</text>
-<rect x="832" y="1050" width="44" height="115" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
-<text transform="translate(859 1109.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748b">COMPENSADA</text>
+<rect x="832" y="207" width="44" height="234" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text transform="translate(859 325.5) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">INICIADA</text>
+<rect x="832" y="444" width="44" height="154" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text transform="translate(859 522.5) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207">COMPENSANDO</text>
+<rect x="832" y="601" width="44" height="113" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text transform="translate(859 659.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748b">COMPENSADA</text>
+<rect x="832" y="717" width="44" height="135" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text transform="translate(859 786.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">INICIADA</text>
+<rect x="832" y="855" width="44" height="250" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text transform="translate(859 981.5) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207">COMPENSANDO</text>
+<rect x="832" y="1108" width="44" height="115" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text transform="translate(859 1167.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748b">COMPENSADA</text>
 <text x="912" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#475569" font-style="normal">Lugar</text>
-<rect x="890" y="207" width="44" height="275" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
-<text transform="translate(917 346.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207">ocupado</text>
-<rect x="890" y="485" width="44" height="171" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-<text transform="translate(917 572.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#94a3b8">libre</text>
-<rect x="890" y="659" width="44" height="330" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
-<text transform="translate(917 825.5) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207">¿ocupado?</text>
-<rect x="890" y="992" width="44" height="173" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-<text transform="translate(917 1080.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#94a3b8">libre</text>
-<rect x="24" y="1174" width="912" height="1" rx="0" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="0"/>
-<polyline points="44,1192 78,1192" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
-<text x="88" y="1196" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Llamada</text>
-<polyline points="167.8,1192 201.8,1192" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
-<text x="211.8" y="1196" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Respuesta</text></svg>
+<rect x="890" y="207" width="44" height="333" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text transform="translate(917 375.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207">ocupado</text>
+<rect x="890" y="543" width="44" height="171" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text transform="translate(917 630.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#94a3b8">libre</text>
+<rect x="890" y="717" width="44" height="330" rx="6" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text transform="translate(917 883.5) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207">¿ocupado?</text>
+<rect x="890" y="1050" width="44" height="173" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text transform="translate(917 1138.0) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" fill="#94a3b8">libre</text>
+<rect x="24" y="1232" width="912" height="1" rx="0" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="0"/>
+<polyline points="44,1250 78,1250" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="88" y="1254" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Llamada</text>
+<polyline points="167.8,1250 201.8,1250" fill="none" stroke="#475569" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<text x="211.8" y="1254" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Respuesta</text></svg>
