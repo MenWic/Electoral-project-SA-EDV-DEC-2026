@@ -1,0 +1,503 @@
+openapi: 3.1.0
+info:
+  title: Empadronamiento
+  description: Padrón y empadronamiento del proceso electoral simulado. Empadronarse
+    es una SAGA con estado consultable y los errores siguen Problem Details (RFC 9457).
+  version: v1
+servers:
+- url: http://127.0.0.1:8083
+  description: Generated server url
+paths:
+  /api/v1/elections/{electionCode}/enrollments:
+    get:
+      tags:
+      - Padrón
+      summary: Reporte del padrón
+      description: "Empadronados y capacidad con filtros por departamento, municipio,\
+        \ centro y mesa. Un lugar reservado cuenta como ocupado. Si no se pudo consultar\
+        \ la ocupación, occupancyKnown es false."
+      operationId: report
+      parameters:
+      - name: electionCode
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: departmentCode
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: "\\d{2}"
+      - name: municipalityCode
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: "\\d{4}"
+      - name: centerCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tableCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetEnrollmentReportResponse"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+    post:
+      tags:
+      - Padrón
+      summary: Empadronarme
+      description: "Asigna una mesa con cupo del municipio de residencia; solo en\
+        \ PROGRAMADA y antes del plazo. Si no se completa, 503 y 504 traen requestId\
+        \ para consultar la solicitud."
+      operationId: enroll
+      parameters:
+      - name: electionCode
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "201":
+          description: "Empadronado, con su centro y su mesa"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EnrollCitizenResponse"
+        "409":
+          description: "Ya empadronado, solicitud en curso o fuera de plazo"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Ciudadano no elegible o municipio sin lugares
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: No se realizó y no quedó ningún lugar ocupado
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "504":
+          description: No se completó y se está deshaciendo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/enrollments/me:
+    get:
+      tags:
+      - Padrón
+      summary: Mi mesa
+      description: Centro y mesa asignados al ciudadano.
+      operationId: get
+      parameters:
+      - name: electionCode
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetMyEnrollmentResponse"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/enrollment-requests:
+    get:
+      tags:
+      - Solicitudes de empadronamiento
+      summary: Solicitudes de empadronamiento
+      description: "Ejecuciones de la SAGA con sus pasos y su motivo de fallo, las\
+        \ más recientes primero."
+      operationId: list
+      parameters:
+      - name: electionCode
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - INICIADA
+          - COMPLETADA
+          - FALLIDA
+          - COMPENSANDO
+          - COMPENSADA
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EnrollmentRequestRow"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/enrollment-requests/{requestId}:
+    get:
+      tags:
+      - Solicitudes de empadronamiento
+      summary: Consultar una solicitud
+      description: "El ciudadano ve las suyas y el administrador, todas."
+      operationId: get_1
+      parameters:
+      - name: electionCode
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: "Estado, motivo y pasos de la solicitud"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetEnrollmentRequestResponse"
+        "404":
+          description: No existe o es de otro ciudadano
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/enrollment-requests/me:
+    get:
+      tags:
+      - Solicitudes de empadronamiento
+      summary: Mi última solicitud
+      description: "Estado, pasos y motivo de la solicitud más reciente del ciudadano."
+      operationId: get_2
+      parameters:
+      - name: electionCode
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetMyEnrollmentRequestResponse"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+components:
+  schemas:
+    EnrollCitizenResponse:
+      type: object
+      properties:
+        municipalityCode:
+          type: string
+        centerCode:
+          type: string
+        centerName:
+          type: string
+        centerAddress:
+          type: string
+        tableCode:
+          type: string
+    EnrollmentRow:
+      type: object
+      properties:
+        cui:
+          type: string
+        departmentCode:
+          type: string
+        municipalityCode:
+          type: string
+        centerCode:
+          type: string
+        tableCode:
+          type: string
+        enrolledAt:
+          type: string
+          format: date-time
+    GetEnrollmentReportResponse:
+      type: object
+      properties:
+        totalEnrolled:
+          type: integer
+          format: int64
+          example: 42
+        occupancyKnown:
+          type: boolean
+          description: "false: no se pudo consultar y la capacidad va sin valor"
+        totalCapacity:
+          type:
+          - integer
+          - "null"
+          format: int64
+          example: 300
+        totalAvailable:
+          type:
+          - integer
+          - "null"
+          format: int64
+          example: 257
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EnrollmentRow"
+    GetMyEnrollmentResponse:
+      type: object
+      properties:
+        municipalityCode:
+          type: string
+        centerCode:
+          type: string
+        centerName:
+          type: string
+        centerAddress:
+          type: string
+        tableCode:
+          type: string
+        enrolledAt:
+          type: string
+          format: date-time
+    EnrollmentRequestRow:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        citizenAccountId:
+          type: integer
+          format: int64
+          example: 61
+        status:
+          type: string
+          description: "INICIADA, COMPLETADA, FALLIDA, COMPENSANDO o COMPENSADA"
+          example: COMPENSADA
+        failureReason:
+          type:
+          - string
+          - "null"
+          description: Por qué no se completó; nulo si no falló
+        startedAt:
+          type: string
+          format: date-time
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/EnrollmentRequestStep"
+    EnrollmentRequestStep:
+      type: object
+      properties:
+        name:
+          type: string
+          example: LUGAR_RESERVADO
+        occurredAt:
+          type: string
+          format: date-time
+    GetEnrollmentRequestResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          description: "INICIADA, COMPLETADA, FALLIDA, COMPENSANDO o COMPENSADA"
+          example: COMPENSADA
+        failureReason:
+          type:
+          - string
+          - "null"
+          description: Por qué no se completó; nulo si no falló
+        startedAt:
+          type: string
+          format: date-time
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/EnrollmentRequestStep"
+    GetMyEnrollmentRequestResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          description: "INICIADA, COMPLETADA, FALLIDA, COMPENSANDO o COMPENSADA"
+          example: COMPENSADA
+        failureReason:
+          type:
+          - string
+          - "null"
+          description: Por qué no se completó; nulo si no falló
+        startedAt:
+          type: string
+          format: date-time
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/EnrollmentRequestStep"
+    ProblemDetail:
+      type: object
+      properties:
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+          description: "Motivo, en español"
+        instance:
+          type: string
+        traceId:
+          type: string
+          description: Identifica la petición en los logs
+  securitySchemes:
+    bearer:
+      type: http
+      description: "Pegue el accessToken del login, sin la palabra Bearer"
+      scheme: bearer
+      bearerFormat: JWT

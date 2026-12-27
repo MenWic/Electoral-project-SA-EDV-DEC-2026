@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.elections.usecases.removevotingtable.http;
 import gt.edu.cunoc.electoral.elections.usecases.removevotingtable.core.RemoveVotingTableCommand;
 import gt.edu.cunoc.electoral.elections.usecases.removevotingtable.core.RemoveVotingTableUseCase;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,7 @@ class RemoveVotingTableEndpoint {
 
     @DeleteMapping("/api/v1/elections/{electionCode}/centers/{centerCode}/tables/{tableCode}")
     @Operation(summary = "Eliminar mesa", description = "Solo en CONFIGURACION.")
+    @ApiResponse(responseCode = "204", description = "Mesa eliminada")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> remove(@PathVariable String electionCode, @PathVariable String centerCode,

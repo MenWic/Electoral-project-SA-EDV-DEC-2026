@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.elections.usecases.installvotingtable.core.Install
 import gt.edu.cunoc.electoral.elections.usecases.installvotingtable.core.InstallVotingTableUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -33,6 +34,7 @@ class InstallVotingTableEndpoint {
 
     @PostMapping("/api/v1/elections/{electionCode}/centers/{centerCode}/tables")
     @Operation(summary = "Instalar mesa", description = "Agrega una mesa con su capacidad; solo en CONFIGURACION.")
+    @ApiResponse(responseCode = "201", description = "Mesa instalada")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InstallVotingTableResponse> install(@PathVariable String electionCode,

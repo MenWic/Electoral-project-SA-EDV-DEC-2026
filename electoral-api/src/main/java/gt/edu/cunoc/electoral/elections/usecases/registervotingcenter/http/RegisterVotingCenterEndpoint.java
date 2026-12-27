@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.elections.usecases.registervotingcenter.core.Regis
 import gt.edu.cunoc.electoral.elections.usecases.registervotingcenter.core.RegisterVotingCenterUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -31,6 +32,7 @@ class RegisterVotingCenterEndpoint {
 
     @PostMapping("/api/v1/elections/{electionCode}/centers")
     @Operation(summary = "Registrar centro", description = "Municipio validado en RENAP; solo en CONFIGURACION.")
+    @ApiResponse(responseCode = "201", description = "Centro registrado")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RegisterVotingCenterResponse> register(@PathVariable String electionCode,

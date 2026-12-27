@@ -6,6 +6,7 @@ import gt.edu.cunoc.electoral.elections.usecases.createelection.core.CreateElect
 import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -36,6 +37,7 @@ class CreateElectionEndpoint {
     @PostMapping("/api/v1/elections")
     @Operation(summary = "Crear elección", 
             description = "Crea la elección en CONFIGURACION con su calendario (hora de Guatemala).")
+    @ApiResponse(responseCode = "201", description = "Elección creada en CONFIGURACION")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CreateElectionResponse> create(@Valid @RequestBody CreateElectionRequest request) {

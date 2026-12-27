@@ -32,6 +32,7 @@ class GetEnrollmentRequestEndpoint {
     @GetMapping("/api/v1/elections/{electionCode}/enrollment-requests/{requestId}")
     @Operation(summary = "Consultar una solicitud",
             description = "El ciudadano ve las suyas y el administrador, todas.")
+    @ApiResponse(responseCode = "200", description = "Estado, motivo y pasos de la solicitud")
     @ApiResponse(responseCode = "404", description = "No existe o es de otro ciudadano")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasAnyRole('CITIZEN', 'ADMIN')")

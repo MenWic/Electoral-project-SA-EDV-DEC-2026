@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.identity.usecases.registercitizen.core.RegisterCit
 import gt.edu.cunoc.electoral.identity.usecases.registercitizen.core.RegisterCitizenUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -31,6 +32,7 @@ class RegisterCitizenEndpoint {
 
     @PostMapping("/api/v1/auth/register")
     @Operation(summary = "Registrar ciudadano", description = "El CUI debe existir y estar habilitado en RENAP.")
+    @ApiResponse(responseCode = "201", description = "Cuenta creada")
     @PreAuthorize("permitAll()")
     public ResponseEntity<Response> register(@Valid @RequestBody Request request) {
         RegisterCitizenResult result = useCase.execute(WebMapper.toCommand(request));

@@ -56,7 +56,7 @@ class SecurityConfig {
         return http.csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(routes -> routes
-                        .requestMatchers("/actuator/health/**", "/v3/api-docs/**",
+                        .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/v3/api-docs.yaml",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .anyRequest().hasAnyRole("ADMIN", "REVIEWER", "CITIZEN"))
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(unauthorized)

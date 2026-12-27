@@ -3,6 +3,7 @@ package gt.edu.cunoc.electoral.elections.usecases.releaseseat.http;
 import gt.edu.cunoc.electoral.elections.usecases.releaseseat.core.ReleaseSeatCommand;
 import gt.edu.cunoc.electoral.elections.usecases.releaseseat.core.ReleaseSeatUseCase;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
@@ -26,6 +27,7 @@ class ReleaseSeatEndpoint {
     @Operation(summary = "Liberar un lugar",
             description = "Solo enrollment-service. Se acepta en cualquier fase, repetida o antes de que llegue la "
                     + "reserva; en ese caso la reserva tardía se rechaza.")
+    @ApiResponse(responseCode = "204", description = "Lugar libre")
     @SecurityRequirement(name = "service")
     @PreAuthorize("hasRole('SERVICE')")
     public ResponseEntity<Void> release(@PathVariable UUID sagaId) {
