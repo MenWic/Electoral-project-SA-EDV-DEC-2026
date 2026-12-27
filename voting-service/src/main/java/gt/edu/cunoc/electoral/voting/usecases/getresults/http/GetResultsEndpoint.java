@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.voting.usecases.getresults.core.GetResultsQuery;
 import gt.edu.cunoc.electoral.voting.usecases.getresults.core.GetResultsUseCase;
 import gt.edu.cunoc.electoral.voting.usecases.getresults.core.ResultsReport;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -35,7 +36,8 @@ class GetResultsEndpoint {
             mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ResultsResponse.class)))
     @ApiResponse(responseCode = "404", description = "La elección no existe")
     @ApiResponse(responseCode = "409", description = "Todavía no hay resultados publicados")
-    public ResultsResponse results(@PathVariable String electionCode) {
+    public ResultsResponse results(
+            @Parameter(description = "Código de la elección", example = "GT-2027") @PathVariable String electionCode) {
         ResultsReport report = useCase.execute(new GetResultsQuery(electionCode));
         var results = report.results();
         return new ResultsResponse(report.electionCode(), report.publicationStatus(),
@@ -53,35 +55,44 @@ class GetResultsEndpoint {
     }
 
     private record ResultsResponse(
-            @Schema(example = "GT-2027") String electionCode,
-            @Schema(example = "PRELIMINAR") String publicationStatus,
-            PresidencyResponse presidency,
-            MayorResponse mayor) {
+            @Schema(description = "Código de la elección", example = "GT-2027") String electionCode,
+            @Schema(description = "PRELIMINAR o DEFINITIVO", example = "PRELIMINAR") String publicationStatus,
+            @Schema(description = "Presidencia por ámbito") PresidencyResponse presidency,
+            @Schema(description = "Alcaldías por municipio") MayorResponse mayor) {
     }
 
-    private record PresidencyResponse(ResultsScopeResponse national, List<ResultsScopeResponse> departments,
-            List<ResultsScopeResponse> municipalities) {
+    private record PresidencyResponse(
+            @Schema(description = "Total nacional") ResultsScopeResponse national,
+            @Schema(description = "Un resultado por departamento") List<ResultsScopeResponse> departments,
+            @Schema(description = "Un resultado por municipio") List<ResultsScopeResponse> municipalities) {
     }
 
-    private record MayorResponse(List<ResultsScopeResponse> municipalities) {
+    private record MayorResponse(
+            @Schema(description = "Un resultado por municipio") List<ResultsScopeResponse> municipalities) {
     }
 
     private record ResultsScopeResponse(
-            @Schema(example = "0101", description = "GT (nacional), departamento o municipio") String scopeCode,
-            @Schema(example = "87") long totalBallots,
+            @Schema(description = "GT (nacional), departamento o municipio", example = "0101") String scopeCode,
+            @Schema(description = "Papeletas del ámbito, incluidas las blancas", example = "87") long totalBallots,
+            @Schema(description = "Votos por candidatura, también las que tienen cero")
             List<ResultsOptionResponse> options,
-            BlankResponse blank) {
+            @Schema(description = "Votos en blanco") BlankResponse blank) {
     }
 
     private record ResultsOptionResponse(
-            @Schema(example = "12") Long candidacyId,
-            @Schema(example = "Ana López") String candidateNames,
-            @Schema(example = "Partido Azul") String partyName,
-            @Schema(example = "PAZ") String partyAcronym,
-            @Schema(example = "50") long votes,
-            @Schema(example = "57.47") BigDecimal percentage) {
+            @Schema(description = "Id de la candidatura", example = "12") Long candidacyId,
+            @Schema(description = "Nombre completo del candidato según RENAP", example = "Ana López")
+            String candidateNames,
+            @Schema(description = "Partido que postula", example = "Partido Azul") String partyName,
+            @Schema(description = "Siglas del partido", example = "PAZ") String partyAcronym,
+            @Schema(description = "Votos obtenidos", example = "50") long votes,
+            @Schema(description = "Porcentaje sobre las papeletas del ámbito", example = "57.47")
+            BigDecimal percentage) {
     }
 
-    private record BlankResponse(@Schema(example = "5") long votes, @Schema(example = "5.75") BigDecimal percentage) {
+    private record BlankResponse(
+            @Schema(description = "Votos en blanco", example = "5") long votes,
+            @Schema(description = "Porcentaje sobre las papeletas del ámbito", example = "5.75")
+            BigDecimal percentage) {
     }
 }

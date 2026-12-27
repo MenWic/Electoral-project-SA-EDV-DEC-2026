@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.voting.usecases.getmyballot.core.GetMyBallotQuery;
 import gt.edu.cunoc.electoral.voting.usecases.getmyballot.core.GetMyBallotUseCase;
 import gt.edu.cunoc.electoral.voting.usecases.getmyballot.core.MyBallotResult;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -35,7 +36,9 @@ class GetMyBallotEndpoint {
     @ApiResponse(responseCode = "422", description = "No está empadronado")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('CITIZEN')")
-    public MyBallotResponse myBallot(@PathVariable String electionCode, Authentication authentication) {
+    public MyBallotResponse myBallot(
+            @Parameter(description = "Código de la elección", example = "GT-2027") @PathVariable String electionCode,
+            Authentication authentication) {
         MyBallotResult result = useCase.execute(new GetMyBallotQuery(electionCode,
                 Actor.from(authentication).accountId()));
         return new MyBallotResponse(result.electionCode(), result.municipalityCode(), toResponse(result.presidency()),
@@ -50,16 +53,17 @@ class GetMyBallotEndpoint {
     }
 
     private record MyBallotResponse(
-            @Schema(example = "GT-2027") String electionCode,
-            @Schema(example = "0901") String municipalityCode,
-            List<BallotOptionResponse> presidency,
-            List<BallotOptionResponse> mayor) {
+            @Schema(description = "Código de la elección", example = "GT-2027") String electionCode,
+            @Schema(description = "Municipio donde vota el ciudadano", example = "0901") String municipalityCode,
+            @Schema(description = "Opciones para PRESIDENCIA") List<BallotOptionResponse> presidency,
+            @Schema(description = "Opciones para ALCALDIA") List<BallotOptionResponse> mayor) {
     }
 
     private record BallotOptionResponse(
-            @Schema(example = "12") Long optionId,
-            @Schema(example = "Ana López") String candidateNames,
-            @Schema(example = "Partido Azul") String partyName,
-            @Schema(example = "PAZ") String partyAcronym) {
+            @Schema(description = "Id de la opción; se envía al votar", example = "12") Long optionId,
+            @Schema(description = "Nombre completo del candidato según RENAP", example = "Ana López")
+            String candidateNames,
+            @Schema(description = "Partido que postula", example = "Partido Azul") String partyName,
+            @Schema(description = "Siglas del partido", example = "PAZ") String partyAcronym) {
     }
 }

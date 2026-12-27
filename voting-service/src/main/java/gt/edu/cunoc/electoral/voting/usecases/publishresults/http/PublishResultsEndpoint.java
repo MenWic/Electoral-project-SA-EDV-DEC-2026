@@ -5,6 +5,7 @@ import gt.edu.cunoc.electoral.voting.usecases.publishresults.core.PublishResults
 import gt.edu.cunoc.electoral.voting.usecases.publishresults.core.PublishResultsUseCase;
 import gt.edu.cunoc.electoral.voting.usecases.publishresults.core.ResultsRelease;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -37,20 +38,21 @@ class PublishResultsEndpoint {
     @ApiResponse(responseCode = "409", description = "El estado de la elección no admite esta publicación")
     @SecurityRequirement(name = "bearer")
     @PreAuthorize("hasRole('ADMIN')")
-    public PublishResultsResponse publish(@PathVariable String electionCode,
+    public PublishResultsResponse publish(
+            @Parameter(description = "Código de la elección", example = "GT-2027") @PathVariable String electionCode,
             @Valid @RequestBody PublishResultsRequest request) {
         PublishResultsResult result = useCase.execute(new PublishResultsCommand(electionCode, request.status()));
         return new PublishResultsResponse(result.electionCode(), result.publicationStatus());
     }
 
     private record PublishResultsRequest(
-            @Schema(example = "PRELIMINAR")
+            @Schema(description = "PRELIMINAR primero y DEFINITIVO después", example = "PRELIMINAR")
             @NotNull(message = "El estado es obligatorio: PRELIMINAR o DEFINITIVO")
             ResultsRelease status) {
     }
 
     private record PublishResultsResponse(
-            @Schema(example = "GT-2027") String electionCode,
-            @Schema(example = "PRELIMINAR") String publicationStatus) {
+            @Schema(description = "Código de la elección", example = "GT-2027") String electionCode,
+            @Schema(description = "PRELIMINAR o DEFINITIVO", example = "PRELIMINAR") String publicationStatus) {
     }
 }
