@@ -8,7 +8,7 @@
 │   ├── port/out/         lo que el módulo necesita de afuera (repositorios, RENAP, correo, archivos)
 │   ├── exception/        excepciones usadas por varios slices del módulo (solo si hacen falta)
 │   ├── readmodel/        modelos de lectura compartidos por varios slices (solo si hacen falta)
-│   └── event/            listeners del módulo (solo si hace falta)
+│   └── event/            eventos que publica o consume (solo si hace falta)
 ├── domain/               Java puro: agregados, value objects, enums de estado, reglas
 ├── usecases/<caso>/      <caso> = nombre de las clases en minúsculas (registerparty, getmyballot)
 │   ├── core/             <Caso>Command|Query, <Caso>UseCase, <Caso>Result
@@ -167,28 +167,24 @@ public interface IElectionGuard {
 Solo interfaces, records, enums, eventos y excepciones propias del contrato. Nunca tipos de `domain`.
 Lo implementa un adaptador del módulo dueño (package-private).
 
-### Evento y listener (reacción entre módulos del mismo servicio)
-Entre servicios la reacción llega por RabbitMQ y se escribe según
-[eventos-entre-servicios.md](eventos-entre-servicios.md). Este ejemplo rige mientras `voting` esté en el monolito.
+### Evento y listener
+Un módulo reacciona a lo que ocurrió en otro servicio con un único `<Modulo>Listener`, que escucha su cola: quien busque
+"a qué reacciona voting" abre `voting/infrastructure/messaging/VotingListener`. El listener traduce el mensaje y delega
+en una pieza de `core` o en un caso de uso:
 ```java
-public record ElectionProgrammed(Long electionId, ...) { }   // en elections/core/moduleapi
-
-// Reacción de voting al programar: copia la papeleta congelada en su propia transacción, después del commit
+// Todo lo que voting escucha de otros servicios
 @Component
-class VotingListener {                                       // voting/core/event: lo que escucha del monolito
-    ...
-    @TransactionalEventListener                              // AFTER_COMMIT por defecto
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    void on(ElectionProgrammed event) {
-        ballotCopier.ensureCopied(event.electionId());       // INSERT ... ON CONFLICT DO NOTHING
+class VotingListener {                                       // voting/infrastructure/messaging
+    private void dispatch(EventEnvelope event) {
+        switch (event.type()) {
+            case "EleccionCerrada" -> votingDay.close(json.treeToValue(event.data(), ElectionClosed.class).electionId());
+            ...
+        }
     }
 }
 ```
-Un listener por módulo que reacciona (`VotingListener`, `ResultsListener`):
-quien busque "a qué reacciona voting" abre `voting/core/event/VotingListener` (nombres únicos: Spring registra los
-beans por nombre de clase).
-El listener solo delega en una pieza idempotente de `core` (`BallotCopier`, `Scrutiny`); esa misma
-pieza la llama el caso de uso si la reacción se perdió (`ballotCopier.ensureCopied(electionId)` antes de votar).
+`ElectionClosed` vive en `voting/core/event` y declara solo los campos que `voting` usa. Cómo se publica, se entrega una
+sola vez y se reintenta: [eventos-entre-servicios.md](eventos-entre-servicios.md).
 
 Los correos no se envían desde un listener: `NotificationRegistry` guarda la notificación PENDIENTE y la tarea
 `NotificationDelivery` la envía después, sin una transacción abierta durante el SMTP. Que falte el contacto cuenta como

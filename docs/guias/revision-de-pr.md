@@ -31,7 +31,7 @@ sus fuentes y cómo comprobarlo.
 - **Comprobar:**
   - entre módulos solo se importa `core.moduleapi`. Buscar con `git diff develop... | grep "^+import" | grep -v moduleapi`, mirando los imports de otros módulos;
   - nadie escribe en el esquema de otro módulo;
-  - las reacciones son AFTER_COMMIT + `REQUIRES_NEW` e idempotentes, con su `ensure…`;
+  - las reacciones llegan por evento, se aplican una sola vez y toleran llegar tarde o repetidas;
   - RENAP y la subida de archivos van fuera de la transacción;
   - la concurrencia usa los mecanismos de la regla 12;
   - entre servicios, HTTP para decidir y evento para avisar; ninguna relación HTTP nueva sin ADR;

@@ -19,7 +19,7 @@
 - Nombre del método en inglés que describe el comportamiento: `rejectsEnrollmentWhenNoSeatsAreLeft()`. Estructura dada / cuando / entonces separada por líneas en blanco.
 - Unitarias: **fakes a mano** (`FakePartyRepository`, `RecordingEventPublisher`) como clases internas privadas; Mockito solo cuando un fake sea más largo que la prueba.
 - Tiempo controlado con `Clock.fixed(...)`; nunca `Instant.now()` en pruebas.
-- Integración: sin `@Transactional` en la clase (oculta los commits y los listeners AFTER_COMMIT). Datos únicos por prueba (códigos o CUI distintos) para no depender del orden.
+- Integración: sin `@Transactional` en la clase (oculta los commits). Datos únicos por prueba (códigos o CUI distintos) para no depender del orden.
 - RENAP, correo y almacenamiento se sustituyen por dobles **solo en pruebas** (`@TestConfiguration` o `@MockitoBean` del puerto).
 - Una violación de restricción se prueba **por su nombre** (`uk_parties_name`), saltándose el código cuando haga falta (`JdbcClient` directo).
 

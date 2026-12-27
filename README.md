@@ -5,8 +5,9 @@ Backend en Java 25 y Spring Boot que simula un proceso electoral en Guatemala. E
 | Carpeta | Qué es | Puerto local |
 | --- | --- | --- |
 | `gateway` | Única entrada de los clientes: valida el token y enruta por nombre lógico | 8080 |
-| `electoral-api` | Monolito modular con el resto de la lógica de negocio | 8081 |
+| `electoral-api` | Monolito modular: cuentas, elecciones, centros y mesas, partidos y candidaturas | 8081 |
 | `enrollment-service` | Padrón y empadronamiento, orquestado como SAGA con el cupo de `electoral-api` | 8083 |
+| `voting-service` | Papeleta, voto, escrutinio, participación y resultados | 8084 |
 | `notifications-service` | Recibe eventos, envía los correos con reintentos y guarda su registro | 8082 |
 | `discovery-server` | Eureka: registro y descubrimiento de servicios | 8761 |
 
@@ -64,6 +65,7 @@ docker compose up -d --build --wait   # todo construido desde el código: script
 scripts/run.sh                        # o bien: la API con Maven y lo que necesita en Docker
 scripts/run.sh notifications-service  # y los demás servicios con Maven, cada uno en otra terminal
 scripts/run.sh enrollment-service
+scripts/run.sh voting-service
 scripts/run.sh gateway
 ```
 
@@ -74,6 +76,7 @@ scripts/run.sh gateway
 | http://127.0.0.1:8081/swagger-ui.html | Swagger de `electoral-api`, directo: el Gateway solo publica `/api/**` |
 | http://127.0.0.1:8082/swagger-ui.html | Swagger de `notifications-service` |
 | http://127.0.0.1:8083/swagger-ui.html | Swagger de `enrollment-service` |
+| http://127.0.0.1:8084/swagger-ui.html | Swagger de `voting-service` |
 | http://127.0.0.1:15672 | Consola de RabbitMQ, con `RABBIT_USER` y `RABBIT_PASSWORD` |
 | http://127.0.0.1:8025 | Mailpit: los correos recibidos |
 
@@ -94,7 +97,7 @@ Solo el propietario de la cuenta de Docker Hub, desde la raíz del repositorio:
 ```sh
 DOCKERHUB_USER=$(sed -n 's/^DOCKERHUB_USER=//p' .env)
 docker login
-for service in discovery-server gateway electoral-api enrollment-service notifications-service; do
+for service in discovery-server gateway electoral-api enrollment-service voting-service notifications-service; do
   docker buildx build --platform linux/amd64,linux/arm64 -t "$DOCKERHUB_USER/$service:2.0.0" --push "$service"
 done
 ```
@@ -127,16 +130,14 @@ La evidencia de funcionamiento es la colección de Postman en `postman/`: carpet
 - `docs/manual-tecnico.md`: índice del manual técnico, con sus cinco partes en `docs/manual/` (problema, decisiones enfrentadas, blueprint del código, recorrido de la demo, RENAP, consistencia y privacidad del voto).
 - `docs/adr/`: decisiones de arquitectura; de la 0009 a la 0014, las de la separación en servicios ([índice](docs/adr/README.md)).
 - Swagger UI en http://127.0.0.1:8081/swagger-ui.html con ejemplos por operación; use **Authorize** con el `accessToken` del login.
-- Estado: `notifications-service` y `enrollment-service` ya están extraídos; `voting` y `results` siguen en el monolito.
 
 ## Estructura del monolito
 
 Paquete raíz `gt.edu.cunoc.electoral`. Las dependencias entre módulos pasan por `core.moduleapi`.
 
 - `civilregistry` (ACL a RENAP) ← `identity`, `elections`, `partidos`.
-- `elections` (elección, calendario, transiciones, publicación, centros, mesas y su ocupación) ← `partidos`, `voting`, `results`.
-- `partidos` (partidos, candidaturas, revisión, archivos) ← `voting`; implementa la SPI `ICandidacyFacts` de `elections`.
-- `voting` (copia de los empadronados sin CUI, participación, papeleta, escrutinio en conteos) ← `results`.
-- `identity` (cuentas, login, JWT). Nadie depende de `identity` ni de `results`. `shared` no depende de ningún módulo.
+- `elections` (elección, calendario, transiciones, centros, mesas y su ocupación) ← `partidos`.
+- `partidos` (partidos, candidaturas, revisión, archivos); implementa la SPI `ICandidacyFacts` de `elections`.
+- `identity` (cuentas, login, JWT). Nadie depende de `identity`. `shared` no depende de ningún módulo.
 
 `shared` contiene errores, seguridad, trazabilidad y el Outbox, que guarda los eventos de `elections`, `partidos` e `identity` en el esquema `messaging` y los envía a RabbitMQ. `configuration` reúne propiedades validadas y el reloj de Guatemala. Flyway mantiene un esquema por módulo. El adaptador de RENAP no necesita esquema propio. Consulta [AGENTS.md](AGENTS.md) antes de añadir un caso de uso.

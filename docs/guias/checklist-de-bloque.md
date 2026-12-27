@@ -10,7 +10,7 @@ Quien escribe el código la recorre completa antes de entregar. Lo que no se cum
 ## Arquitectura
 - [ ] Ningún módulo importa de otro algo fuera de su `core.moduleapi` (ArchUnit verde).
 - [ ] El dominio no importa Spring ni Jakarta; el core no conoce HTTP ni JPA.
-- [ ] RENAP y archivos fuera de la transacción; reacciones entre módulos AFTER_COMMIT e idempotentes.
+- [ ] RENAP y archivos fuera de la transacción; reacciones por evento, aplicadas una sola vez.
 - [ ] Entre servicios: ninguna tabla ajena, ninguna URL fija y ninguna llamada HTTP dentro de una transacción o un consumidor.
 - [ ] Toda llamada tiene tiempo máximo; solo se reintenta lo idempotente; los tiempos sumados caben en el tope de la operación.
 - [ ] Todo evento sale por el Outbox y todo consumidor descarta repetidos.
