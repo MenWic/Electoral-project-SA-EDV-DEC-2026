@@ -1761,6 +1761,12 @@ paths:
               schema:
                 type: string
                 format: binary
+        "401":
+          description: "Sin token válido: el Gateway lo exige en esta ruta"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "404":
           description: No existe o no es visible para quien consulta
           content:
@@ -1779,15 +1785,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetail"
-        "401":
-          description: Sin token válido
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetail"
       security:
       - bearer: []
-      - {}
   /api/v1/elections/{electionCode}/table-occupancy:
     get:
       tags:
@@ -1962,6 +1961,12 @@ paths:
               schema:
                 type: string
                 format: binary
+        "401":
+          description: "Sin token válido: el Gateway lo exige en esta ruta"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "404":
           description: No existe o no es visible para quien consulta
           content:
@@ -1980,15 +1985,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetail"
-        "401":
-          description: Sin token válido
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetail"
       security:
       - bearer: []
-      - {}
 components:
   schemas:
     ReserveSeatRequest:
