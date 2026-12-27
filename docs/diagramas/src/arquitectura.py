@@ -119,7 +119,7 @@ class Canvas:
             self.text(cursor, y, name, 13, 500, MUTED)
             cursor += len(name) * 7.2 + 28
 
-    def save(self):
+    def save(self, folder=OUTPUT):
         def tip(name, color):
             return (f'<marker id="{name}" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" '
                     f'markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="{color}"/></marker>')
@@ -128,8 +128,8 @@ class Canvas:
                f'role="img" aria-label="{escape(self.title)}"><title>{escape(self.title)}</title>'
                f'<defs>{tip("tip", LINE)}{tip("event", EVENT)}</defs>'
                f'<rect width="100%" height="100%" fill="#ffffff"/>' + "\n".join(self.parts) + "</svg>\n")
-        OUTPUT.joinpath(f"{self.name}.svg").write_text(svg, encoding="utf-8")
-        print(f"docs/diagramas/arquitectura/{self.name}.svg")
+        folder.joinpath(f"{self.name}.svg").write_text(svg, encoding="utf-8")
+        print(f"docs/diagramas/{folder.name}/{self.name}.svg")
 
 
 def context():

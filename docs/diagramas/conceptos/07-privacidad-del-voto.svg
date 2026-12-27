@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Quién votó y qué se votó, siempre separados"><title>Quién votó y qué se votó, siempre separados</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Quién votó y qué se votó, siempre separados</text>
+<text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">VOTING-SERVICE / 07</text>
+<rect x="24" y="74" width="280" height="92" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<g transform="translate(36 83) scale(0.833)"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-2a8 6 0 0 1 16 0v2Z" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="64" y="99" text-anchor="start" font-size="14" font-weight="700" fill="#1d4ed8" font-style="normal">electoral-api</text>
+<text x="38" y="121" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Sabe quién es la cuenta 57</text>
+<text x="38" y="139" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">No sabe si votó</text>
+<rect x="340" y="74" width="280" height="92" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<g transform="translate(352 83) scale(0.833)"><path d="M2 4h20v16H2Z M11 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M5 16q4-6 8 0 M15 9h4 M15 13h4" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="380" y="99" text-anchor="start" font-size="14" font-weight="700" fill="#15803d" font-style="normal">enrollment-service</text>
+<text x="354" y="121" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Sabe su CUI, centro y mesa</text>
+<text x="354" y="139" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">No sabe si votó</text>
+<rect x="656" y="74" width="280" height="92" rx="10" fill="#f5f5f4" stroke="#57534e" stroke-width="1.5"/>
+<g transform="translate(668 83) scale(0.833)"><path d="M2 5h20v14H2Z M2 6l10 8L22 6" fill="none" stroke="#57534e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="696" y="99" text-anchor="start" font-size="14" font-weight="700" fill="#57534e" font-style="normal">notifications-service</text>
+<text x="670" y="121" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Sabe su correo</text>
+<text x="670" y="139" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">No sabe si votó</text>
+<rect x="24" y="190" width="912" height="414" rx="10" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+<text x="44" y="217" text-anchor="start" font-size="15" font-weight="700" fill="#7e22ce" font-style="normal">voting-service · solo conoce números de cuenta, sin CUI, nombre ni correo</text>
+<text x="44" y="298" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Durante</text>
+<text x="44" y="317" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">la jornada</text>
+<rect x="150" y="236" width="280" height="146" rx="10" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="164" y="259" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a" font-style="normal">participations · quién votó</text>
+<text x="164" y="283" text-anchor="start" font-size="12" font-weight="600" fill="#475569" font-style="normal">quién</text>
+<text x="416" y="283" text-anchor="end" font-size="12" font-weight="600" fill="#475569" font-style="normal">xmin</text>
+<text x="164" y="310" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">cuenta 57</text>
+<rect x="364" y="294" width="52" height="22" rx="5" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="390" y="310" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207" font-style="normal">801</text>
+<text x="164" y="336" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">cuenta 12</text>
+<rect x="364" y="320" width="52" height="22" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="390" y="336" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8" font-style="normal">802</text>
+<text x="164" y="362" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">cuenta 90</text>
+<rect x="364" y="346" width="52" height="22" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="390" y="362" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d" font-style="normal">803</text>
+<text x="44" y="478" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Después</text>
+<text x="44" y="497" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">del cierre</text>
+<rect x="150" y="416" width="280" height="146" rx="10" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="164" y="439" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a" font-style="normal">participations · quién votó</text>
+<text x="164" y="463" text-anchor="start" font-size="12" font-weight="600" fill="#475569" font-style="normal">quién</text>
+<text x="416" y="463" text-anchor="end" font-size="12" font-weight="600" fill="#475569" font-style="normal">xmin</text>
+<text x="164" y="490" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">cuenta 57</text>
+<rect x="364" y="474" width="52" height="22" rx="5" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="390" y="490" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207" font-style="normal">801</text>
+<text x="164" y="516" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">cuenta 12</text>
+<rect x="364" y="500" width="52" height="22" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="390" y="516" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8" font-style="normal">802</text>
+<text x="164" y="542" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">cuenta 90</text>
+<rect x="364" y="526" width="52" height="22" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="390" y="542" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d" font-style="normal">803</text>
+<rect x="600" y="236" width="316" height="146" rx="10" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="614" y="259" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a" font-style="normal">cast_ballots · qué se votó</text>
+<text x="614" y="283" text-anchor="start" font-size="12" font-weight="600" fill="#475569" font-style="normal">papeleta sin dueño</text>
+<text x="902" y="283" text-anchor="end" font-size="12" font-weight="600" fill="#475569" font-style="normal">xmin</text>
+<text x="614" y="310" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">papeleta a</text>
+<rect x="850" y="294" width="52" height="22" rx="5" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="876" y="310" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a16207" font-style="normal">801</text>
+<text x="614" y="336" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">papeleta b</text>
+<rect x="850" y="320" width="52" height="22" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="876" y="336" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8" font-style="normal">802</text>
+<text x="614" y="362" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">papeleta c</text>
+<rect x="850" y="346" width="52" height="22" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="876" y="362" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d" font-style="normal">803</text>
+<rect x="600" y="416" width="316" height="146" rx="10" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="614" y="439" text-anchor="start" font-size="13.5" font-weight="700" fill="#0f172a" font-style="normal">cast_ballots · reordenadas</text>
+<text x="614" y="463" text-anchor="start" font-size="12" font-weight="600" fill="#475569" font-style="normal">papeleta sin dueño</text>
+<text x="902" y="463" text-anchor="end" font-size="12" font-weight="600" fill="#475569" font-style="normal">xmin</text>
+<text x="614" y="490" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">papeleta c</text>
+<rect x="850" y="474" width="52" height="22" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="876" y="490" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748b" font-style="normal">950</text>
+<text x="614" y="516" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">papeleta a</text>
+<rect x="850" y="500" width="52" height="22" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="876" y="516" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748b" font-style="normal">950</text>
+<text x="614" y="542" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">papeleta b</text>
+<rect x="850" y="526" width="52" height="22" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="876" y="542" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748b" font-style="normal">950</text>
+<text x="515" y="292" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">ninguna columna</text>
+<text x="515" y="309" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">en común, pero la</text>
+<text x="515" y="326" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">base anota la misma</text>
+<text x="515" y="343" text-anchor="middle" font-size="12.5" font-weight="600" fill="#b91c1c" font-style="normal">transacción</text>
+<text x="515" y="472" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">Scrutiny copia,</text>
+<text x="515" y="489" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">borra e inserta en</text>
+<text x="515" y="506" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0f172a" font-style="normal">orden aleatorio:</text>
+<text x="515" y="523" text-anchor="middle" font-size="12.5" font-weight="600" fill="#15803d" font-style="normal">ya no coinciden</text>
+<text x="44" y="588" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">Los números son un ejemplo. xmin es la columna oculta donde PostgreSQL guarda qué transacción escribió la fila</text>
+<rect x="24" y="622" width="912" height="35" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="38" y="646" font-size="13" fill="#0f172a"><tspan font-weight="700">Hacia afuera solo salen conteos:</tspan> votar no publica eventos, no envía correos, no se registra en logs y responde 201 sin cuerpo.</text></svg>

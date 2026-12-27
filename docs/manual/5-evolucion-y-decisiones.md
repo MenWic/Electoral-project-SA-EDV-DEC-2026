@@ -9,6 +9,10 @@
 > - Las **catorce decisiones** están en un ADR, y ninguna se borró: la nueva dice a cuál reemplaza.
 
 ## 13. Las decisiones del Proyecto 1, hoy
+Cada módulo del Proyecto 1 tiene un lugar claro en el Proyecto 2. El color dice en qué servicio quedó.
+
+![Del monolito a los servicios](../diagramas/conceptos/03-del-monolito-a-los-servicios.svg)
+
 Los enlaces de la primera columna abren el manual de la versión 1.0.0, donde está el contraste completo de cada una.
 
 | Decisión | Hoy | Qué cambió y por qué |

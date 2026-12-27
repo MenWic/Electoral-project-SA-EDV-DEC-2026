@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Genera los SVG de docs/diagramas: diagramas Mermaid (src/*.mmd) y tarjetas (src/tarjetas.json)
-# y arquitectura (src/arquitectura.py)
+# arquitectura (src/arquitectura.py) y las ideas que explica el manual (src/conceptos.py)
 # Sin argumentos todos, o solo los indicados por nombre
 # Uso: scripts/diagramas.sh | scripts/diagramas.sh 04-estados-eleccion 30-http-salud-y-cuentas
 # Requiere Node y npx, y Python 3 para las tarjetas; en contenedores sin sandbox, PUPPETEER_CONFIG apunta a un JSON
@@ -13,12 +13,15 @@ if [ ${#names[@]} -eq 0 ]; then
   for source in src/*.mmd; do names+=("$(basename "$source" .mmd)"); done
   python3 src/tarjetas.py
   python3 src/arquitectura.py
+  python3 -B src/conceptos.py
 fi
 
 for name in "${names[@]}"; do
-  # Las tarjetas no tienen fuente Mermaid: las dibuja tarjetas.py
+  # Sin fuente Mermaid, la dibuja Python: la carpeta del SVG dice cuál de los tres
   if [ ! -f "src/$name.mmd" ]; then
-    python3 src/tarjetas.py "$name"
+    if [ -f "arquitectura/$name.svg" ]; then python3 src/arquitectura.py "$name"
+    elif [ -f "conceptos/$name.svg" ]; then python3 -B src/conceptos.py "$name"
+    else python3 src/tarjetas.py "$name"; fi
     continue
   fi
   npx -y @mermaid-js/mermaid-cli@12 -q ${PUPPETEER_CONFIG:+-p "$PUPPETEER_CONFIG"} -c src/mermaid-config.json -b white -i "src/$name.mmd" -o "$name.svg"

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Cómo se llega a una decisión y cómo se aprueba"><title>Cómo se llega a una decisión y cómo se aprueba</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Cómo se llega a una decisión y cómo se aprueba</text>
+<text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">IDEAS / 02</text>
+<text x="24" y="92" text-anchor="start" font-size="14" font-weight="700" fill="#475569" font-style="normal">La pregunta de cada paso</text>
+<text x="24" y="258" text-anchor="start" font-size="14" font-weight="700" fill="#475569" font-style="normal">Una decisión seguida de principio a fin: D10, quién conduce el empadronamiento</text>
+<rect x="24" y="106" width="137" height="118" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+<text x="36" y="131" text-anchor="start" font-size="14" font-weight="700" fill="#c2410c" font-style="normal">1 · Idear</text>
+<text x="36" y="156" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">¿Qué frase del</text>
+<text x="36" y="175" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">enunciado obliga</text>
+<text x="36" y="194" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">a decidir?</text>
+<rect x="24" y="272" width="137" height="104" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+<text x="34" y="296" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">La reserva y el</text>
+<text x="34" y="316" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">registro: los dos</text>
+<text x="34" y="336" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">o ninguno</text>
+<polyline points="161,165 179,165" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<polyline points="161,324 179,324" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="179" y="106" width="137" height="118" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="2"/>
+<text x="191" y="131" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">2 · Analizar</text>
+<text x="191" y="156" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">¿Qué característica</text>
+<text x="191" y="175" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">está en juego y</text>
+<text x="191" y="194" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">qué se arriesga?</text>
+<rect x="179" y="272" width="137" height="104" rx="10" fill="#ffffff" stroke="#a16207" stroke-width="1.5"/>
+<text x="189" y="296" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">C2 · Consistencia.</text>
+<text x="189" y="316" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">Son dos bases:</text>
+<text x="189" y="336" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">un lugar podría</text>
+<text x="189" y="356" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">quedar perdido</text>
+<polyline points="316,165 334,165" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<polyline points="316,324 334,324" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="334" y="106" width="137" height="118" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+<text x="346" y="131" text-anchor="start" font-size="14" font-weight="700" fill="#4338ca" font-style="normal">3 · Comparar</text>
+<text x="346" y="156" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">¿Qué alternativas</text>
+<text x="346" y="175" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">hay y qué pierde</text>
+<text x="346" y="194" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">cada una?</text>
+<rect x="334" y="272" width="137" height="104" rx="10" fill="#ffffff" stroke="#4338ca" stroke-width="1.5"/>
+<text x="344" y="296" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">Coreografía por</text>
+<text x="344" y="316" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">eventos contra</text>
+<text x="344" y="336" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">orquestación con</text>
+<text x="344" y="356" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">un conductor</text>
+<polyline points="471,165 489,165" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<polyline points="471,324 489,324" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="489" y="106" width="137" height="118" rx="10" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+<text x="501" y="131" text-anchor="start" font-size="14" font-weight="700" fill="#7e22ce" font-style="normal">4 · Decidir</text>
+<text x="501" y="156" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">¿Qué elegimos y</text>
+<text x="501" y="175" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">qué aceptamos</text>
+<text x="501" y="194" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">a cambio?</text>
+<rect x="489" y="272" width="137" height="104" rx="10" fill="#ffffff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="499" y="296" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">ADR-0010: SAGA</text>
+<text x="499" y="316" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">orquestada. Sin</text>
+<text x="499" y="336" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">electoral-api nadie</text>
+<text x="499" y="356" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">se empadrona</text>
+<polyline points="626,165 644,165" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<polyline points="626,324 644,324" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="644" y="106" width="137" height="118" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="656" y="131" text-anchor="start" font-size="14" font-weight="700" fill="#1d4ed8" font-style="normal">5 · Construir</text>
+<text x="656" y="156" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">¿Se ve la decisión</text>
+<text x="656" y="175" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">en el código?</text>
+<rect x="644" y="272" width="137" height="104" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="654" y="296" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">EnrollCitizen</text>
+<text x="654" y="316" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">UseCase conduce,</text>
+<text x="654" y="336" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">SeatCompensation</text>
+<text x="654" y="356" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">deshace</text>
+<polyline points="781,165 799,165" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<polyline points="781,324 799,324" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="799" y="106" width="137" height="118" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="811" y="131" text-anchor="start" font-size="14" font-weight="700" fill="#15803d" font-style="normal">6 · Comprobar</text>
+<text x="811" y="156" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">¿Qué prueba falla</text>
+<text x="811" y="175" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">si se rompe?</text>
+<rect x="799" y="272" width="137" height="104" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="809" y="296" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">Un fallo provocado</text>
+<text x="809" y="316" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">tras la reserva</text>
+<text x="809" y="336" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">libera el lugar</text>
+<text x="809" y="356" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">(carpeta 05)</text>
+<polyline points="867,376 867,420 247,420 247,376" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#event)"/>
+<rect x="289.91999999999996" y="411" width="534.1600000000001" height="19" rx="4" fill="#ffffff"/>
+<text x="557" y="424" text-anchor="middle" font-size="13" font-weight="600" fill="#c2410c" font-style="normal">si la revisión o una prueba contradice lo decidido, se vuelve a analizar</text>
+<rect x="24" y="456" width="912" height="54" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="38" y="480" font-size="13" fill="#0f172a"><tspan font-weight="700">Aprobar es poder responder tres cosas:</tspan> qué exigencia cumple, qué se pierde con ella y qué prueba avisa si deja de cumplirse.</text>
+<text x="38" y="499" font-size="13" fill="#0f172a"><tspan font-weight="700">Un ADR aceptado no se edita:</tspan> si la decisión cambia, otro ADR lo reemplaza. Así se conserva el porqué de cada momento.</text></svg>

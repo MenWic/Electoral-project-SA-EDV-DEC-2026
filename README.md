@@ -117,7 +117,7 @@ Comandos cortos en `scripts/`, se ejecutan desde la raíz. Los que generan salid
 | `scripts/mail.sh` | envía un correo de prueba a Mailpit por SMTP |
 | `scripts/postman.sh` | corre la colección de Postman con Newman; acepta nombres de carpeta |
 | `scripts/openapi.sh` | exporta el contrato de cada servicio a `docs/openapi`, con el sistema arriba |
-| `scripts/diagramas.sh` | genera los SVG de `docs/diagramas`: arquitectura, diagramas Mermaid y tarjetas de `tarjetas.json` (necesita Python 3); acepta nombres de figura |
+| `scripts/diagramas.sh` | genera los SVG de `docs/diagramas`: arquitectura, conceptos, diagramas Mermaid y tarjetas de `tarjetas.json` (necesita Python 3); acepta nombres de figura |
 
 ## Evidencia
 

@@ -48,7 +48,11 @@ De esas frases salen las cinco características que deciden la estructura. Las d
 ## 3. Las decisiones, enfrentadas
 Cada decisión sigue el mismo camino: **la pregunta**, **las alternativas enfrentadas** en una tarjeta con lo que gana (▲) y pierde (▼) cada una, y **el dictamen** con lo que elegimos, por qué, qué aceptamos a cambio y su ADR.
 
-La numeración continúa la del Proyecto 1. Sus decisiones D1 a D8 no se repiten aquí: la [Parte V](5-evolucion-y-decisiones.md#13-las-decisiones-del-proyecto-1-hoy) dice cuáles siguen igual y cuáles cambiaron.
+El camino completo tiene seis pasos, y una decisión solo se da por buena cuando algo la comprueba. Así se recorrió con D10:
+
+![De la idea a la arquitectura](../diagramas/conceptos/02-de-la-idea-a-la-arquitectura.svg)
+
+La numeración continúa la del Proyecto 1. Sus decisiones D1 a D8 no se repiten aquí: la [Parte V](5-evolucion-y-decisiones.md#13-las-decisiones-del-proyecto-1-hoy) dice cuáles siguen igual y cuáles cambiaron. Esta figura une cada característica con las decisiones que provoca y con lo que las comprueba:
 
 ![De las características a las decisiones](../diagramas/13-de-caracteristicas-a-decisiones.svg)
 
@@ -242,6 +246,10 @@ Cada servicio tiene su base, su usuario y sus migraciones. Las cuatro bases comp
 
 Cuando un servicio necesita un dato de otro, la regla es: **si se decide ahora, se pide por HTTP; si ya pasó, llega por evento y se guarda una copia.**
 
+![Cómo obtener un dato ajeno](../diagramas/conceptos/04-como-obtener-un-dato-ajeno.svg)
+
+Aplicada a cada dato que cruza de un servicio a otro:
+
 | Quién necesita | Qué | Cómo lo obtiene | Vigencia | Riesgo y cómo se cubre |
 |---|---|---|---|---|
 | `enrollment-service` | Elección, plazo e inicio de la jornada | Copia de `EleccionProgramada` | No cambia: el calendario queda congelado al programar | Si el evento tarda, empadronarse responde 404 hasta que llegue |
@@ -301,10 +309,15 @@ Las migraciones de cada servicio (`<servicio>/src/main/resources/db/migration`) 
 ---
 
 ### 4.6 Qué pasa si algo cae
-Esta tabla es la razón de separar: dice qué sigue funcionando.
+Aquí se ve la razón de separar. La figura cruza cada caída con lo que una persona quiere hacer:
+
+![Qué pasa si algo cae](../diagramas/conceptos/05-que-pasa-si-algo-cae.svg)
+
+La tabla explica cada caso:
 
 | Cae | Deja de funcionar | Sigue funcionando |
 |---|---|---|
+| `gateway` | La entrada: ninguna petición de afuera llega | Lo que ya estaba en camino: eventos, correos y compensaciones |
 | `electoral-api` | Iniciar sesión, administrar la elección y empadronarse (503) | **Votar con la sesión ya iniciada**, resultados y participación; el reporte del padrón sale sin ocupación |
 | `enrollment-service` | Empadronarse y consultar el padrón | Todo lo demás, incluida la votación |
 | `voting-service` | Votar y ver resultados | Empadronarse. Los eventos de fase esperan en su cola |

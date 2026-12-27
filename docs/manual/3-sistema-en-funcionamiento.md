@@ -188,6 +188,8 @@ En la demo, el registro del ciudadano `electoral.demo.failing-cui` falla siempre
 
 **El lugar reservado sin empadronamiento confirmado.** Entre que `electoral-api` reserva y `enrollment-service` registra, el lugar está ocupado y todavía no hay un empadronado. En la corrida de evidencia esa ventana dura unas decenas de milisegundos. Si hay que compensar, dura hasta que se libere: en la misma petición, o en la siguiente vuelta de `SagaRecovery`. Si el servicio cae a la mitad, la recuperación toma la SAGA cuando vencen sus 12 segundos.
 
+![Ventana de la reserva](../diagramas/conceptos/06-ventana-de-la-reserva.svg)
+
 | Reporte | Qué cuenta | Qué se ve durante la ventana |
 |---|---|---|
 | `GET /elections/{code}/table-occupancy`, de `electoral-api` | Lugares tomados, confirmados o no | El lugar ya aparece ocupado |
@@ -285,6 +287,8 @@ Repartir el sistema agrega lugares por donde se podría filtrar un voto: otras b
 | Otra base | Cada usuario de PostgreSQL solo se conecta a la suya |
 
 **Por qué se reordena al cerrar.** PostgreSQL anota en cada fila, en una columna oculta llamada `xmin`, qué transacción la escribió. Participación y papeleta se escriben juntas para que nunca exista una sin la otra, y por eso comparten ese número. Al cerrar, `Scrutiny` copia las papeletas de la elección, las borra y las vuelve a insertar en orden aleatorio dentro de una sola transacción: todas quedan con el mismo `xmin`, distinto del de cualquier participación. El conteo ocurre en esa misma transacción, así que no hay resultados sin reordenamiento previo.
+
+![Privacidad del voto](../diagramas/conceptos/07-privacidad-del-voto.svg)
 
 > [!WARNING]
 > **Lo que queda, documentado.** Las medidas protegen de cualquier usuario del sistema y de los demás servicios. No protegen del todo de alguien con acceso administrativo a la base o al disco de `voting-service`:

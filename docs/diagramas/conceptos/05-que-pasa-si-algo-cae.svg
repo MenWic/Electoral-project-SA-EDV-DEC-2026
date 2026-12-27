@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="670" viewBox="0 0 960 670" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Qué sigue funcionando cuando algo cae"><title>Qué sigue funcionando cuando algo cae</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Qué sigue funcionando cuando algo cae</text>
+<text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">IDEAS / 05</text>
+<text x="24" y="104" text-anchor="start" font-size="14" font-weight="700" fill="#475569" font-style="normal">Si cae…</text>
+<text x="275" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">Iniciar</text>
+<text x="275" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">sesión</text>
+<text x="377" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">Administrar</text>
+<text x="377" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">la elección</text>
+<text x="479" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">Postular</text>
+<text x="479" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">candidatos</text>
+<text x="581" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">Empa-</text>
+<text x="581" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">dronarse</text>
+<text x="683" y="97" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">Votar</text>
+<text x="785" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">Ver</text>
+<text x="785" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">resultados</text>
+<text x="887" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">Recibir</text>
+<text x="887" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" font-style="normal">correos</text>
+<text x="24" y="150" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">gateway</text>
+<rect x="228" y="124" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="275" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="330" y="124" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="377" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="432" y="124" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="479" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="534" y="124" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="581" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="636" y="124" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="683" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="738" y="124" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="785" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="840" y="124" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="887" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<text x="24" y="200" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">electoral-api</text>
+<rect x="228" y="174" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="275" y="199" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="330" y="174" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="377" y="199" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="432" y="174" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="479" y="199" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="534" y="174" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="581" y="199" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="636" y="174" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+<text x="683" y="199" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="738" y="174" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="785" y="199" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="840" y="174" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="887" y="199" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<text x="24" y="250" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">enrollment-service</text>
+<rect x="228" y="224" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="275" y="249" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="330" y="224" width="94" height="40" rx="8" fill="#fef3c7" stroke="#a16207" stroke-width="1.2"/>
+<text x="377" y="249" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207" font-style="normal">después</text>
+<rect x="432" y="224" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="479" y="249" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="534" y="224" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="581" y="249" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="636" y="224" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="683" y="249" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="738" y="224" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="785" y="249" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="840" y="224" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="887" y="249" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<text x="24" y="300" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">voting-service</text>
+<rect x="228" y="274" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="275" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="330" y="274" width="94" height="40" rx="8" fill="#fef3c7" stroke="#a16207" stroke-width="1.2"/>
+<text x="377" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207" font-style="normal">después</text>
+<rect x="432" y="274" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="479" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="534" y="274" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="581" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="636" y="274" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="683" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="738" y="274" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="785" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="840" y="274" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="887" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<text x="24" y="350" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">notifications-service</text>
+<rect x="228" y="324" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="275" y="349" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="330" y="324" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="377" y="349" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="432" y="324" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="479" y="349" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="534" y="324" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="581" y="349" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="636" y="324" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="683" y="349" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="738" y="324" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="785" y="349" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="840" y="324" width="94" height="40" rx="8" fill="#fef3c7" stroke="#a16207" stroke-width="1.2"/>
+<text x="887" y="349" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207" font-style="normal">después</text>
+<text x="24" y="400" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">RabbitMQ</text>
+<rect x="228" y="374" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="275" y="399" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="330" y="374" width="94" height="40" rx="8" fill="#fef3c7" stroke="#a16207" stroke-width="1.2"/>
+<text x="377" y="399" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207" font-style="normal">después</text>
+<rect x="432" y="374" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="479" y="399" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="534" y="374" width="94" height="40" rx="8" fill="#fef3c7" stroke="#a16207" stroke-width="1.2"/>
+<text x="581" y="399" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207" font-style="normal">después</text>
+<rect x="636" y="374" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="683" y="399" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="738" y="374" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="785" y="399" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="840" y="374" width="94" height="40" rx="8" fill="#fef3c7" stroke="#a16207" stroke-width="1.2"/>
+<text x="887" y="399" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207" font-style="normal">después</text>
+<text x="24" y="450" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">RENAP</text>
+<rect x="228" y="424" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="275" y="449" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="330" y="424" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="377" y="449" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="432" y="424" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="479" y="449" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="534" y="424" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="581" y="449" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="636" y="424" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="683" y="449" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="738" y="424" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="785" y="449" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="840" y="424" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="887" y="449" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<text x="24" y="500" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Almacén de archivos</text>
+<rect x="228" y="474" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="275" y="499" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="330" y="474" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="377" y="499" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="432" y="474" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="479" y="499" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="534" y="474" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="581" y="499" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="636" y="474" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="683" y="499" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="738" y="474" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="785" y="499" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<rect x="840" y="474" width="94" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+<text x="887" y="499" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">sigue</text>
+<text x="24" y="550" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">PostgreSQL</text>
+<rect x="228" y="524" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="275" y="549" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="330" y="524" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="377" y="549" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="432" y="524" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="479" y="549" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="534" y="524" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="581" y="549" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="636" y="524" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="683" y="549" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="738" y="524" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="785" y="549" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="840" y="524" width="94" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+<text x="887" y="549" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-style="normal">no</text>
+<rect x="24" y="586" width="912" height="35" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="38" y="610" font-size="13" fill="#0f172a"><tspan font-weight="700">Votar solo depende del Gateway, de voting-service y de su base:</tspan> con la sesión ya iniciada, ninguna otra caída lo detiene.</text>
+<text x="24" y="652" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">«después»: el cambio se confirma y su efecto llega cuando el servicio vuelve, porque el evento espera en el Outbox o en su cola</text></svg>

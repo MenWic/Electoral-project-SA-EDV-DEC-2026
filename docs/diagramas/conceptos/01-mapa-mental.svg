@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Mapa mental · Qué sostiene esta arquitectura"><title>Mapa mental · Qué sostiene esta arquitectura</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Mapa mental · Qué sostiene esta arquitectura</text>
+<text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">IDEAS / 01</text>
+<path d="M384 330C354.0 330 354.0 154 324 154" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+<rect x="24" y="80" width="300" height="148" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<g transform="translate(37 92) scale(0.917)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="68" y="108" text-anchor="start" font-size="15" font-weight="700" fill="#1d4ed8" font-style="normal">Separar donde se gana algo</text>
+<text x="68" y="127" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">D9 · Parte I</text>
+<circle cx="44" cy="152" r="3.5" fill="#1d4ed8"/>
+<text x="56" y="157" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Cada fase carga a un servicio distinto</text>
+<circle cx="44" cy="176" r="3.5" fill="#1d4ed8"/>
+<text x="56" y="181" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Una base y un usuario por servicio</text>
+<circle cx="44" cy="200" r="3.5" fill="#1d4ed8"/>
+<text x="56" y="205" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Módulos que cambian juntos, juntos</text>
+<path d="M576 330C606.0 330 606.0 154 636 154" fill="none" stroke="#15803d" stroke-width="3"/>
+<rect x="636" y="80" width="300" height="148" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<g transform="translate(649 92) scale(0.917)"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="680" y="108" text-anchor="start" font-size="15" font-weight="700" fill="#15803d" font-style="normal">Terminar completo o deshacer</text>
+<text x="680" y="127" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">D10 y D15 · 9.5</text>
+<circle cx="656" cy="152" r="3.5" fill="#15803d"/>
+<text x="668" y="157" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">SAGA: pasos locales y compensación</text>
+<circle cx="656" cy="176" r="3.5" fill="#15803d"/>
+<text x="668" y="181" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Una mesa bloqueada a la vez</text>
+<circle cx="656" cy="200" r="3.5" fill="#15803d"/>
+<text x="668" y="205" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Consistencia eventual entre servicios</text>
+<path d="M384 330C354.0 330 354.0 332 324 332" fill="none" stroke="#ea580c" stroke-width="3"/>
+<rect x="24" y="258" width="300" height="148" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<g transform="translate(37 270) scale(0.917)"><path fill="#FF6600" d="M23.035 9.601h-7.677a.956.956 0 01-.962-.962V.962a.956.956 0 00-.962-.956h-2.75a.956.956 0 00-.963.956V8.64a.956.956 0 01-.962.962H6.241a.956.956 0 01-.962-.962V.962A.956.956 0 004.317.006h-2.75a.956.956 0 00-.963.956v22.076c0 .533.43.962.962.962h21.469c.533 0 .962-.43.962-.962V10.563a.956.956 0 00-.962-.962zm-3.86 8.152a1.437 1.437 0 01-1.442 1.443h-1.924a1.437 1.437 0 01-1.443-1.443v-1.924a1.437 1.437 0 011.443-1.443h1.924a1.437 1.437 0 011.443 1.443z"/></g>
+<text x="68" y="286" text-anchor="start" font-size="15" font-weight="700" fill="#ea580c" font-style="normal">Avisar hechos sin perderlos</text>
+<text x="68" y="305" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">D11 y D12 · 9.8</text>
+<circle cx="44" cy="330" r="3.5" fill="#ea580c"/>
+<text x="56" y="335" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Outbox: el evento nace con el cambio</text>
+<circle cx="44" cy="354" r="3.5" fill="#ea580c"/>
+<text x="56" y="359" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Consumidor que descarta repetidos</text>
+<circle cx="44" cy="378" r="3.5" fill="#ea580c"/>
+<text x="56" y="383" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Copia local en lugar de preguntar</text>
+<path d="M576 330C606.0 330 606.0 332 636 332" fill="none" stroke="#a16207" stroke-width="3"/>
+<rect x="636" y="258" width="300" height="148" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="2"/>
+<g transform="translate(649 270) scale(0.917)"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12l7-7" fill="none" stroke="#a16207" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="680" y="286" text-anchor="start" font-size="15" font-weight="700" fill="#a16207" font-style="normal">Fallar sin arrastrar a otros</text>
+<text x="680" y="305" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">D14 · 9.5b</text>
+<circle cx="656" cy="330" r="3.5" fill="#a16207"/>
+<text x="668" y="335" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Tiempo máximo y un reintento</text>
+<circle cx="656" cy="354" r="3.5" fill="#a16207"/>
+<text x="668" y="359" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Circuit Breaker al reservar</text>
+<circle cx="656" cy="378" r="3.5" fill="#a16207"/>
+<text x="668" y="383" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Respuesta a medias, y lo dice</text>
+<path d="M384 330C354.0 330 354.0 510 324 510" fill="none" stroke="#a16207" stroke-width="3"/>
+<rect x="24" y="436" width="300" height="148" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="2"/>
+<g transform="translate(37 448) scale(0.917)"><path fill="#000000" d="M10.2 0v6.456L12 8.928l1.8-2.472V0zm3.6 6.456v3.072l2.904-.96L20.52 3.36l-2.928-2.136zm2.904 2.112l-1.8 2.496 2.928.936 6.144-1.992-1.128-3.432zM17.832 12l-2.928.936 1.8 2.496 6.144 1.992 1.128-3.432zm-1.128 3.432l-2.904-.96v3.072l3.792 5.232 2.928-2.136zM13.8 17.544L12 15.072l-1.8 2.472V24h3.6zm-3.6 0v-3.072l-2.904.96L3.48 20.64l2.928 2.136zm-2.904-2.112l1.8-2.496L6.168 12 .024 13.992l1.128 3.432zM6.168 12l2.928-.936-1.8-2.496-6.144-1.992-1.128 3.432zm1.128-3.432l2.904.96V6.456L6.408 1.224 3.48 3.36Z"/></g>
+<text x="68" y="464" text-anchor="start" font-size="15" font-weight="700" fill="#a16207" font-style="normal">No confiar en la red</text>
+<text x="68" y="483" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">D13 · sección 11</text>
+<circle cx="44" cy="508" r="3.5" fill="#a16207"/>
+<text x="56" y="513" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Cada servicio valida el token</text>
+<circle cx="44" cy="532" r="3.5" fill="#a16207"/>
+<text x="56" y="537" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Una credencial propia entre servicios</text>
+<circle cx="44" cy="556" r="3.5" fill="#a16207"/>
+<text x="56" y="561" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Rutas internas sin publicar</text>
+<path d="M576 330C606.0 330 606.0 510 636 510" fill="none" stroke="#7e22ce" stroke-width="3"/>
+<rect x="636" y="436" width="300" height="148" rx="10" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+<g transform="translate(649 448) scale(0.917)"><path d="M5 11h14v10H5Z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2" fill="none" stroke="#7e22ce" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<text x="680" y="464" text-anchor="start" font-size="15" font-weight="700" fill="#7e22ce" font-style="normal">Proteger el secreto del voto</text>
+<text x="680" y="483" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">D5 · 9.6</text>
+<circle cx="656" cy="508" r="3.5" fill="#7e22ce"/>
+<text x="668" y="513" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Quién votó y qué se votó, sin vínculo</text>
+<circle cx="656" cy="532" r="3.5" fill="#7e22ce"/>
+<text x="668" y="537" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Votar no emite evento ni deja log</text>
+<circle cx="656" cy="556" r="3.5" fill="#7e22ce"/>
+<text x="668" y="561" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Papeletas reordenadas al cerrar</text>
+<rect x="376" y="268" width="208" height="124" rx="62" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.5"/>
+<text x="480" y="308" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a" font-style="normal">Sistema electoral</text>
+<text x="480" y="329" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">4 servicios de negocio,</text>
+<text x="480" y="350" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">cada uno con su base,</text>
+<text x="480" y="371" text-anchor="middle" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Gateway y Eureka</text>
+<text x="480" y="638" text-anchor="middle" font-size="13" font-weight="500" fill="#475569" font-style="normal">Cada rama es una idea del curso, dónde se decidió y con qué se cumple aquí</text></svg>

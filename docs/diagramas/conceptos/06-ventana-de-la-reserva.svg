@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Cuánto dura un lugar reservado sin confirmar"><title>Cuánto dura un lugar reservado sin confirmar</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Cuánto dura un lugar reservado sin confirmar</text>
+<text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">IDEAS / 06</text>
+<text x="24" y="92" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">El tiempo avanza a la derecha y no está a escala</text>
+<text x="24" y="134" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Todo sale bien</text>
+<text x="24" y="154" text-anchor="start" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">La ventana dura unas</text>
+<text x="24" y="171" text-anchor="start" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">decenas de milisegundos</text>
+<rect x="230" y="140" width="70" height="34" rx="4" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<rect x="300" y="140" width="636" height="34" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="618.0" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d" font-style="normal">empadronado</text>
+<text x="230" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="#334155" font-style="normal">reserva</text>
+<text x="300" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="#334155" font-style="normal">registro en el padrón · 201</text>
+<text x="24" y="218" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Falla el registro</text>
+<text x="24" y="238" text-anchor="start" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">Se libera en la misma</text>
+<text x="24" y="255" text-anchor="start" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">petición</text>
+<rect x="230" y="224" width="190" height="34" rx="4" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="325.0" y="246" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207" font-style="normal">ocupado, sin confirmar</text>
+<rect x="420" y="224" width="516" height="34" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="678.0" y="246" text-anchor="middle" font-size="13" font-weight="700" fill="#475569" font-style="normal">libre otra vez</text>
+<text x="230" y="216" text-anchor="start" font-size="12.5" font-weight="600" fill="#334155" font-style="normal">reserva</text>
+<text x="420" y="216" text-anchor="start" font-size="12.5" font-weight="600" fill="#334155" font-style="normal">SeatCompensation libera · 503</text>
+<text x="24" y="302" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">No llegó la respuesta</text>
+<text x="24" y="322" text-anchor="start" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">SagaRecovery insiste</text>
+<text x="24" y="339" text-anchor="start" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">cada 5 segundos</text>
+<rect x="230" y="308" width="330" height="34" rx="4" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="395.0" y="330" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207" font-style="normal">quizá ocupado</text>
+<rect x="560" y="308" width="376" height="34" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="748.0" y="330" text-anchor="middle" font-size="13" font-weight="700" fill="#475569" font-style="normal">libre otra vez</text>
+<text x="230" y="300" text-anchor="start" font-size="12.5" font-weight="600" fill="#334155" font-style="normal">¿reservó? · 504</text>
+<text x="560" y="300" text-anchor="start" font-size="12.5" font-weight="600" fill="#334155" font-style="normal">SagaRecovery libera</text>
+<text x="24" y="386" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">El servicio se detiene</text>
+<text x="24" y="406" text-anchor="start" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">Se retoma al vencer sus</text>
+<text x="24" y="423" text-anchor="start" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">12 segundos</text>
+<rect x="230" y="392" width="450" height="34" rx="4" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="455.0" y="414" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207" font-style="normal">ocupado, sin confirmar</text>
+<rect x="680" y="392" width="256" height="34" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="808.0" y="414" text-anchor="middle" font-size="13" font-weight="700" fill="#475569" font-style="normal">libre otra vez</text>
+<text x="230" y="384" text-anchor="start" font-size="12.5" font-weight="600" fill="#334155" font-style="normal">reserva</text>
+<text x="680" y="384" text-anchor="start" font-size="12.5" font-weight="600" fill="#334155" font-style="normal">vence y se libera</text>
+<rect x="24" y="462" width="912" height="54" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="38" y="486" font-size="13" fill="#0f172a"><tspan font-weight="700">Mientras la barra es amarilla,</tspan> el lugar cuenta en table-occupancy y todavía no en totalEnrolled.</text>
+<text x="38" y="505" font-size="13" fill="#0f172a"><tspan font-weight="700">Por eso el error posible es rechazar a alguien de más,</tspan> nunca asignar dos veces el mismo lugar.</text>
+<rect x="24" y="550" width="912" height="1" rx="0" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="0"/>
+<rect x="44" y="561" width="13" height="13" rx="3" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="65" y="572" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Reservado, SAGA sin terminar</text>
+<rect x="294.6" y="561" width="13" height="13" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="315.6" y="572" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Confirmado en el padrón</text>
+<rect x="509.20000000000005" y="561" width="13" height="13" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="530.2" y="572" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Disponible</text></svg>
