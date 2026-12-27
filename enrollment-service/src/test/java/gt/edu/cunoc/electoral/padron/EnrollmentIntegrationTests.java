@@ -16,6 +16,7 @@ import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -75,6 +76,14 @@ class EnrollmentIntegrationTests {
         assertThat(body(mine)).contains("\"centerCode\":\"C-1\"", "\"enrolledAt\"");
         assertThat(JsonPath.<String>read(body(request), "$.status")).isEqualTo("COMPLETADA");
         assertThat(JsonPath.<List<String>>read(body(request), "$.steps[*].name")).isEqualTo(STEPS);
+    }
+
+    @Test
+    void findsTheElectionByItsCodeInLowerCase() throws Exception {
+        var response = mvc.perform(MockMvcRequestBuilders.get(URL.toLowerCase(Locale.ROOT) + "/enrollments")
+                .with(ADMIN)).andReturn().getResponse();
+
+        assertThat(response.getStatus()).isEqualTo(200);
     }
 
     @Test

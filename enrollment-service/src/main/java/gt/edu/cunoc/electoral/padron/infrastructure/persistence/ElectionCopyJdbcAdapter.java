@@ -31,11 +31,12 @@ class ElectionCopyJdbcAdapter implements IElectionCopyRepository {
             .update();
     }
 
+    // Los códigos se guardan en mayúsculas: "gt-2027" y "GT-2027" son la misma elección
     @Override
     public Optional<ElectionCopy> findByCode(String code) {
         return jdbc.sql("""
                 SELECT election_id, code, enrollment_deadline, starts_at
-                FROM padron.election_copies WHERE code = :code
+                FROM padron.election_copies WHERE code = upper(:code)
                 """)
             .param("code", code)
             .query((rs, row) -> new ElectionCopy(rs.getLong("election_id"), rs.getString("code"),
