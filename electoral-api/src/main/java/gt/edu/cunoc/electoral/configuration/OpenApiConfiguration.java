@@ -57,12 +57,14 @@ class OpenApiConfiguration {
     }
 
     // Las consultas públicas aceptan token porque el representante y el personal ven más: aquí queda como opcional
+    // Si el Endpoint declara su propio 401, el token es obligatorio
     @Bean
     OperationCustomizer optionalTokenInPublicOperations() {
         return (operation, handler) -> {
             var access = handler.getMethodAnnotation(PreAuthorize.class);
             boolean isPublic = access != null && "permitAll()".equals(access.value());
-            if (isPublic && operation.getSecurity() != null) {
+            boolean requiresToken = operation.getResponses().containsKey("401");
+            if (isPublic && !requiresToken && operation.getSecurity() != null) {
                 operation.addSecurityItem(NO_TOKEN);
             }
             return operation;
@@ -75,11 +77,12 @@ class OpenApiConfiguration {
             responses.putIfAbsent("400",
                     new ApiResponse().description("Formato incorrecto; errors detalla cada campo"));
         }
-        if (operation.getSecurity() != null) {
-            responses.putIfAbsent("401", new ApiResponse().description("Sin token válido"));
-        }
-        if (operation.getSecurity() != null && !operation.getSecurity().contains(NO_TOKEN)) {
-            responses.putIfAbsent("403", new ApiResponse().description("El rol no lo permite"));
+        // Quien declara su propio 401 responde 404 a quien no tiene permiso, no 403
+        if (operation.getSecurity() != null && !responses.containsKey("401")) {
+            responses.addApiResponse("401", new ApiResponse().description("Sin token válido"));
+            if (!operation.getSecurity().contains(NO_TOKEN)) {
+                responses.putIfAbsent("403", new ApiResponse().description("El rol no lo permite"));
+            }
         }
         responses.forEach((code, response) -> {
             if (code.startsWith("4") || code.startsWith("5")) {

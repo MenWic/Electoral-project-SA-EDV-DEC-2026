@@ -37,6 +37,7 @@ class DownloadCandidacyDocumentEndpoint {
             description = "Solo representante, revisores y administrador. Sin permiso responde 404.")
     @ApiResponse(responseCode = "200", description = "Contenido del archivo", content =
             @Content(mediaType = "application/pdf", schema = @Schema(type = "string", format = "binary")))
+    @ApiResponse(responseCode = "401", description = "Sin token válido: el Gateway lo exige en esta ruta")
     @ApiResponse(responseCode = "404", description = "No existe o no es visible para quien consulta")
     @ApiResponse(responseCode = "503", description = "Almacenamiento no disponible")
     public ResponseEntity<byte[]> download(
