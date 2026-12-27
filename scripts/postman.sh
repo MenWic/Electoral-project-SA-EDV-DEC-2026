@@ -13,5 +13,5 @@ folders=()
 for name in "$@"; do folders+=(--folder "$name"); done
 
 npx -y newman run postman/electoral.postman_collection.json \
-  -e postman/local.postman_environment.json "${folders[@]}" 2>&1 | tee "$log"
+  -e postman/local.postman_environment.json --env-var enrollmentMinutes=2 "${folders[@]}" 2>&1 | tee "$log"
 echo "Log: $log"
