@@ -10,7 +10,7 @@
 
 La colección está en `postman/` ([cómo usarla](../../postman/README.md)) y todas sus peticiones entran por el Gateway, salvo las de la carpeta 09. Las tarjetas de petición y respuesta copian respuestas reales de una corrida completa contra RENAP y terminan con la clase que responde.
 
-Las carpetas 01 a 04 recorren trámites que siguen dentro de `electoral-api` y responden igual que en el Proyecto 1. Por eso conservan las capturas de Postman tomadas con la versión 1.0.0.
+Casi todas las secciones cierran con su **evidencia en Postman**: una captura a la vista y las demás en una lista. Las carpetas 01 a 04 recorren trámites que siguen dentro de `electoral-api` y responden igual que en el Proyecto 1, así que conservan las capturas tomadas con la versión 1.0.0. Las de las carpetas 05 a 09 son respuestas de una corrida completa de la versión 2.0.0, guardadas en Postman como ejemplos.
 
 ![Recorrido de la demostración](../diagramas/12-recorrido-de-la-demo.svg)
 
@@ -118,7 +118,7 @@ La visibilidad la decide `RequestAccess`: el público solo ve lo aprobado y lo q
 ![El contenido del archivo debe corresponder al formato del logo.](../evidencia/flujos/03-01-pdf-presentado-como-logo-422.png)
 
 <details>
-<summary>Las otras 7 capturas de esta carpeta</summary>
+<summary>Las otras 8 capturas de esta carpeta</summary>
 
 - [La API rechaza un logo de 3 MB.](../evidencia/flujos/03-02-logo-de-3-mb-413.png)
 - [El representante inscribe el partido con su documentación.](../evidencia/flujos/03-03-inscribir-partido-201.png)
@@ -127,6 +127,7 @@ La visibilidad la decide `RequestAccess`: el público solo ve lo aprobado y lo q
 - [El representante corrige y reenvía la solicitud.](../evidencia/flujos/03-06-corregir-y-reenviar-200.png)
 - [El revisor aprueba la versión corregida.](../evidencia/flujos/03-07-aprobar-200.png)
 - [El historial conserva las decisiones sobre el partido.](../evidencia/flujos/03-08-estado-e-historial-200.png)
+- [Sin token, el Gateway no entrega el documento legal (versión 2.0.0).](../evidencia/flujos/03-09-documento-sin-sesion-401.png)
 
 </details>
 
@@ -227,6 +228,20 @@ Sin competencia, empadronarse tarda unos 220 ms, y la mayor parte es la consulta
 
 Dentro de un servicio la consistencia es inmediata. Entre servicios es **eventual**: cerca de un segundo, lo que tarda el Outbox en enviar. Con RabbitMQ detenido la espera crece, pero no se pierde nada ([medido en 9.8](#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos)).
 
+**Evidencia en Postman · 05 Programación y padrón**
+
+![La solicitud quedó COMPENSADA, con su motivo y la hora de cada paso.](../evidencia/flujos/05-03-solicitud-compensada-200.png)
+
+<details>
+<summary>Las otras 4 capturas de esta carpeta</summary>
+
+- [El registro en el padrón falla después de reservar: 503, y el aviso de que el lugar se liberó.](../evidencia/flujos/05-02-falla-despues-de-reservar-503.png)
+- [El empadronamiento completo responde con el centro y la mesa asignados.](../evidencia/flujos/05-04-empadronarse-201.png)
+- [Un ciudadano solo se empadrona una vez por elección.](../evidencia/flujos/05-06-empadronarse-otra-vez-409.png)
+- [El reporte del administrador reúne empadronados y lugares libres.](../evidencia/flujos/05-07-reporte-del-padron.png)
+
+</details>
+
 ---
 
 ## 9.5b Cuando electoral-api no responde · 05b Circuito abierto
@@ -276,6 +291,19 @@ El 422 del final también es una buena respuesta: la mesa de la demo ya estaba l
 | Lo mismo, con solicitudes una tras otra | La primera gasta sus tres intentos y recibe 504 en 3.8 s, la segunda abre el circuito y la tercera recibe 503 en 0.2 s |
 | 300 votos mientras `electoral-api` no contesta | 300 aceptados: votar no depende de él |
 | 100 solicitudes a la vez por el Gateway a un servicio que tarda 1 s | 20.1 s con las 5 conexiones que abre la biblioteca y 2.2 s con 50 |
+
+**Evidencia en Postman · 05b Circuito abierto**
+
+![Sin electoral-api, el reporte entrega los empadronados y declara que no conoce la ocupación.](../evidencia/flujos/05b-04-reporte-sin-ocupacion-200.png)
+
+<details>
+<summary>Las otras 3 capturas de esta carpeta</summary>
+
+- [Con electoral-api detenido, la primera solicitud agota sus tres intentos: 503 en 818 ms.](../evidencia/flujos/05b-01-sin-electoral-api-503.png)
+- [Con el circuito abierto, el mismo 503 llega sin llamar, en 189 ms.](../evidencia/flujos/05b-02-circuito-abierto-503.png)
+- [El circuito se cerró: electoral-api vuelve a contestar que no hay lugares.](../evidencia/flujos/05b-06-circuito-cerrado-422.png)
+
+</details>
 
 ---
 
@@ -335,6 +363,20 @@ Repartir el sistema agrega lugares por donde se podría filtrar un voto: otras b
 
 El porqué está en [ADR-0004](../adr/0004-privacidad-del-voto.md) y, para el rastro tras el cierre, en [ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md). Las pruebas lo vigilan: esquema sin columnas de ciudadano, logs sin rastro del voto, ningún evento al votar y ningún `xmin` común después del cierre.
 
+**Evidencia en Postman · 06 Jornada y voto**
+
+![La segunda papeleta del mismo ciudadano se rechaza.](../evidencia/flujos/06-05-votar-otra-vez-409.png)
+
+<details>
+<summary>Las otras 4 capturas de esta carpeta</summary>
+
+- [La participación es pública y solo muestra conteos.](../evidencia/flujos/06-01-participacion-publica-200.png)
+- [Cada ciudadano recibe las opciones de su municipio.](../evidencia/flujos/06-02-mi-papeleta-200.png)
+- [La papeleta exige una opción por cargo.](../evidencia/flujos/06-03-papeleta-sin-alcaldia-422.png)
+- [Votar responde 201 sin cuerpo: no hay nada que ligue al votante con su papeleta.](../evidencia/flujos/06-04-votar-201-sin-cuerpo.png)
+
+</details>
+
 ---
 
 ## 9.7 Cierre, escrutinio y publicación · 07 Cierre y resultados
@@ -352,6 +394,19 @@ Los resultados pasan por SIN_PUBLICAR, PRELIMINAR y DEFINITIVO sobre las mismas 
 ![07 Cierre y resultados](../diagramas/36-http-resultados.svg)
 
 [El informe en PDF](../evidencia/06-resultados-pdf.png) de la elección de demostración.
+
+**Evidencia en Postman · 07 Cierre y resultados**
+
+![Los definitivos no se publican antes que los preliminares.](../evidencia/flujos/07-02-definitivos-antes-de-preliminares-409.png)
+
+<details>
+<summary>Las otras 3 capturas de esta carpeta</summary>
+
+- [Los resultados preliminares, con votos y porcentajes.](../evidencia/flujos/07-03-resultados-preliminares-200.png)
+- [La misma ruta con `Accept: application/pdf` se rechaza mientras los resultados son preliminares.](../evidencia/flujos/07-04-pdf-antes-de-definitivos-409.png)
+- [Los mismos conteos, ya definitivos.](../evidencia/flujos/07-05-resultados-definitivos-200.png)
+
+</details>
 
 ---
 
@@ -377,6 +432,17 @@ La revisión guarda su cambio y el evento `RevisionResuelta` en la misma transac
 
 El [correo de empadronamiento](../evidencia/03-mailpit-empadronamiento.png) dice centro y mesa, nunca preferencias. Cuando un aviso termina, su cuerpo se borra de la base. El reintento de la entrega y el del evento son distintos: un evento que falla se intenta de nuevo tres veces y pasa a la [cola de fallidos](6-catalogo-de-eventos.md#colas).
 
+**Evidencia en Postman · 08 Notificaciones y eventos**
+
+![El evento publicado dos veces dejó un solo aviso, el primero de la lista.](../evidencia/flujos/08-04-un-solo-registro-200.png)
+
+<details>
+<summary>La otra captura de esta carpeta</summary>
+
+- [El administrador consulta cada aviso con su estado, sus intentos y sus fechas.](../evidencia/flujos/08-02-registro-de-notificaciones.png)
+
+</details>
+
 ---
 
 ## 9.9 Seguridad de cada servicio · 09 Seguridad de cada servicio
@@ -388,6 +454,19 @@ Esta carpeta es la única que llama directo a los puertos de los servicios. Sin 
 ![09 Seguridad de cada servicio](../diagramas/41-http-seguridad.svg)
 
 Las reglas completas están en [11 · Seguridad](4-operacion-y-evidencia.md#11-seguridad).
+
+**Evidencia en Postman · 09 Seguridad de cada servicio**
+
+![Una ruta interna rechaza incluso al administrador.](../evidencia/flujos/09-05-ruta-interna-como-administrador-403.png)
+
+<details>
+<summary>Las otras 3 capturas de esta carpeta</summary>
+
+- [electoral-api, llamado directo y sin token, responde 401.](../evidencia/flujos/09-01-directo-sin-token-401.png)
+- [enrollment-service, llamado directo con otro rol, responde 403.](../evidencia/flujos/09-02-empadronamiento-directo-403.png)
+- [El Gateway no publica las rutas internas.](../evidencia/flujos/09-06-gateway-no-publica-internas-404.png)
+
+</details>
 
 ---
 
