@@ -74,10 +74,10 @@ Una petición se comprueba dos veces: el Gateway rechaza pronto lo que no trae u
 | Qué pide el enunciado | Evidencia |
 |---|---|
 | Colección ejecutable por el Gateway, con casos negativos | `postman/` ([orden y datos](../../postman/README.md)). Corrida completa contra RENAP: 160 aserciones, todas correctas ([resumen](../evidencia/01-newman-resumen.png)). La única petición fallida es la que comprueba que `electoral-api` está detenido |
-| SAGA exitosa y compensada | Carpeta 05 y [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) |
-| Circuito abierto y recuperado | Carpeta 05b, [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto) y [log](../evidencia/11-circuito.png) |
-| Evento duplicado ignorado | Carpeta 08 y [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
-| 401 y 403 directo a cada servicio | Carpeta 09 y [9.9](3-sistema-en-funcionamiento.md#99-seguridad-de-cada-servicio--09-seguridad-de-cada-servicio) |
+| SAGA exitosa y compensada | Carpeta 05: [exitosa](../evidencia/flujos/05-04-empadronarse-201.png), [compensada](../evidencia/flujos/05-03-solicitud-compensada-200.png) y [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) |
+| Circuito abierto y recuperado | Carpeta 05b: [abierto](../evidencia/flujos/05b-02-circuito-abierto-503.png), [cerrado](../evidencia/flujos/05b-06-circuito-cerrado-422.png), [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto) y [log](../evidencia/11-circuito.png) |
+| Evento duplicado ignorado | Carpeta 08: [un solo aviso](../evidencia/flujos/08-04-un-solo-registro-200.png) y [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
+| 401 y 403 directo a cada servicio | Carpeta 09: [401](../evidencia/flujos/09-01-directo-sin-token-401.png), [403](../evidencia/flujos/09-02-empadronamiento-directo-403.png) y [9.9](3-sistema-en-funcionamiento.md#99-seguridad-de-cada-servicio--09-seguridad-de-cada-servicio) |
 | Panel de Eureka | [Los cinco servicios registrados](../evidencia/08-eureka.png) |
 | Colas de RabbitMQ | [Colas, con un mensaje en espera](../evidencia/09-rabbitmq-cola-en-espera.png) y [qué evento va a cada una](../evidencia/10-rabbitmq-exchange.png) |
 | Registro de notificaciones con estados e intentos | [PENDIENTE, ENVIADA y FALLIDA](../evidencia/05-notificaciones.png) |

@@ -1,6 +1,6 @@
 # Evidencia de la entrega
 
-Las capturas corresponden a la versión 2.0.0 con el perfil `demo`. Las de la carpeta [flujos](flujos/README.md) son de la versión 1.0.0, de trámites que no cambiaron.
+Las capturas corresponden a la versión 2.0.0 con el perfil `demo`. La carpeta [flujos](flujos/README.md) reúne las respuestas de Postman por carpeta de la colección e indica la versión de cada una.
 
 | Archivo | Qué demuestra | Requisito del enunciado |
 | --- | --- | --- |
