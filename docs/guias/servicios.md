@@ -42,6 +42,8 @@ El sistema funciona al terminar cada paso. Cada extracción es un bloque con su 
 - Para desplegar uno hay que desplegar el otro.
 
 ## 4. Configuración y salud
+- Un servicio debe funcionar igual con dos instancias: nada que otra necesite se guarda en memoria, y lo que no puede repetirse lo decide la base (bloqueo, restricción o fila apartada).
+- El límite de memoria del contenedor incluye más que los objetos de Java: `MaxRAMPercentage` va en 50.
 - La conexión a la base lleva `logServerErrorDetail=false`: el error de PostgreSQL trae los valores de la fila (un CUI, qué cuenta votó) y acabaría en el log.
 - Todo lo que cambia por ambiente llega por variables de entorno. Un servicio declara solo los secretos que usa: la clave de servicio la tienen `electoral-api` y `enrollment-service`, y nadie más.
 - Las rutas del Gateway y las llamadas internas usan el nombre lógico (`lb://voting-service`), nunca host y puerto. La dirección de Eureka, la de la base y la de RabbitMQ no son de otro servicio de negocio y van en variables.

@@ -7,6 +7,8 @@ import gt.edu.cunoc.electoral.notifications.core.port.out.INotificationRepositor
 import gt.edu.cunoc.electoral.notifications.domain.Notification;
 import gt.edu.cunoc.electoral.notifications.domain.RetryPolicy;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -22,6 +24,7 @@ public class NotificationDelivery {
     private final IContactRepository contacts;
     private final IEmailSender sender;
     private final RetryPolicy retryPolicy;
+    private final Duration claimTime;
     private final Clock clock;
 
     public NotificationDelivery(INotificationRepository notifications, IContactRepository contacts,
@@ -30,16 +33,28 @@ public class NotificationDelivery {
         this.contacts = contacts;
         this.sender = sender;
         this.retryPolicy = new RetryPolicy(properties.maxAttempts(), properties.initialDelay());
+        this.claimTime = properties.claimTime();
         this.clock = clock;
     }
 
     @Scheduled(fixedDelayString = "${electoral.delivery.interval}")
     public void deliverPending() {
-        for (Notification notification : notifications.findDue(clock.instant())) {
-            // La tarea no viene de una petición: retoma la traza de la que originó el aviso
-            try (var trace = MDC.putCloseable("traceId", notification.traceId())) {
-                notifications.save(attempt(notification));
-            }
+        Optional<Notification> next = claimNext();
+        while (next.isPresent()) {
+            deliver(next.get());
+            next = claimNext();
+        }
+    }
+
+    private Optional<Notification> claimNext() {
+        Instant now = clock.instant();
+        return notifications.claimNextDue(now, now.plus(claimTime));
+    }
+
+    private void deliver(Notification notification) {
+        // La tarea no viene de una petición: retoma la traza de la que originó el aviso
+        try (var trace = MDC.putCloseable("traceId", notification.traceId())) {
+            notifications.save(attempt(notification));
         }
     }
 

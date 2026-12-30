@@ -75,7 +75,7 @@ class NotificationDeliveryTests {
         notifications.save(Notification.pending(7L, NotificationKind.PARTY_REVIEW, 1L, "Asunto", "Mensaje",
                 "traza-del-tramite", NOW));
         new NotificationDelivery(notifications, contacts, sender,
-                new DeliveryProperties(Duration.ofSeconds(1), 3, Duration.ofSeconds(10)),
+                new DeliveryProperties(Duration.ofSeconds(1), Duration.ofSeconds(30), 3, Duration.ofSeconds(10)),
                 Clock.fixed(NOW, ZoneOffset.UTC)).deliverPending();
     }
 
@@ -89,8 +89,9 @@ class NotificationDeliveryTests {
         }
 
         @Override
-        public List<Notification> findDue(Instant now) {
-            return List.of(saved);
+        public Optional<Notification> claimNextDue(Instant now, Instant claimedUntil) {
+            return Optional.of(saved).filter(pending -> pending.status() == NotificationStatus.PENDIENTE
+                    && !pending.nextAttemptAt().isAfter(now));
         }
     }
 

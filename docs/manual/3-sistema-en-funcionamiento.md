@@ -179,7 +179,9 @@ Aquí se ve la inversión de dependencia de [4.2](1-problema-y-decisiones.md#42-
 
 ![SAGA del empadronamiento, caminos compensados](../diagramas/06b-secuencia-saga-compensada.svg)
 
-`electoral-api` no sabe que participa en una SAGA: solo reserva y libera lugares por un identificador. Repetir cualquiera de las dos no cambia el resultado, y si la liberación llega antes que su reserva, `ReleaseSeatUseCase` deja una marca que rechaza la reserva atrasada.
+`electoral-api` no sabe que participa en una SAGA: solo reserva y libera lugares por un identificador. Repetir cualquiera de las dos no cambia el resultado, y si la liberación llega antes que su reserva, `ReleaseSeatUseCase` deja una marca que rechaza la reserva atrasada. Por eso, ante la duda, se libera sin preguntar primero: el resultado es el mismo si la reserva llegó o no.
+
+**El orden de los pasos.** Primero va lo que puede rechazarse sin dejar nada (plazo y RENAP), luego lo que se puede deshacer (reservar) y al final lo que ya no se deshace (registrar el padrón). Después de registrar solo queda avisar, y ese aviso se reintenta hasta que llega.
 
 ![Estados de la SAGA](../diagramas/arquitectura/06-estados-saga.svg)
 
@@ -351,7 +353,7 @@ Repartir el sistema agrega lugares por donde se podría filtrar un voto: otras b
 | Reportes | Solo conteos por municipio, departamento y nación |
 | Otra base | Cada usuario de PostgreSQL solo se conecta a la suya |
 
-**Por qué se reordena al cerrar.** PostgreSQL anota en cada fila, en una columna oculta llamada `xmin`, qué transacción la escribió. Participación y papeleta se escriben juntas para que nunca exista una sin la otra, y por eso comparten ese número. Al cerrar, `Scrutiny` copia las papeletas de la elección, las borra y las vuelve a insertar en orden aleatorio dentro de una sola transacción: todas quedan con el mismo `xmin`, distinto del de cualquier participación. El conteo ocurre en esa misma transacción, así que no hay resultados sin reordenamiento previo.
+**Por qué se reordena al cerrar.** PostgreSQL anota en cada fila, en una columna oculta llamada `xmin`, qué transacción la escribió. Participación y papeleta se escriben juntas para que nunca exista una sin la otra, y por eso comparten ese número. Al cerrar, `Scrutiny` copia las papeletas de la elección, las borra y las vuelve a insertar en orden aleatorio dentro de una sola transacción: todas quedan con el mismo `xmin`, distinto del de cualquier participación. El conteo ocurre en esa misma transacción, así que no hay resultados sin reordenamiento previo. El enunciado no pide esta medida: es un criterio propio, para que la separación entre quién votó y qué se votó también valga dentro de la base.
 
 ![Privacidad del voto](../diagramas/conceptos/07-privacidad-del-voto.svg)
 
@@ -425,6 +427,8 @@ La revisión guarda su cambio y el evento `RevisionResuelta` en la misma transac
 **Si el correo no sale**, el aviso sigue PENDIENTE y se reintenta a los 10, 20, 40 y 80 segundos. Al quinto intento fallido queda FALLIDA. Esta respuesta de `GET /api/v1/notifications` se tomó apagando y encendiendo Mailpit, y muestra los tres estados: uno que todavía se reintenta, uno que se entregó al quinto intento y uno que los agotó.
 
 ![Registro de avisos con los tres estados y sus intentos](../evidencia/05-notificaciones.png)
+
+**Con más de una instancia**, cada aviso lo toma una sola: `claimNextDue` lo aparta 30 segundos y las demás lo saltan. Si esa instancia cae antes de terminar, otra lo retoma al vencer el plazo. Medido con dos instancias: 40 empadronamientos, 40 avisos y 40 correos.
 
 **Si el evento llega dos veces**, el segundo choca con `pk_processed_events` y se descarta. La colección lo comprueba publicando el mismo mensaje dos veces en RabbitMQ: queda un registro y [un solo correo](../evidencia/02-mailpit-bandeja.png).
 

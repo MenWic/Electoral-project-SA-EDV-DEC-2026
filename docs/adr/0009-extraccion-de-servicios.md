@@ -29,7 +29,8 @@ Alternativa 2. Cuatro servicios de negocio, cada uno con su base y sus credencia
 - `voting` y `results` se unen: contar es la consecuencia del cierre y ambos necesitan la misma copia de la elección.
 
 ## Consecuencias positivas
-- Cada servicio se opera, configura o detiene en su etapa. Hoy corre una instancia de cada uno; Eureka y el balanceo por nombre permiten sumar otras. Con la sesión iniciada, se puede votar aunque caiga el monolito.
+- Cada servicio se opera, configura o detiene en su etapa. Con la sesión iniciada, se puede votar aunque caiga el monolito.
+- Se entrega una instancia de cada uno, y el diseño admite más: ninguna guarda estado propio que otra necesite, y los bloqueos y las restricciones viven en PostgreSQL. Está comprobado con dos ([manual, 10](../manual/4-operacion-y-evidencia.md#crecer-más-instancias-de-un-servicio)).
 - El CUI queda en una base distinta de la de papeletas.
 
 ## Consecuencias negativas
@@ -37,7 +38,7 @@ Alternativa 2. Cuatro servicios de negocio, cada uno con su base y sus credencia
 - Separar no protege por sí solo el secreto del voto: lo protege el diseño de [ADR-0004](0004-privacidad-del-voto.md).
 
 ## Revisión
-Si votación necesitara el padrón mientras aún cambia, o si operar dos servicios costara más que su independencia: se unen como dos módulos, lo que el enunciado permite.
+Si una sola base no soportara las escrituras de un servicio con varias instancias: partir sus tablas, empezando por elección. Si votación necesitara el padrón mientras aún cambia, o si operar dos servicios costara más que su independencia: se unen como dos módulos, lo que el enunciado permite.
 
 ## Cumplimiento
 Una base y un usuario por servicio, sin permiso de conexión a las demás; ArchUnit en cada servicio.

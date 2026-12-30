@@ -29,7 +29,7 @@ Alternativa 4.
 
 ## Consecuencias negativas
 - Con el cupo lleno se rechazan peticiones que con más espera habrían pasado.
-- El cupo es por instancia del Gateway: con dos, un servicio puede recibir el doble.
+- El cupo se cuenta por cada instancia de destino y en cada Gateway. Con dos instancias de un servicio son 100 conexiones hacia él, y el total de 200 pasa a ser el límite que manda: al sumar instancias se revisan los dos valores.
 
 ## Revisión
 Si las mediciones muestran 503 por conexiones con los servicios sanos.

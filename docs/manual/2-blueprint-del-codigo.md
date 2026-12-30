@@ -192,7 +192,7 @@ Dos fronteras deliberadas:
 | `electoral-api` | 156 | 89.2 % |
 | `enrollment-service` | 66 | 97.0 % |
 | `voting-service` | 45 | 99.6 % |
-| `notifications-service` | 30 | 96.6 % |
+| `notifications-service` | 32 | 96.6 % |
 | `gateway` | 37 | No aplica: no tiene dominio |
 | `discovery-server` | 1 | No aplica |
 
@@ -214,6 +214,7 @@ El mínimo exigido es 50 %. El detalle por clase está en [docs/cobertura](../co
 | SAGA: resultado incierto | `EnrollmentIntegrationTests.compensatesWhenTheReservationAnswersTooLate` y `keepsCompensatingUntilElectoralApiReturns` | Responde 504, y la recuperación insiste hasta liberar |
 | Compensación idempotente | `SeatReservationIntegrationTests.releasingTwiceFreesOneSeat` | Liberar dos veces libera un lugar |
 | Idempotencia de eventos | `NotificationsListenerIntegrationTests.aRepeatedEventProducesOneRecordAndOneEmail` | El mismo evento dos veces deja un registro y un correo |
+| Un correo por aviso con varias instancias | `NotificationClaimIntegrationTests.eachNotificationIsClaimedByOnlyOneInstance` | Cuatro instancias a la vez se reparten 40 avisos y ninguno sale dos veces |
 | Resiliencia | `SeatReservationsHttpAdapterTests.stopsCallingWithTheCircuitOpenAndRecovers` | Con el circuito abierto deja de llamar, y se recupera |
 
 **Las del Proyecto 1 que siguen aplicando**

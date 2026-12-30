@@ -28,7 +28,7 @@ Alternativa 2.
 
 ## Consecuencias negativas
 - Mientras el circuito está abierto se rechazan solicitudes que quizá ya funcionarían.
-- Eureka tarda en retirar o volver a ofrecer una instancia; se ajustan sus plazos.
+- Una instancia que se detiene con orden avisa a Eureka y se retira en segundos. Si muere de golpe, Eureka la sigue ofreciendo entre 3 y 4 minutos, y las peticiones que le tocan reciben 503. Se conserva ese plazo: con una instancia por servicio acortarlo no ayuda, y podría retirar una sana por una pausa breve. Con varias, conviene bajarlo (`eureka.instance.lease-expiration-duration-in-seconds`).
 
 ## Revisión
 Si la cuota de RENAP limitara el servicio: rate limiter.
