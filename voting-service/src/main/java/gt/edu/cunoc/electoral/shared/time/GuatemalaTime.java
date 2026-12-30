@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
-// El enunciado interpreta todas las fechas y horas en hora de Guatemala (UTC−6)
+// Toda fecha y hora del negocio se interpreta en hora de Guatemala (UTC−6)
 public final class GuatemalaTime {
     public static final ZoneId ZONE = ZoneId.of("America/Guatemala");
     private static final DateTimeFormatter READABLE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
