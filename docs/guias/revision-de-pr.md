@@ -102,34 +102,29 @@ sus fuentes y cómo comprobarlo.
 | Menor | Se desvía de una guía sin romper nada (nombre, comentario, forma distinta a la del vecino) | Se corrige en el mismo PR si es barato, o queda anotado para el siguiente |
 | Nota | Sugerencia u observación para más adelante | Solo informa |
 
-## 4. Comentario en el PR
-Los roles y las severidades ordenan la revisión, no el comentario. Lo que se publica describe el sistema: qué se
-comprobó, qué hay que corregir y qué límites quedan. Un solo comentario, en español y en frases completas:
+## 4. Conversación en el PR
+Los roles y las severidades ordenan la revisión, no lo que se publica. En el PR queda la conversación sobre el cambio:
 
-```text
-**Comportamiento comprobado** con el sistema en marcha, sobre `<commit>`.
+1. **Quien lo sube** explica en la descripción qué resuelve y cómo probarlo.
+2. **Quien revisa** comenta el problema concreto cuando lo encuentra: dónde está, qué efecto tiene y qué propone. Si es
+   de una línea, comenta sobre esa línea.
+3. **Quien corrige** responde con lo que cambió y el commit. Si decide no cambiarlo, dice por qué.
+4. Si la corrección necesitaba una prueba, quien revisa cierra con el resultado.
 
-- **Qué se probó:** resultado observado, con sus números.
-
-**Por corregir**
-- `archivo:línea` · qué pasa, qué efecto tiene y cómo corregirlo.
-
-**Límites**
-- Qué no cubre el cambio y qué consecuencia tiene.
-```
-
-- Cada sección aparece solo si tiene contenido.
-- Un hallazgo se explica por su efecto. La regla, el ADR o la frase del enunciado se citan cuando ayudan a entenderlo.
-- Un problema ya resuelto se cuenta como comportamiento actual, con el commit que lo corrigió si aporta.
-- No se repite lo que ya dice la descripción, ni se lista lo que no pasó ("sin bloqueantes").
+Cómo se escribe:
+- Con las palabras de ese cambio, sin una plantilla de secciones. Un comentario puede ser una frase.
+- En afirmaciones, no en preguntas. El análisis de una decisión, con sus alternativas, va en el manual o en un ADR.
+- Con el efecto antes que la regla: "el mismo empadronamiento puede enviarse dos veces" dice más que "incumple la regla 24".
+- Las pruebas se cuentan si respaldan una corrección o muestran algo que la descripción no dice.
+- Si no hay hallazgos ni nada que agregar, no se comenta. Nunca se escribe un hallazgo que no ocurrió.
 
 ## 5. Redacción de títulos, descripciones, comentarios y commits
-Forman parte de la entrega y los lee quien califica. Responden a cuatro preguntas: qué cambia en el sistema, por qué,
+Son lo primero que lee quien llega al repositorio. Responden a cuatro preguntas: qué cambia en el sistema, por qué,
 cómo se comprueba y qué límites tiene.
 
 - El título de un PR nombra el cambio en el sistema, sin códigos internos.
-- El proceso de trabajo queda fuera: quién lo pidió o lo revisó, los roles, los nombres internos de etapas, las
-  conversaciones y las mejoras de criterio.
+- El proceso de trabajo queda fuera: quién lo pidió o lo revisó, los roles, los nombres internos de etapas y lo
+  que se habló fuera del PR.
 - También las herramientas y el equipo de quien trabaja: máquina, sesión, proxy, asistentes.
 - Un pendiente se escribe como tarea del proyecto ("falta publicar la imagen arm64"), no como límite de quien trabaja.
 - Sin credenciales, datos personales ni detalles del entorno local más allá de lo que documenta el README.
