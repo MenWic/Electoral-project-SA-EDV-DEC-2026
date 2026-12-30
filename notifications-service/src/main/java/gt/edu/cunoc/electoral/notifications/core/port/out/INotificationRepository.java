@@ -2,11 +2,12 @@ package gt.edu.cunoc.electoral.notifications.core.port.out;
 
 import gt.edu.cunoc.electoral.notifications.domain.Notification;
 import java.time.Instant;
-import java.util.List;
+import java.util.Optional;
 
-// Registro de notificaciones y de las que ya toca enviar
+// Registro de notificaciones y de la próxima que toca enviar
 public interface INotificationRepository {
     Notification save(Notification notification);
 
-    List<Notification> findDue(Instant now);
+    // La aparta hasta claimedUntil para que otra instancia no envíe el mismo correo
+    Optional<Notification> claimNextDue(Instant now, Instant claimedUntil);
 }
