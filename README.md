@@ -9,6 +9,15 @@
 
 Backend que lleva una elección simulada de Guatemala de principio a fin: partidos y candidaturas, padrón, votación secreta, escrutinio y resultados. Es un monolito modular del que se separaron, como servicios, los tres procesos que tienen su propia carga o sus propios fallos: empadronar, votar y notificar.
 
+## Versiones
+
+| Versión | Qué es | Dónde verla |
+| --- | --- | --- |
+| **2.0.0**, la actual | El monolito modular y tres servicios separados: empadronamiento, votación y notificaciones, con Gateway, eventos y una SAGA | [Release](../../releases/tag/v2.0.0) · [requisitos](docs/enunciados/enunciado-2.pdf) · [qué cambió y qué se mantuvo](docs/manual/5-evolucion-y-decisiones.md#13-las-decisiones-del-monolito-hoy) |
+| **1.0.0** | El monolito modular: una sola aplicación con ocho módulos y una base de datos | [Release](../../releases/tag/v1.0.0) · [requisitos](docs/enunciados/enunciado-1.pdf) · [su manual](../../blob/v1.0.0/docs/manual-tecnico.md) |
+
+Cada release abre su versión completa, con el código y la documentación de ese momento.
+
 ## Qué lo distingue
 
 - **Se divide por cómo se usa, no por moda.** El pico de empadronamiento y el de votación llegan en fases distintas, y cada servicio atiende el suyo. Lo que cambia junto sigue junto. [Por qué esta división](docs/manual/1-problema-y-decisiones.md#d9--qué-se-separa-y-en-cuántos-servicios)
@@ -165,13 +174,6 @@ El paquete raíz es `gt.edu.cunoc.electoral` en todos los servicios, y cada mód
 - `identity` (cuentas, login, JWT). Nadie depende de `identity`. `shared` no depende de ningún módulo.
 
 Cada servicio de negocio tiene su copia de `shared`: errores, seguridad, trazabilidad y mensajería. Los que publican eventos incluyen el Outbox, que los guarda junto con el cambio y después los envía a RabbitMQ. `configuration` reúne propiedades validadas y el reloj de Guatemala. Flyway mantiene un esquema por módulo. El adaptador de RENAP no necesita esquema propio. Consulta [AGENTS.md](AGENTS.md) antes de añadir un caso de uso.
-
-## Versiones
-
-| Etiqueta | Qué conserva |
-| --- | --- |
-| [`v1.0.0`](../../tree/v1.0.0) | El monolito modular, con su código y su manual |
-| `2.0.0`, la actual | El monolito y sus tres servicios. [Qué cambió y qué se mantuvo](docs/manual/5-evolucion-y-decisiones.md#13-las-decisiones-del-monolito-hoy) |
 
 ## Licencia y autor
 
