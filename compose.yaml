@@ -8,7 +8,8 @@ services:
       - "127.0.0.1:8761:8761"
   gateway:
     build: ./gateway
-    mem_limit: 384m
+    # La mitad es para el heap; con 50 peticiones a la vez, el resto de Java ocupa cerca de 190 MB
+    mem_limit: 512m
     environment:
       EUREKA_URL: http://discovery-server:8761/eureka/
       JWT_SECRET: ${JWT_SECRET:?}
