@@ -26,8 +26,39 @@ Los pasos están en el [README](../../README.md): arranque desde las imágenes, 
 | `/actuator/health/readiness` | El servicio y su base | Saber si puede atender |
 | `/actuator/health` | Además, RabbitMQ | `HEALTHCHECK` de los servicios de negocio: Compose termina cuando todo está arriba |
 
+### Crecer: más instancias de un servicio
+La entrega levanta una instancia de cada servicio. El sistema está preparado para sumar otras donde haya más demanda, empadronamiento antes de la jornada y votación durante ella, sin cambiar código:
+
+| Qué lo permite | Cómo |
+|---|---|
+| Reparto de peticiones | Cada instancia se registra en Eureka con su nombre, y el Gateway y `enrollment-service` alternan entre las que hay |
+| Sin sesión en memoria | El token viaja en cada petición y cualquier instancia lo valida |
+| Reglas en la base | El cupo, la papeleta única y la SAGA se protegen con bloqueos y restricciones de PostgreSQL, que todas las instancias comparten |
+| Eventos | Las instancias se reparten la misma cola, y `processed_events` descarta los repetidos |
+| Correos | Cada aviso lo aparta una sola instancia |
+
+**Medido** con dos instancias de cada servicio de negocio:
+
+| Prueba | Resultado |
+|---|---|
+| 120 empadronamientos a la vez para 40 lugares | 40 con 201 y 80 con 422. 40 lugares ocupados, 40 en el padrón, 40 en la copia de votación y 40 correos |
+| 50 votos a la vez de la misma cuenta | 1 con 201 y 49 con 409 |
+| 1000 votantes distintos, 50 a la vez | 1000 con 201, con tantas participaciones como papeletas |
+| Una instancia de votación muere de golpe | Ningún voto a medias. Las peticiones que le tocaban reciben 503 hasta que Eureka la retira, a los 180 s ([ADR-0013](../adr/0013-resiliencia-entre-servicios.md)) |
+
+**Qué revisar antes de sumar instancias**
+- **Puertos.** En Compose, cada servicio publica un puerto fijo del equipo, y dos instancias no pueden compartirlo: se quita esa publicación y se entra solo por el Gateway.
+- **Conexiones a PostgreSQL.** Cada instancia abre hasta 10 y el servidor admite 100 entre todas.
+- **Circuito.** Cada instancia lleva el suyo: una puede tenerlo abierto y otra no.
+- **Conexiones del Gateway.** Los cupos se cuentan por instancia ([ADR-0015](../adr/0015-conexiones-del-gateway.md)).
+
+**Más allá de este alcance.** Si PostgreSQL llegara a ser el límite, lo siguiente sería separar cada base en su propio servidor y después partir por elección las tablas que más crecen, como participaciones y papeletas. Una caché serviría para lo que se lee mucho y casi no cambia, como los resultados ya publicados. No se usa para el cupo, la participación ni la fase de la elección, donde un dato viejo permitiría algo indebido.
+
+### Memoria
+Cada contenedor tiene un límite, y Java usa como máximo la mitad para sus objetos (`MaxRAMPercentage=50`). La otra mitad queda para hilos, clases y conexiones, que también cuentan en el límite: si la suma lo pasa, Docker detiene el proceso. El Gateway tiene 512 MB porque con 50 peticiones simultáneas llega a unos 450 MB; así atendió 44 mil peticiones seguidas sin reiniciarse.
+
 ### Seguir una petición por todos los servicios
-El Gateway crea un `traceId` por petición y descarta el que envíe el cliente. Viaja en el encabezado `X-Trace-Id` hacia los servicios, entre ellos y en cada mensaje de RabbitMQ. Está en cada línea del log y en cada Problem Details, así que con el valor que recibió el usuario se encuentra todo lo que pasó:
+El Gateway crea un `traceId` por petición y descarta el que envíe el cliente, para que nadie pueda unir trámites distintos con el mismo valor. Un servicio conserva el que recibe y, si la llamada llega sin uno, lo crea. Viaja en el encabezado `X-Trace-Id` hacia los servicios, entre ellos y en cada mensaje de RabbitMQ. Está en cada línea del log y en cada Problem Details, así que con el valor que recibió el usuario se encuentra todo lo que pasó:
 
 ![Un empadronamiento seguido por su traceId en cinco servicios](../evidencia/12-traza.png)
 
@@ -66,7 +97,12 @@ Una petición se comprueba dos veces: el Gateway rechaza pronto lo que no trae u
 - **Contraseñas** con BCrypt, y **secretos** solo en variables de entorno o en `.env`, que Git ignora.
 
 > [!WARNING]
-> **Límites aceptados.** Los servicios comparten el secreto de los tokens de usuario, como en el Proyecto 1: uno comprometido podría fabricar un token. También comparten la credencial de RabbitMQ. La salida, si hubiera más servicios o equipos, es un par de llaves para que solo `electoral-api` pueda firmar ([ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)).
+> **Límites aceptados.** Los servicios comparten el secreto de los tokens de usuario, como en el Proyecto 1: uno comprometido podría fabricar un token. También comparten la credencial de RabbitMQ. La salida, si hubiera más servicios o equipos, es un par de llaves para que solo `electoral-api` pueda firmar. El token de usuario vale en todos los servicios y no se puede revocar antes de que venza ([ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)).
+
+**Cómo crecería la identidad.** Hoy `electoral-api` guarda las cuentas y firma los tokens, suficiente para un solo sistema. Con más aplicaciones convendría un servicio de identidad aparte (IAM), que aporta tres cosas que aquí quedan fuera:
+- **Revocar** un acceso antes de que venza, con tokens más cortos y renovables.
+- **Un token por destino:** el que llega a un servicio indica en `aud` para cuál es, y no sirve en otro. El token de servicio ya funciona así.
+- **Actuar en nombre del usuario:** cuando un servicio llama a otro, cambia el token recibido por uno para ese destino, en vez de reenviar el original. Hoy no hace falta: la única llamada interna la decide `enrollment-service` y lleva su propia credencial.
 
 ---
 
@@ -99,9 +135,11 @@ Las pruebas automatizadas dicen que una regla se cumple. Estas mediciones muestr
 | Una sola decisión por solicitud | Prueba de integración con PostgreSQL real: `PartidosIntegrationTests` | [9.3](3-sistema-en-funcionamiento.md#93-partidos-y-revisión--03-partidos) |
 | Evento repetido | El mismo mensaje publicado dos veces en RabbitMQ, en la carpeta 08 de la colección | [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
 | RabbitMQ y `electoral-api` sin responder | RabbitMQ detenido, y el proceso de `electoral-api` suspendido: acepta la conexión y no contesta | [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto) y [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
+| Varias instancias | Dos de cada servicio de negocio, sin publicar sus puertos | [10](#crecer-más-instancias-de-un-servicio) |
+| Memoria del Gateway | 50 peticiones simultáneas de forma sostenida, 44 mil en total | [10](#memoria) |
 | Conexiones del Gateway | Un servicio de prueba que tarda 1 s en responder | [ADR-0015](../adr/0015-conexiones-del-gateway.md) |
 
-Los tiempos, la carga y las caídas se midieron en una sola máquina de 4 núcleos y 15 GB, con una instancia por servicio y las peticiones por el Gateway. Ahí, RENAP se reemplazó por un simulador local que responde en 170 ms, para no cargar el servicio del curso. La colección completa sí usa el RENAP real, y ahí empadronarse tomó 271 ms.
+Los tiempos, la carga y las caídas se midieron en una sola máquina de 4 núcleos y 15 GB, con una instancia por servicio, salvo donde se indica, y las peticiones por el Gateway. Ahí, RENAP se reemplazó por un simulador local que responde en 170 ms, para no cargar el servicio del curso. La colección completa sí usa el RENAP real, y ahí empadronarse tomó 271 ms.
 
 > [!WARNING]
 > **Hasta dónde sirven estos números.** Comparan opciones y comprueban reglas, no dicen cuántos votantes soporta el sistema en producción. También mostraron un límite: en la primera corrida de 120 empadronamientos, con los servicios recién iniciados, 26 solicitudes esperaron más de 2 s una conexión del Gateway y recibieron 503. En la segunda no hubo ninguna. El cupo de 40 se respetó igual, y quien recibió 503 puede intentar de nuevo.

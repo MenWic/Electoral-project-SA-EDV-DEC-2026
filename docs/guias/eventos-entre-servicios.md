@@ -57,6 +57,7 @@ class NotificationsListener {                                     // notificatio
 - Dentro **no hay HTTP ni correos**: retendrían la transacción y repetirían efectos que no se pueden deshacer.
 - `dispatch` elige por `type`. El listener solo traduce y delega en un caso de uso o en una pieza de `core`.
 - **Correo:** el consumidor guarda la notificación `PENDIENTE`; una tarea la envía después desde ese registro y lleva sus intentos. Una caída entre el envío y la marca de `ENVIADA` puede repetir ese correo: SMTP no ofrece cómo evitarlo.
+- **Tarea con un efecto que no se puede descartar** (un correo): primero aparta la fila con `FOR UPDATE SKIP LOCKED` y un plazo, y después actúa, fuera de la transacción. Así dos instancias no hacen lo mismo y, si una cae, otra lo retoma. El plazo debe superar lo que tarda un envío.
 
 ### Orden y fallos
 | Qué pasa | Qué se hace |
@@ -73,4 +74,6 @@ class NotificationsListener {                                     // notificatio
 - Una cola durable por servicio, `<servicio>.events`, y una de fallidos común, `electoral.events.failed`. La cola se agrega en el bloque que crea su consumidor: antes, solo acumularía mensajes.
 - **Todos los servicios declaran la topología completa al arrancar.** RabbitMQ confirma un mensaje aunque ninguna cola lo reciba: si faltara una, el Outbox daría por enviado un evento perdido.
 
-Fuera, a propósito: limpieza de las tablas, varias instancias del relay y pantalla para la cola de fallidos.
+Con varias instancias del relay, un evento puede salir dos veces: el consumidor lo descarta, así que no se coordinan.
+
+Fuera, a propósito: limpieza de las tablas y pantalla para la cola de fallidos.

@@ -86,9 +86,9 @@ Antes, tomar el lugar y anotar al ciudadano era una transacción: si algo fallab
 > [!IMPORTANT]
 > **Dictamen: una SAGA orquestada por `enrollment-service`.**
 >
-> **Por qué.** Participan dos servicios y el enunciado pide consultar cada ejecución con sus pasos y su motivo de fallo. Con un solo conductor, el trámite se lee en una clase (`EnrollCitizenUseCase`) y su estado vive en una tabla.
+> **Por qué.** Participan dos servicios y el enunciado pide consultar cada ejecución con sus pasos y su motivo de fallo. Con un solo conductor, el trámite se lee en una clase (`EnrollCitizenUseCase`) y su estado vive en una tabla. Una coreografía, en la que cada servicio reacciona al evento del otro, acopla menos y va bien con pocos pasos sin condiciones; aquí nadie podría decir en qué va el trámite, y con RabbitMQ caído no terminaría.
 >
-> **Qué aceptamos.** Si `electoral-api` no responde, nadie se empadrona en ese momento.
+> **Qué aceptamos.** Si `electoral-api` no responde, nadie se empadrona en ese momento. Y el orquestador podría acumular reglas ajenas: por eso solo ordena los pasos, y el cupo lo sigue decidiendo `VotingTable`.
 >
 > Registro de la decisión: [ADR-0010](../adr/0010-saga-del-empadronamiento.md)
 
@@ -199,7 +199,8 @@ El Proyecto 1 cuidaba el cupo con un `UPDATE` condicional en SQL. El Proyecto 2 
 |---|---|---|
 | `enrollment-service` llama directo a RENAP | Pasar por el monolito | El CUI y la fecha de nacimiento no cruzan un servicio más, y un RENAP lento no parece un monolito lento. Su token solo pide `citizens:read` ([ADR-0010](../adr/0010-saga-del-empadronamiento.md)) |
 | Evento adicional `CuentaRegistrada` | Poner el correo dentro de `EmpadronamientoConfirmado` | El correo llegaría también a votación, que no lo necesita ([ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md)) |
-| Código de seguridad copiado en cada servicio | Una librería compartida | Cada servicio valida por sí mismo y se construye solo; son pocas clases y todas tienen sus pruebas de 401 y 403 ([ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)) |
+| Código de seguridad copiado en cada servicio | Un paquete Maven compartido | Quita la repetición, pero hay que publicarlo, versionarlo y actualizarlo en cada servicio. Son pocas clases, con sus pruebas de 401 y 403; con más servicios, el paquete convendría ([ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)) |
+| Los datos del ciudadano se consultan en RENAP cada vez | Una caché de ciudadanos | Ahorraría llamadas, pero serían datos personales guardados en otro lugar y con riesgo de envejecer. Los catálogos de territorio, que no son personales, sí se guardan en memoria ([ADR-0006](../adr/0006-estrategia-renap.md)) |
 | El correo se reenvía solo; un evento fallido lo revisa una persona | Una pantalla de reprocesos | El enunciado no la pide y la consola de RabbitMQ alcanza |
 
 ---

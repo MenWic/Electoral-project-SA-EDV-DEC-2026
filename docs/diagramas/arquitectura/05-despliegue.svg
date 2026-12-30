@@ -23,7 +23,7 @@
 <rect x="500" y="296" width="420" height="92" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5"/>
 <g transform="translate(511 306) scale(0.917)"><path d="M3 21V8l9-5 9 5v13 M3 21h18 M8 21v-8h8v8" fill="none" stroke="#4338ca" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
 <text x="541" y="323" text-anchor="start" font-size="15" font-weight="700" fill="#0f172a" font-style="normal">gateway</text>
-<text x="710.0" y="344" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="italic">:8080 · 384 MB</text>
+<text x="710.0" y="344" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="italic">:8080 · 512 MB</text>
 <text x="710.0" y="364" text-anchor="middle" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">espera a que Eureka esté sano</text>
 <rect x="40" y="296" width="420" height="92" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5"/>
 <g transform="translate(51 306) scale(0.917)"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12l7-7" fill="none" stroke="#4338ca" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
