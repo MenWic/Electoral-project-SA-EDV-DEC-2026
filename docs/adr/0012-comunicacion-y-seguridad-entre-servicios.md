@@ -7,7 +7,7 @@
 | Relación | Complementa el [ADR-0008](0008-autorizacion-por-rol-y-recurso.md) |
 
 ## Contexto
-Existe una sola relación HTTP interna: empadronamiento llama al monolito para reservar, liberar y consultar ocupación. El enunciado pide que cada servicio valide por sí mismo, que la credencial identifique a quien llama y use un rol propio, y conserva el secreto compartido de los usuarios. El criterio es elegir primero lo más seguro y después lo más práctico.
+Existe una sola relación HTTP interna: empadronamiento llama al monolito para reservar, liberar y consultar ocupación. Una red privada no es una credencial: cada servicio debe validar por sí mismo, y la credencial interna debe identificar a quien llama y llevar un rol propio, distinto de los de usuario. Los tokens de usuario se validan con un secreto compartido. El criterio es elegir primero lo más seguro y después lo más práctico.
 
 ## Alternativas
 1. Propagar solo el token del usuario: no identifica al servicio ni sirve sin usuario, como en una compensación.

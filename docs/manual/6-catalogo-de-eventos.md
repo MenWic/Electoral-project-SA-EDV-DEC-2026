@@ -1,6 +1,6 @@
 # Parte VI · Catálogo de eventos y contratos
 
-> [← Parte V · Decisiones de las dos versiones](5-evolucion-y-decisiones.md) · [Índice del manual](../manual-tecnico.md)
+> [← Parte V · Evolución y decisiones](5-evolucion-y-decisiones.md) · [Índice del manual](../manual-tecnico.md)
 
 Un evento cuenta un hecho ya confirmado que otro servicio debe conocer. Se guarda en el Outbox junto con el cambio que lo origina y viaja por RabbitMQ. El porqué está en el [ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md) y las reglas para agregar uno, en la [guía de eventos](../guias/eventos-entre-servicios.md). Cada evento entra a este catálogo cuando el código lo publica.
 
@@ -202,4 +202,4 @@ El contrato de cada servicio se genera desde el código con `scripts/openapi.sh`
 
 ---
 
-> [← Parte V · Decisiones de las dos versiones](5-evolucion-y-decisiones.md) · [Índice del manual](../manual-tecnico.md)
+> [← Parte V · Evolución y decisiones](5-evolucion-y-decisiones.md) · [Índice del manual](../manual-tecnico.md)

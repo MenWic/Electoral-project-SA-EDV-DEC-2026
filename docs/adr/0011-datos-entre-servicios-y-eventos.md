@@ -7,7 +7,7 @@
 | Relación | Reemplaza los eventos en proceso del [ADR-0002](0002-comunicacion-entre-modulos.md), del que siguen las llamadas a `moduleapi`; precisa el [ADR-0004](0004-privacidad-del-voto.md) y reemplaza entre servicios el bloqueo compartido del [ADR-0003](0003-consistencia-y-concurrencia.md) |
 
 ## Contexto
-Votación necesita el padrón, el estado de la elección y la papeleta. Empadronamiento necesita la elección programada y su límite. Notificaciones necesita el correo del destinatario. Ningún servicio lee la base de otro. El enunciado no exige Outbox, pero pide documentar el riesgo de perder un evento entre la confirmación y la publicación.
+Votación necesita el padrón, el estado de la elección y la papeleta. Empadronamiento necesita la elección programada y su límite. Notificaciones necesita el correo del destinatario. Ningún servicio lee la base de otro. Guardar un cambio y publicarlo son dos operaciones: si el servicio cae entre una y otra, el evento se pierde.
 
 ## Alternativas
 Para obtener datos: **copia local por eventos**, o consulta HTTP al dueño, que deja la jornada dependiendo de otro servicio y un rastro por cada voto.
@@ -23,7 +23,7 @@ Para publicar: **Outbox**, o publicar después de confirmar, que pierde el event
 - **Cierre:** votar exige `ahora < cierre` con la fila local de la elección bloqueada en modo compartido. Procesar `EleccionCerrada` la bloquea en exclusiva, reordena las papeletas y cuenta, en una sola transacción. El monolito solo puede cerrar cuando `ahora >= cierre`, así que un evento atrasado no permite votos indebidos.
 - **Publicación:** votación publica los resultados; el monolito solo exige CERRADA para pasar a PUBLICADA.
 - **Sin red de seguridad en las lecturas:** el Outbox y los consumidores idempotentes garantizan que cada reacción ocurra. Ninguna consulta completa copias ni escrutinios que falten.
-- **Privacidad:** votar no publica ni guarda eventos. Ningún evento lleva CUI ni selecciones. Al cerrar, participación y papeletas dejan de compartir id de transacción y orden en las tablas: es una medida propia, que el enunciado no pide.
+- **Privacidad:** votar no publica ni guarda eventos. Ningún evento lleva CUI ni selecciones. Al cerrar, participación y papeletas dejan de compartir id de transacción y orden en las tablas: es una medida propia de este diseño.
 
 ## Consecuencias positivas
 - Los trámites siguen con RabbitMQ caído y se puede votar con los demás servicios caídos.

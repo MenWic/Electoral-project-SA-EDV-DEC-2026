@@ -215,7 +215,7 @@
     ]
   },
   "33-http-candidaturas": {
-    "title": "04 Candidaturas · reglas del enunciado y unicidad en la base",
+    "title": "04 Candidaturas · elegibilidad en el dominio y unicidad en la base",
     "cards": [
       {
         "method": "POST",
@@ -239,7 +239,7 @@
           "  \"traceId\": \"bc814b5915ca476fb1e784e9c9ab3dfe\"",
           "}"
         ],
-        "shows": "Regla de elegibilidad del enunciado: 422. Vive en el agregado Candidacy, en un solo lugar.",
+        "shows": "Regla de elegibilidad: 422. Vive en el agregado Candidacy, en un solo lugar.",
         "by": "RegisterCandidacyUseCase → Candidacy.validate"
       },
       {
@@ -1944,7 +1944,7 @@
         ],
         "verdict": {
           "chosen": "una SAGA orquestada por EnrollCitizenUseCase, con su estado en la base.",
-          "because": "son dos participantes y el enunciado pide consultar cada ejecución: con un solo conductor es directo.",
+          "because": "son dos participantes y cada trámite debe poder consultarse: con un solo conductor es directo.",
           "accept": "que empadronar dependa de que electoral-api responda.",
           "adr": "ADR-0010"
         }
@@ -2011,7 +2011,7 @@
               "Sin copia ni llamada"
             ],
             "loses": [
-              "Lo prohíbe el enunciado",
+              "El servicio deja de ser dueño de sus datos",
               "Un cambio de tabla rompe a los dos"
             ]
           },
@@ -2198,7 +2198,7 @@
         "question": "Con un registro masivo, ¿qué se bloquea para no pasarse del cupo?",
         "options": [
           {
-            "name": "UPDATE condicional (Proyecto 1)",
+            "name": "UPDATE condicional (versión 1.0.0)",
             "chosen": false,
             "gains": [
               "Exacto y corto"

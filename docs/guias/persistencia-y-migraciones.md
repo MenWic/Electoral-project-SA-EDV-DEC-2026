@@ -13,7 +13,7 @@
 - La base y el usuario de cada servicio los crea `docker/postgres/create-databases.sh`, que corre en cada arranque de Compose con el administrador de PostgreSQL. Ningún servicio usa el administrador: entraría a las bases de los demás.
 - Una migración aplicada **nunca se edita**: se agrega otra.
 - Al extraer un módulo, el monolito retira su esquema con una migración nueva, en el mismo bloque: ninguna tabla queda con dos dueños y las papeletas dejan de estar en la base de las cuentas.
-- Comentarios en español al inicio de la migración: qué crea y qué regla del enunciado protege cada restricción.
+- Comentarios en español al inicio de la migración: qué crea y qué regla del negocio protege cada restricción.
 - Datos de demostración solo en `db/demo` (perfil `demo`), como migración repetible `R__demo_<tema>.sql` que termina sin hacer nada si sus datos ya existen; ids resueltos por código y conteos calculados con `INSERT … SELECT`.
 - Flyway no emite eventos. Si la copia local de otro servicio se alimenta de un evento, la semilla del dueño lo inserta en `messaging.outbox_events`, como las cuentas demo; si no, la semilla de cada servicio incluye sus copias locales. Los ids que cruzan servicios (cuenta, elección, mesa) son los únicos fijos, iguales en todas las semillas; por eso la del monolito exige una base nueva.
 - `ddl-auto=validate`: la entidad debe coincidir con la tabla (tipos, nulos, longitudes).

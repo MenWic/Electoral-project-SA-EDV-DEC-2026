@@ -1,6 +1,6 @@
 # Datos de demostración de RENAP
 
-Consulta del 19 de diciembre de 2026 al [servicio simulado del curso](https://citizen-registry-api.leohasa.com/renap/api/docs/renap-openapi.yaml).
+Consulta del 19 de diciembre de 2026 al [simulador de RENAP](https://citizen-registry-api.leohasa.com/renap/api/docs/renap-openapi.yaml).
 El catálogo devolvió 22 departamentos y 340 municipios. Se revisaron las dos páginas de 100 ciudadanos.
 Las edades corresponden a la consulta. Para una elección se calcula la edad al inicio de la jornada.
 
@@ -46,7 +46,7 @@ no restringe el municipio de su candidatura.
 ## Semilla del perfil demo
 
 Cada servicio siembra su base en `src/main/resources/db/demo` y juntas forman la elección `GT-2026-DEMO`, ya PUBLICADA, con
-los datos ficticios mínimos del enunciado. Solo se aplican una vez: si la elección ya existe, no hacen nada.
+datos ficticios suficientes para ver cada estado. Solo se aplican una vez: si la elección ya existe, no hacen nada.
 
 | Servicio | Semilla | Qué carga |
 |---|---|---|

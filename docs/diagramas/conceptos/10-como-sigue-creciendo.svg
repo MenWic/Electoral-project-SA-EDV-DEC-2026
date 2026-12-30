@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="750" viewBox="0 0 960 750" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Cómo sigue creciendo: señal, paso y punto de partida"><title>Cómo sigue creciendo: señal, paso y punto de partida</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Cómo sigue creciendo: señal, paso y punto de partida</text>
+<text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">IDEAS / 10</text>
+<text x="24" y="92" text-anchor="start" font-size="14" font-weight="700" fill="#475569" font-style="normal">Cuando aparezca esta señal…</text>
+<text x="336" y="92" text-anchor="start" font-size="14" font-weight="700" fill="#475569" font-style="normal">…el paso sería (propuesto)</text>
+<text x="648" y="92" text-anchor="start" font-size="14" font-weight="700" fill="#475569" font-style="normal">Lo que ya está listo hoy</text>
+<rect x="24" y="106" width="288" height="86" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="38" y="131" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">Más demanda en una fase</text>
+<text x="38" y="153" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Pico de empadronamiento</text>
+<text x="38" y="171" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">o de votación</text>
+<rect x="336" y="106" width="288" height="86" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="350" y="131" text-anchor="start" font-size="14" font-weight="700" fill="#4338ca" font-style="normal">Más instancias del servicio</text>
+<text x="350" y="153" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Solo del que tiene la carga</text>
+<rect x="648" y="106" width="288" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="133" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Sin sesión en memoria y con los</text>
+<text x="662" y="153" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">bloqueos en la base. Probado con</text>
+<text x="662" y="173" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">dos instancias de cada servicio</text>
+<polyline points="312,149 336,149" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M624 149H648" stroke="#15803d" stroke-width="2" fill="none"/>
+<rect x="24" y="204" width="288" height="86" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="38" y="229" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">PostgreSQL llega a su límite</text>
+<text x="38" y="251" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Las cuatro bases comparten</text>
+<text x="38" y="269" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">servidor</text>
+<rect x="336" y="204" width="288" height="86" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="350" y="229" text-anchor="start" font-size="14" font-weight="700" fill="#4338ca" font-style="normal">Un servidor por base</text>
+<text x="350" y="251" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Después, partir por elección</text>
+<text x="350" y="269" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">participaciones y papeletas</text>
+<rect x="648" y="204" width="288" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="231" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Cada servicio tiene su base y su</text>
+<text x="662" y="251" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">usuario, sin tablas ni claves</text>
+<text x="662" y="271" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">foráneas compartidas</text>
+<polyline points="312,247 336,247" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M624 247H648" stroke="#15803d" stroke-width="2" fill="none"/>
+<rect x="24" y="302" width="288" height="86" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="38" y="327" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">RENAP limita el ritmo</text>
+<text x="38" y="349" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Picos sostenidos sobre 60</text>
+<text x="38" y="367" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">consultas por minuto</text>
+<rect x="336" y="302" width="288" height="86" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="350" y="327" text-anchor="start" font-size="14" font-weight="700" fill="#4338ca" font-style="normal">202 y una cola de solicitudes</text>
+<text x="350" y="349" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">El trámite termina en</text>
+<text x="350" y="367" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">segundo plano</text>
+<rect x="648" y="302" width="288" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="329" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">La SAGA guarda cada paso y el</text>
+<text x="662" y="349" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">ciudadano ya puede consultar</text>
+<text x="662" y="369" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">el estado de su solicitud</text>
+<polyline points="312,345 336,345" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M624 345H648" stroke="#15803d" stroke-width="2" fill="none"/>
+<rect x="24" y="400" width="288" height="86" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="38" y="425" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">Más aplicaciones o equipos</text>
+<text x="38" y="447" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">O cerrar una sesión en el</text>
+<text x="38" y="465" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">momento</text>
+<rect x="336" y="400" width="288" height="86" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="350" y="425" text-anchor="start" font-size="14" font-weight="700" fill="#4338ca" font-style="normal">Servicio de identidad (IAM)</text>
+<text x="350" y="447" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Tokens revocables y con</text>
+<text x="350" y="465" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">un destino cada uno</text>
+<rect x="648" y="400" width="288" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="427" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Un solo servicio emite tokens de</text>
+<text x="662" y="447" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">usuario, y el de servicio ya lleva</text>
+<text x="662" y="467" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">su destino en aud</text>
+<polyline points="312,443 336,443" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M624 443H648" stroke="#15803d" stroke-width="2" fill="none"/>
+<rect x="24" y="498" width="288" height="86" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="38" y="523" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">Alguien más necesita los hechos</text>
+<text x="38" y="545" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Auditoría, estadísticas,</text>
+<text x="38" y="563" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">otro canal de avisos</text>
+<rect x="336" y="498" width="288" height="86" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="350" y="523" text-anchor="start" font-size="14" font-weight="700" fill="#4338ca" font-style="normal">Un consumidor nuevo</text>
+<text x="350" y="545" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Declara su propia cola</text>
+<rect x="648" y="498" width="288" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="525" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Eventos con versión y catálogo.</text>
+<text x="662" y="545" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Quien publica no se entera ni</text>
+<text x="662" y="565" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">cambia</text>
+<polyline points="312,541 336,541" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M624 541H648" stroke="#15803d" stroke-width="2" fill="none"/>
+<rect x="24" y="596" width="288" height="86" rx="10" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="38" y="621" text-anchor="start" font-size="14" font-weight="700" fill="#a16207" font-style="normal">Seguir trazas a gran escala</text>
+<text x="38" y="643" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Más servicios y más</text>
+<text x="38" y="661" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">instancias</text>
+<rect x="336" y="596" width="288" height="86" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="350" y="621" text-anchor="start" font-size="14" font-weight="700" fill="#4338ca" font-style="normal">Recolector y trazas</text>
+<text x="350" y="643" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Una herramienta que junte y</text>
+<text x="350" y="661" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">grafique los logs</text>
+<rect x="648" y="596" width="288" height="86" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="662" y="623" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Logs en JSON con el mismo traceId</text>
+<text x="662" y="643" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">por HTTP y por RabbitMQ</text>
+<polyline points="312,639 336,639" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M624 639H648" stroke="#15803d" stroke-width="2" fill="none"/>
+<rect x="24" y="700" width="912" height="1" rx="0" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="0"/>
+<rect x="44" y="711" width="13" height="13" rx="3" fill="#fef3c7" stroke="#a16207" stroke-width="1.5"/>
+<text x="65" y="722" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Señal</text>
+<rect x="129.0" y="711" width="13" height="13" rx="3" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.5"/>
+<text x="150.0" y="722" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Paso propuesto, sin construir</text>
+<rect x="386.8" y="711" width="13" height="13" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="407.8" y="722" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Ya construido</text></svg>

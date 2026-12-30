@@ -4,16 +4,18 @@
 
 > [!TIP]
 > **En esta parte, en tres ideas**
-> - Separar un sistema quita algo que antes era gratis: **una sola transacción que lo confirma todo**. Casi todas las decisiones de esta parte recuperan esa garantía de otra forma.
-> - Son **siete decisiones (D9–D15)**, cada una con sus alternativas enfrentadas, su dictamen y su ADR.
-> - El resultado son **cuatro servicios de negocio con su propia base**: se piden cosas por HTTP y se avisan hechos por eventos.
+> - Una elección carga el sistema de forma distinta en cada fase. **La división en servicios sigue esas fases**, no las capas técnicas.
+> - Separar quita algo que antes era gratis: **una sola transacción que lo confirma todo**. Casi todas las decisiones recuperan esa garantía de otra forma.
+> - Son **siete decisiones (D9–D15)**, cada una con sus alternativas enfrentadas, su dictamen, lo que se acepta a cambio y su ADR.
 
 ## 1. El problema en una página
-En el Proyecto 1 todo el sistema electoral era una sola aplicación. Ahora la institución quiere operar por separado lo que tiene más carga o falla de otra manera: **empadronar**, **votar** y **enviar correos**. Las reglas de negocio no cambian y los actores son los mismos.
+Una elección no le pide lo mismo al sistema todo el tiempo. Primero se revisan partidos y candidaturas, un trabajo pausado. Después llega un pico de empadronamiento y, el día de la jornada, un pico de votación. Mientras tanto, los correos dependen de un proveedor que puede fallar cualquier día. Una sola aplicación tendría que crecer completa para cada pico, y un fallo en una parte alcanzaría a todas.
+
+Por eso el sistema se divide según cómo se usa: **empadronar**, **votar** y **enviar correos** operan por separado, y lo que cambia junto se mantiene junto en un monolito modular.
 
 ![C4 · Contexto](../diagramas/arquitectura/01-contexto.svg)
 
-La elección sigue pasando por CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA y PUBLICADA. Lo nuevo es que cada fase le da trabajo a un servicio distinto:
+La elección pasa por CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA y PUBLICADA, y cada fase le da trabajo a un servicio distinto:
 
 | Fase | Quién trabaja | Qué pasa |
 |---|---|---|
@@ -23,25 +25,25 @@ La elección sigue pasando por CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA y PUB
 | CERRADA y PUBLICADA | `voting-service` | Escrutinio y resultados |
 | Todas | `notifications-service` | Correos de revisión y de empadronamiento |
 
-Lo difícil está en cinco frases del enunciado:
-- "Si la reserva del lugar y el registro en el padrón no se completan ambos, ninguno debe quedar vigente", y ahora están en dos bases distintas.
-- "Ningún servicio lee ni escribe tablas de otro servicio."
-- "La entrega se considera «al menos una vez»": el mismo aviso puede llegar dos veces.
-- "Una petición puede llegarle sin pasar por el Gateway."
-- "Ninguna tabla, evento, log, encabezado ni reporte puede relacionar a un ciudadano con sus selecciones, **en ningún servicio**."
+Lo difícil no es dividir, sino que el sistema dividido siga cumpliendo cinco garantías:
+- **El lugar en la mesa y el registro en el padrón, los dos o ninguno**, aunque vivan en dos bases distintas.
+- **Cada dato tiene un solo dueño.** Ningún servicio lee ni escribe tablas de otro.
+- **Un aviso repetido no tiene un segundo efecto.** La mensajería entrega al menos una vez, así que el mismo evento puede llegar dos veces.
+- **Llegar directo a un servicio no abre nada**: cada uno se protege aunque la petición no pase por el Gateway.
+- **El voto es secreto en todo el sistema.** Ninguna tabla, evento, log, encabezado ni reporte relaciona a un ciudadano con lo que eligió.
 
 ---
 
 ## 2. Las características que mandan
-De esas frases salen las cinco características que deciden la estructura. Las del Proyecto 1 (cupo exacto, voto secreto, autorización por recurso, RENAP con fallos y modularidad) siguen valiendo; estas son las que agrega la distribución.
+Cada garantía se traduce en una característica de arquitectura, y son estas cinco las que deciden la estructura. Se suman a las que el monolito ya cumplía: cupo exacto, autorización por recurso, tolerancia a los fallos de RENAP y modularidad.
 
-| # | Característica | Evidencia en el enunciado | Qué decide |
+| # | Característica | Qué significa aquí | Qué decide |
 |---|---|---|---|
-| C1 | Autonomía | Base, credenciales y migraciones propias; todos se registran en Eureka | Qué se separa y qué dato es de quién |
-| C2 | Consistencia entre servicios | SAGA con compensación; capacidad exacta con solicitudes simultáneas | Quién conduce el trámite y cómo se deshace |
-| C3 | Resiliencia | Tiempo máximo, reintentos, Circuit Breaker, Problem Details | Qué hacer cuando el otro no responde |
-| C4 | Seguridad sin confiar en la red | Cada servicio valida; rol `SERVICE`; rutas internas sin publicar | Con qué credencial se llaman los servicios |
-| C5 | Privacidad del voto | En ningún servicio, evento ni encabezado | Qué datos se copian y cuáles nunca viajan |
+| C1 | Autonomía | Cada servicio arranca, crece y falla solo, con su base, sus credenciales y sus migraciones | Qué se separa y qué dato es de quién |
+| C2 | Consistencia entre servicios | Un trámite repartido termina completo o no deja nada, y el cupo es exacto con solicitudes simultáneas | Quién conduce el trámite y cómo se deshace |
+| C3 | Resiliencia | Un servicio caído o lento no arrastra a los demás, y quien llama recibe una respuesta clara | Qué hacer cuando el otro no responde |
+| C4 | Seguridad sin confiar en la red | Cada servicio valida la credencial de quien llama, sea una persona u otro servicio | Con qué credencial se llaman los servicios |
+| C5 | Privacidad del voto | Ni juntando los datos de todos los servicios se sabe quién votó por qué | Qué datos se copian y cuáles nunca viajan |
 
 ---
 
@@ -52,7 +54,7 @@ El camino completo tiene seis pasos, y una decisión solo se da por buena cuando
 
 ![De la idea a la arquitectura](../diagramas/conceptos/02-de-la-idea-a-la-arquitectura.svg)
 
-La numeración continúa la del Proyecto 1. Sus decisiones D1 a D8 no se repiten aquí: la [Parte V](5-evolucion-y-decisiones.md#13-las-decisiones-del-proyecto-1-hoy) dice cuáles siguen igual y cuáles cambiaron. Esta figura une cada característica con las decisiones que provoca y con lo que las comprueba:
+Las decisiones D1 a D8 dieron forma al monolito modular del que parte el sistema; la [Parte V](5-evolucion-y-decisiones.md#13-las-decisiones-del-monolito-hoy) dice cómo sigue cada una. Esta figura une cada característica con las decisiones que provoca y con lo que las comprueba:
 
 ![De las características a las decisiones](../diagramas/13-de-caracteristicas-a-decisiones.svg)
 
@@ -86,13 +88,13 @@ Antes, tomar el lugar y anotar al ciudadano era una transacción: si algo fallab
 > [!IMPORTANT]
 > **Dictamen: una SAGA orquestada por `enrollment-service`.**
 >
-> **Por qué.** Participan dos servicios y el enunciado pide consultar cada ejecución con sus pasos y su motivo de fallo. Con un solo conductor, el trámite se lee en una clase (`EnrollCitizenUseCase`) y su estado vive en una tabla. Una coreografía, en la que cada servicio reacciona al evento del otro, acopla menos y va bien con pocos pasos sin condiciones; aquí nadie podría decir en qué va el trámite, y con RabbitMQ caído no terminaría.
+> **Por qué.** Participan dos servicios, y tanto el ciudadano como el administrador necesitan saber en qué va un trámite y por qué falló. Con un solo conductor, el trámite se lee en una clase (`EnrollCitizenUseCase`) y su estado vive en una tabla. Una coreografía, en la que cada servicio reacciona al evento del otro, acopla menos y va bien con pocos pasos sin condiciones; aquí nadie podría decir en qué va el trámite, y con RabbitMQ caído no terminaría.
 >
 > **Qué aceptamos.** Si `electoral-api` no responde, nadie se empadrona en ese momento. Y el orquestador podría acumular reglas ajenas: por eso solo ordena los pasos, y el cupo lo sigue decidiendo `VotingTable`.
 >
 > Registro de la decisión: [ADR-0010](../adr/0010-saga-del-empadronamiento.md)
 
-El enunciado también deja elegir **cómo se le responde al ciudadano**. Es una decisión aparte, dentro de la misma SAGA:
+Queda una decisión aparte dentro de la misma SAGA: **cómo se le responde al ciudadano**.
 
 ![D10 · Respuesta al ciudadano](../diagramas/15b-d10-respuesta.svg)
 
@@ -124,9 +126,9 @@ Guardar en la base y publicar en RabbitMQ son dos operaciones distintas. **Si el
 > [!IMPORTANT]
 > **Dictamen: Outbox. El evento se guarda en la misma transacción que el cambio y se envía después.**
 >
-> **Por qué.** El enunciado no lo exige, pero aquí perder un aviso no es un detalle: un empadronado no podría votar o una elección cerrada se quedaría sin escrutinio. Con una tabla y una tarea, RabbitMQ puede estar caído sin que nada se detenga ni se pierda.
+> **Por qué.** Aquí perder un aviso no es un detalle: un empadronado no podría votar o una elección cerrada se quedaría sin escrutinio. Con una tabla y una tarea, RabbitMQ puede estar caído sin que nada se detenga ni se pierda.
 >
-> **Qué aceptamos.** Cerca de un segundo de retraso, y que un evento pueda enviarse dos veces. No es un problema: el enunciado ya exige que el consumidor descarte repetidos.
+> **Qué aceptamos.** Cerca de un segundo de retraso, y que un evento pueda enviarse dos veces. No es un problema: todo consumidor descarta los repetidos.
 >
 > Registro de la decisión: [ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md)
 
@@ -149,7 +151,7 @@ Guardar en la base y publicar en RabbitMQ son dos operaciones distintas. **Si el
 >
 > **Por qué.** Las dos claves quedan aisladas. Con `SERVICE_JWT_SECRET` solo se abren tres rutas internas, y con `JWT_SECRET` no se puede fabricar un token de servicio. Además sirve cuando no hay un ciudadano presente, como en la compensación automática.
 >
-> **Qué aceptamos.** Un secreto más que administrar. Y como el enunciado conserva un secreto compartido para los usuarios, un servicio comprometido podría firmar un token de usuario.
+> **Qué aceptamos.** Un secreto más que administrar. Los tokens de usuario se validan con un secreto compartido, así que un servicio comprometido podría firmar uno; la [Parte V](5-evolucion-y-decisiones.md#15-cómo-sigue-creciendo) dice cuándo conviene cambiarlo por un par de llaves.
 >
 > Registro de la decisión: [ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)
 
@@ -176,7 +178,7 @@ El circuito con sus valores, abriéndose y cerrándose de verdad, está en [9.5b
 ---
 
 ### D15 · ¿Qué se bloquea para no pasarse del cupo?
-El Proyecto 1 cuidaba el cupo con un `UPDATE` condicional en SQL. El Proyecto 2 pide que la capacidad la proteja un modelo de dominio: la mesa debe saber reservar y liberar. **Para que un objeto decida, su fila tiene que quedarse quieta mientras decide, y ahí aparece la pregunta de cuánto bloquear.**
+La capacidad es una regla del negocio, así que la decide el dominio: la mesa sabe reservar y liberar sus lugares, en vez de dejar la regla escrita en un `UPDATE`. **Para que un objeto decida, su fila tiene que quedarse quieta mientras decide, y ahí aparece la pregunta de cuánto bloquear.**
 
 ![D15 · Decisión](../diagramas/20-d15-decision.svg)
 
@@ -201,7 +203,7 @@ El Proyecto 1 cuidaba el cupo con un `UPDATE` condicional en SQL. El Proyecto 2 
 | Evento adicional `CuentaRegistrada` | Poner el correo dentro de `EmpadronamientoConfirmado` | El correo llegaría también a votación, que no lo necesita ([ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md)) |
 | Código de seguridad copiado en cada servicio | Un paquete Maven compartido | Quita la repetición, pero hay que publicarlo, versionarlo y actualizarlo en cada servicio. Son pocas clases, con sus pruebas de 401 y 403; con más servicios, el paquete convendría ([ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)) |
 | Los datos del ciudadano se consultan en RENAP cada vez | Una caché de ciudadanos | Ahorraría llamadas, pero serían datos personales guardados en otro lugar y con riesgo de envejecer. Los catálogos de territorio, que no son personales, sí se guardan en memoria ([ADR-0006](../adr/0006-estrategia-renap.md)) |
-| El correo se reenvía solo; un evento fallido lo revisa una persona | Una pantalla de reprocesos | El enunciado no la pide y la consola de RabbitMQ alcanza |
+| El correo se reenvía solo; un evento fallido lo revisa una persona | Una pantalla de reprocesos | Es un caso excepcional y la consola de RabbitMQ alcanza |
 
 ---
 
@@ -327,7 +329,7 @@ La tabla explica cada caso:
 | `discovery-server` | Descubrir instancias nuevas | Lo que cada servicio ya conocía de su última consulta |
 | RENAP | Crear cuentas, postular candidaturas y empadronarse (503). También crear centros, si el catálogo de municipios todavía no se había cargado; después se usa la copia en memoria | Iniciar sesión, revisar, votar y publicar |
 | Almacenamiento de archivos | Inscribir o corregir partidos y candidaturas, y descargar sus archivos | Todo lo que no lleva archivos: revisar, programar, empadronarse, votar y publicar |
-| PostgreSQL | Todo: las cuatro bases comparten servidor | Nada. Si la caída dura unos minutos, un evento puede agotar sus reintentos y quedar en la [cola de fallidos](6-catalogo-de-eventos.md#colas), desde donde se reenvía a mano. El enunciado permite compartirlo; con un servidor por base, cada caída quedaría aislada |
+| PostgreSQL | Todo: las cuatro bases comparten servidor | Nada. Si la caída dura unos minutos, un evento puede agotar sus reintentos y quedar en la [cola de fallidos](6-catalogo-de-eventos.md#colas), desde donde se reenvía a mano. Compartir servidor simplifica la operación; con uno por base, cada caída quedaría aislada |
 
 ---
 

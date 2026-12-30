@@ -2,10 +2,12 @@
 
 Formato: Fecha, Estado, Contexto, Alternativas, Decisión, Consecuencias positivas, Consecuencias negativas, Revisión, Cumplimiento.
 
-## Proyecto 1 (0001 a 0008)
-Se conservan como se entregaron, y su sistema completo está en la etiqueta [`v1.0.0`](../../../v1.0.0/docs/adr/README.md). Rigen dentro de `electoral-api`, salvo lo que cambió el Proyecto 2:
+Cada registro guarda una decisión con sus alternativas, lo que se acepta a cambio y la señal que la haría cambiar. El contraste con figuras está en la [Parte I del manual](../manual/1-problema-y-decisiones.md#3-las-decisiones-enfrentadas).
 
-| ADR | Decisión | Qué cambió en el Proyecto 2 |
+## El monolito modular (0001 a 0008)
+Se conservan como se escribieron para la versión 1.0.0, cuyo sistema completo está en la etiqueta [`v1.0.0`](../../../v1.0.0/docs/adr/README.md). Rigen dentro de `electoral-api`, salvo lo que cambió al separar los servicios:
+
+| ADR | Decisión | Qué cambió con los servicios |
 |---|---|---|
 | [0001](0001-limites-de-modulos.md) | Monolito modular con 8 módulos por capacidad; ciclo elections↔partidos roto por inversión de dependencia | Tres módulos salieron a servicios: [0009](0009-extraccion-de-servicios.md) |
 | [0002](0002-comunicacion-entre-modulos.md) | Llamada directa para decidir; entre módulos solo eventos AFTER_COMMIT con reacciones idempotentes y red de seguridad | Los eventos en proceso pasaron al Outbox y RabbitMQ: [0011](0011-datos-entre-servicios-y-eventos.md) |
@@ -16,7 +18,7 @@ Se conservan como se entregaron, y su sistema completo está en la etiqueta [`v1
 | [0007](0007-servicios-de-correo-y-archivos.md) | Mailpit para correo; SeaweedFS (S3) para archivos | El correo lo envía solo `notifications-service`: [0009](0009-extraccion-de-servicios.md) |
 | [0008](0008-autorizacion-por-rol-y-recurso.md) | Rol con `@PreAuthorize` en el Endpoint; dueño del recurso en el caso de uso; 404 para lo que no se puede ver | Sigue, y se agrega el rol `SERVICE`: [0012](0012-comunicacion-y-seguridad-entre-servicios.md) |
 
-## Proyecto 2 (desde el 0009)
+## Los servicios (desde el 0009)
 La separación del monolito en servicios. Cada ADR muestra solo la decisión vigente.
 
 | ADR | Decisión | Estado |

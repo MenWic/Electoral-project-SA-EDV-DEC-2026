@@ -1,12 +1,12 @@
 # Parte IV · Operación y evidencia
 
-> [← Parte III · El sistema en funcionamiento](3-sistema-en-funcionamiento.md) · [Índice del manual](../manual-tecnico.md) · [Parte V · Decisiones →](5-evolucion-y-decisiones.md)
+> [← Parte III · El sistema en funcionamiento](3-sistema-en-funcionamiento.md) · [Índice del manual](../manual-tecnico.md) · [Parte V · Evolución y decisiones →](5-evolucion-y-decisiones.md)
 
 > [!TIP]
 > **En esta parte, en tres ideas**
 > - Todo el sistema **arranca con un comando** y solo tiene una entrada para los clientes: el Gateway.
 > - Una petición se sigue por los cinco servicios con **un solo `traceId`**, también cuando pasa por RabbitMQ.
-> - Cada requisito tiene **evidencia enlazada**: colección, paneles, registros y pruebas.
+> - Cada garantía tiene **evidencia enlazada**: colección, paneles, registros, pruebas y mediciones.
 
 ## 10. Levantar y configurar
 Los pasos están en el [README](../../README.md): arranque desde las imágenes, desarrollo local, pruebas y scripts.
@@ -27,7 +27,7 @@ Los pasos están en el [README](../../README.md): arranque desde las imágenes, 
 | `/actuator/health` | Además, RabbitMQ | `HEALTHCHECK` de los servicios de negocio: Compose termina cuando todo está arriba |
 
 ### Crecer: más instancias de un servicio
-La entrega levanta una instancia de cada servicio. El sistema está preparado para sumar otras donde haya más demanda, empadronamiento antes de la jornada y votación durante ella, sin cambiar código:
+Compose levanta una instancia de cada servicio. El sistema está preparado para sumar otras donde haya más demanda, empadronamiento antes de la jornada y votación durante ella, sin cambiar código:
 
 | Qué lo permite | Cómo |
 |---|---|
@@ -52,7 +52,7 @@ La entrega levanta una instancia de cada servicio. El sistema está preparado pa
 - **Circuito.** Cada instancia lleva el suyo: una puede tenerlo abierto y otra no.
 - **Conexiones del Gateway.** Los cupos se cuentan por instancia ([ADR-0015](../adr/0015-conexiones-del-gateway.md)).
 
-**Más allá de este alcance.** Si PostgreSQL llegara a ser el límite, lo siguiente sería separar cada base en su propio servidor y después partir por elección las tablas que más crecen, como participaciones y papeletas. Una caché serviría para lo que se lee mucho y casi no cambia, como los resultados ya publicados. No se usa para el cupo, la participación ni la fase de la elección, donde un dato viejo permitiría algo indebido.
+Qué seguiría cuando sumar instancias ya no alcance está en [15 · Cómo sigue creciendo](5-evolucion-y-decisiones.md#15-cómo-sigue-creciendo).
 
 ### Memoria
 Cada contenedor tiene un límite, y Java usa como máximo la mitad para sus objetos (`MaxRAMPercentage=50`). La otra mitad queda para hilos, clases y conexiones, que también cuentan en el límite: si la suma lo pasa, Docker detiene el proceso. El Gateway tiene 512 MB porque con 50 peticiones simultáneas llega a unos 450 MB; así atendió 44 mil peticiones seguidas sin reiniciarse.
@@ -99,17 +99,14 @@ Una petición se comprueba dos veces: el Gateway rechaza pronto lo que no trae u
 - **Contraseñas** con BCrypt, y **secretos** solo en variables de entorno o en `.env`, que Git ignora.
 
 > [!WARNING]
-> **Límites aceptados.** Los servicios comparten el secreto de los tokens de usuario, como en el Proyecto 1: uno comprometido podría fabricar un token. También comparten la credencial de RabbitMQ. La salida, si hubiera más servicios o equipos, es un par de llaves para que solo `electoral-api` pueda firmar. El token de usuario vale en todos los servicios y no se puede revocar antes de que venza ([ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)).
+> **Límites aceptados.** Los servicios comparten el secreto de los tokens de usuario: uno comprometido podría fabricar un token. También comparten la credencial de RabbitMQ. La salida, si hubiera más servicios o equipos, es un par de llaves para que solo `electoral-api` pueda firmar. El token de usuario vale en todos los servicios y no se puede revocar antes de que venza ([ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)).
 
-**Cómo crecería la identidad.** Hoy `electoral-api` guarda las cuentas y firma los tokens, suficiente para un solo sistema. Con más aplicaciones convendría un servicio de identidad aparte (IAM), que aporta tres cosas que aquí quedan fuera:
-- **Revocar** un acceso antes de que venza, con tokens más cortos y renovables.
-- **Un token por destino:** el que llega a un servicio indica en `aud` para cuál es, y no sirve en otro. El token de servicio ya funciona así.
-- **Actuar en nombre del usuario:** cuando un servicio llama a otro, cambia el token recibido por uno para ese destino, en vez de reenviar el original. Hoy no hace falta: la única llamada interna la decide `enrollment-service` y lleva su propia credencial.
+Cómo crecería la identidad, con revocación y un token por destino, está en [15 · Cómo sigue creciendo](5-evolucion-y-decisiones.md#15-cómo-sigue-creciendo).
 
 ---
 
 ## 12. Evidencia de funcionamiento
-| Qué pide el enunciado | Evidencia |
+| Qué se comprueba | Evidencia |
 |---|---|
 | Colección ejecutable por el Gateway, con casos negativos | `postman/` ([orden y datos](../../postman/README.md)). Corrida completa contra RENAP: 160 aserciones, todas correctas ([resumen](../evidencia/01-newman-resumen.png)). La única petición fallida es la que comprueba que `electoral-api` está detenido |
 | SAGA exitosa y compensada | Carpeta 05: [exitosa](../evidencia/flujos/05-04-empadronarse-201.png), [compensada](../evidencia/flujos/05-03-solicitud-compensada-200.png) y [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón) |
@@ -142,13 +139,13 @@ Las pruebas automatizadas dicen que una regla se cumple. Estas mediciones muestr
 | Memoria de `electoral-api` | 200 inscripciones de partido, 50 a la vez, con logo de 1.9 MB y PDF de 4.9 MB | [10](#memoria) |
 | Conexiones del Gateway | Un servicio de prueba que tarda 1 s en responder | [ADR-0015](../adr/0015-conexiones-del-gateway.md) |
 
-Los tiempos, la carga y las caídas se midieron en una sola máquina de 4 núcleos y 15 GB, con una instancia por servicio, salvo donde se indica, y las peticiones por el Gateway. Ahí, RENAP se reemplazó por un simulador local que responde en 170 ms, para no cargar el servicio del curso. La colección completa sí usa el RENAP real, y ahí empadronarse tomó 271 ms.
+Los tiempos, la carga y las caídas se midieron en una sola máquina de 4 núcleos y 15 GB, con una instancia por servicio, salvo donde se indica, y las peticiones por el Gateway. Ahí, RENAP se reemplazó por un simulador local que responde en 170 ms, para no cargar el servicio compartido. La colección completa sí usa el RENAP real, y ahí empadronarse tomó 271 ms.
 
 > [!WARNING]
-> **Hasta dónde sirven estos números.** Comparan opciones y comprueban reglas, no dicen cuántos votantes soporta el sistema en producción. También mostraron un límite: en la primera corrida de 120 empadronamientos, con los servicios recién iniciados, 26 solicitudes esperaron más de 2 s una conexión del Gateway y recibieron 503. En la segunda no hubo ninguna. El cupo de 40 se respetó igual, y quien recibió 503 puede intentar de nuevo.
+> **Hasta dónde sirven estos números.** Comparan opciones y comprueban reglas, no dicen cuántos votantes soporta el sistema en producción. También muestran un límite: con los servicios recién iniciados, 26 de 120 empadronamientos simultáneos esperaron más de 2 s una conexión del Gateway y recibieron 503; con los servicios ya en marcha, ninguno. El cupo de 40 se respetó en los dos casos, y quien recibe 503 puede intentar de nuevo.
 
 **Cómo se hacen las figuras.** Todas son SVG y salen de `docs/diagramas/src/` con `scripts/diagramas.sh`: `arquitectura.py` para los diagramas C4, de estados y de despliegue, `conceptos.py` para las ideas de arquitectura, `secuencias.json` para las secuencias, `tarjetas.json` para decisiones, código, tablas y peticiones, y Mermaid para los flujos. Cada caja usa nombres reales de clases y métodos, así que se pueden buscar en el IDE.
 
 ---
 
-> [← Parte III · El sistema en funcionamiento](3-sistema-en-funcionamiento.md) · [Índice del manual](../manual-tecnico.md) · [Parte V · Decisiones →](5-evolucion-y-decisiones.md)
+> [← Parte III · El sistema en funcionamiento](3-sistema-en-funcionamiento.md) · [Índice del manual](../manual-tecnico.md) · [Parte V · Evolución y decisiones →](5-evolucion-y-decisiones.md)

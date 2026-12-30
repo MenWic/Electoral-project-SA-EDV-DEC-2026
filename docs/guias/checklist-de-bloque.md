@@ -3,7 +3,7 @@
 Quien escribe el código la recorre completa antes de entregar. Lo que no se cumple se corrige o se declara como desviación.
 
 ## Requisitos
-- [ ] Cada caso de uso del bloque cumple la frase del enunciado que lo origina (fase, plazo, actor, validaciones, códigos HTTP).
+- [ ] Cada caso de uso del bloque cumple el requisito que lo origina (fase, plazo, actor, validaciones, códigos HTTP).
 - [ ] Los errores devuelven Problem Details con el código de la tabla de la regla 10 y `detail` en español.
 - [ ] La autorización está en dos niveles: rol en el Endpoint y dueño del recurso en el UseCase.
 
@@ -42,6 +42,7 @@ Quien escribe el código la recorre completa antes de entregar. Lo que no se cum
 - [ ] Peticiones del bloque en la colección `postman/` (carpeta de su flujo, al menos un caso negativo, variables sin secretos) y `scripts/postman.sh` en verde para esa carpeta.
 
 ## Documentación
+- [ ] Los textos siguen la guía de [documentacion.md](documentacion.md): el sistema como es, sin crónica ni «se pidió».
 - [ ] Si cambió una decisión: ADR nuevo o actualizado y el manual técnico al día.
 - [ ] Si cambió un flujo, un contrato, una tabla o un mensaje de error: su fuente en `docs/diagramas/src/` al día (`.mmd`, `secuencias.json`
       o `tarjetas.json`, con los nombres reales de clases y paquetes) y el SVG regenerado con `scripts/diagramas.sh <nombre>`.

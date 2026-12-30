@@ -7,7 +7,7 @@
 | Relación | Evoluciona el [ADR-0001](0001-limites-de-modulos.md), que sigue vigente dentro del monolito |
 
 ## Contexto
-El Proyecto 2 pide sacar del monolito el padrón, la votación y las notificaciones. La ocupación de las mesas debe quedarse en él. Empadronamiento y votación pueden ser dos servicios o uno con dos módulos.
+El padrón y la votación concentran la carga, cada uno en su propio periodo, y las notificaciones dependen de un proveedor externo que puede fallar. Los tres necesitan operar fuera del monolito, que conserva la ocupación de las mesas junto a su capacidad. Falta decidir si empadronamiento y votación son dos servicios o uno con dos módulos.
 Se usan en etapas distintas: empadronamiento trabaja con la elección PROGRAMADA y votación con la elección ABIERTA. Votación depende del padrón, nunca al revés, y cuando lo usa ya no cambia: el límite de empadronamiento nunca es posterior al inicio de la jornada.
 
 ## Alternativas
@@ -30,7 +30,7 @@ Alternativa 2. Cuatro servicios de negocio, cada uno con su base y sus credencia
 
 ## Consecuencias positivas
 - Cada servicio se opera, configura o detiene en su etapa. Con la sesión iniciada, se puede votar aunque caiga el monolito.
-- Se entrega una instancia de cada uno, y el diseño admite más: ninguna guarda estado propio que otra necesite, y los bloqueos y las restricciones viven en PostgreSQL. Está comprobado con dos ([manual, 10](../manual/4-operacion-y-evidencia.md#crecer-más-instancias-de-un-servicio)).
+- Cada servicio corre con una instancia, y el diseño admite más: ninguna guarda estado propio que otra necesite, y los bloqueos y las restricciones viven en PostgreSQL. Está comprobado con dos ([manual, 10](../manual/4-operacion-y-evidencia.md#crecer-más-instancias-de-un-servicio)).
 - El CUI queda en una base distinta de la de papeletas.
 
 ## Consecuencias negativas
@@ -38,7 +38,7 @@ Alternativa 2. Cuatro servicios de negocio, cada uno con su base y sus credencia
 - Separar no protege por sí solo el secreto del voto: lo protege el diseño de [ADR-0004](0004-privacidad-del-voto.md).
 
 ## Revisión
-Si una sola base no soportara las escrituras de un servicio con varias instancias: partir sus tablas, empezando por elección. Si votación necesitara el padrón mientras aún cambia, o si operar dos servicios costara más que su independencia: se unen como dos módulos, lo que el enunciado permite.
+Si una sola base no soportara las escrituras de un servicio con varias instancias: partir sus tablas, empezando por elección. Si votación necesitara el padrón mientras aún cambia, o si operar dos servicios costara más que su independencia: se unen como dos módulos de un mismo servicio.
 
 ## Cumplimiento
 Una base y un usuario por servicio, sin permiso de conexión a las demás; ArchUnit en cada servicio.

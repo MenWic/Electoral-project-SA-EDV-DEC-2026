@@ -2,7 +2,7 @@
 
 Capturas de Postman, ordenadas como las carpetas de la colección. Cada una acompaña a su sección en la [Parte III](../../manual/3-sistema-en-funcionamiento.md) del manual.
 
-- **Carpetas 01 a 04, versión 1.0.0.** Son trámites que siguen en `electoral-api` y responden igual. La 03-09 es de la versión 2.0.0, porque ahora ese 401 lo da el Gateway.
+- **Carpetas 01 a 04, versión 1.0.0.** Son trámites que siguen en `electoral-api` y responden igual. La 03-09 es de la versión 2.0.0, porque ese 401 lo da el Gateway.
 - **Carpetas 05 a 09, versión 2.0.0.** Son respuestas de una corrida completa por el Gateway y contra RENAP, guardadas en Postman como ejemplos; el nombre de cada ejemplo dice cuánto tardó. De los CUI se dejaron solo los últimos cuatro dígitos, y de las papeletas aceptadas o repetidas se omitieron las selecciones enviadas.
 
 ## 01 Cuentas

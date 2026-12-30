@@ -55,13 +55,13 @@ def mind_map():
     for index, (line, size, weight) in enumerate([("Sistema electoral", 17, 700), ("4 servicios de negocio,", 13, 400),
                                                   ("cada uno con su base,", 13, 400), ("Gateway y Eureka", 13, 400)]):
         c.text(480, 308 + index * 21, line, size, weight, anchor="middle")
-    c.text(480, 638, "Cada rama es una idea del curso, dónde se decidió y con qué se cumple aquí", 13, 500, MUTED, "middle")
+    c.text(480, 638, "Cada rama es una idea, dónde se decidió y con qué se cumple", 13, 500, MUTED, "middle")
     c.save(FOLDER)
 
 
 def decision_path():
     c = Canvas("02-de-la-idea-a-la-arquitectura", "Cómo se llega a una decisión y cómo se aprueba", 560, "IDEAS / 02")
-    steps = [("person", "1 · Idear", ["¿Qué frase del", "enunciado obliga", "a decidir?"],
+    steps = [("person", "1 · Idear", ["¿Qué garantía", "obliga a decidir?"],
               ["La reserva y el", "registro: los dos", "o ninguno"]),
              ("partidos", "2 · Analizar", ["¿Qué característica", "está en juego y", "qué se arriesga?"],
               ["C2 · Consistencia.", "Son dos bases:", "un lugar podría", "quedar perdido"]),
@@ -91,14 +91,14 @@ def decision_path():
     c.arrow([(867, 376), (867, 420), (247, 420), (247, 376)], dashed=True)
     c.label(557, 424, "si la revisión o una prueba contradice lo decidido, se vuelve a analizar", 13, "#c2410c")
     c.note(24, 456, 912, ["Aprobar es poder responder tres cosas:| qué exigencia cumple, qué se pierde con ella y qué prueba avisa si deja de cumplirse.",
-                          "Un ADR aceptado no se edita:| si la decisión cambia, otro ADR lo reemplaza. Así se conserva el porqué de cada momento."])
+                          "El porqué queda escrito:| el ADR guarda las alternativas y la señal que haría cambiar la decisión, y dice a cuál reemplaza."])
     c.save(FOLDER)
 
 
 def evolution():
     c = Canvas("03-del-monolito-a-los-servicios", "Del monolito modular a los servicios", 700, "IDEAS / 03")
     c.rect(24, 76, 286, 520, *COLORS["boundary"], width=2)
-    c.text(44, 104, "Proyecto 1 · una aplicación", 15, 700, "#4338ca")
+    c.text(44, 104, "Versión 1.0.0 · una aplicación", 15, 700, "#4338ca")
     c.text(44, 124, "una base, un esquema por módulo", 12.5, color=MUTED)
     left = [("identity", "electoral-api"), ("elections", "electoral-api"), ("partidos", "electoral-api"),
             ("civilregistry", "external"), ("padron", "enrollment-service"), ("voting", "voting-service"),
@@ -334,10 +334,82 @@ def measurements():
     c.save(FOLDER)
 
 
+# Los pasos del centro son la dirección propuesta: por eso van con borde punteado
+def growth():
+    c = Canvas("10-como-sigue-creciendo", "Cómo sigue creciendo: señal, paso y punto de partida", 750, "IDEAS / 10")
+    for x, title in [(24, "Cuando aparezca esta señal…"), (336, "…el paso sería (propuesto)"), (648, "Lo que ya está listo hoy")]:
+        c.text(x, 92, title, 14, 700, MUTED)
+    rows = [("Más demanda en una fase", ["Pico de empadronamiento", "o de votación"],
+             "Más instancias del servicio", ["Solo del que tiene la carga"],
+             ["Sin sesión en memoria y con los", "bloqueos en la base. Probado con", "dos instancias de cada servicio"]),
+            ("PostgreSQL llega a su límite", ["Las cuatro bases comparten", "servidor"],
+             "Un servidor por base", ["Después, partir por elección", "participaciones y papeletas"],
+             ["Cada servicio tiene su base y su", "usuario, sin tablas ni claves", "foráneas compartidas"]),
+            ("RENAP limita el ritmo", ["Picos sostenidos sobre 60", "consultas por minuto"],
+             "202 y una cola de solicitudes", ["El trámite termina en", "segundo plano"],
+             ["La SAGA guarda cada paso y el", "ciudadano ya puede consultar", "el estado de su solicitud"]),
+            ("Más aplicaciones o equipos", ["O cerrar una sesión en el", "momento"],
+             "Servicio de identidad (IAM)", ["Tokens revocables y con", "un destino cada uno"],
+             ["Un solo servicio emite tokens de", "usuario, y el de servicio ya lleva", "su destino en aud"]),
+            ("Alguien más necesita los hechos", ["Auditoría, estadísticas,", "otro canal de avisos"],
+             "Un consumidor nuevo", ["Declara su propia cola"],
+             ["Eventos con versión y catálogo.", "Quien publica no se entera ni", "cambia"]),
+            ("Seguir trazas a gran escala", ["Más servicios y más", "instancias"],
+             "Recolector y trazas", ["Una herramienta que junte y", "grafique los logs"],
+             ["Logs en JSON con el mismo traceId", "por HTTP y por RabbitMQ"])]
+    for index, (signal, why, step, how, ready) in enumerate(rows):
+        y = 106 + index * 98
+        for x, kind, title, lines in [(24, "wait", signal, why), (336, "system", step, how)]:
+            fill, stroke = COLORS[kind]
+            c.rect(x, y, 288, 86, fill, stroke, dash="6 4" if kind == "system" else "")
+            c.text(x + 14, y + 25, title, 14, 700, stroke)
+            for row, line in enumerate(lines):
+                c.text(x + 14, y + 47 + row * 18, line, 13)
+        c.rect(648, y, 288, 86, *COLORS["good"])
+        for row, line in enumerate(ready):
+            c.text(662, y + 27 + row * 20, line, 13)
+        c.arrow([(312, y + 43), (336, y + 43)])
+        c.parts.append(f'<path d="M624 {y + 43}H648" stroke="{COLORS["good"][1]}" stroke-width="2" fill="none"/>')
+    c.legend([("wait", "Señal"), ("system", "Paso propuesto, sin construir"), ("good", "Ya construido")])
+    c.save(FOLDER)
+
+
+def time_budget():
+    c = Canvas("11-presupuesto-de-tiempo", "Presupuesto de tiempo del empadronamiento", 470, "IDEAS / 11")
+    left, scale = 60, 56
+    c.text(24, 92, "Lo máximo que puede durar cada parte. Cuando todo responde, el trámite completo toma unos 220 ms", 13, 500, MUTED)
+    c.rect(left, 112, 15 * scale, 44, *COLORS["boundary"])
+    c.text(left + 14, 139, "gateway · espera hasta 15 s", 14, 700, COLORS["boundary"][1])
+    c.rect(left, 166, 12 * scale, 44, *COLORS["enrollment-service"])
+    c.text(left + 14, 193, "enrollment-service · el trámite completo, hasta 12 s", 14, 700, COLORS["enrollment-service"][1])
+    c.text(left + 12 * scale + 12, 186, "Margen: responde quien", 12.5, 500, MUTED)
+    c.text(left + 12 * scale + 12, 203, "sabe qué quedó hecho", 12.5, 500, MUTED)
+    split = left + 6.8 * scale
+    c.rect(left, 220, 6.8 * scale, 88, *COLORS["external"])
+    c.text(left + 14, 245, "RENAP · hasta 6.8 s", 14, 700)
+    c.text(left + 14, 268, "Token: 2 s si lo renueva otra solicitud", 13)
+    c.text(left + 14, 288, "Consulta: 1 s para conectar y 4 s para leer", 13)
+    c.rect(split, 220, 5.2 * scale, 88, *COLORS["electoral-api"])
+    c.text(split + 14, 245, "Reservar · 5.2 s apartados", 14, 700, COLORS["electoral-api"][1])
+    x = split + 2
+    for index, (length, name) in enumerate([(1.5, "1.5 s"), (0.2, ""), (1.5, "1.5 s"), (0.4, ""), (1.5, "1.5 s")]):
+        if name:
+            c.rect(x, 260, length * scale, 30, "#ffffff", COLORS["electoral-api"][1], radius=4)
+            c.text(x + length * scale / 2, 280, name, 13, 600, anchor="middle")
+        x += length * scale
+    c.rect(left, 324, 15 * scale, 1, "#cbd5e1", "#cbd5e1", radius=0, width=0)
+    for second in range(0, 16, 3):
+        c.text(left + second * scale, 344, f"{second} s", 12.5, 500, MUTED, "middle")
+    c.note(24, 366, 912, ["Lo que ya no cabe no se inicia:| si RENAP gasta su parte, se responde 503 sin haber pedido un lugar que habría que devolver.",
+                          "Tres intentos con pausas de 200 y 400 ms:| suman 5.1 s y caben en lo apartado. Todos los valores se ajustan por entorno."])
+    c.save(FOLDER)
+
+
 DIAGRAMS = {"01-mapa-mental": mind_map, "02-de-la-idea-a-la-arquitectura": decision_path,
             "03-del-monolito-a-los-servicios": evolution, "04-como-obtener-un-dato-ajeno": foreign_data,
             "05-que-pasa-si-algo-cae": failure_map, "06-ventana-de-la-reserva": reservation_window,
-            "07-privacidad-del-voto": vote_privacy, "08-dos-credenciales": two_credentials, "09-lo-que-se-midio": measurements}
+            "07-privacidad-del-voto": vote_privacy, "08-dos-credenciales": two_credentials, "09-lo-que-se-midio": measurements,
+            "10-como-sigue-creciendo": growth, "11-presupuesto-de-tiempo": time_budget}
 
 if __name__ == "__main__":
     for wanted in sys.argv[1:] or DIAGRAMS:

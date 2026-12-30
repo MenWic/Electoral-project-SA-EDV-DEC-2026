@@ -1,14 +1,14 @@
-# Sistema electoral (Proyecto 2) — reglas para agentes de código
+# Sistema electoral — reglas para agentes de código
 
 Backend de un proceso electoral simulado: Java 25, Spring Boot 4.x, Spring MVC, Spring Data JPA + JdbcClient,
 PostgreSQL 17 con Flyway, Spring Security con JWT, Spring Cloud (Gateway y Eureka) y RabbitMQ. Un monolito modular y
 tres servicios extraídos de él, todos con Vertical Slice Architecture y REPR dentro de cada módulo. Paquete raíz en
 todos: `gt.edu.cunoc.electoral`. Pruebas: `./mvnw test` dentro de la carpeta del servicio (Docker encendido: las de
-integración usan Testcontainers). Decisiones de arquitectura en `docs/adr/`: 0001 a 0008 son del Proyecto 1, no se editan
-y rigen dentro del monolito salvo lo que indica el índice; desde la 0009 son del Proyecto 2, muestran solo la decisión
-vigente y se corrigen en su mismo archivo.
-Si una regla de aquí choca con el enunciado del proyecto (`docs/enunciados/`), manda el enunciado: avisar en lugar de
-elegir. El del Proyecto 1 sigue vigente en lo que el del Proyecto 2 no modifica.
+integración usan Testcontainers). Decisiones de arquitectura en `docs/adr/`: 0001 a 0008 son del monolito modular
+(versión 1.0.0), no se editan y rigen dentro de él salvo lo que indica el índice; desde la 0009 son de los servicios,
+muestran solo la decisión vigente y se corrigen en su mismo archivo.
+Si una regla de aquí choca con los requisitos del proyecto (`docs/enunciados/`), mandan los requisitos: avisar en lugar
+de elegir. Los del primer documento siguen vigentes en lo que el segundo no modifica.
 
 **Extracción.** El sistema funciona al cerrar cada bloque. Un módulo que sale del monolito se muda completo en un solo
 bloque, con su base, sus eventos y su ruta; nunca a medias.
@@ -66,7 +66,7 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
    `transactionTemplate.execute(...)` con `guard.lockAndCheck(...)` y las escrituras.
 8. Dominio separado de la entidad JPA en **todos** los módulos (`<X>JpaEntity` + `<X>PersistenceMapper` `final` con
    métodos `static`). Comportamiento rico donde hay invariantes (`Election`, `ReviewProcess` compuesto por `Party` y
-   `Candidacy`, `CastBallot`, `VotingTable`, `EnrollmentSaga`, `Notification`; en esos seis lo exige el enunciado):
+   `Candidacy`, `CastBallot`, `VotingTable`, `EnrollmentSaga`, `Notification`; en esos seis es obligatorio):
    métodos con nombre de negocio, sin setters. Estados como `enum` en español (`CONFIGURACION`, `PENDIENTE`…);
    transiciones como métodos que lanzan excepción si no aplican. Value objects solo si validan algo (`Cui`,
    `MunicipalityCode`, `ElectionCalendar`): el dominio los recibe ya construidos y el texto se convierte en el UseCase o
@@ -180,7 +180,7 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
   listar los archivos creados, modificados y eliminados, e indicar cualquier desviación de estas reglas.
 - Si aparece una práctica o un término nuevo, se agrega a la guía que corresponde en el mismo PR.
 - Comandos del día a día en `scripts/` (cortos, uno por tarea) y colección de Postman en `postman/`: si un bloque
-  agrega endpoints, agrega también sus peticiones a la colección con los casos del enunciado.
+  agrega endpoints, agrega también sus peticiones a la colección con sus casos negativos.
 - Git: `main` guarda solo entregas y `develop` integra el trabajo. Cada avance nace de `develop` actualizado en
   una rama `feat/cN-<tema>` (o `fix/...`, `docs/...`, `chore/...`) y vuelve por PR hacia `develop`; fusionado
   el PR, la rama se cierra. `develop` pasa a `main` por PR al cerrar una entrega. Nunca commits directos en
@@ -188,3 +188,5 @@ en `docs/manual-tecnico.md` y `docs/adr/`.
   repositorio, sin coautores ni menciones a asistentes de IA en commits ni PR. El merge lo hace el dueño.
 - Commits, PR y comentarios hablan del sistema: qué cambia, por qué, cómo se comprueba y qué límites tiene. Nunca del
   proceso de trabajo (`docs/guias/revision-de-pr.md`, sección 5).
+- La documentación presenta el sistema como es y razona sus decisiones por lo que ganan y lo que cuestan, no por quién las
+  pidió ni por el camino recorrido. Lo que no está construido se presenta como propuesta. Guía: `docs/guias/documentacion.md`.

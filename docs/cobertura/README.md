@@ -9,4 +9,4 @@ JaCoCo mide el dominio y los casos de uso de cada servicio de negocio, y `./mvnw
 | `voting-service` | 31 | 228 de 229 (99.6 %) | 60 de 63 (95.2 %) | [voting-service/index.html](voting-service/index.html) |
 | `notifications-service` | 6 | 28 de 29 (96.6 %) | 8 de 9 (88.9 %) | [notifications-service/index.html](notifications-service/index.html) |
 
-Los reportes los genera `scripts/test.sh`. El del Proyecto 1 se conserva en la etiqueta `v1.0.0`.
+Los reportes los genera `scripts/test.sh`. El de la versión 1.0.0 se conserva en la etiqueta `v1.0.0`.
