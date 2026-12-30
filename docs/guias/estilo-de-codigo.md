@@ -1,6 +1,6 @@
 # Estilo de código
 
-Modelo visual: el repositorio didáctico del curso. Si dudas cómo se ve algo, imita la plantilla de
+Modelo visual: el repositorio de referencia `banking-api-pre-developed`. Si dudas cómo se ve algo, imita la plantilla de
 [slice-y-capas.md](slice-y-capas.md) antes de inventar.
 
 ## 0. Sencillez primero
@@ -32,7 +32,7 @@ El código se escribe para que otro dev lo lea una vez y lo entienda, como si lo
 | Listeners | `<Modulo>Listener`: uno por módulo que escucha una cola, en `infrastructure/messaging` | `VotingListener`, `PadronListener`, `NotificationsListener` |
 | Piezas del módulo (`core/<X>`) | sustantivo de lo que hacen | `ElectionGuard`, `VotingDay`, `Scrutiny`, `NotificationDelivery` |
 | Entidad JPA y mapper | `<X>JpaEntity`, `<X>PersistenceMapper` | `PartyJpaEntity` |
-| Eventos | hecho en pasado; entre servicios, el `type` que viaja es el nombre del enunciado | `ElectionProgrammed` → `EleccionProgramada` |
+| Eventos | hecho en pasado; entre servicios, el `type` que viaja es el nombre del negocio en español | `ElectionProgrammed` → `EleccionProgramada` |
 | Excepciones | lo que pasó + `Exception` | `PartyNameAlreadyTakenException` |
 | Pruebas | clase + `Tests` / `IntegrationTests`; método en inglés que describe el comportamiento | `rejectsDuplicateNameWithoutSaving()` |
 
@@ -55,7 +55,7 @@ y nombres de una letra fuera de lambdas cortas.
 ## 5. Comentarios
 - Cortos y directos, **sin punto final**: `// Solo el representante corrige su solicitud`.
 - Una línea al inicio de cada clase con comportamiento (UseCase, Endpoint, adaptador, listener, dominio, pieza de `core`) con su papel, como en la referencia: `// Caso de uso "registrar partido": ...`, `// REPR: ...`, `// Adaptador de salida: ...`. Nunca repetir el nombre (`// Caso de uso RegisterParty`). Los records `Command`/`Query`/`Result` y las excepciones cuyo nombre lo dice todo no lo necesitan, igual que en la referencia.
-- Dentro del código, solo el **porqué** que no se ve (una restricción del enunciado, una decisión de concurrencia o de privacidad). Nunca repetir lo que el código dice.
+- Dentro del código, solo el **porqué** que no se ve (una restricción del negocio, una decisión de concurrencia o de privacidad). Nunca repetir lo que el código dice.
 - `package-info.java` solo en `core/moduleapi` (qué publica y para quién).
 
 ## 6. Excepciones y errores

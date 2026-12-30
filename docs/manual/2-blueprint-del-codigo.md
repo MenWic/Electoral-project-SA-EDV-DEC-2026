@@ -38,7 +38,7 @@ gt.edu.cunoc.electoral.<modulo>/
 └── infrastructure/          persistence, http, messaging, renap, email, storage, pdf
 ```
 
-**Por qué así.** El slice reúne todo lo de un caso en una carpeta (VSA) y el Endpoint expone una sola operación (REPR). Cambiar una funcionalidad no obliga a tocar capas lejanas. Las dependencias apuntan hacia adentro: el dominio no conoce Spring ni la base, y por eso se prueba sin levantar nada. Esto ya dio resultado: `padron`, `voting` y `notifications` salieron del monolito cambiando sus adaptadores, no sus reglas.
+**Por qué así.** El slice reúne todo lo de un caso en una carpeta (VSA) y el Endpoint expone una sola operación (REPR). Cambiar una funcionalidad no obliga a tocar capas lejanas. Las dependencias apuntan hacia adentro: el dominio no conoce Spring ni la base, y por eso se prueba sin levantar nada. La prueba está en la propia historia del sistema: `padron`, `voting` y `notifications` salieron del monolito cambiando sus adaptadores, no sus reglas.
 
 ---
 
@@ -88,7 +88,7 @@ La SAGA también es dominio. Que nunca se dé por fallida una ejecución que pud
 
 ![La SAGA protege su estado](../diagramas/24b-codigo-saga.svg)
 
-**Modelo rico, donde hay algo que proteger.** El enunciado pide DDD táctico en las reglas con invariantes. Estas son las clases y lo que ninguna permite:
+**Modelo rico, donde hay algo que proteger.** El DDD táctico se aplica solo donde hay invariantes; donde un caso solo registra o consulta, el dominio es delgado. Estas son las clases y lo que ninguna permite:
 
 | Clase | Servicio | Invariante que protege | Métodos |
 |---|---|---|---|
@@ -206,9 +206,9 @@ El mínimo exigido es 50 %. El detalle por clase está en [docs/cobertura](../co
 | Entre servicios | Un `electoral-api` de prueba (`ElectoralApiStub`) que responde, tarda, falla o corta la conexión | Lo que no se puede provocar con el servicio real |
 | Arquitectura | ArchUnit | Capas hacia adentro, solo `moduleapi` entre módulos, sin ciclos, `shared` sin depender de módulos |
 
-**Las pruebas que pide el Proyecto 2**
+**Lo que se comprueba entre servicios**
 
-| Requisito | Prueba | Qué demuestra |
+| Garantía | Prueba | Qué demuestra |
 |---|---|---|
 | SAGA: compensación | `DemoCompensationIntegrationTests.releasesTheSeatInTheSameRequest` | Falla el registro después de reservar: el lugar se libera y la SAGA queda COMPENSADA |
 | SAGA: resultado incierto | `EnrollmentIntegrationTests.compensatesWhenTheReservationAnswersTooLate` y `keepsCompensatingUntilElectoralApiReturns` | Responde 504, y la recuperación insiste hasta liberar |
@@ -217,7 +217,7 @@ El mínimo exigido es 50 %. El detalle por clase está en [docs/cobertura](../co
 | Un correo por aviso con varias instancias | `NotificationClaimIntegrationTests.eachNotificationIsClaimedByOnlyOneInstance` | Cuatro instancias a la vez se reparten 40 avisos y ninguno sale dos veces |
 | Resiliencia | `SeatReservationsHttpAdapterTests.stopsCallingWithTheCircuitOpenAndRecovers` | Con el circuito abierto deja de llamar, y se recupera |
 
-**Las del Proyecto 1 que siguen aplicando**
+**Lo que se comprueba dentro de cada servicio**
 
 | Regla | Prueba |
 |---|---|

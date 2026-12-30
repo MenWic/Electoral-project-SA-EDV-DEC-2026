@@ -44,7 +44,7 @@ void allocatesExactlyTheAvailableSeatsUnderConcurrentRequests() throws Exception
     assertThat(occupiedSeats(election)).isEqualTo(10);
 }
 ```
-Las tres pruebas obligatorias del Proyecto 1 se conservan: 50 solicitudes → 10 lugares (ahora sobre la reserva, en el
+Tres pruebas de concurrencia no se recortan: 50 solicitudes → 10 lugares (sobre la reserva, en el
 monolito); 10 votos del mismo ciudadano → 1 participación y 1 papeleta; unicidad de nombre o siglas por restricción.
 
 ## 4. Entre servicios (pruebas que no se recortan)
@@ -74,8 +74,8 @@ Gateway, que espera a que el evento llegue en lugar de suponer que ya llegó.
 ## 6. Cobertura
 En cada servicio, JaCoCo ≥ 50 % de líneas en `domain` y `usecases/*/core` (`./mvnw verify` falla si baja). Se llega con unitarias
 de dominio y de UseCase, no con pruebas de getters.
-Al cerrar una entrega se copia `target/site/jacoco` a `docs/cobertura/<servicio>` (sin `jacoco.xml` ni `jacoco.csv`): el
-enunciado pide el reporte dentro del repositorio. Entre entregas no se actualiza.
+Al publicar una versión se copia `target/site/jacoco` a `docs/cobertura/<servicio>` (sin `jacoco.xml` ni `jacoco.csv`), para
+que el reporte se pueda leer desde el repositorio. Entre versiones no se actualiza.
 
 ## 7. Cómo correr
 Dentro de la carpeta del servicio, y solo en los servicios que cambiaron.

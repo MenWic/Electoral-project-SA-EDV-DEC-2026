@@ -1,11 +1,11 @@
 # Criterios de arquitectura (cómo pensar antes de decidir)
 
-Destilado del material del curso y de los libros de apoyo (Fundamentals of Software Architecture, Clean
+Se apoya en la bibliografía de referencia (Fundamentals of Software Architecture, Clean
 Architecture, DDD de Evans y Vernon, Building Microservices). No es un reglamento: es la forma de razonar que
 produce las reglas de `AGENTS.md`. Cuando una regla no alcanza para un caso, se decide con estos criterios.
 
 ## 1. El punto de partida: el requisito, no el patrón
-- Primero la frase del enunciado y el atributo de calidad que toca (integridad, secreto del voto, autorización,
+- Primero el requisito y el atributo de calidad que toca (integridad, secreto del voto, autorización,
   resiliencia, modularidad). Un patrón se usa porque resuelve eso, nunca por "profesionalismo".
 - Todo es un *trade-off*: decir qué se gana y qué se paga. Si no se puede decir qué se gana, sobra.
 - Una decisión que cambia la estructura (módulos, transacciones, datos, integraciones) se escribe como ADR.
@@ -60,7 +60,7 @@ Que un flujo sea crítico no lo convierte en SAGA: una elección cerrada no se r
 | Flexible (se adapta si gana claridad o tiempo) | No negociable |
 |---|---|
 | Profundidad de capas: sin interfaz de entrada, `@Service` en el UseCase | Dependencias hacia adentro y entre módulos solo por `moduleapi` (ArchUnit) |
-| Modelo rico fuera de los seis casos que exige el enunciado (regla 8) | Secreto del voto (regla 13) |
+| Modelo rico fuera de los seis casos obligatorios (regla 8) | Secreto del voto (regla 13) |
 | Readmodels o JdbcClient en lecturas en lugar de pasar por el agregado | Concurrencia según ADR-0003 y ADR-0014 (regla 12) |
 | Nombres de paquetes internos cuando un caso no encaja en la plantilla | Problem Details, 401/403 en cada servicio, sin secretos ni datos sensibles en logs |
 | Recortes de alcance según el plan (filtros finos, PDF, historial) | Las pruebas de integración exigidas y `./mvnw verify` en verde |

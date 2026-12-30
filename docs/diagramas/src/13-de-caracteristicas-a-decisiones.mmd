@@ -1,8 +1,8 @@
 ---
-title: De lo que exige el enunciado a las decisiones de arquitectura
+title: De las características a las decisiones de arquitectura
 ---
 flowchart LR
-    %% Izquierda: característica con su evidencia en el enunciado. Centro: decisión. Derecha: dónde se verifica
+    %% Izquierda: característica que la arquitectura debe cumplir. Centro: decisión. Derecha: dónde se verifica
     classDef need fill:#fff7ed,stroke:#c2410c,color:#0f172a
     classDef decision fill:#eef2ff,stroke:#4338ca,color:#0f172a
     classDef proof fill:#ecfdf5,stroke:#047857,color:#0f172a
@@ -27,7 +27,7 @@ flowchart LR
     d15["`**D15** Una mesa bloqueada a la vez · ADR-0014`"]:::decision
 
     p1["`ArchUnit en cada servicio · una base por servicio`"]:::proof
-    p2["`Compensación provocada en la demo · 50 → 10`"]:::proof
+    p2["`Compensación provocada · 50 solicitudes, 10 lugares`"]:::proof
     p3["`Evento repetido sin segundo efecto`"]:::proof
     p4["`05b · el circuito abre y se cierra solo`"]:::proof
     p5["`09 · 401 y 403 directo a cada servicio`"]:::proof

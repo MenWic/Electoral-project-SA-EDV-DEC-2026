@@ -4,13 +4,13 @@
 
 > [!TIP]
 > **En esta parte, en tres ideas**
-> - La demo sigue la colección de Postman **carpeta por carpeta (00 a 09)**, en el mismo orden que la vida de una elección.
+> - El recorrido sigue **la vida de una elección**, de su creación a sus resultados, en el mismo orden que las carpetas 00 a 09 de la colección de Postman.
 > - Cada sección dice **qué demuestra**, qué servicio y clase responden y **qué decisión de la Parte I** se ve en acción.
-> - Lo nuevo de esta versión se provoca a propósito: **una SAGA que se compensa (9.5)**, **un circuito que se abre y se cierra (9.5b)**, **un evento repetido (9.8)** y **peticiones que se saltan el Gateway (9.9)**.
+> - Los momentos difíciles se provocan a propósito: **una SAGA que se compensa (9.5)**, **un circuito que se abre y se cierra (9.5b)**, **un evento repetido (9.8)** y **peticiones que se saltan el Gateway (9.9)**.
 
 La colección está en `postman/` ([cómo usarla](../../postman/README.md)) y todas sus peticiones entran por el Gateway, salvo las de la carpeta 09. Las tarjetas de petición y respuesta copian respuestas reales de una corrida completa contra RENAP y terminan con la clase que responde.
 
-Casi todas las secciones cierran con su **evidencia en Postman**: una captura a la vista y las demás en una lista. Las carpetas 01 a 04 recorren trámites que siguen dentro de `electoral-api` y responden igual que en el Proyecto 1, así que conservan las capturas tomadas con la versión 1.0.0. Las de las carpetas 05 a 09 son respuestas de una corrida completa de la versión 2.0.0, guardadas en Postman como ejemplos.
+Casi todas las secciones cierran con su **evidencia en Postman**: una captura a la vista y las demás en una lista. [docs/evidencia/flujos](../evidencia/flujos/README.md) dice qué muestra cada una y con qué versión se tomó.
 
 ![Recorrido de la demostración](../diagramas/12-recorrido-de-la-demo.svg)
 
@@ -29,7 +29,7 @@ Antes de la primera petición, cada servicio hace lo mismo por su cuenta:
 
 `GET /actuator/health/readiness` responde UP cuando la base del servicio contesta. RENAP, RabbitMQ, el correo y S3 no cuentan: si uno cae, el servicio sigue atendiendo lo que no depende de él ([4.6](1-problema-y-decisiones.md#46-qué-pasa-si-algo-cae)).
 
-La carpeta 00 comprueba la salud y que una ruta protegida sin token responda 401 con Problem Details. Ahora ese 401 lo da el Gateway, antes de llamar a ningún servicio.
+La carpeta 00 comprueba la salud y que una ruta protegida sin token responda 401 con Problem Details. Ese 401 lo da el Gateway, antes de llamar a ningún servicio.
 
 ---
 
@@ -49,7 +49,7 @@ Los casos negativos de la carpeta muestran la integración bajo fallo: los CUI r
 |---|---|
 | Estrategia | Consulta bajo demanda por CUI en el momento del trámite. Se guarda solo lo que una regla necesita: municipio y habilitación al empadronarse, nombre y fecha de nacimiento en la candidatura. Los catálogos territoriales se cargan al primer uso y vencen en 24 horas; si la renovación falla, se usa la última copia, se registra una advertencia y se vuelve a pedir en un minuto |
 | Duplicados | No hay copia del registro que pueda duplicarse. Las reglas de unicidad (una cuenta por CUI, un empadronamiento por elección, una candidatura activa por ciudadano) las imponen restricciones con nombre en la base |
-| Vigencia | Cuenta: al crearla. Candidatura: al registrar y al reenviar. Empadronamiento: al empadronarse, y esa fotografía vale para toda la elección, como pide el enunciado |
+| Vigencia | Cuenta: al crearla. Candidatura: al registrar y al reenviar. Empadronamiento: al empadronarse, y esa fotografía vale para toda la elección |
 | Errores de conexión | Tiempos de espera configurables: 2 s de conexión y 5 s de lectura en `electoral-api`; 1 s y 4 s en `enrollment-service`, para que el empadronamiento quepa en su límite de 12 s. Quien espera el token que renueva otra solicitud renuncia a los 2 s. 403, 429, 500, 503, red y timeout → 503. CUI inexistente → 422. Token vencido → se pide uno nuevo una sola vez. Sin reintentos automáticos y nunca dentro de una transacción: RENAP se consulta antes de abrirla, así un RENAP lento no retiene conexiones ni bloqueos |
 | Datos personales | Se guarda lo mínimo. El CUI viaja en el cuerpo de una petición `QUERY`, no en la URL, y no se escribe en los logs. Las credenciales solo llegan por variables de entorno |
 | Aislamiento | Solo `civilregistry` conoce RENAP: `RenapClient` hace la petición, `RenapTokenProvider` mantiene el token OAuth 2.0 en caché hasta 1 minuto antes de vencer, y `RenapCitizenRegistry` y `RenapTerritoryCatalog` (este, solo en `electoral-api`) traducen su modelo al nuestro |
@@ -127,7 +127,7 @@ La visibilidad la decide `RequestAccess`: el público solo ve lo aprobado y lo q
 - [El representante corrige y reenvía la solicitud.](../evidencia/flujos/03-06-corregir-y-reenviar-200.png)
 - [El revisor aprueba la versión corregida.](../evidencia/flujos/03-07-aprobar-200.png)
 - [El historial conserva las decisiones sobre el partido.](../evidencia/flujos/03-08-estado-e-historial-200.png)
-- [Sin token, el Gateway no entrega el documento legal (versión 2.0.0).](../evidencia/flujos/03-09-documento-sin-sesion-401.png)
+- [Sin token, el Gateway no entrega el documento legal.](../evidencia/flujos/03-09-documento-sin-sesion-401.png)
 
 </details>
 
@@ -164,7 +164,7 @@ Aquí se ve la inversión de dependencia de [4.2](1-problema-y-decisiones.md#42-
 > [!NOTE]
 > **Qué demuestra:** un trámite repartido en dos servicios termina completo o no deja nada, y el cupo nunca se excede ([D10](1-problema-y-decisiones.md#d10--quién-conduce-el-empadronamiento) y [D15](1-problema-y-decisiones.md#d15--qué-se-bloquea-para-no-pasarse-del-cupo)).
 
-**Programar.** `TransitionElectionUseCase` bloquea la elección y llama a `Election.schedule`, que verifica las condiciones del enunciado. En la misma transacción guarda `EleccionProgramada` en el Outbox. Con ese evento `enrollment-service` abre el empadronamiento y `voting-service` arma la papeleta con las candidaturas aprobadas. Lo PENDIENTE u OBSERVADO queda fuera.
+**Programar.** `TransitionElectionUseCase` bloquea la elección y llama a `Election.schedule`, que verifica las condiciones para programarla. En la misma transacción guarda `EleccionProgramada` en el Outbox. Con ese evento `enrollment-service` abre el empadronamiento y `voting-service` arma la papeleta con las candidaturas aprobadas. Lo PENDIENTE u OBSERVADO queda fuera.
 
 ![Estados de la elección](../diagramas/arquitectura/08-estados-eleccion.svg)
 
@@ -189,7 +189,7 @@ Aquí se ve la inversión de dependencia de [4.2](1-problema-y-decisiones.md#42-
 
 ![05 Programación y padrón](../diagramas/34-http-padron.svg)
 
-En la demo, el registro del ciudadano `electoral.demo.failing-cui` falla siempre después de reservar. Lo provoca `FailingEnrollmentDemoAdapter`, que solo existe con el perfil `demo`.
+Para verlo, el registro del ciudadano `electoral.demo.failing-cui` falla siempre después de reservar. Lo provoca `FailingEnrollmentDemoAdapter`, que solo existe con el perfil `demo`.
 
 **El lugar reservado sin empadronamiento confirmado.** Entre que `electoral-api` reserva y `enrollment-service` registra, el lugar está ocupado y todavía no hay un empadronado. En la corrida de evidencia esa ventana dura unas decenas de milisegundos. Si hay que compensar, dura hasta que se libere: en la misma petición, o en la siguiente vuelta de `SagaRecovery`. Si el servicio cae a la mitad, la recuperación toma la SAGA cuando vencen sus 12 segundos.
 
@@ -273,16 +273,20 @@ Con el circuito abierto el empadronamiento responde 503 sin llamar: `electoral-a
 | Conexiones del Gateway | 50 por servicio, 200 en total | La biblioteca abre 5 y atendería de cinco en cinco. Con un cupo por servicio, uno lento no deja sin conexiones a los demás ([ADR-0015](../adr/0015-conexiones-del-gateway.md)) |
 | Espera por una conexión libre | 2 s | Con el cupo lleno conviene un 503 pronto que una fila que no avanza |
 | Respuesta en el Gateway | 15 s | Más que los 12 s de empadronarse: el que decide rendirse es el servicio, que sabe qué quedó hecho. Excepción: una candidatura consulta RENAP y sube dos archivos; con ambos al límite, el Gateway responde 504 antes |
-| Empadronarse, completo | 12 s | Lo que ya no cabe no se inicia: la reserva aparta 5.2 s y a RENAP le quedan 6.8 s. Si tarda más, 503 sin pedir el lugar |
+| Empadronarse, completo | 12 s | Una persona espera ese tiempo, no más. Lo que ya no cabe no se inicia |
 | Reservar o liberar, con reintentos | 5.2 s | Tres intentos de hasta 1.5 s y sus dos pausas suman 5.1 s |
 | Token de RENAP renovado por otra solicitud | 2 s | Sin tope, la espera ajena se sumaría a la propia |
 | Subir o leer un archivo | 6 s | Una solicitud sube hasta dos: 12 s en total |
+
+Los tiempos encajan uno dentro de otro. Empadronarse tiene un presupuesto de 12 s y la reserva aparta su parte desde el inicio: si RENAP se come el resto, se responde 503 sin haber pedido un lugar que después habría que devolver.
+
+![Presupuesto de tiempo del empadronamiento](../diagramas/conceptos/11-presupuesto-de-tiempo.svg)
 
 El **segundo patrón** es el *fallback* del reporte del padrón. Los empadronados son de `enrollment-service` y se entregan siempre; la ocupación es de `electoral-api` y, si no responde, va vacía con `occupancyKnown: false`. El reporte avisa que le falta un dato y no lo inventa.
 
 ![Log de enrollment-service con el circuito abriéndose y cerrándose](../evidencia/11-circuito.png)
 
-El 422 del final también es una buena respuesta: la mesa de la demo ya estaba llena, y `electoral-api` lo dijo bien. Un rechazo del negocio no cuenta como fallo.
+El 422 del final también es una buena respuesta: la mesa ya estaba llena. Un rechazo del negocio no cuenta como fallo.
 
 **Medido.** [Condiciones](4-operacion-y-evidencia.md#121-lo-que-se-midió) de cada prueba:
 
@@ -353,15 +357,15 @@ Repartir el sistema agrega lugares por donde se podría filtrar un voto: otras b
 | Reportes | Solo conteos por municipio, departamento y nación |
 | Otra base | Cada usuario de PostgreSQL solo se conecta a la suya |
 
-**Por qué se reordena al cerrar.** PostgreSQL anota en cada fila, en una columna oculta llamada `xmin`, qué transacción la escribió. Participación y papeleta se escriben juntas para que nunca exista una sin la otra, y por eso comparten ese número. Al cerrar, `Scrutiny` copia las papeletas de la elección, las borra y las vuelve a insertar en orden aleatorio dentro de una sola transacción: todas quedan con el mismo `xmin`, distinto del de cualquier participación. El conteo ocurre en esa misma transacción, así que no hay resultados sin reordenamiento previo. El enunciado no pide esta medida: es un criterio propio, para que la separación entre quién votó y qué se votó también valga dentro de la base.
+**Por qué se reordena al cerrar.** PostgreSQL anota en cada fila, en una columna oculta llamada `xmin`, qué transacción la escribió. Participación y papeleta se escriben juntas para que nunca exista una sin la otra, y por eso comparten ese número. Al cerrar, `Scrutiny` copia las papeletas de la elección, las borra y las vuelve a insertar en orden aleatorio dentro de una sola transacción: todas quedan con el mismo `xmin`, distinto del de cualquier participación. El conteo ocurre en esa misma transacción, así que no hay resultados sin reordenamiento previo. Es un criterio propio de este diseño: que la separación entre quién votó y qué se votó también valga dentro de la base.
 
 ![Privacidad del voto](../diagramas/conceptos/07-privacidad-del-voto.svg)
 
 > [!WARNING]
 > **Lo que queda, documentado.** Las medidas protegen de cualquier usuario del sistema y de los demás servicios. No protegen del todo de alguien con acceso administrativo a la base o al disco de `voting-service`:
-> - **Durante la jornada** podría unir una participación con su papeleta por `xmin`. Es el precio de escribirlas juntas, que el enunciado exige.
+> - **Durante la jornada** podría unir una participación con su papeleta por `xmin`. Es el precio de escribirlas juntas, sin lo cual podría existir una participación sin papeleta.
 > - **Después del cierre** las filas anteriores ya no aparecen en ninguna consulta, pero sus bytes pueden seguir en los archivos de la base hasta que otros datos los sobrescriban, y en el registro de transacciones hasta que PostgreSQL lo recicla. Limpiar la tabla con `VACUUM` no los borra.
-> - **Con muy pocos votantes** en un municipio, el resultado publicado puede revelar un voto. Lo produce el nivel de detalle que pide el enunciado, no el diseño.
+> - **Con muy pocos votantes** en un municipio, el resultado publicado puede revelar un voto. Lo produce publicar resultados por municipio, no la forma de guardarlos.
 
 El porqué está en [ADR-0004](../adr/0004-privacidad-del-voto.md) y, para el rastro tras el cierre, en [ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md). Las pruebas lo vigilan: esquema sin columnas de ciudadano, logs sin rastro del voto, ningún evento al votar y ningún `xmin` común después del cierre.
 

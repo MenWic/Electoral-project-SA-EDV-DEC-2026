@@ -1,8 +1,8 @@
-# Evidencia de la entrega
+# Evidencia de funcionamiento
 
 Las capturas corresponden a la versión 2.0.0 con el perfil `demo`. La carpeta [flujos](flujos/README.md) reúne las respuestas de Postman por carpeta de la colección e indica la versión de cada una.
 
-| Archivo | Qué demuestra | Requisito del enunciado |
+| Archivo | Qué demuestra | Capacidad |
 | --- | --- | --- |
 | [01-newman-resumen.png](01-newman-resumen.png) | La colección completa por el Gateway: 160 aserciones sin fallos. La petición fallida comprueba que `electoral-api` está detenido en la carpeta 05b. | Colección ejecutable con casos negativos. |
 | [02-mailpit-bandeja.png](02-mailpit-bandeja.png) | La bandeja reúne los avisos de partidos, candidaturas y empadronamiento, con un solo correo por cada evento repetido. | Envío de notificaciones e idempotencia. |

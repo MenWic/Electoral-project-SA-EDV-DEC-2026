@@ -7,7 +7,7 @@
 | Relación | Complementa el [ADR-0006](0006-estrategia-renap.md); las conexiones del Gateway están en el [ADR-0015](0015-conexiones-del-gateway.md) |
 
 ## Contexto
-Empadronarse depende de RENAP y del monolito. Si uno está caído o lento, insistir agota hilos y multiplica la carga. El enunciado pide tiempo máximo y reintentos en toda llamada entre servicios, un Circuit Breaker y otro patrón en otra llamada.
+Empadronarse depende de RENAP y del monolito. Si uno está caído o lento, insistir agota hilos y multiplica la carga. Hacen falta un límite de tiempo, reintentos que no empeoren el problema y una forma de dejar de llamar a quien no responde. Reservar un lugar y consultar la ocupación son llamadas distintas: sin la primera no hay trámite; sin la segunda, el reporte todavía sirve.
 
 ## Alternativas
 1. Solo tiempo máximo y reintentos: cada solicitud espera hasta agotarlos aunque el destino esté caído.

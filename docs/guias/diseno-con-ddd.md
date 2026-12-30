@@ -1,9 +1,9 @@
 # Diseñar un caso de uso con DDD
 
-El objetivo es que cada regla viva en un solo lugar, con un nombre del negocio, y que el código se lea como el enunciado.
+El objetivo es que cada regla viva en un solo lugar, con un nombre del negocio, y que el código se lea como lo explicaría alguien del negocio.
 
 ## 1. Preguntas antes de escribir código (en este orden)
-1. **¿Qué pide el enunciado, con sus palabras?** Copia la frase. Esa frase da el nombre del caso de uso y de sus métodos.
+1. **¿Qué pide el requisito, con sus palabras?** Copia la frase. Esa frase da el nombre del caso de uso y de sus métodos.
 2. **¿Quién es el actor y cómo se autoriza?** Rol en el Endpoint (`@PreAuthorize`) y, si aplica, dueño del recurso en el UseCase. El actor sale del token.
 3. **¿Qué servicio y qué módulo son dueños del dato que cambia?** Ese módulo tiene el slice. Los datos de otro módulo se piden a su `moduleapi`; los de otro servicio, a la copia local o por HTTP (regla 23).
 4. **¿En qué fase y plazo es válida la operación?** Se pregunta a `IElectionGuard` (`check` o `lockAndCheck`), nunca se recalcula. Fuera del monolito se valida con la copia local de la elección, en un solo lugar de cada servicio.
@@ -28,15 +28,15 @@ El objetivo es que cada regla viva en un solo lugar, con un nombre del negocio, 
 | ¿Cómo se guarda un código o un nombre (mayúsculas, espacios)? | en la fábrica o el método del agregado (`Codes.normalize`); el adaptador normaliza igual al buscar |
 
 ## 3. Cómo nombrar
-- **Del enunciado al inglés, siempre igual:** usa el glosario de abajo. Si un término no está, agrégalo aquí en el mismo PR.
+- **Del negocio al inglés, siempre igual:** usa el glosario de abajo. Si un término no está, agrégalo aquí en el mismo PR.
 - **Casos de uso con verbo + sustantivo del negocio:** `RegisterParty`, `ReviewCandidacy`, `EnrollCitizen`, `CastVote`, `ScheduleElection`. Nunca `Create/Update` si el negocio tiene un verbo propio (programar, observar, empadronar).
 - **Métodos de dominio con el verbo de la transición:** `approve()`, `observe(reason)`, `reject(reason)`, `resubmit(...)`, `open(now)`, `close(now)`. Nada de `setStatus`.
 - **Booleanos que se leen como pregunta:** `isOpen()`, `allows(operation, now)`, `hasFreeSeats()`.
 - **Excepciones que dicen qué pasó:** `PartyNameAlreadyTakenException`, `EnrollmentClosedException`, `CitizenAlreadyVotedException`.
-- **Estados como `enum` en español** (los ve el usuario y el enunciado los nombra así): `CONFIGURACION`, `PENDIENTE`, `OBSERVADO`.
+- **Estados como `enum` en español** (los ve el usuario y son términos del proceso): `CONFIGURACION`, `PENDIENTE`, `OBSERVADO`.
 
 ## 4. Glosario
-| Enunciado | Código |
+| Negocio | Código |
 |---|---|
 | Elección, estado, calendario | `Election`, `ElectionStatus`, `ElectionCalendar` |
 | Operación habilitada por fase | `ElectionOperation` (enum del `moduleapi`) |

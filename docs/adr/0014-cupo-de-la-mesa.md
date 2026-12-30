@@ -7,7 +7,7 @@
 | Relación | Reemplaza el mecanismo de cupo del [ADR-0003](0003-consistencia-y-concurrencia.md); completa la reserva del [ADR-0010](0010-saga-del-empadronamiento.md) |
 
 ## Contexto
-La reserva de un lugar vive en el monolito y puede llegar repetida, tarde o junto con muchas otras. El enunciado del Proyecto 2 pide un modelo rico para reservar y liberar; hoy la regla está en un `UPDATE` y `VotingTable` no conoce su ocupación. En el pico, muchos ciudadanos de un municipio se empadronan a la vez.
+La reserva de un lugar vive en el monolito y puede llegar repetida, tarde o junto con muchas otras. La capacidad es una regla del negocio y le corresponde decidirla al dominio, pero en el mecanismo del ADR-0003 vive en un `UPDATE` y `VotingTable` no conoce su ocupación. En el pico, muchos ciudadanos de un municipio se empadronan a la vez.
 
 ## Alternativas
 1. Conservar el `UPDATE` condicional: rápido, pero la regla queda en SQL.

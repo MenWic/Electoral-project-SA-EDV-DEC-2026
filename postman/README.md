@@ -1,6 +1,6 @@
 # Colección de Postman
 
-Evidencia ejecutable del enunciado: cada carpeta es un flujo, en el orden en que se recorre, con sus casos negativos.
+Recorre el sistema completo por el Gateway: cada carpeta es un flujo, en el orden de vida de una elección, con sus casos negativos.
 
 | Archivo | Para qué |
 | --- | --- |

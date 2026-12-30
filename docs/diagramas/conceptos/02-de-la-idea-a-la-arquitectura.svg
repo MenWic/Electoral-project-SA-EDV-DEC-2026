@@ -5,9 +5,8 @@
 <text x="24" y="258" text-anchor="start" font-size="14" font-weight="700" fill="#475569" font-style="normal">Una decisión seguida de principio a fin: D10, quién conduce el empadronamiento</text>
 <rect x="24" y="106" width="137" height="118" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
 <text x="36" y="131" text-anchor="start" font-size="14" font-weight="700" fill="#c2410c" font-style="normal">1 · Idear</text>
-<text x="36" y="156" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">¿Qué frase del</text>
-<text x="36" y="175" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">enunciado obliga</text>
-<text x="36" y="194" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">a decidir?</text>
+<text x="36" y="156" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">¿Qué garantía</text>
+<text x="36" y="175" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">obliga a decidir?</text>
 <rect x="24" y="272" width="137" height="104" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
 <text x="34" y="296" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">La reserva y el</text>
 <text x="34" y="316" text-anchor="start" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">registro: los dos</text>
@@ -75,4 +74,4 @@
 <text x="557" y="424" text-anchor="middle" font-size="13" font-weight="600" fill="#c2410c" font-style="normal">si la revisión o una prueba contradice lo decidido, se vuelve a analizar</text>
 <rect x="24" y="456" width="912" height="54" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
 <text x="38" y="480" font-size="13" fill="#0f172a"><tspan font-weight="700">Aprobar es poder responder tres cosas:</tspan> qué exigencia cumple, qué se pierde con ella y qué prueba avisa si deja de cumplirse.</text>
-<text x="38" y="499" font-size="13" fill="#0f172a"><tspan font-weight="700">Un ADR aceptado no se edita:</tspan> si la decisión cambia, otro ADR lo reemplaza. Así se conserva el porqué de cada momento.</text></svg>
+<text x="38" y="499" font-size="13" fill="#0f172a"><tspan font-weight="700">El porqué queda escrito:</tspan> el ADR guarda las alternativas y la señal que haría cambiar la decisión, y dice a cuál reemplaza.</text></svg>
