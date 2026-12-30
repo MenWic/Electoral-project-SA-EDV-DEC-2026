@@ -44,7 +44,7 @@ La entrega levanta una instancia de cada servicio. El sistema está preparado pa
 | 120 empadronamientos a la vez para 40 lugares | 40 con 201 y 80 con 422. 40 lugares ocupados, 40 en el padrón, 40 en la copia de votación y 40 correos |
 | 50 votos a la vez de la misma cuenta | 1 con 201 y 49 con 409 |
 | 1000 votantes distintos, 50 a la vez | 1000 con 201, con tantas participaciones como papeletas |
-| Una instancia de votación muere de golpe | Ningún voto a medias. Las peticiones que le tocaban reciben 503 hasta que Eureka la retira, a los 180 s ([ADR-0013](../adr/0013-resiliencia-entre-servicios.md)) |
+| Una instancia de votación muere de golpe | Ningún voto a medias. Las peticiones que le tocaban reciben 503 hasta que Eureka la retira, entre 3 y 4 minutos después ([ADR-0013](../adr/0013-resiliencia-entre-servicios.md)) |
 
 **Qué revisar antes de sumar instancias**
 - **Puertos.** En Compose, cada servicio publica un puerto fijo del equipo, y dos instancias no pueden compartirlo: se quita esa publicación y se entra solo por el Gateway.
@@ -56,6 +56,8 @@ La entrega levanta una instancia de cada servicio. El sistema está preparado pa
 
 ### Memoria
 Cada contenedor tiene un límite, y Java usa como máximo la mitad para sus objetos (`MaxRAMPercentage=50`). La otra mitad queda para hilos, clases y conexiones, que también cuentan en el límite: si la suma lo pasa, Docker detiene el proceso. El Gateway tiene 512 MB porque con 50 peticiones simultáneas llega a unos 450 MB; así atendió 44 mil peticiones seguidas sin reiniciarse.
+
+`electoral-api` tiene 1 GB porque recibe archivos: 200 inscripciones de partido, 50 a la vez y con archivos casi del tamaño máximo, terminaron bien con unos 800 MB. Además, `jdk.nio.maxCachedBufferSize` evita que cada hilo retenga una copia en memoria del último archivo que envió.
 
 ### Seguir una petición por todos los servicios
 El Gateway crea un `traceId` por petición y descarta el que envíe el cliente, para que nadie pueda unir trámites distintos con el mismo valor. Un servicio conserva el que recibe y, si la llamada llega sin uno, lo crea. Viaja en el encabezado `X-Trace-Id` hacia los servicios, entre ellos y en cada mensaje de RabbitMQ. Está en cada línea del log y en cada Problem Details, así que con el valor que recibió el usuario se encuentra todo lo que pasó:
@@ -137,6 +139,7 @@ Las pruebas automatizadas dicen que una regla se cumple. Estas mediciones muestr
 | RabbitMQ y `electoral-api` sin responder | RabbitMQ detenido, y el proceso de `electoral-api` suspendido: acepta la conexión y no contesta | [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto) y [9.8](3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
 | Varias instancias | Dos de cada servicio de negocio, sin publicar sus puertos | [10](#crecer-más-instancias-de-un-servicio) |
 | Memoria del Gateway | 50 peticiones simultáneas de forma sostenida, 44 mil en total | [10](#memoria) |
+| Memoria de `electoral-api` | 200 inscripciones de partido, 50 a la vez, con logo de 1.9 MB y PDF de 4.9 MB | [10](#memoria) |
 | Conexiones del Gateway | Un servicio de prueba que tarda 1 s en responder | [ADR-0015](../adr/0015-conexiones-del-gateway.md) |
 
 Los tiempos, la carga y las caídas se midieron en una sola máquina de 4 núcleos y 15 GB, con una instancia por servicio, salvo donde se indica, y las peticiones por el Gateway. Ahí, RENAP se reemplazó por un simulador local que responde en 170 ms, para no cargar el servicio del curso. La colección completa sí usa el RENAP real, y ahí empadronarse tomó 271 ms.

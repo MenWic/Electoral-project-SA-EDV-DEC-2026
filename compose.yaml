@@ -27,7 +27,8 @@ services:
         condition: service_healthy
   electoral-api:
     build: ./electoral-api
-    mem_limit: 768m
+    # Recibe y guarda archivos: 50 inscripciones a la vez, con logo y PDF casi al máximo, ocupan cerca de 800 MB
+    mem_limit: 1g
     environment:
       EUREKA_URL: http://discovery-server:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker,demo

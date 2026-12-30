@@ -33,7 +33,7 @@
 <rect x="40" y="424" width="214" height="112" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
 <g transform="translate(51 434) scale(0.917)"><path d="M12 2l10 5v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g>
 <text x="81" y="451" text-anchor="start" font-size="15" font-weight="700" fill="#0f172a" font-style="normal">electoral-api</text>
-<text x="147.0" y="472" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="italic">:8081 · 768 MB</text>
+<text x="147.0" y="472" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="italic">:8081 · 1 GB</text>
 <text x="147.0" y="492" text-anchor="middle" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">perfiles docker y demo</text>
 <text x="147.0" y="510" text-anchor="middle" font-size="12.5" font-weight="400" fill="#0f172a" font-style="normal">migraciones V1 a V13</text>
 <rect x="262" y="424" width="214" height="112" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>

@@ -373,7 +373,7 @@ def deployment():
 
     container(500, 296, 420, 92, "system", "gateway", ":8080 · 512 MB", ["espera a que Eureka esté sano"], "gate")
     container(40, 296, 420, 92, "system", "discovery-server", ":8761 · 384 MB", ["panel de instancias registradas"], "radar")
-    services = [("electoral-api", ":8081 · 768 MB", ["perfiles docker y demo", "migraciones V1 a V13"]),
+    services = [("electoral-api", ":8081 · 1 GB", ["perfiles docker y demo", "migraciones V1 a V13"]),
                 ("enrollment-service", ":8083 · 512 MB", ["perfiles docker y demo", "migraciones V1 y V2"]),
                 ("voting-service", ":8084 · 512 MB", ["perfiles docker y demo", "migraciones V1 y V2"]),
                 ("notifications-service", ":8082 · 512 MB", ["perfiles docker y demo", "migraciones V1 a V3"])]

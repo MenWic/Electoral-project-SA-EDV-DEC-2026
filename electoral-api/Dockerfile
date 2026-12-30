@@ -13,6 +13,7 @@ RUN addgroup -S app && adduser -S -G app app
 COPY --from=build /build/target/electoral-api-*.jar /app/app.jar
 USER app
 EXPOSE 8081
-ENV SPRING_PROFILES_ACTIVE=docker JAVA_OPTS="-XX:MaxRAMPercentage=50.0"
+# Java guarda por hilo un buffer del tamaño del archivo que envió y no lo devuelve: aquí solo conserva los de hasta 256 KB
+ENV SPRING_PROFILES_ACTIVE=docker JAVA_OPTS="-XX:MaxRAMPercentage=50.0 -Djdk.nio.maxCachedBufferSize=262144"
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=4 CMD wget -q -O /dev/null http://127.0.0.1:8081/actuator/health || exit 1
 ENTRYPOINT ["sh","-c","exec java $JAVA_OPTS -jar /app/app.jar"]
