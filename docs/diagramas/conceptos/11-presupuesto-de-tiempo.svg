@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Presupuesto de tiempo del empadronamiento"><title>Presupuesto de tiempo del empadronamiento</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">Presupuesto de tiempo del empadronamiento</text>
+<text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">IDEAS / 11</text>
+<text x="24" y="92" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Lo máximo que puede durar cada parte. Cuando todo responde, el trámite completo toma unos 220 ms</text>
+<rect x="60" y="112" width="840" height="44" rx="10" fill="#f8fafc" stroke="#4338ca" stroke-width="1.5"/>
+<text x="74" y="139" text-anchor="start" font-size="14" font-weight="700" fill="#4338ca" font-style="normal">gateway · espera hasta 15 s</text>
+<rect x="60" y="166" width="672" height="44" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="74" y="193" text-anchor="start" font-size="14" font-weight="700" fill="#15803d" font-style="normal">enrollment-service · el trámite completo, hasta 12 s</text>
+<text x="744" y="186" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">Margen: responde quien</text>
+<text x="744" y="203" text-anchor="start" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">sabe qué quedó hecho</text>
+<rect x="60" y="220" width="380.8" height="88" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="74" y="245" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">RENAP · hasta 6.8 s</text>
+<text x="74" y="268" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Token: 2 s si lo renueva otra solicitud</text>
+<text x="74" y="288" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Consulta: 1 s para conectar y 4 s para leer</text>
+<rect x="440.8" y="220" width="291.2" height="88" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="454.8" y="245" text-anchor="start" font-size="14" font-weight="700" fill="#1d4ed8" font-style="normal">Reservar · 5.2 s apartados</text>
+<rect x="442.8" y="260" width="84.0" height="30" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="484.8" y="280" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">1.5 s</text>
+<rect x="538.0" y="260" width="84.0" height="30" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="580.0" y="280" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">1.5 s</text>
+<rect x="644.4" y="260" width="84.0" height="30" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="686.4" y="280" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">1.5 s</text>
+<rect x="60" y="324" width="840" height="1" rx="0" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="0"/>
+<text x="60" y="344" text-anchor="middle" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">0 s</text>
+<text x="228" y="344" text-anchor="middle" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">3 s</text>
+<text x="396" y="344" text-anchor="middle" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">6 s</text>
+<text x="564" y="344" text-anchor="middle" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">9 s</text>
+<text x="732" y="344" text-anchor="middle" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">12 s</text>
+<text x="900" y="344" text-anchor="middle" font-size="12.5" font-weight="500" fill="#475569" font-style="normal">15 s</text>
+<rect x="24" y="366" width="912" height="54" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="38" y="390" font-size="13" fill="#0f172a"><tspan font-weight="700">Lo que ya no cabe no se inicia:</tspan> si RENAP gasta su parte, se responde 503 sin haber pedido un lugar que habría que devolver.</text>
+<text x="38" y="409" font-size="13" fill="#0f172a"><tspan font-weight="700">Tres intentos con pausas de 200 y 400 ms:</tspan> suman 5.1 s y caben en lo apartado. Todos los valores se ajustan por entorno.</text></svg>

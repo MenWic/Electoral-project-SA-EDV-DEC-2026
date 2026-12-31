@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="884" viewBox="0 0 960 884" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="El viaje de un evento, de una base a otra"><title>El viaje de un evento, de una base a otra</title><defs><marker id="tip" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#334155"/></marker><marker id="event" orient="auto-start-reverse" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse"><path d="M0 0L9 4 0 8Z" fill="#c2410c"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="24" y="24" width="6" height="26" rx="3" fill="#4338ca" stroke="#4338ca" stroke-width="1.5"/>
+<text x="44" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a" font-style="normal">El viaje de un evento, de una base a otra</text>
+<text x="936" y="43" text-anchor="end" font-size="13" font-weight="700" fill="#475569" font-style="normal">D12 / 17B</text>
+<rect x="24.0" y="596" width="912.0" height="154" rx="10" fill="#f3e8ff" fill-opacity="0.45" stroke="#7e22ce" stroke-width="1.5"/>
+<rect x="24.0" y="156" width="912.0" height="154" rx="10" fill="#dcfce7" fill-opacity="0.45" stroke="#15803d" stroke-width="1.5"/>
+<line x1="100" y1="136" x2="100" y2="836" stroke="#15803d" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<rect x="24.0" y="72" width="152" height="64" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="100" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Caso de uso</text>
+<text x="100" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">servicio que publica</text>
+<line x1="290" y1="136" x2="290" y2="268" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="290" y1="286" x2="290" y2="836" stroke="#4338ca" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<rect x="214.0" y="72" width="152" height="64" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+<text x="290" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Su base</text>
+<text x="290" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">outbox_events</text>
+<line x1="480" y1="136" x2="480" y2="836" stroke="#15803d" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<rect x="404.0" y="72" width="152" height="64" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="480" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">OutboxRelay</text>
+<text x="480" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">cada segundo</text>
+<line x1="670" y1="136" x2="670" y2="633" stroke="#ea580c" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="670" y1="651" x2="670" y2="650" stroke="#ea580c" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="670" y1="668" x2="670" y2="708" stroke="#ea580c" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<line x1="670" y1="726" x2="670" y2="836" stroke="#ea580c" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<rect x="594.0" y="72" width="152" height="64" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="670" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">RabbitMQ</text>
+<text x="670" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">electoral.events</text>
+<line x1="860" y1="136" x2="860" y2="836" stroke="#7e22ce" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<rect x="784.0" y="72" width="152" height="64" rx="10" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+<text x="860" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" font-style="normal">Consumidor</text>
+<text x="860" y="120" text-anchor="middle" font-size="12" font-weight="400" fill="#475569" font-style="normal">IncomingEvents</text>
+<polyline points="100,232 290,232" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="201.0" y="206" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">guarda el cambio</text>
+<text x="201.0" y="223" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">su propio dato</text>
+<circle cx="100" cy="232" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="100" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">1</text>
+<polyline points="100,290 290,290" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="201.0" y="264" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">OutboxWriter</text>
+<text x="201.0" y="281" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">el evento, junto al cambio</text>
+<circle cx="100" cy="290" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="100" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">2</text>
+<rect x="24.0" y="156" width="408.8" height="25" rx="8" fill="#15803d" stroke="#15803d" stroke-width="1.5"/>
+<text x="36.0" y="173" text-anchor="start" font-size="13" font-weight="700" fill="#ffffff" font-style="normal">Guardar · una transacción en el servicio que publica</text>
+<rect x="24.0" y="326" width="912.0" height="24" rx="6" fill="#f1f5f9" stroke="#f1f5f9" stroke-width="0"/>
+<text x="36.0" y="343" text-anchor="start" font-size="13" font-weight="700" fill="#475569" font-style="normal">Enviar · si RabbitMQ está caído, el evento espera en la base</text>
+<polyline points="480,402 290,402" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="379.0" y="376" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">findPending</text>
+<text x="379.0" y="393" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">hasta 50, en orden</text>
+<circle cx="480" cy="402" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="480" y="406" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">3</text>
+<polyline points="480,460 670,460" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="581.0" y="434" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">publica y espera</text>
+<text x="581.0" y="451" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">la confirmación</text>
+<circle cx="480" cy="460" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="480" y="464" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">4</text>
+<polyline points="480,518 290,518" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="379.0" y="492" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">markPublished</text>
+<text x="379.0" y="509" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">si cae antes, repite</text>
+<circle cx="480" cy="518" r="11" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="480" y="522" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">5</text>
+<polyline points="670,576 860,576" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#event)"/>
+<text x="771.0" y="550" text-anchor="middle" font-size="13" font-weight="600" fill="#c2410c" font-style="normal">entrega el evento</text>
+<text x="771.0" y="567" text-anchor="middle" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">al menos una vez</text>
+<circle cx="670" cy="576" r="11" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="670" y="580" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">6</text>
+<polyline points="860,660 826,660 826,680 854,680" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="816" y="646" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">INSERT processed_events</text>
+<text x="816" y="663" text-anchor="end" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">¿ya estaba? se descarta</text>
+<circle cx="860" cy="660" r="11" fill="#7e22ce" stroke="#ffffff" stroke-width="2"/>
+<text x="860" y="664" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">7</text>
+<polyline points="860,718 826,718 826,738 854,738" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="816" y="704" text-anchor="end" font-size="13" font-weight="600" fill="#0f172a" font-style="normal">aplica su efecto</text>
+<text x="816" y="721" text-anchor="end" font-size="12.5" font-weight="400" fill="#475569" font-style="normal">en sus propias tablas</text>
+<circle cx="860" cy="718" r="11" fill="#7e22ce" stroke="#ffffff" stroke-width="2"/>
+<text x="860" y="722" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-style="normal">8</text>
+<rect x="24.0" y="596" width="408.8" height="25" rx="8" fill="#7e22ce" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="36.0" y="613" text-anchor="start" font-size="13" font-weight="700" fill="#ffffff" font-style="normal">Aplicar · una transacción en el servicio que consume</text>
+<rect x="24.0" y="766" width="912.0" height="54" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="38.0" y="790" font-size="13" fill="#0f172a"><tspan font-weight="700">Si el efecto falla,</tspan> se revierte todo y se reintenta 3 veces con espera creciente.</text>
+<text x="38.0" y="809" text-anchor="start" font-size="13" font-weight="400" fill="#0f172a" font-style="normal">Después el mensaje queda en la cola electoral.events.failed, para que una persona lo revise.</text>
+<rect x="24" y="842" width="912" height="1" rx="0" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="0"/>
+<polyline points="44,860 78,860" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="88" y="864" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Llamada</text>
+<polyline points="167.8,860 201.8,860" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#event)"/>
+<text x="211.8" y="864" text-anchor="start" font-size="13" font-weight="500" fill="#475569" font-style="normal">Evento, por el Outbox y RabbitMQ</text></svg>

@@ -4,275 +4,332 @@
 
 > [!TIP]
 > **En esta parte, en tres ideas**
-> - El enunciado esconde **cinco exigencias de arquitectura** (C1–C5): cupo concurrente, voto secreto, autorización por recurso, servicios que fallan y evolución a servicios.
-> - Cada exigencia se resolvió **comparando alternativas**: ocho decisiones (D1–D8), cada una con su dictamen y su ADR.
-> - El resultado es un **monolito modular de 8 módulos** con un esquema por módulo, contratos explícitos y eventos después del commit.
+> - Una elección carga el sistema de forma distinta en cada fase. **La división en servicios sigue esas fases**, no las capas técnicas.
+> - Separar quita algo que antes era gratis: **una sola transacción que lo confirma todo**. Casi todas las decisiones recuperan esa garantía de otra forma.
+> - Son **siete decisiones (D9–D15)**, cada una con sus alternativas enfrentadas, su dictamen, lo que se acepta a cambio y su ADR.
 
 ## 1. El problema en una página
-El sistema lleva una elección por cinco fases: CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA y PUBLICADA. El administrador mueve las fases, el revisor decide sobre partidos y candidaturas, el ciudadano se registra, se empadrona y vota, y cualquiera consulta lo público. Tres servicios externos completan el cuadro: el simulador de RENAP valida personas y territorio, un servidor SMTP envía los avisos y un almacenamiento S3 guarda logos, fotos y documentos.
+Una elección no le pide lo mismo al sistema todo el tiempo. Primero se revisan partidos y candidaturas, un trabajo pausado. Después llega un pico de empadronamiento y, el día de la jornada, un pico de votación. Mientras tanto, los correos dependen de un proveedor que puede fallar cualquier día. Una sola aplicación tendría que crecer completa para cada pico, y un fallo en una parte alcanzaría a todas.
+
+Por eso el sistema se divide según cómo se usa: **empadronar**, **votar** y **enviar correos** operan por separado, y lo que cambia junto se mantiene junto en un monolito modular.
 
 ![C4 · Contexto](../diagramas/arquitectura/01-contexto.svg)
 
-Lo difícil no es la cantidad de pantallas. Son cinco frases del enunciado que obligan a decidir la estructura:
-- "No debe excederse la capacidad de una mesa, incluso ante solicitudes concurrentes."
-- "Ninguna tabla, evento, log, reporte ni correo puede relacionar a un ciudadano con sus selecciones."
-- "Solo los propios" y "solo el administrador": la autorización depende del recurso, no solo del rol.
-- RENAP "podrá presentar fallos y demoras aleatorias", y "un fallo en el envío no debe revertir trámites confirmados".
-- "Monolito modular… API pública de módulos, dependencias acíclicas", y en el Proyecto 2 cada módulo pasa a ser un servicio.
+La elección pasa por CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA y PUBLICADA, y cada fase le da trabajo a un servicio distinto:
+
+| Fase | Quién trabaja | Qué pasa |
+|---|---|---|
+| CONFIGURACION | `electoral-api` | Se crean centros y mesas, y se revisan partidos y candidaturas |
+| PROGRAMADA | `enrollment-service` | **Pico de empadronamiento** |
+| ABIERTA | `voting-service` | **Pico de votación** |
+| CERRADA y PUBLICADA | `voting-service` | Escrutinio y resultados |
+| Todas | `notifications-service` | Correos de revisión y de empadronamiento |
+
+Lo difícil no es dividir, sino que el sistema dividido siga cumpliendo cinco garantías:
+- **El lugar en la mesa y el registro en el padrón, los dos o ninguno**, aunque vivan en dos bases distintas.
+- **Cada dato tiene un solo dueño.** Ningún servicio lee ni escribe tablas de otro.
+- **Un aviso repetido no tiene un segundo efecto.** La mensajería entrega al menos una vez, así que el mismo evento puede llegar dos veces.
+- **Llegar directo a un servicio no abre nada**: cada uno se protege aunque la petición no pase por el Gateway.
+- **El voto es secreto en todo el sistema.** Ninguna tabla, evento, log, encabezado ni reporte relaciona a un ciudadano con lo que eligió.
 
 ---
 
 ## 2. Las características que mandan
-De esas frases salen cinco características de arquitectura. Son las que cambian decisiones estructurales. Escalabilidad, rendimiento y alta disponibilidad no aparecen en el enunciado y se dejan fuera a propósito: no hay caché distribuida, broker ni reintentos automáticos que mantener.
+Cada garantía se traduce en una característica de arquitectura, y son estas cinco las que deciden la estructura. Se suman a las que el monolito ya cumplía: cupo exacto, autorización por recurso, tolerancia a los fallos de RENAP y modularidad.
 
-| # | Característica | Evidencia en el enunciado | Qué decide |
+| # | Característica | Qué significa aquí | Qué decide |
 |---|---|---|---|
-| C1 | Integridad bajo concurrencia | Cupo de mesa y una papeleta por ciudadano "aun ante solicitudes simultáneas" | Dueño único del cupo, restricciones en la base, transacciones cortas |
-| C2 | Confidencialidad del voto | Nada relaciona ciudadano y selecciones | Papeleta encerrada en `voting`, solo conteos hacia afuera |
-| C3 | Autorización por rol y recurso | Roles, "solo los propios", 401 y 403 | Rol en la ruta y dueño del recurso en el caso de uso |
-| C4 | Resiliencia ante servicios externos | RENAP con fallos; el correo no revierte | Un único módulo frente a RENAP, timeouts, efectos después del commit |
-| C5 | Modularidad y evolución | API pública por módulo, sin ciclos; Proyecto 2 en servicios | Contratos `moduleapi`, esquema por módulo, ArchUnit |
+| C1 | Autonomía | Cada servicio arranca, crece y falla solo, con su base, sus credenciales y sus migraciones | Qué se separa y qué dato es de quién |
+| C2 | Consistencia entre servicios | Un trámite repartido termina completo o no deja nada, y el cupo es exacto con solicitudes simultáneas | Quién conduce el trámite y cómo se deshace |
+| C3 | Resiliencia | Un servicio caído o lento no arrastra a los demás, y quien llama recibe una respuesta clara | Qué hacer cuando el otro no responde |
+| C4 | Seguridad sin confiar en la red | Cada servicio valida la credencial de quien llama, sea una persona u otro servicio | Con qué credencial se llaman los servicios |
+| C5 | Privacidad del voto | Ni juntando los datos de todos los servicios se sabe quién votó por qué | Qué datos se copian y cuáles nunca viajan |
 
 ---
 
 ## 3. Las decisiones, enfrentadas
-El enunciado deja varias decisiones a nuestro criterio: el estilo y los límites, la comunicación entre módulos, la asignación de mesa, la estrategia frente a RENAP y los servicios de correo y archivos. Para cada una seguimos el mismo camino:
+Cada decisión sigue el mismo camino: **la pregunta**, **las alternativas enfrentadas** en una tarjeta con lo que gana (▲) y pierde (▼) cada una, y **el dictamen** con lo que elegimos, por qué, qué aceptamos a cambio y su ADR.
 
-1. **La pregunta.** Qué hay que resolver y por qué no es obvio.
-2. **Las alternativas, enfrentadas.** Una tarjeta muestra lo que gana (▲) y lo que pierde (▼) cada opción. La elegida va en verde.
-3. **El dictamen.** Un recuadro con lo que elegimos, por qué y qué aceptamos a cambio, con el enlace a su ADR.
-4. **Cómo se ve.** Una figura muestra la alternativa elegida funcionando en el sistema.
+El camino completo tiene seis pasos, y una decisión solo se da por buena cuando algo la comprueba. Así se recorrió con D10:
 
-El mapa resume el recorrido: de cada característica a su decisión y a la prueba que la demuestra.
+![De la idea a la arquitectura](../diagramas/conceptos/02-de-la-idea-a-la-arquitectura.svg)
+
+Las decisiones D1 a D8 dieron forma al monolito modular del que parte el sistema; la [Parte V](5-evolucion-y-decisiones.md#13-las-decisiones-del-monolito-hoy) dice cómo sigue cada una. Esta figura une cada característica con las decisiones que provoca y con lo que las comprueba:
 
 ![De las características a las decisiones](../diagramas/13-de-caracteristicas-a-decisiones.svg)
 
 ---
 
-### D1 · ¿Cómo partimos el sistema?
-Hoy entregamos una sola aplicación, pero en el Proyecto 2 cada parte se convertirá en un servicio independiente. **La forma en que la dividimos ahora define cómo la vamos a separar después.**
+### D9 · ¿Qué se separa y en cuántos servicios?
+Separar cuesta: cada servicio nuevo es otra base, otra imagen y otra cosa que puede fallar. **La pregunta no es cuánto se puede separar, sino qué gana algo al separarse.**
 
-![D1 · Decisión](../diagramas/14-d1-decision.svg)
+![D9 · Decisión](../diagramas/14-d9-decision.svg)
 
 > [!IMPORTANT]
-> **Dictamen: un monolito modular de 8 módulos, uno por cada capacidad del negocio.**
+> **Dictamen: salen empadronamiento, votación y notificaciones. El monolito conserva cuentas, elecciones, mesas y partidos.**
 >
-> **Por qué.** Con una sola base, el cupo de la mesa y el voto único se garantizan dentro de una misma transacción (C1 y C2). Y como cada módulo ya tiene su contrato y sus tablas, mañana se separa como servicio sin rehacerlo (C5).
+> **Por qué.** Empadronar y votar tienen su pico en fases distintas, así que cada uno se escala o se detiene en la suya. La dependencia va en un solo sentido (votación usa el padrón, nunca al revés) y sobre un dato que ya no cambia. Y el correo depende de un proveedor externo que no debe afectar a nadie.
 >
-> **Qué aceptamos.** Más tablas, porque algunos módulos guardan su propia copia de datos de otro (mesas y papeleta), y un módulo pequeño, `civilregistry`, dedicado solo a hablar con RENAP.
+> **Qué aceptamos.** Más piezas que operar y unos segundos de retraso en los datos copiados. Separar **no** es lo que protege el secreto del voto: eso lo hace el diseño interno de votación ([9.6](3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto)).
 >
-> Registro de la decisión: [ADR-0001](../adr/0001-limites-de-modulos.md)
+> Registro de la decisión: [ADR-0009](../adr/0009-extraccion-de-servicios.md)
 
-**Cómo se ve.** Ocho módulos dentro de un mismo despliegue, cada uno con su color y el contrato principal que ofrece. `civilregistry` es el único que habla con RENAP y traduce sus datos a los nuestros (lo que en arquitectura se llama capa anticorrupción). Nadie depende de `results` ni de `notifications`.
+**Cómo se ve.** La ocupación de las mesas se quedó en el monolito, junto a la capacidad, porque las dos cambian juntas. Votación y resultados quedaron en un mismo módulo, porque contar es la consecuencia de cerrar.
 
-![D1 · Resultado](../diagramas/14b-d1-resultado.svg)
+![D9 · Resultado](../diagramas/14b-d9-resultado.svg)
 
 ---
 
-### D2 · ¿Cómo se hablan los módulos?
-Algunos pasos tocan varios módulos. Al programar la elección, `padron` necesita su lista de mesas y `voting` su papeleta; al cerrarla, `voting` mezcla las papeletas y `results` las cuenta. **Hay que decidir quién escribe cada dato y en qué momento.**
+### D10 · ¿Quién conduce el empadronamiento?
+Antes, tomar el lugar y anotar al ciudadano era una transacción: si algo fallaba, la base deshacía todo. Ahora el lugar está en `electoral-api` y el padrón en `enrollment-service`. **Ninguna base puede deshacer lo que confirmó la otra, así que hay que deshacerlo con una acción contraria: la compensación.** Un trámite hecho de pasos que se pueden compensar se llama SAGA.
 
-![D2 · Decisión](../diagramas/15-d2-decision.svg)
+![D10 · Decisión](../diagramas/15-d10-decision.svg)
 
 > [!IMPORTANT]
-> **Dictamen: para preguntar, se llama al contrato del otro módulo; para avisar, se publica un evento que los demás atienden después de guardar.**
+> **Dictamen: una SAGA orquestada por `enrollment-service`.**
 >
-> **Por qué.** Cada transacción escribe en un solo módulo y no aparecen dependencias circulares. Si un aviso se pierde, el módulo que lo necesitaba completa el dato la primera vez que lo usa.
+> **Por qué.** Participan dos servicios, y tanto el ciudadano como el administrador necesitan saber en qué va un trámite y por qué falló. Con un solo conductor, el trámite se lee en una clase (`EnrollCitizenUseCase`) y su estado vive en una tabla. Una coreografía, en la que cada servicio reacciona al evento del otro, acopla menos y va bien con pocos pasos sin condiciones; aquí nadie podría decir en qué va el trámite, y con RabbitMQ caído no terminaría.
 >
-> **Qué aceptamos.** Unos milisegundos en que la copia todavía no existe (los cubre esa red de seguridad) y más casos que probar: el aviso normal, el repetido y el perdido.
+> **Qué aceptamos.** Si `electoral-api` no responde, nadie se empadrona en ese momento. Y el orquestador podría acumular reglas ajenas: por eso solo ordena los pasos, y el cupo lo sigue decidiendo `VotingTable`.
 >
-> Registro de la decisión: [ADR-0002](../adr/0002-comunicacion-entre-modulos.md)
+> Registro de la decisión: [ADR-0010](../adr/0010-saga-del-empadronamiento.md)
 
-**Cómo se ve.** Tres transacciones separadas, una por módulo, unidas por un evento. La red de seguridad cubre la reacción que no llegó.
+Queda una decisión aparte dentro de la misma SAGA: **cómo se le responde al ciudadano**.
 
-![D2 · Resultado](../diagramas/15b-d2-resultado.svg)
+![D10 · Respuesta al ciudadano](../diagramas/15b-d10-respuesta.svg)
+
+**Por qué hay una sola SAGA.** La señal no es que un flujo sea crítico, sino que haya **algo que deshacer entre dos servicios**. Programar, abrir, cerrar y publicar solo avanzan: les basta con que el aviso llegue (D12). Votar ocurre en una sola base. La SAGA completa, con sus estados y sus dos caminos, está en [9.5](3-sistema-en-funcionamiento.md#95-programar-y-empadronarse-modelo-de-consistencia--05-programación-y-padrón).
 
 ---
 
-### D3 · ¿De quién es cada dato?
-Si dos módulos escriben en la misma tabla, después es imposible separarlos. **La base de datos tiene que dejar claro quién es el dueño de cada dato.**
+### D11 · ¿De dónde saca votación los datos de otros?
+Para aceptar un voto hay que saber si la elección está abierta, qué candidaturas hay y si la persona está empadronada. **Las tres cosas son de otros servicios.**
 
-![D3 · Decisión](../diagramas/16-d3-decision.svg)
+![D11 · Decisión](../diagramas/16-d11-decision.svg)
 
 > [!IMPORTANT]
-> **Dictamen: un esquema de base de datos por módulo, relacionados entre sí solo por id y sin claves foráneas entre esquemas.**
+> **Dictamen: cada servicio guarda una copia pequeña de lo que necesita, alimentada por eventos.**
 >
-> **Por qué.** En la base se ve quién es dueño de qué, y separar un módulo no rompe ninguna relación. Cuando un módulo necesita datos de otro para cuidar su regla, guarda una copia congelada al programar la elección.
+> **Por qué.** Se puede votar aunque los demás servicios estén caídos. Consultar por HTTP, además, dejaría en otro servicio un rastro de quién vota y a qué hora. La copia no envejece: el plazo para empadronarse nunca termina después del inicio de la jornada.
 >
-> **Qué aceptamos.** La integridad entre módulos la cuida el código y no la base. Los ids son numéricos (`IDENTITY`), salvo la papeleta, que usa un UUID aleatorio para no delatar el orden (D5).
+> **Qué aceptamos.** Datos duplicados y un retraso de uno o dos segundos. Qué copia cada servicio, con su vigencia y sus riesgos, está en [4.4](#44-de-quién-es-cada-dato-y-cómo-se-obtiene-el-ajeno).
 >
-> Registro de la decisión: [ADR-0005](../adr/0005-datos-esquemas-e-identificadores.md)
-
-**Cómo se ve.** Una base con siete esquemas y el número de tablas de cada uno. Con borde punteado, los que guardan copias congeladas.
-
-![D3 · Resultado](../diagramas/16b-d3-resultado.svg)
+> Registro de la decisión: [ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md)
 
 ---
 
-### D4 · ¿Cómo se evita pasarse del cupo?
-Si 50 personas piden a la vez los 10 lugares de una mesa, **deben quedar exactamente 10**. Lo mismo con el voto: si alguien envía su papeleta diez veces a la vez, **solo una cuenta**.
+### D12 · ¿Cómo no perder un evento?
+Guardar en la base y publicar en RabbitMQ son dos operaciones distintas. **Si el proceso cae justo entre una y otra, el cambio existe pero nadie se entera.**
 
-![D4 · Decisión](../diagramas/17-d4-decision.svg)
+![D12 · Decisión](../diagramas/17-d12-decision.svg)
 
 > [!IMPORTANT]
-> **Dictamen: que decida la base de datos, no el código.**
+> **Dictamen: Outbox. El evento se guarda en la misma transacción que el cambio y se envía después.**
 >
-> **Por qué.** El lugar se toma con un `UPDATE` que solo suma si todavía queda cupo, así dos solicitudes nunca toman el mismo lugar. El voto único lo garantiza la clave primaria de la participación. Y un bloqueo sobre la fila de la elección impide que un trámite se cruce con un cambio de fase.
+> **Por qué.** Aquí perder un aviso no es un detalle: un empadronado no podría votar o una elección cerrada se quedaría sin escrutinio. Con una tabla y una tarea, RabbitMQ puede estar caído sin que nada se detenga ni se pierda.
 >
-> **Criterio de asignación de mesa.** El enunciado lo deja a nuestro criterio: el ciudadano va a la mesa de su municipio con más lugares libres y, si empatan, a la de menor código de centro y de mesa. La carga se reparte y el resultado es predecible.
+> **Qué aceptamos.** Cerca de un segundo de retraso, y que un evento pueda enviarse dos veces. No es un problema: todo consumidor descarta los repetidos.
 >
-> **Qué aceptamos.** Las solicitudes a una misma mesa esperan su turno en la base, algo aceptable para este volumen.
->
-> Registro de la decisión: [ADR-0003](../adr/0003-consistencia-y-concurrencia.md)
+> Registro de la decisión: [ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md)
 
-**Cómo se ve.** Arriba, lo que falla al consultar y luego guardar. Abajo, cómo el `UPDATE` condicional deja pasar solo a una de las dos solicitudes.
+**Cómo se ve.** Las dos transacciones hacen todo el trabajo. La primera impide avisar algo que no pasó o callar algo que sí pasó. La segunda impide aplicar dos veces el mismo aviso: anota el `eventId` y aplica el efecto a la vez, así que un fallo tampoco deja el evento marcado como hecho.
 
-![D4 · Resultado](../diagramas/17b-d4-resultado.svg)
+![D12 · Resultado](../diagramas/17b-d12-resultado.svg)
+
+> [!NOTE]
+> **Una solicitud nunca se encola.** "Quiero empadronarme" va por HTTP y, si no se puede atender, se rechaza de inmediato. "Ya quedó empadronado" es un hecho confirmado y va por evento. Por eso un ataque de solicitudes no llena el Outbox: una solicitud rechazada no genera ningún evento.
 
 ---
 
-### D5 · ¿Cómo se protege el secreto del voto?
-No basta con guardar en tablas distintas quién votó y qué votó. **Una hora, un id que crece en orden, el orden de las filas en disco o una línea de log también pueden delatar a alguien.**
+### D13 · ¿Con qué credencial se llaman los servicios?
+`enrollment-service` le pide a `electoral-api` que reserve un lugar. Esa ruta es interna, pero una red privada no es una credencial. **Quien recibe la llamada necesita saber quién la hace.**
 
-![D5 · Decisión](../diagramas/18-d5-decision.svg)
+![D13 · Decisión](../diagramas/18-d13-decision.svg)
 
 > [!IMPORTANT]
-> **Dictamen: separar quién votó de qué votó, dejar la papeleta solo dentro de `voting` y eliminar cada pista que pueda unirlos.**
+> **Dictamen: quien llama firma su propio token, con rol `SERVICE`, un minuto de vida y una clave distinta de la de los usuarios.**
 >
-> **Por qué.** Ningún otro módulo ve una papeleta: hacia afuera solo salen conteos. La lista de pistas y cómo se cierra cada una está en [9.6](3-sistema-en-funcionamiento.md#96-jornada-y-voto-privacidad-del-voto--06-jornada-y-voto).
+> **Por qué.** Las dos claves quedan aisladas. Con `SERVICE_JWT_SECRET` solo se abren tres rutas internas, y con `JWT_SECRET` no se puede fabricar un token de servicio. Además sirve cuando no hay un ciudadano presente, como en la compensación automática.
 >
-> **Qué aceptamos.** El voto no guarda hora, así que no hay auditoría temporal, y queda un riesgo residual mientras la elección está abierta, documentado en 9.6.
+> **Qué aceptamos.** Un secreto más que administrar. Los tokens de usuario se validan con un secreto compartido, así que un servicio comprometido podría firmar uno; la [Parte V](5-evolucion-y-decisiones.md#15-cómo-sigue-creciendo) dice cuándo conviene cambiarlo por un par de llaves.
 >
-> Registro de la decisión: [ADR-0004](../adr/0004-privacidad-del-voto.md)
+> Registro de la decisión: [ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)
 
-**Cómo se ve.** Entre la participación y la papeleta no queda ningún camino.
-
-![D5 · Resultado](../diagramas/18b-d5-resultado.svg)
+Cómo se valida cada token en cada servicio está en [Seguridad](4-operacion-y-evidencia.md#11-seguridad).
 
 ---
 
-### D6 · ¿Copiamos RENAP o lo consultamos?
-RENAP falla y se demora a propósito, y lo que guarda son datos personales. **Podemos traer una copia de sus datos o preguntarle cada vez que hace falta.**
+### D14 · ¿Qué hacer cuando el otro no responde?
+Un servicio lento es peor que uno caído: cada solicitud que espera ocupa un lugar y, cuando se acaban, **cae también el que estaba sano**.
 
-![D6 · Decisión](../diagramas/19-d6-decision.svg)
+![D14 · Decisión](../diagramas/19-d14-decision.svg)
 
 > [!IMPORTANT]
-> **Dictamen: preguntar a RENAP en el momento del trámite, antes de empezar a guardar, y solo desde `civilregistry`.**
+> **Dictamen: tiempo máximo y dos reintentos en las llamadas a `electoral-api`, Circuit Breaker al reservar y *fallback* en el reporte del padrón.**
 >
-> **Por qué.** No guardamos datos personales que no usamos, los datos siempre están al día y, si RENAP falla, el trámite responde 503 sin dejar nada a medias. La estrategia completa está en [9.1](3-sistema-en-funcionamiento.md#91-cuentas-y-estrategia-de-integración-con-renap--01-cuentas).
+> **Por qué.** Cada pieza cubre un caso distinto. Los reintentos cubren un fallo de un instante; el circuito, una caída que dura; y el *fallback* salva una consulta que puede responderse a medias, siempre que lo diga. Reservar no tiene *fallback* porque no hay una respuesta a medias: o hay lugar o no lo hay.
 >
-> **Qué aceptamos.** Cada trámite depende de que RENAP responda en ese momento.
+> **Qué aceptamos.** Unos segundos de rechazo aunque el servicio ya haya vuelto.
 >
-> Registro de la decisión: [ADR-0006](../adr/0006-estrategia-renap.md)
+> Registro de la decisión: [ADR-0013](../adr/0013-resiliencia-entre-servicios.md), y [ADR-0015](../adr/0015-conexiones-del-gateway.md) para las conexiones del Gateway
 
-**Cómo se ve.** Primero RENAP, después la transacción. Si RENAP no responde, el trámite devuelve 503 sin haber escrito nada.
-
-![D6 · Resultado](../diagramas/19b-d6-resultado.svg)
+El circuito con sus valores, abriéndose y cerrándose de verdad, está en [9.5b](3-sistema-en-funcionamiento.md#95b-cuando-electoral-api-no-responde--05b-circuito-abierto).
 
 ---
 
-### D7 · ¿Qué servicios envían correos y guardan archivos?
-El enunciado pide un servicio externo para el correo y otro para los archivos, y **deja la elección a nuestro criterio**.
+### D15 · ¿Qué se bloquea para no pasarse del cupo?
+La capacidad es una regla del negocio, así que la decide el dominio: la mesa sabe reservar y liberar sus lugares, en vez de dejar la regla escrita en un `UPDATE`. **Para que un objeto decida, su fila tiene que quedarse quieta mientras decide, y ahí aparece la pregunta de cuánto bloquear.**
 
-![D7 · Decisión](../diagramas/20-d7-decision.svg)
+![D15 · Decisión](../diagramas/20-d15-decision.svg)
 
 > [!IMPORTANT]
-> **Dictamen: Mailpit para el correo y SeaweedFS para los archivos, en contenedores y cada uno detrás de su propia interfaz (puerto).**
+> **Dictamen: se bloquea una sola mesa por transacción, y cada solicitud empieza por una distinta.**
 >
-> **Por qué.** Funcionan sin cuentas ni secretos y se pueden mostrar en la demo. Como hablan los estándares SMTP y S3, pasar a un proveedor real es cambiar variables de entorno, no código.
+> **Por qué.** Solo esperan entre sí quienes compiten por la misma mesa. `VotingTable.reserve` decide y `CHECK (occupied <= capacity)` lo respalda en la base. Como nunca se retienen dos mesas a la vez, dos reservas no pueden quedarse esperándose una a la otra.
 >
-> **Qué aceptamos.** Los correos no llegan a buzones reales: se ven en la bandeja de Mailpit.
+> **Criterio de asignación.** La posición inicial se calcula con el id de la SAGA entre las mesas del municipio que tienen lugar. En promedio, las mesas se llenan parejo.
 >
-> Registro de la decisión: [ADR-0007](../adr/0007-servicios-de-correo-y-archivos.md)
-
-**Cómo se ve.** El caso de uso solo conoce el puerto. El proveedor de hoy y el de mañana se conectan al mismo adaptador.
-
-![D7 · Resultado](../diagramas/20b-d7-resultado.svg)
+> **Qué aceptamos.** Un municipio con una sola mesa atiende de una en una.
+>
+> Registro de la decisión: [ADR-0014](../adr/0014-cupo-de-la-mesa.md)
 
 ---
 
-### D8 · ¿Dónde se decide quién puede qué?
-"Representante" no es un rol: es quien registró el partido. **El rol no alcanza para saber si alguien puede tocar un recurso.**
+### Otras decisiones, en una línea
 
-![D8 · Decisión](../diagramas/21-d8-decision.svg)
-
-> [!IMPORTANT]
-> **Dictamen: revisar el rol en la entrada y el dueño del recurso en el caso de uso.**
->
-> **Por qué.** El rol (`ADMIN`, `REVIEWER`, `CITIZEN`) se declara en cada Endpoint con `@PreAuthorize`. Que el recurso sea de quien lo pide se comprueba en el caso de uso, con el usuario que viene en el token y nunca en el cuerpo. Lo que alguien no puede ver responde 404, para no revelar que existe (`RequestAccess`).
->
-> **Qué aceptamos.** La comprobación de dueño se repite en los casos que la necesitan, apoyada en helpers como `RequestAccess`.
->
-> Registro de la decisión: [ADR-0008](../adr/0008-autorizacion-por-rol-y-recurso.md)
-
-**Cómo se ve.** Cada control puede cortar la petición con su código. Solo lo que pasa los tres llega a la regla de negocio.
-
-![D8 · Resultado](../diagramas/21b-d8-resultado.svg)
+| Decisión | Contra qué | Por qué |
+|---|---|---|
+| `enrollment-service` llama directo a RENAP | Pasar por el monolito | El CUI y la fecha de nacimiento no cruzan un servicio más, y un RENAP lento no parece un monolito lento. Su token solo pide `citizens:read` ([ADR-0010](../adr/0010-saga-del-empadronamiento.md)) |
+| Evento adicional `CuentaRegistrada` | Poner el correo dentro de `EmpadronamientoConfirmado` | El correo llegaría también a votación, que no lo necesita ([ADR-0011](../adr/0011-datos-entre-servicios-y-eventos.md)) |
+| Código de seguridad copiado en cada servicio | Un paquete Maven compartido | Quita la repetición, pero hay que publicarlo, versionarlo y actualizarlo en cada servicio. Son pocas clases, con sus pruebas de 401 y 403; con más servicios, el paquete convendría ([ADR-0012](../adr/0012-comunicacion-y-seguridad-entre-servicios.md)) |
+| Los datos del ciudadano se consultan en RENAP cada vez | Una caché de ciudadanos | Ahorraría llamadas, pero serían datos personales guardados en otro lugar y con riesgo de envejecer. Los catálogos de territorio, que no son personales, sí se guardan en memoria ([ADR-0006](../adr/0006-estrategia-renap.md)) |
+| El correo se reenvía solo; un evento fallido lo revisa una persona | Una pantalla de reprocesos | Es un caso excepcional y la consola de RabbitMQ alcanza |
 
 ---
 
 ## 4. La arquitectura resultante
 
 ### 4.1 Contenedores (C4 nivel 2)
-Una API, una base PostgreSQL y dos servicios de apoyo en Docker Compose. RENAP es el único sistema fuera de la red local. Cómo se despliega cada contenedor, con sus puertos y volúmenes, está en la [Parte IV](4-operacion-y-evidencia.md#10-levantar-y-configurar).
+Todo cliente entra por el `gateway`. RENAP, el proveedor de correo y el almacenamiento de archivos están **fuera** del límite porque el sistema los usa, pero no son parte de él. Dónde corre cada contenedor, con sus puertos, se ve en el [diagrama de despliegue](4-operacion-y-evidencia.md#10-levantar-y-configurar).
 
 ![C4 · Contenedores](../diagramas/arquitectura/02-contenedores.svg)
+
+- **Una sola llamada HTTP interna:** `enrollment-service` → `electoral-api`, para reservar, liberar y consultar la ocupación.
+- **Sin direcciones fijas:** el Gateway enruta a `lb://voting-service` y `enrollment-service` llama a `http://electoral-api`. Eureka traduce ese nombre a una instancia viva.
 
 ---
 
 ### 4.2 Módulos y contratos
-Cada flecha dice qué interfaz de `moduleapi` usa un módulo de otro. Entre corchetes aparece la clase que la implementa: es adonde lleva Cmd+clic desde la interfaz. El grafo no tiene ciclos y ArchUnit lo comprueba en cada `./mvnw verify`.
+Dentro de `electoral-api` se conserva el monolito modular: un módulo usa a otro solo por las interfaces de su `moduleapi`, y las flechas no forman ciclos. Lo comprueba ArchUnit, una biblioteca que lee las clases compiladas: si alguien importa el dominio de otro módulo, la prueba falla y el bloque no se integra.
 
 ![Módulos y contratos](../diagramas/arquitectura/03-modulos-y-contratos.svg)
 
-- Solo `civilregistry` habla con RENAP, así el token y la cuota se comparten entre los cuatro módulos que lo necesitan.
-- `elections` es el más consultado (fase y reloj), por eso su contrato es pequeño y estable.
-- `elections` necesita saber si hay candidaturas aprobadas, pero no puede depender de `partidos` sin crear un ciclo. Por eso **`elections` define la interfaz `ICandidacyFacts` y `partidos` la implementa** en `CandidacyFacts`: la dependencia queda invertida.
-- Nadie depende de `results` ni de `notifications`, así que se pueden cambiar sin afectar a nadie.
+`elections` necesita saber si hay candidaturas aprobadas, pero depender de `partidos` crearía un ciclo. Por eso **`elections` define la interfaz `ICandidacyFacts` y `partidos` la implementa**: la dependencia queda invertida.
 
 ---
 
-### 4.3 Eventos entre módulos
-Las reacciones ocurren después del commit de quien publica. Cada flecha lleva el evento y llega al `<Modulo>Listener` del módulo que reacciona, junto con el método que este llama.
+### 4.3 Eventos entre servicios
+Cada servicio tiene una cola propia. Si está caído, sus mensajes esperan ahí y los procesa al volver.
 
-![Eventos entre módulos](../diagramas/arquitectura/03b-eventos.svg)
+![Eventos entre servicios](../diagramas/arquitectura/03b-eventos.svg)
+
+Los campos y un ejemplo de cada evento están en el [catálogo de eventos](6-catalogo-de-eventos.md).
 
 ---
 
-### 4.4 Datos: modelo físico
-Las migraciones `V1` a `V8` (`src/main/resources/db/migration`) son la única fuente del esquema; Hibernate solo valida (`ddl-auto=validate`). Quedan **19 tablas en 7 esquemas**, uno por módulo con datos (D3). Hay una figura por esquema para que se pueda leer. En cada una, las claves foráneas (línea continua) unen tablas del mismo esquema, y las referencias a otros esquemas (línea punteada) son solo ids.
+### 4.4 De quién es cada dato y cómo se obtiene el ajeno
+Cada servicio tiene su base, su usuario y sus migraciones. Las cuatro bases comparten el mismo servidor PostgreSQL, pero cada usuario solo tiene permiso de conectarse a la suya. El administrador de PostgreSQL crea las bases y ningún servicio lo usa.
+
+| Servicio | Base | Es dueño de |
+|---|---|---|
+| `electoral-api` | `electoral` | Cuentas, elecciones y sus fases, centros, mesas y **su ocupación**, reservas, partidos, candidaturas y archivos |
+| `enrollment-service` | `enrollment` | **Padrón** y ejecuciones de la SAGA |
+| `voting-service` | `voting` | Participación, papeletas, selecciones, escrutinio y **estado de publicación** |
+| `notifications-service` | `notifications` | Registro de avisos con sus estados e intentos |
+
+Cuando un servicio necesita un dato de otro, la regla es: **si se decide ahora, se pide por HTTP; si ya pasó, llega por evento y se guarda una copia.**
+
+![Cómo obtener un dato ajeno](../diagramas/conceptos/04-como-obtener-un-dato-ajeno.svg)
+
+Aplicada a cada dato que cruza de un servicio a otro:
+
+| Quién necesita | Qué | Cómo lo obtiene | Vigencia | Riesgo y cómo se cubre |
+|---|---|---|---|---|
+| `enrollment-service` | Elección, plazo e inicio de la jornada | Copia de `EleccionProgramada` | No cambia: el calendario queda congelado al programar | Si el evento tarda, empadronarse responde 404 hasta que llegue |
+| `enrollment-service` | Un lugar en una mesa | HTTP, al momento | La reserva vale hasta que se libere | Respuesta incierta: la SAGA compensa. El plazo lo vuelve a validar `electoral-api`, y su respuesta manda |
+| `enrollment-service` | Ocupación, para el reporte | HTTP, al momento | Solo esa respuesta | Si no hay respuesta, el reporte sale con `occupancyKnown: false` |
+| `voting-service` | Papeleta y hora de cierre | Copia de `EleccionProgramada` | Congelada: es la papeleta oficial | Si otro evento se adelanta, se reintenta con espera; si agota los intentos, queda en la cola de fallidos y no se pierde |
+| `voting-service` | Fase de la elección | `EleccionAbierta` y `EleccionCerrada` | Hasta el siguiente evento; nunca retrocede | Si el cierre se atrasa, **manda la hora**: desde `closesAt` no se acepta un voto |
+| `voting-service` | Quién puede votar | Copia de `EmpadronamientoConfirmado`, sin CUI | No cambia durante la jornada | Quien se empadronó hace un segundo puede no estar todavía; la jornada nunca empieza antes de que venza el plazo |
+| `notifications-service` | Correo del destinatario | Copia de `CuentaRegistrada` | El correo no se puede modificar hoy | Si el contacto no ha llegado, el aviso queda PENDIENTE y se reintenta |
+
+---
+
+### 4.5 Datos: modelo físico
+Las migraciones de cada servicio (`<servicio>/src/main/resources/db/migration`) son la única fuente de su esquema; Hibernate solo valida (`ddl-auto=validate`). En cada figura, la línea continua une tablas de la misma base y la punteada es una referencia por id a otro módulo o servicio, que ninguna clave foránea puede cuidar.
+
+**`electoral-api`**
 
 ![Esquema elections](../diagramas/09a-modelo-elections.svg)
 
 ![Esquema partidos](../diagramas/09b-modelo-partidos.svg)
 
-![Esquema padron](../diagramas/09c-modelo-padron.svg)
+![Esquemas identity y messaging](../diagramas/09e-modelo-identity-y-messaging.svg)
 
-![Esquema voting](../diagramas/09d-modelo-voting.svg)
+**`enrollment-service`**
 
-![Esquemas identity, results y notifications](../diagramas/09e-modelo-identity-results-notifications.svg)
+![Base enrollment](../diagramas/09c-modelo-enrollment.svg)
 
-`padron.table_seats` y `voting.ballot_options` son las copias congeladas de D2 y D3: cada módulo protege su regla con datos propios y en su propia transacción.
+**`voting-service`**
 
-**Reglas del enunciado que protege la base**
+![Base voting: participación y papeletas](../diagramas/09d-modelo-voting-voto.svg)
+
+![Base voting: copias y resultados](../diagramas/09f-modelo-voting-copias-y-resultados.svg)
+
+**`notifications-service`**
+
+![Base notifications](../diagramas/09g-modelo-notifications.svg)
+
+**Reglas que protege la base.** El código decide primero; la restricción es la última palabra cuando dos solicitudes llegan a la vez.
 
 | Regla | Restricción |
 |---|---|
 | Una cuenta por CUI; ciudadano con CUI y correo, personal con usuario | `uk_accounts_cui`, `uk_accounts_username`, `ck_accounts_identifier` |
 | Calendario ordenado: partidos < candidaturas < empadronamiento ≤ inicio < cierre | `ck_elections_calendar_order` |
 | Una sola elección sin publicar a la vez | índice único parcial `uk_elections_single_live` |
-| Centro en un municipio de su departamento; códigos únicos; capacidad positiva | `ck_voting_centers_territory`, `uk_voting_centers_code`, `uk_voting_tables_code`, `ck_voting_tables_capacity` |
-| Nombre, siglas y representante únicos entre partidos activos, sin distinguir mayúsculas ni espacios | `uk_parties_name`, `uk_parties_acronym`, `uk_parties_representative` (`WHERE status <> 'RECHAZADO'`) |
+| Centro en un municipio de su departamento; códigos únicos | `ck_voting_centers_territory`, `uk_voting_centers_code`, `uk_voting_tables_code` |
+| **La ocupación nunca excede la capacidad** | `ck_voting_tables_occupied` |
+| **Una reserva por SAGA, aunque llegue repetida** | `pk_seat_reservations` |
+| Nombre, siglas y representante únicos entre partidos activos | `uk_parties_name`, `uk_parties_acronym`, `uk_parties_representative` |
 | Una candidatura activa por ciudadano, una presidencial por partido, una alcaldía por partido y municipio | `uk_candidacies_citizen`, `uk_candidacies_presidential`, `uk_candidacies_mayor` |
-| La candidatura es de un partido de la misma elección | `fk_candidacies_party (party_id, election_id)` |
 | Observar o rechazar exige motivo | `ck_review_records_reason` |
 | Imagen hasta 2 MB y PDF hasta 5 MB | `ck_stored_files_type_size` |
-| La ocupación nunca excede la capacidad | `ck_table_seats_capacity` |
-| Un empadronamiento y una papeleta por ciudadano y elección | `uk_enrollments_citizen`, `pk_participations` |
-| Una selección por cargo; nulo es voto en blanco | `pk_ballot_selections`, `fk_ballot_selections_option` |
-| Estado de envío PENDIENTE, ENVIADA o FALLIDA | `ck_notifications_status` |
+| **Un empadronamiento por ciudadano y una sola SAGA viva** | `uk_enrollments_citizen`, índice parcial `uk_enrollment_sagas_live` |
+| Una papeleta por ciudadano y una selección por cargo | `pk_participations`, `pk_ballot_selections` |
+| **Un evento se aplica una vez** | `pk_processed_events`, en cada servicio |
+| Solo un aviso pendiente conserva el cuerpo del correo | `ck_notifications_pending` |
 
-Lo que no se guarda, a propósito: hora o vínculo entre participación y papeleta, el cuerpo de los correos y los bytes de los archivos (solo su clave en S3).
+---
+
+### 4.6 Qué pasa si algo cae
+Aquí se ve la razón de separar. La figura cruza cada caída con lo que una persona quiere hacer:
+
+![Qué pasa si algo cae](../diagramas/conceptos/05-que-pasa-si-algo-cae.svg)
+
+La tabla explica cada caso:
+
+| Cae | Deja de funcionar | Sigue funcionando |
+|---|---|---|
+| `gateway` | La entrada: ninguna petición de afuera llega | Lo que ya estaba en camino: eventos, correos y compensaciones |
+| `electoral-api` | Iniciar sesión, administrar la elección y empadronarse (503) | **Votar con la sesión ya iniciada**, resultados y participación; el reporte del padrón sale sin ocupación |
+| `enrollment-service` | Empadronarse y consultar el padrón | Todo lo demás, incluida la votación |
+| `voting-service` | Votar y ver resultados | Empadronarse. Los eventos de fase esperan en su cola |
+| `notifications-service` o el SMTP | El envío de correos | Todos los trámites. Los avisos se envían al volver |
+| RabbitMQ | Nada se rechaza, pero los cambios no se propagan | Los trámites confirman y sus eventos esperan en el Outbox |
+| `discovery-server` | Descubrir instancias nuevas | Lo que cada servicio ya conocía de su última consulta |
+| RENAP | Crear cuentas, postular candidaturas y empadronarse (503). También crear centros, si el catálogo de municipios todavía no se había cargado; después se usa la copia en memoria | Iniciar sesión, revisar, votar y publicar |
+| Almacenamiento de archivos | Inscribir o corregir partidos y candidaturas, y descargar sus archivos | Todo lo que no lleva archivos: revisar, programar, empadronarse, votar y publicar |
+| PostgreSQL | Todo: las cuatro bases comparten servidor | Nada. Si la caída dura unos minutos, un evento puede agotar sus reintentos y quedar en la [cola de fallidos](6-catalogo-de-eventos.md#colas), desde donde se reenvía a mano. Compartir servidor simplifica la operación; con uno por base, cada caída quedaría aislada |
 
 ---
 

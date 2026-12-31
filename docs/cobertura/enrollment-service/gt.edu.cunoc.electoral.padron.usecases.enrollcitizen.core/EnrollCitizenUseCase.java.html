@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnrollCitizenUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">enrollment-service</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.padron.usecases.enrollcitizen.core</a> &gt; <span class="el_source">EnrollCitizenUseCase.java</span></div><h1>EnrollCitizenUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.padron.usecases.enrollcitizen.core;
+
+import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.CitizenRecord;
+import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.ICitizenRegistry;
+import gt.edu.cunoc.electoral.civilregistry.core.moduleapi.RegistryUnavailableException;
+import gt.edu.cunoc.electoral.configuration.EnrollmentProperties;
+import gt.edu.cunoc.electoral.padron.core.SagaProgress;
+import gt.edu.cunoc.electoral.padron.core.SeatCompensation;
+import gt.edu.cunoc.electoral.padron.core.event.CitizenEnrolled;
+import gt.edu.cunoc.electoral.padron.core.exception.AlreadyEnrolledException;
+import gt.edu.cunoc.electoral.padron.core.exception.CitizenNotInRegistryException;
+import gt.edu.cunoc.electoral.padron.core.exception.ElectionNotFoundException;
+import gt.edu.cunoc.electoral.padron.core.exception.NoSeatsAvailableException;
+import gt.edu.cunoc.electoral.padron.core.exception.SeatNotReservedException;
+import gt.edu.cunoc.electoral.padron.core.exception.UncertainSeatReservationException;
+import gt.edu.cunoc.electoral.padron.core.port.out.IElectionCopyRepository;
+import gt.edu.cunoc.electoral.padron.core.port.out.IEnrollmentRepository;
+import gt.edu.cunoc.electoral.padron.core.port.out.IEnrollmentSagaRepository;
+import gt.edu.cunoc.electoral.padron.core.port.out.ISeatReservations;
+import gt.edu.cunoc.electoral.padron.domain.AssignedTable;
+import gt.edu.cunoc.electoral.padron.domain.ElectionCopy;
+import gt.edu.cunoc.electoral.padron.domain.Enrollment;
+import gt.edu.cunoc.electoral.padron.domain.EnrollmentClosedException;
+import gt.edu.cunoc.electoral.padron.domain.EnrollmentRequestExpiredException;
+import gt.edu.cunoc.electoral.padron.domain.EnrollmentSaga;
+import gt.edu.cunoc.electoral.shared.errors.BusinessRuleException;
+import gt.edu.cunoc.electoral.shared.errors.OperationNotCompletedException;
+import gt.edu.cunoc.electoral.shared.errors.OperationPendingException;
+import gt.edu.cunoc.electoral.shared.values.Cui;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
+import java.time.Clock;
+import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+// Caso de uso &quot;empadronarse&quot;, orquestado como SAGA: verificar en RENAP, reservar el lugar en electoral-api y registrar
+// el padrón. Cada avance se guarda antes de seguir y ninguna llamada a otro sistema ocurre dentro de una transacción
+@Service
+<span class="fc" id="L41">@Slf4j</span>
+public class EnrollCitizenUseCase {
+    private final IElectionCopyRepository elections;
+    private final IEnrollmentRepository enrollments;
+    private final IEnrollmentSagaRepository sagas;
+    private final ICitizenRegistry registry;
+    private final ISeatReservations seats;
+    private final SagaProgress progress;
+    private final SeatCompensation compensation;
+    private final ApplicationEventPublisher events;
+    private final TransactionTemplate transactions;
+    private final EnrollmentProperties limits;
+    private final Clock clock;
+
+    public EnrollCitizenUseCase(IElectionCopyRepository elections, IEnrollmentRepository enrollments,
+            IEnrollmentSagaRepository sagas, ICitizenRegistry registry, ISeatReservations seats,
+            SagaProgress progress, SeatCompensation compensation, ApplicationEventPublisher events,
+<span class="fc" id="L58">            TransactionTemplate transactions, EnrollmentProperties limits, Clock clock) {</span>
+<span class="fc" id="L59">        this.elections = elections;</span>
+<span class="fc" id="L60">        this.enrollments = enrollments;</span>
+<span class="fc" id="L61">        this.sagas = sagas;</span>
+<span class="fc" id="L62">        this.registry = registry;</span>
+<span class="fc" id="L63">        this.seats = seats;</span>
+<span class="fc" id="L64">        this.progress = progress;</span>
+<span class="fc" id="L65">        this.compensation = compensation;</span>
+<span class="fc" id="L66">        this.events = events;</span>
+<span class="fc" id="L67">        this.transactions = transactions;</span>
+<span class="fc" id="L68">        this.limits = limits;</span>
+<span class="fc" id="L69">        this.clock = clock;</span>
+<span class="fc" id="L70">    }</span>
+
+    public EnrollCitizenResult execute(EnrollCitizenCommand command) {
+<span class="fc" id="L73">        ElectionCopy election = elections.findByCode(command.electionCode())</span>
+<span class="fc" id="L74">                .orElseThrow(ElectionNotFoundException::new);</span>
+<span class="fc" id="L75">        election.requireEnrollmentOpen(clock.instant());</span>
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">        if (enrollments.existsFor(election.electionId(), command.citizenAccountId())) {</span>
+<span class="nc" id="L77">            throw new AlreadyEnrolledException();</span>
+        }
+<span class="fc" id="L79">        var saga = EnrollmentSaga.start(UUID.randomUUID(), election.electionId(), command.citizenAccountId(),</span>
+<span class="fc" id="L80">                clock.instant(), limits.timeLimit());</span>
+<span class="fc" id="L81">        sagas.save(saga);</span>
+
+<span class="fc" id="L83">        Enrollment enrollment = verifyCitizen(saga, election, command);</span>
+<span class="fc" id="L84">        enrollment.assignTo(reserveSeat(saga, enrollment));</span>
+<span class="fc" id="L85">        register(saga, enrollment);</span>
+
+<span class="fc" id="L87">        log.info(&quot;SAGA {} COMPLETADA en la elección {}&quot;, saga.getId(), election.code());</span>
+<span class="fc" id="L88">        return EnrollCitizenResult.of(election.code(), enrollment.getAssignedTable());</span>
+    }
+
+    private Enrollment verifyCitizen(EnrollmentSaga saga, ElectionCopy election, EnrollCitizenCommand command) {
+        try {
+<span class="fc" id="L93">            CitizenRecord citizen = registry.findByCui(command.citizenCui())</span>
+<span class="fc" id="L94">                    .orElseThrow(CitizenNotInRegistryException::new);</span>
+<span class="fc" id="L95">            var enrollment = Enrollment.request(election.electionId(), command.citizenAccountId(),</span>
+<span class="fc" id="L96">                    new Cui(citizen.cui()), new MunicipalityCode(citizen.municipalityCode()), citizen.enabled(),</span>
+<span class="fc" id="L97">                    citizen.birthDate(), election.startsAt(), clock.instant());</span>
+<span class="fc" id="L98">            progress.record(saga.getId(), current -&gt; current.verifyCitizen(clock.instant()));</span>
+<span class="fc" id="L99">            return enrollment;</span>
+<span class="fc" id="L100">        } catch (BusinessRuleException notEligible) {</span>
+<span class="fc" id="L101">            fail(saga, notEligible.getMessage());</span>
+<span class="fc" id="L102">            throw notEligible;</span>
+<span class="fc" id="L103">        } catch (RegistryUnavailableException unavailable) {</span>
+<span class="fc" id="L104">            fail(saga, unavailable.getMessage());</span>
+<span class="fc" id="L105">            throw new OperationNotCompletedException(saga.getId(), unavailable.getMessage());</span>
+        }
+    }
+
+    private AssignedTable reserveSeat(EnrollmentSaga saga, Enrollment enrollment) {
+        // Sin tiempo para la respuesta no se pide el lugar: quedaría reservado para una solicitud vencida
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">        if (!saga.hasTimeFor(limits.seatCallLimit(), clock.instant())) {</span>
+<span class="nc" id="L112">            var noTime = new SeatNotReservedException();</span>
+<span class="nc" id="L113">            fail(saga, noTime.getMessage());</span>
+<span class="nc" id="L114">            throw new OperationNotCompletedException(saga.getId(), noTime.getMessage());</span>
+        }
+<span class="fc" id="L116">        progress.record(saga.getId(), current -&gt; current.requestSeat(clock.instant()));</span>
+        try {
+<span class="fc" id="L118">            AssignedTable table = seats.reserve(saga.getId(), enrollment.getElectionId(),</span>
+<span class="fc" id="L119">                    enrollment.getMunicipalityCode().value());</span>
+<span class="fc" id="L120">            progress.record(saga.getId(), current -&gt; current.reserveSeat(clock.instant()));</span>
+<span class="fc" id="L121">            return table;</span>
+<span class="fc" id="L122">        } catch (NoSeatsAvailableException | EnrollmentClosedException rejected) {</span>
+<span class="fc" id="L123">            fail(saga, rejected.getMessage());</span>
+<span class="fc" id="L124">            throw rejected;</span>
+<span class="fc" id="L125">        } catch (SeatNotReservedException notReserved) {</span>
+<span class="fc" id="L126">            fail(saga, notReserved.getMessage());</span>
+<span class="fc" id="L127">            throw new OperationNotCompletedException(saga.getId(), notReserved.getMessage());</span>
+<span class="fc" id="L128">        } catch (UncertainSeatReservationException uncertain) {</span>
+            // Quien no respondió ahora difícilmente libere a tiempo: lo hace la recuperación y aquí se informa el id
+<span class="fc" id="L130">            startCompensation(saga, uncertain.getMessage());</span>
+<span class="fc" id="L131">            throw pending(saga);</span>
+        }
+    }
+
+    // Padrón, COMPLETADA y evento se confirman juntos o ninguno
+    private void register(EnrollmentSaga saga, Enrollment enrollment) {
+        try {
+<span class="fc" id="L138">            transactions.executeWithoutResult(status -&gt; {</span>
+<span class="fc" id="L139">                progress.record(saga.getId(), current -&gt; current.complete(clock.instant()));</span>
+<span class="fc" id="L140">                enrollments.save(enrollment);</span>
+<span class="fc" id="L141">                events.publishEvent(toEvent(enrollment));</span>
+<span class="fc" id="L142">            });</span>
+<span class="nc" id="L143">        } catch (EnrollmentRequestExpiredException takenByRecovery) {</span>
+<span class="nc" id="L144">            throw takenByRecovery;</span>
+<span class="fc" id="L145">        } catch (RuntimeException failure) {</span>
+<span class="fc" id="L146">            log.warn(&quot;SAGA {}: falló el registro en el padrón ({})&quot;, saga.getId(),</span>
+<span class="fc" id="L147">                    failure.getClass().getSimpleName());</span>
+<span class="fc" id="L148">            String reason = &quot;No se pudo registrar el empadronamiento en el padrón.&quot;;</span>
+<span class="fc" id="L149">            startCompensation(saga, reason);</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">            if (saga.hasTimeFor(limits.seatCallLimit(), clock.instant())</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                    &amp;&amp; compensation.releaseSeatOf(saga.getId())) {</span>
+<span class="fc" id="L152">                throw new OperationNotCompletedException(saga.getId(), reason + &quot; El lugar reservado se liberó.&quot;);</span>
+            }
+<span class="fc" id="L154">            throw pending(saga);</span>
+<span class="fc" id="L155">        }</span>
+<span class="fc" id="L156">    }</span>
+
+    private void fail(EnrollmentSaga saga, String reason) {
+<span class="fc" id="L159">        progress.record(saga.getId(), current -&gt; current.fail(reason));</span>
+<span class="fc" id="L160">        log.info(&quot;SAGA {} FALLIDA: {}&quot;, saga.getId(), reason);</span>
+<span class="fc" id="L161">    }</span>
+
+    private void startCompensation(EnrollmentSaga saga, String reason) {
+<span class="fc" id="L164">        progress.record(saga.getId(), current -&gt; current.startCompensation(reason));</span>
+<span class="fc" id="L165">        log.info(&quot;SAGA {} COMPENSANDO: {}&quot;, saga.getId(), reason);</span>
+<span class="fc" id="L166">    }</span>
+
+    private static OperationPendingException pending(EnrollmentSaga saga) {
+<span class="fc" id="L169">        return new OperationPendingException(saga.getId(),</span>
+                &quot;El empadronamiento no se completó y se está deshaciendo. Consulte el estado de la solicitud.&quot;);
+    }
+
+    private static CitizenEnrolled toEvent(Enrollment enrollment) {
+<span class="fc" id="L174">        AssignedTable table = enrollment.getAssignedTable();</span>
+<span class="fc" id="L175">        return new CitizenEnrolled(enrollment.getElectionId(), enrollment.getCitizenAccountId(), table.tableId(),</span>
+<span class="fc" id="L176">                table.centerName(), table.centerAddress(), table.tableCode(), table.municipalityCode().value());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

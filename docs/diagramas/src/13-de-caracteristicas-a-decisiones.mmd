@@ -1,47 +1,44 @@
 ---
-title: De lo que exige el enunciado a las decisiones de arquitectura
+title: De las características a las decisiones de arquitectura
 ---
 flowchart LR
-    %% Izquierda: característica con su evidencia en el enunciado. Centro: decisión. Derecha: dónde se verifica
+    %% Izquierda: característica que la arquitectura debe cumplir. Centro: decisión. Derecha: dónde se verifica
     classDef need fill:#fff7ed,stroke:#c2410c,color:#0f172a
     classDef decision fill:#eef2ff,stroke:#4338ca,color:#0f172a
     classDef proof fill:#ecfdf5,stroke:#047857,color:#0f172a
 
-    c1["`**C1 · Integridad bajo concurrencia**
-    cupo de mesa y una papeleta
-    aun con solicitudes simultáneas`"]:::need
-    c2["`**C2 · Confidencialidad del voto**
-    nada relaciona ciudadano y selecciones`"]:::need
-    c3["`**C3 · Autorización por rol y recurso**
-    solo los propios, 401 y 403`"]:::need
-    c4["`**C4 · Resiliencia ante externos**
-    RENAP con fallos; el correo no revierte`"]:::need
-    c5["`**C5 · Modularidad y evolución**
-    API pública por módulo; Proyecto 2 en servicios`"]:::need
+    c1["`**C1 · Autonomía de los servicios**
+    cada uno con su base y su despliegue`"]:::need
+    c2["`**C2 · Consistencia entre servicios**
+    lugar y padrón: los dos o ninguno`"]:::need
+    c3["`**C3 · Resiliencia**
+    un fallo ajeno no debe tumbar el trámite`"]:::need
+    c4["`**C4 · Seguridad sin confiar en la red**
+    cada servicio valida por sí mismo`"]:::need
+    c5["`**C5 · Privacidad del voto**
+    en ningún servicio, evento ni log`"]:::need
 
-    d1["`**D1** Monolito modular, 8 módulos · ADR-0001`"]:::decision
-    d2["`**D2** moduleapi para decidir, eventos AFTER_COMMIT · ADR-0002`"]:::decision
-    d3["`**D3** Esquema por módulo y copias congeladas · ADR-0005`"]:::decision
-    d4["`**D4** UPDATE condicional, PK y FOR SHARE/UPDATE · ADR-0003`"]:::decision
-    d5["`**D5** Papeleta encapsulada, UUID v4, reordenar al cerrar · ADR-0004`"]:::decision
-    d6["`**D6** RENAP bajo demanda tras una ACL · ADR-0006`"]:::decision
-    d7["`**D7** Mailpit y SeaweedFS detrás de puertos · ADR-0007`"]:::decision
-    d8["`**D8** Rol en el Endpoint, dueño en el UseCase`"]:::decision
+    d9["`**D9** Tres servicios fuera del monolito · ADR-0009`"]:::decision
+    d10["`**D10** SAGA orquestada, respuesta directa · ADR-0010`"]:::decision
+    d11["`**D11** Copias locales por eventos · ADR-0011`"]:::decision
+    d12["`**D12** Outbox y consumidor idempotente · ADR-0011`"]:::decision
+    d13["`**D13** Token firmado por quien llama · ADR-0012`"]:::decision
+    d14["`**D14** Circuit Breaker y fallback · ADR-0013`"]:::decision
+    d15["`**D15** Una mesa bloqueada a la vez · ADR-0014`"]:::decision
 
-    p1["`ArchUnit · sin ciclos ni imports ajenos`"]:::proof
-    p2["`Testcontainers · 50 → 10 y 10 → 1`"]:::proof
-    p3["`Prueba de esquema y de logs del voto`"]:::proof
-    p4["`CUI 999…0001/0002/0003 → 503`"]:::proof
-    p5["`MockMvc · 401 y 403`"]:::proof
+    p1["`ArchUnit en cada servicio · una base por servicio`"]:::proof
+    p2["`Compensación provocada · 50 solicitudes, 10 lugares`"]:::proof
+    p3["`Evento repetido sin segundo efecto`"]:::proof
+    p4["`05b · el circuito abre y se cierra solo`"]:::proof
+    p5["`09 · 401 y 403 directo a cada servicio`"]:::proof
 
-    c5 --> d1 & d2 & d3
-    c1 --> d4
-    c2 --> d5
-    c4 --> d6 & d7
-    c4 --> d2
-    c3 --> d8
-    d1 & d2 & d3 --> p1
-    d4 --> p2
-    d5 --> p3
-    d6 --> p4
-    d8 --> p5
+    c1 --> d9 & d11
+    c2 --> d10 & d12 & d15
+    c3 --> d14 & d12
+    c4 --> d13
+    c5 --> d11 & d9
+    d9 --> p1
+    d10 & d15 --> p2
+    d11 & d12 --> p3
+    d14 --> p4
+    d13 --> p5

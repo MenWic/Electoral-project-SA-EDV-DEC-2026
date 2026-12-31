@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReleaseSeatUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.elections.usecases.releaseseat.core</a> &gt; <span class="el_source">ReleaseSeatUseCase.java</span></div><h1>ReleaseSeatUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.elections.usecases.releaseseat.core;
+
+import gt.edu.cunoc.electoral.elections.core.exception.VotingTableNotFoundException;
+import gt.edu.cunoc.electoral.elections.core.port.out.ISeatReservationRepository;
+import gt.edu.cunoc.electoral.elections.core.port.out.IVotingTableRepository;
+import gt.edu.cunoc.electoral.elections.domain.SeatReservation;
+import gt.edu.cunoc.electoral.elections.domain.VotingTable;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;liberar un lugar&quot;: compensa una reserva. Se acepta en cualquier fase, porque una compensación
+// rechazada por el plazo dejaría el lugar perdido
+@Service
+<span class="fc" id="L15">@Slf4j</span>
+public class ReleaseSeatUseCase {
+    private final ISeatReservationRepository reservations;
+    private final IVotingTableRepository tables;
+
+<span class="fc" id="L20">    public ReleaseSeatUseCase(ISeatReservationRepository reservations, IVotingTableRepository tables) {</span>
+<span class="fc" id="L21">        this.reservations = reservations;</span>
+<span class="fc" id="L22">        this.tables = tables;</span>
+<span class="fc" id="L23">    }</span>
+
+    @Transactional
+    public void execute(ReleaseSeatCommand command) {
+        // Si la reserva aún no llegó, queda la marca que la rechazará
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (reservations.insertIfAbsent(SeatReservation.releasedBeforeArriving(command.sagaId()))) {</span>
+<span class="fc" id="L29">            log.info(&quot;Liberación anticipada de la SAGA {}: su reserva no había llegado&quot;, command.sagaId());</span>
+<span class="fc" id="L30">            return;</span>
+        }
+<span class="fc" id="L32">        SeatReservation reservation = reservations.findBySagaIdForUpdate(command.sagaId()).orElseThrow();</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (!reservation.release()) {</span>
+<span class="fc" id="L34">            return;</span>
+        }
+<span class="fc" id="L36">        reservations.updateStatus(reservation);</span>
+<span class="fc" id="L37">        VotingTable table = tables.findByIdForUpdate(reservation.getTableId())</span>
+<span class="fc" id="L38">                .orElseThrow(VotingTableNotFoundException::new);</span>
+<span class="fc" id="L39">        table.release();</span>
+<span class="fc" id="L40">        tables.save(table);</span>
+<span class="fc" id="L41">        log.info(&quot;Lugar liberado en la mesa {} por la SAGA {}&quot;, table.getId(), command.sagaId());</span>
+<span class="fc" id="L42">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

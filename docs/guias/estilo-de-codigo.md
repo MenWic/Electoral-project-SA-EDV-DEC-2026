@@ -1,6 +1,6 @@
 # Estilo de código
 
-Modelo visual: el repositorio didáctico del curso. Si dudas cómo se ve algo, imita la plantilla de
+Modelo visual: el repositorio de referencia `banking-api-pre-developed`. Si dudas cómo se ve algo, imita la plantilla de
 [slice-y-capas.md](slice-y-capas.md) antes de inventar.
 
 ## 0. Sencillez primero
@@ -28,10 +28,11 @@ El código se escribe para que otro dev lo lea una vez y lo entienda, como si lo
 | Puertos de datos | `I<X>Repository` para el agregado o la tabla; `I<X>QueryRepository` para lecturas armadas (readmodels) | `IPartyRepository`, `IRequestQueryRepository` |
 | Adaptadores de datos | JPA: `<X>PersistenceAdapter`; `JdbcClient`: `<X>JdbcAdapter`; lecturas armadas: `<X>QueryJdbcAdapter` | `PartyPersistenceAdapter`, `CastBallotJdbcAdapter`, `EnrollmentQueryJdbcAdapter` |
 | Otros adaptadores | tecnología + rol | `RenapCitizenRegistry`, `S3FileStorage`, `SmtpEmailSender`, `OpenPdfResultsRenderer` |
-| Listeners | `<Modulo>Listener`: uno por módulo que reacciona, en `core/event`, con un `on(Evento)` por evento | `PadronListener`, `VotingListener`, `ResultsListener`, `NotificationsListener` |
-| Piezas del módulo (`core/<X>`) | sustantivo de lo que hacen; métodos `ensure…` si son idempotentes | `ElectionGuard`, `SeatCopier.ensureCopied`, `Scrutiny.ensureConsolidated`, `EmailNotifier` |
+| Llamada a otro servicio | cliente declarado `I<X>Client` (package-private, junto a su adaptador) y adaptador `<X>HttpAdapter` | `ISeatReservationsClient`, `SeatReservationsHttpAdapter` |
+| Listeners | `<Modulo>Listener`: uno por módulo que escucha una cola, en `infrastructure/messaging` | `VotingListener`, `PadronListener`, `NotificationsListener` |
+| Piezas del módulo (`core/<X>`) | sustantivo de lo que hacen | `ElectionGuard`, `VotingDay`, `Scrutiny`, `NotificationDelivery` |
 | Entidad JPA y mapper | `<X>JpaEntity`, `<X>PersistenceMapper` | `PartyJpaEntity` |
-| Eventos | hecho en pasado | `ElectionProgrammed`, `PartyReviewed` |
+| Eventos | hecho en pasado; entre servicios, el `type` que viaja es el nombre del negocio en español | `ElectionProgrammed` → `EleccionProgramada` |
 | Excepciones | lo que pasó + `Exception` | `PartyNameAlreadyTakenException` |
 | Pruebas | clase + `Tests` / `IntegrationTests`; método en inglés que describe el comportamiento | `rejectsDuplicateNameWithoutSaving()` |
 
@@ -54,16 +55,16 @@ y nombres de una letra fuera de lambdas cortas.
 ## 5. Comentarios
 - Cortos y directos, **sin punto final**: `// Solo el representante corrige su solicitud`.
 - Una línea al inicio de cada clase con comportamiento (UseCase, Endpoint, adaptador, listener, dominio, pieza de `core`) con su papel, como en la referencia: `// Caso de uso "registrar partido": ...`, `// REPR: ...`, `// Adaptador de salida: ...`. Nunca repetir el nombre (`// Caso de uso RegisterParty`). Los records `Command`/`Query`/`Result` y las excepciones cuyo nombre lo dice todo no lo necesitan, igual que en la referencia.
-- Dentro del código, solo el **porqué** que no se ve (una restricción del enunciado, una decisión de concurrencia o de privacidad). Nunca repetir lo que el código dice.
+- Dentro del código, solo el **porqué** que no se ve (una restricción del negocio, una decisión de concurrencia o de privacidad). Nunca repetir lo que el código dice.
 - `package-info.java` solo en `core/moduleapi` (qué publica y para quién).
 
 ## 6. Excepciones y errores
-- Cada error del negocio es una clase que hereda de la base de `shared/errors` según el código HTTP que corresponde (tabla en `AGENTS.md`, regla 10). El mensaje en español, listo para el usuario, sin datos personales ni del voto.
+- Cada error del negocio es una clase que hereda de la base de `shared/errors` según el código HTTP que corresponde (tabla en `AGENTS.md`, regla 10). Un error de otro servicio se traduce a uno propio: su detalle va al log, no al usuario. El mensaje en español, listo para el usuario, sin datos personales ni del voto.
 - Excepciones que lanza el dominio: en `<modulo>/domain` (el dominio puede usar `shared.errors` y `shared.time`, nunca `core`). Las que lanza solo el core: `<modulo>/core/exception`. Las que otro módulo necesita: en su `moduleapi`.
 - Nunca capturar `Exception` para ocultarla. Se captura solo para traducir (por ejemplo la violación de una restricción con nombre a `PartyNameAlreadyTakenException`) o en un listener de correo para marcar FALLIDA.
 
 ## 7. Logs
-`@Slf4j`. `info` para hechos de negocio (`"Partido {} registrado"` con id, nunca CUI ni correo completo), `warn` para fallos tolerados (RENAP caído, correo fallido), `error` solo para lo inesperado. En `voting` no se registra nada que identifique al votante o su elección.
+`@Slf4j`. `info` para hechos de negocio (`"Partido {} registrado"` con id, nunca CUI ni correo completo), `warn` para fallos tolerados (RENAP caído, correo fallido), `error` solo para lo inesperado. En `voting` no se registra nada que identifique al votante o su elección, ni que se aceptó una papeleta: la hora y el orden de los logs, junto al orden de las filas, podrían unirlas.
 
 ## 8. Formato
 - Indentación de 4 espacios; líneas de hasta ~120 columnas; continuación con 8 espacios.
@@ -74,7 +75,18 @@ y nombres de una letra fuera de lambdas cortas.
 Swagger es la documentación viva de la API, así que cada Endpoint la deja clara sin llenarla de texto:
 - `@Tag(name = "...")` por módulo y `@Operation(summary = "...", description = "...")` en cada Endpoint: qué
   hace, quién puede (rol) y en qué fase o plazo.
-- `@ApiResponse` solo para los códigos que el caso devuelve de verdad (201, 404, 409, 422...).
+- `@ApiResponse` solo para los códigos que el caso devuelve de verdad (201, 404, 409, 422...). Si se declara
+  un error, se declara también el de éxito: springdoc deja de añadirlo por su cuenta. Si
+  dos endpoints comparten ruta y cambian solo el formato (JSON y PDF de resultados), cada uno declara su `content`.
+- Nombre único en todo el servicio para cada record del contrato, también los anidados (`LoginRequest`,
+  `PartyHistoryEntry`; nunca `Request` o `HistoryEntry`): springdoc identifica el esquema por su nombre simple
+  y, si dos coinciden, documenta uno de los dos en ambos endpoints.
 - `@Schema(description = "...", example = "...")` en los campos del Request y del Response, con ejemplos
   reales del dominio (`GT-2027`, `0101`, CUI de 13 dígitos ficticio).
-- Las rutas con token muestran el candado (`@SecurityRequirement(name = "bearer")`).
+- `@Parameter(description = "...", example = "...")` en cada parámetro de ruta o de consulta.
+- Las rutas con token muestran el candado (`@SecurityRequirement(name = "bearer")`). Con `permitAll()`, el servicio
+  atiende también sin token y quien lo envía ve más. Si el Gateway lo exige en esa ruta, el Endpoint declara su propio
+  401 y el token deja de mostrarse como opcional.
+- `OpenApiConfiguration` agrega los errores comunes (400 si hay datos que validar, 401 y 403 con token) y describe todos
+  como Problem Details. El Endpoint declara uno de esos solo si su motivo es más preciso.
+- Al cambiar un contrato, `scripts/openapi.sh` actualiza `docs/openapi` en el mismo PR.

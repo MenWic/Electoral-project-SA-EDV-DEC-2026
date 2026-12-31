@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReserveSeatUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.elections.usecases.reserveseat.core</a> &gt; <span class="el_source">ReserveSeatUseCase.java</span></div><h1>ReserveSeatUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.elections.usecases.reserveseat.core;
+
+import gt.edu.cunoc.electoral.elections.core.exception.MunicipalityWithoutTablesException;
+import gt.edu.cunoc.electoral.elections.core.exception.NoSeatsAvailableException;
+import gt.edu.cunoc.electoral.elections.core.exception.VotingTableNotFoundException;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOperation;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.IElectionGuard;
+import gt.edu.cunoc.electoral.elections.core.port.out.ISeatReservationRepository;
+import gt.edu.cunoc.electoral.elections.core.port.out.ITableOccupancyQueryRepository;
+import gt.edu.cunoc.electoral.elections.core.port.out.IVotingTableRepository;
+import gt.edu.cunoc.electoral.elections.core.readmodel.TablePlacement;
+import gt.edu.cunoc.electoral.elections.domain.SeatReservation;
+import gt.edu.cunoc.electoral.elections.domain.VotingTable;
+import gt.edu.cunoc.electoral.elections.domain.VotingTableFullException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+// Caso de uso &quot;reservar un lugar&quot; para una SAGA de empadronamiento. Prueba mesa por mesa, cada una en su propia
+// transacción corta: nunca retiene dos mesas, así dos solicitudes no pueden esperarse entre sí
+@Service
+<span class="fc" id="L27">@Slf4j</span>
+public class ReserveSeatUseCase {
+    private final IElectionGuard elections;
+    private final ITableOccupancyQueryRepository occupancy;
+    private final ISeatReservationRepository reservations;
+    private final IVotingTableRepository tables;
+    private final TransactionTemplate transactions;
+
+    public ReserveSeatUseCase(IElectionGuard elections, ITableOccupancyQueryRepository occupancy,
+            ISeatReservationRepository reservations, IVotingTableRepository tables,
+<span class="fc" id="L37">            TransactionTemplate transactions) {</span>
+<span class="fc" id="L38">        this.elections = elections;</span>
+<span class="fc" id="L39">        this.occupancy = occupancy;</span>
+<span class="fc" id="L40">        this.reservations = reservations;</span>
+<span class="fc" id="L41">        this.tables = tables;</span>
+<span class="fc" id="L42">        this.transactions = transactions;</span>
+<span class="fc" id="L43">    }</span>
+
+    public ReserveSeatResult execute(ReserveSeatCommand command) {
+<span class="fc" id="L46">        Optional&lt;SeatReservation&gt; previous = reservations.findBySagaId(command.sagaId());</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (previous.isPresent()) {</span>
+<span class="fc" id="L48">            return assignedTo(previous.get());</span>
+        }
+<span class="fc" id="L50">        elections.check(command.electionId(), ElectionOperation.ENROLL);</span>
+<span class="fc" id="L51">        List&lt;TablePlacement&gt; municipalityTables = occupancy.tablesIn(command.electionId(), command.municipalityCode());</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        if (municipalityTables.isEmpty()) {</span>
+<span class="fc" id="L53">            throw new MunicipalityWithoutTablesException();</span>
+        }
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (TablePlacement candidate : inTurnFor(command.sagaId(), municipalityTables)) {</span>
+            try {
+<span class="fc" id="L57">                return transactions.execute(status -&gt; reserveAt(candidate, command));</span>
+<span class="fc" id="L58">            } catch (VotingTableFullException full) {</span>
+<span class="fc" id="L59">                log.debug(&quot;La mesa {} se llenó entretanto, se prueba la siguiente&quot;, candidate.tableId());</span>
+            }
+<span class="fc" id="L61">        }</span>
+        // El último lugar pudo ocuparlo esta misma solicitud, repetida
+<span class="pc" id="L63">        return reservations.findBySagaId(command.sagaId())</span>
+<span class="fc" id="L64">                .map(this::assignedTo)</span>
+<span class="nc" id="L65">                .orElseThrow(NoSeatsAvailableException::new);</span>
+    }
+
+    // Cada solicitud empieza por una mesa distinta: así las simultáneas se reparten en lugar de formar una sola fila
+    private static List&lt;TablePlacement&gt; inTurnFor(UUID sagaId, List&lt;TablePlacement&gt; municipalityTables) {
+<span class="fc" id="L70">        List&lt;TablePlacement&gt; candidates = new ArrayList&lt;&gt;(municipalityTables.stream()</span>
+<span class="fc" id="L71">                .filter(TablePlacement::hasFreeSeats)</span>
+<span class="fc" id="L72">                .toList());</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (!candidates.isEmpty()) {</span>
+<span class="fc" id="L74">            Collections.rotate(candidates, -Math.floorMod(sagaId.hashCode(), candidates.size()));</span>
+        }
+<span class="fc" id="L76">        return candidates;</span>
+    }
+
+    private ReserveSeatResult reserveAt(TablePlacement candidate, ReserveSeatCommand command) {
+<span class="fc" id="L80">        elections.lockAndCheck(command.electionId(), ElectionOperation.ENROLL);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (!reservations.insertIfAbsent(SeatReservation.reserve(command.sagaId(), candidate.tableId()))) {</span>
+<span class="fc" id="L82">            return assignedTo(reservations.findBySagaId(command.sagaId()).orElseThrow());</span>
+        }
+<span class="fc" id="L84">        VotingTable table = tables.findByIdForUpdate(candidate.tableId())</span>
+<span class="fc" id="L85">                .orElseThrow(VotingTableNotFoundException::new);</span>
+<span class="fc" id="L86">        table.reserve();</span>
+<span class="fc" id="L87">        tables.save(table);</span>
+<span class="fc" id="L88">        log.info(&quot;Lugar reservado en la mesa {} para la SAGA {}&quot;, candidate.tableId(), command.sagaId());</span>
+<span class="fc" id="L89">        return toResult(candidate);</span>
+    }
+
+    private ReserveSeatResult assignedTo(SeatReservation reservation) {
+<span class="fc" id="L93">        return occupancy.findTable(reservation.reservedTableId())</span>
+<span class="fc" id="L94">                .map(ReserveSeatUseCase::toResult)</span>
+<span class="fc" id="L95">                .orElseThrow(VotingTableNotFoundException::new);</span>
+    }
+
+    private static ReserveSeatResult toResult(TablePlacement table) {
+<span class="fc" id="L99">        return new ReserveSeatResult(table.tableId(), table.tableCode(), table.centerCode(), table.centerName(),</span>
+<span class="fc" id="L100">                table.centerAddress(), table.departmentCode(), table.municipalityCode());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

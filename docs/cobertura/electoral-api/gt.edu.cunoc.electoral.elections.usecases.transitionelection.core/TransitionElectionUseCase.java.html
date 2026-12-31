@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TransitionElectionUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">electoral-api</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.elections.usecases.transitionelection.core</a> &gt; <span class="el_source">TransitionElectionUseCase.java</span></div><h1>TransitionElectionUseCase.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.elections.usecases.transitionelection.core;
+
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionClosed;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionNotFoundException;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionOpened;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ElectionProgrammed;
+import gt.edu.cunoc.electoral.elections.core.moduleapi.ICandidacyFacts;
+import gt.edu.cunoc.electoral.elections.core.port.out.IElectionRepository;
+import gt.edu.cunoc.electoral.elections.core.port.out.IVotingStructureQueryRepository;
+import gt.edu.cunoc.electoral.elections.core.readmodel.CenterStructure;
+import gt.edu.cunoc.electoral.elections.domain.Election;
+import gt.edu.cunoc.electoral.elections.domain.ScheduleReadiness;
+import gt.edu.cunoc.electoral.shared.messaging.OutgoingEvent;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Caso de uso &quot;ejecutar transición&quot;: el agregado valida condición y calendario
+// El bloqueo exclusivo espera a las revisiones e inscripciones en curso (toman FOR SHARE) y a los cambios de
+// estructura (toman el mismo bloqueo): programar valida datos que ya no cambian
+// Los demás servicios se enteran por el Outbox, que se confirma junto con la transición
+@Service
+<span class="fc" id="L29">@Slf4j</span>
+public class TransitionElectionUseCase {
+    private final IElectionRepository elections;
+    private final IVotingStructureQueryRepository structure;
+    private final ICandidacyFacts candidacies;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    public TransitionElectionUseCase(IElectionRepository elections, IVotingStructureQueryRepository structure,
+<span class="fc" id="L38">            ICandidacyFacts candidacies, ApplicationEventPublisher events, Clock clock) {</span>
+<span class="fc" id="L39">        this.elections = elections;</span>
+<span class="fc" id="L40">        this.structure = structure;</span>
+<span class="fc" id="L41">        this.candidacies = candidacies;</span>
+<span class="fc" id="L42">        this.events = events;</span>
+<span class="fc" id="L43">        this.clock = clock;</span>
+<span class="fc" id="L44">    }</span>
+
+    @Transactional
+    public TransitionElectionResult execute(TransitionElectionCommand command) {
+<span class="fc" id="L48">        Election election = elections.findByCodeForUpdate(command.code()).orElseThrow(ElectionNotFoundException::new);</span>
+<span class="fc" id="L49">        Instant now = clock.instant();</span>
+<span class="pc bpc" id="L50" title="1 of 4 branches missed.">        switch (command.transition()) {</span>
+<span class="fc" id="L51">            case SCHEDULE -&gt; election.schedule(now, readinessOf(election.getId()));</span>
+<span class="fc" id="L52">            case OPEN -&gt; election.open(now);</span>
+<span class="fc" id="L53">            case CLOSE -&gt; election.close(now);</span>
+        }
+<span class="fc" id="L55">        Election saved = elections.save(election);</span>
+<span class="fc" id="L56">        log.info(&quot;Elección {}: transición {} aplicada, estado {}&quot;, saved.getCode(), command.transition(),</span>
+<span class="fc" id="L57">                saved.getStatus());</span>
+<span class="fc" id="L58">        events.publishEvent(eventOf(command.transition(), saved));</span>
+<span class="fc" id="L59">        return new TransitionElectionResult(saved.getCode(), saved.getStatus().name());</span>
+    }
+
+    private OutgoingEvent eventOf(ElectionTransition transition, Election election) {
+<span class="fc bfc" id="L63" title="All 3 branches covered.">        return switch (transition) {</span>
+<span class="fc" id="L64">            case SCHEDULE -&gt; new ElectionProgrammed(election.getId(), election.getCode(), election.getName(),</span>
+<span class="fc" id="L65">                    election.getCalendar().enrollmentDeadline(), election.getCalendar().startsAt(),</span>
+<span class="fc" id="L66">                    election.getCalendar().closesAt(), candidacies.approvedCandidacies(election.getId()));</span>
+<span class="fc" id="L67">            case OPEN -&gt; new ElectionOpened(election.getId());</span>
+<span class="fc" id="L68">            case CLOSE -&gt; new ElectionClosed(election.getId());</span>
+        };
+    }
+
+    private ScheduleReadiness readinessOf(Long electionId) {
+<span class="fc" id="L73">        List&lt;CenterStructure&gt; centers = structure.structureOf(electionId);</span>
+<span class="fc" id="L74">        List&lt;String&gt; centersWithoutTables = centers.stream()</span>
+<span class="fc" id="L75">                .filter(center -&gt; center.tables().isEmpty())</span>
+<span class="fc" id="L76">                .map(CenterStructure::code)</span>
+<span class="fc" id="L77">                .toList();</span>
+<span class="fc" id="L78">        Set&lt;String&gt; municipalitiesWithoutMayor = new HashSet&lt;&gt;(centers.stream()</span>
+<span class="fc" id="L79">                .map(CenterStructure::municipalityCode)</span>
+<span class="fc" id="L80">                .toList());</span>
+<span class="fc" id="L81">        municipalitiesWithoutMayor.removeAll(candidacies.municipalitiesWithApprovedMayorCandidacy(electionId));</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        return new ScheduleReadiness(!centers.isEmpty(), centersWithoutTables,</span>
+<span class="fc" id="L83">                candidacies.hasApprovedPresidentialCandidacy(electionId), municipalitiesWithoutMayor);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

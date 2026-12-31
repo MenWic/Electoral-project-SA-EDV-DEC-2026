@@ -226,11 +226,11 @@ GET {{baseUrl}}/api/v1/parties/{{partyId}}/logo
     client.test("HTTP 200", function () { client.assert(response.status === 200); });
 %}
 
-### Documento privado (404)
+### Documento privado (401)
 GET {{baseUrl}}/api/v1/parties/{{partyId}}/legal-document
 
 > {%
-    client.test("HTTP 404", function () { client.assert(response.status === 404); });
+    client.test("HTTP 401", function () { client.assert(response.status === 401); });
 %}
 
 ### Descarga autorizada (200)
@@ -412,11 +412,11 @@ GET {{baseUrl}}/api/v1/candidacies/{{presidentId}}/photo
     client.test("HTTP 200", function () { client.assert(response.status === 200); });
 %}
 
-### PDF privado (404)
+### PDF privado (401)
 GET {{baseUrl}}/api/v1/candidacies/{{mayorId}}/legal-document
 
 > {%
-    client.test("HTTP 404", function () { client.assert(response.status === 404); });
+    client.test("HTTP 401", function () { client.assert(response.status === 401); });
 %}
 
 ### PDF del representante (200)

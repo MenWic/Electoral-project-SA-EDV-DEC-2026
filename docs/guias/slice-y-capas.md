@@ -8,13 +8,15 @@
 │   ├── port/out/         lo que el módulo necesita de afuera (repositorios, RENAP, correo, archivos)
 │   ├── exception/        excepciones usadas por varios slices del módulo (solo si hacen falta)
 │   ├── readmodel/        modelos de lectura compartidos por varios slices (solo si hacen falta)
-│   └── event/            listeners del módulo (solo si hace falta)
+│   └── event/            eventos que publica o consume (solo si hace falta)
 ├── domain/               Java puro: agregados, value objects, enums de estado, reglas
 ├── usecases/<caso>/      <caso> = nombre de las clases en minúsculas (registerparty, getmyballot)
 │   ├── core/             <Caso>Command|Query, <Caso>UseCase, <Caso>Result
 │   └── http/             <Caso>Endpoint (Request, Response y WebMapper como tipos internos privados)
 └── infrastructure/
-    └── persistence|renap|email|storage|pdf/
+    ├── persistence|renap|email|storage|pdf/
+    ├── http/             adaptadores que llaman a otro servicio
+    └── messaging/        <Modulo>Listener: colas que consume el módulo
 ```
 Nada vacío "por si acaso": un paquete aparece con su primera clase.
 
@@ -165,32 +167,35 @@ public interface IElectionGuard {
 Solo interfaces, records, enums, eventos y excepciones propias del contrato. Nunca tipos de `domain`.
 Lo implementa un adaptador del módulo dueño (package-private).
 
-### Evento y listener (reacción entre módulos)
+### Evento y listener
+Un módulo reacciona a lo que ocurrió en otro servicio con un único `<Modulo>Listener`, que escucha su cola: quien busque
+"a qué reacciona voting" abre `voting/infrastructure/messaging/VotingListener`. El listener traduce el mensaje y delega
+en una pieza de `core` o en un caso de uso:
 ```java
-public record ElectionProgrammed(Long electionId) { }        // en elections/core/moduleapi
-
-// Reacción de padron al programar: copia las mesas congeladas en su propia transacción, después del commit
+// Todo lo que voting escucha de otros servicios
 @Component
-class PadronListener {                                       // padron/core/event: todo lo que padron escucha
-    ...
-    @TransactionalEventListener                              // AFTER_COMMIT por defecto
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    void on(ElectionProgrammed event) {
-        seatCopier.ensureCopied(event.electionId());         // INSERT ... ON CONFLICT DO NOTHING
+class VotingListener {                                       // voting/infrastructure/messaging
+    private void dispatch(EventEnvelope event) {
+        switch (event.type()) {
+            case "EleccionCerrada" -> votingDay.close(json.treeToValue(event.data(), ElectionClosed.class).electionId());
+            ...
+        }
     }
 }
 ```
-Un listener por módulo que reacciona (`PadronListener`, `VotingListener`, `ResultsListener`, `NotificationsListener`):
-quien busque "a qué reacciona padron" abre `padron/core/event/PadronListener` (nombres únicos: Spring registra los
-beans por nombre de clase).
-El listener solo delega en una pieza idempotente de `core` (`SeatCopier`, `BallotCopier`, `Scrutiny`); esa misma
-pieza la llama el caso de uso si la reacción se perdió (`seatCopier.ensureCopied(electionId)` antes de empadronar).
+`ElectionClosed` vive en `voting/core/event` y declara solo los campos que `voting` usa. Cómo se publica, se entrega una
+sola vez y se reintenta: [eventos-entre-servicios.md](eventos-entre-servicios.md).
 
-Para correo, el listener AFTER_COMMIT es `@Async`: en el mismo hilo retendría la conexión del trámite
-mientras pide otra, y bajo concurrencia (50 empadronamientos) el pool se agota. Delega en `EmailNotifier` con
-NOT_SUPPORTED. Cada guardado usa REQUIRES_NEW en el adaptador. Así SMTP se ejecuta
-sin una transacción de base de datos abierta. Si falta el contacto se guarda FALLIDA sin destinatario.
+Los correos no se envían desde un listener: `NotificationRegistry` guarda la notificación PENDIENTE y la tarea
+`NotificationDelivery` la envía después, sin una transacción abierta durante el SMTP. Que falte el contacto cuenta como
+un intento fallido y se reintenta: el evento de la cuenta puede llegar después.
+
+### Endpoint interno
+Reservar o liberar un lugar es un caso de uso más: su slice tiene la misma forma, con la ruta `/internal/v1/...` y
+`@PreAuthorize("hasRole('SERVICE')")`. Detalle en [llamadas-entre-servicios.md](llamadas-entre-servicios.md).
 
 ## 4. Seguridad en el código
 - `Actor` (`shared/security`): `Actor.from(authentication)` devuelve `accountId`, `role` y `cui` del token.
+  En `voting-service` devuelve solo `accountId`: el CUI no entra a los casos de uso de votación y así no puede quedar junto
+  a un voto. El rol lo revisa `@PreAuthorize`.
 - Pruebas de API: `TestTokens` (en `src/test`) arma el JWT para MockMvc.

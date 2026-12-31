@@ -1,14 +1,45 @@
+# Sistema completo. Los clientes entran solo por el Gateway (8080); los demás puertos son para revisar cada pieza en
+# el equipo local: los paneles de Eureka y RabbitMQ, y cada servicio directo, con su Swagger y sus propios 401 y 403
 services:
-  api:
-    build: .
+  discovery-server:
+    build: ./discovery-server
+    mem_limit: 384m
+    ports:
+      - "127.0.0.1:8761:8761"
+  gateway:
+    build: ./gateway
+    # La mitad es para el heap; con 50 peticiones a la vez, el resto de Java ocupa cerca de 190 MB
+    mem_limit: 512m
     environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_ISSUER: ${JWT_ISSUER:?}
+      # Sin valor: pasa solo si está en .env; si no, rige el de la imagen. Igual en los demás servicios
+      GATEWAY_CONNECT_TIMEOUT:
+      GATEWAY_READ_TIMEOUT:
+      GATEWAY_MAX_CONNECTIONS_PER_SERVICE:
+      GATEWAY_MAX_CONNECTIONS:
+      GATEWAY_CONNECTION_WAIT:
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+  electoral-api:
+    build: ./electoral-api
+    # Recibe y guarda archivos: 50 inscripciones a la vez, con logo y PDF casi al máximo, ocupan cerca de 800 MB
+    mem_limit: 1g
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
       SPRING_PROFILES_ACTIVE: docker,demo
       DB_URL: jdbc:postgresql://postgres:5432/electoral
-      MAIL_HOST: mailpit
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:?}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?}
       S3_ENDPOINT: http://seaweedfs:8333
-      DB_USER: ${DB_USER:?}
       DB_PASSWORD: ${DB_PASSWORD:?}
       JWT_SECRET: ${JWT_SECRET:?}
+      SERVICE_JWT_SECRET: ${SERVICE_JWT_SECRET:?}
       JWT_ISSUER: ${JWT_ISSUER:?}
       RENAP_BASE_URL: ${RENAP_BASE_URL:?}
       RENAP_CLIENT_ID: ${RENAP_CLIENT_ID:?}
@@ -19,32 +50,167 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME:?}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
       REVIEWERS: ${REVIEWERS:?}
-      MAIL_FROM: ${MAIL_FROM:?}
-      RENAP_READ_TIMEOUT: ${RENAP_READ_TIMEOUT:-5s}
-      RENAP_CONNECT_TIMEOUT: ${RENAP_CONNECT_TIMEOUT:-2s}
+      RENAP_CONNECT_TIMEOUT:
+      RENAP_READ_TIMEOUT:
+      RENAP_TOKEN_WAIT:
+      RENAP_CATALOG_TTL:
+      RENAP_CATALOG_RETRY_DELAY:
+      S3_CALL_TIMEOUT:
       RENAP_SCOPE: "${RENAP_SCOPE:-territories:read citizens:read}"
       JWT_TTL: ${JWT_TTL:-60m}
       S3_REGION: ${S3_REGION:-us-east-1}
       S3_PATH_STYLE: "${S3_PATH_STYLE:-true}"
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
     depends_on:
-      postgres:
+      discovery-server:
+        condition: service_healthy
+      databases:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+  notifications-service:
+    build: ./notifications-service
+    mem_limit: 512m
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      SPRING_PROFILES_ACTIVE: docker,demo
+      NOTIFICATIONS_DB_URL: jdbc:postgresql://postgres:5432/notifications
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?}
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:?}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?}
+      MAIL_HOST: mailpit
+      MAIL_FROM: ${MAIL_FROM:?}
+      MAIL_MAX_ATTEMPTS: ${MAIL_MAX_ATTEMPTS:-5}
+      MAIL_RETRY_DELAY: ${MAIL_RETRY_DELAY:-10s}
+      MAIL_CLAIM_TIME: ${MAIL_CLAIM_TIME:-30s}
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_ISSUER: ${JWT_ISSUER:?}
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      databases:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+  enrollment-service:
+    build: ./enrollment-service
+    mem_limit: 512m
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      SPRING_PROFILES_ACTIVE: docker,demo
+      ENROLLMENT_DB_URL: jdbc:postgresql://postgres:5432/enrollment
+      ENROLLMENT_DB_PASSWORD: ${ENROLLMENT_DB_PASSWORD:?}
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:?}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      SERVICE_JWT_SECRET: ${SERVICE_JWT_SECRET:?}
+      JWT_ISSUER: ${JWT_ISSUER:?}
+      RENAP_BASE_URL: ${RENAP_BASE_URL:?}
+      RENAP_CLIENT_ID: ${RENAP_CLIENT_ID:?}
+      RENAP_CLIENT_SECRET: ${RENAP_CLIENT_SECRET:?}
+      ENROLLMENT_TIME_LIMIT:
+      ENROLLMENT_SEAT_CALL_LIMIT:
+      ENROLLMENT_RECOVERY_INTERVAL:
+      ENROLLMENT_RENAP_CONNECT_TIMEOUT:
+      ENROLLMENT_RENAP_READ_TIMEOUT:
+      ENROLLMENT_RENAP_TOKEN_WAIT:
+      ENROLLMENT_SEAT_CONNECT_TIMEOUT:
+      ENROLLMENT_SEAT_READ_TIMEOUT:
+      ENROLLMENT_CIRCUIT_WINDOW:
+      ENROLLMENT_CIRCUIT_MIN_CALLS:
+      ENROLLMENT_CIRCUIT_FAILURE_RATE:
+      ENROLLMENT_CIRCUIT_OPEN_TIME:
+      ENROLLMENT_CIRCUIT_TRIAL_CALLS:
+      ENROLLMENT_SEAT_ATTEMPTS:
+      ENROLLMENT_SEAT_RETRY_DELAY:
+    ports:
+      - "127.0.0.1:8083:8083"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      databases:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+  voting-service:
+    build: ./voting-service
+    mem_limit: 512m
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      SPRING_PROFILES_ACTIVE: docker,demo
+      VOTING_DB_URL: jdbc:postgresql://postgres:5432/voting
+      VOTING_DB_PASSWORD: ${VOTING_DB_PASSWORD:?}
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:?}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_ISSUER: ${JWT_ISSUER:?}
+    ports:
+      - "127.0.0.1:8084:8084"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      databases:
+        condition: service_completed_successfully
+      rabbitmq:
         condition: service_healthy
   postgres:
     image: postgres:17
+    # El log no guarda los valores de la fila que causó un error: dirían qué cuenta votó o qué CUI se registró
+    command: postgres -c log_error_verbosity=terse
+    # El administrador (postgres) solo crea las bases: ningún servicio entra con él
     environment:
-      POSTGRES_DB: electoral
-      POSTGRES_USER: ${DB_USER:?}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d electoral"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
       interval: 5s
       timeout: 3s
+      retries: 20
+  # Crea la base y el usuario de cada servicio y termina: Exited (0) es lo esperado
+  databases:
+    image: postgres:17
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?}
+      ENROLLMENT_DB_PASSWORD: ${ENROLLMENT_DB_PASSWORD:?}
+      VOTING_DB_PASSWORD: ${VOTING_DB_PASSWORD:?}
+    volumes:
+      - ./docker/postgres/create-databases.sh:/create-databases.sh:ro
+    entrypoint: ["sh", "/create-databases.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  rabbitmq:
+    image: rabbitmq:4-management
+    mem_limit: 512m
+    # Nombre fijo: RabbitMQ guarda sus datos por nombre de nodo y, si cambiara, perdería las colas al recrearse
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:?}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:?}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      # Con el usuario del servidor: como root, un chequeo temprano crearía una cookie que RabbitMQ no puede leer
+      test: ["CMD", "gosu", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
       retries: 20
   mailpit:
     image: axllent/mailpit
@@ -60,24 +226,25 @@ services:
     ports:
       - "127.0.0.1:8333:8333"
       - "127.0.0.1:8888:8888"
-  # Solo para scripts/migrate.sh y scripts/seed.sh; no arranca con up
+  # Solo la base del monolito, para scripts/migrate.sh y scripts/seed.sh; no arranca con up
   flyway:
     image: flyway/flyway:12
     profiles: [tools]
     environment:
       FLYWAY_URL: jdbc:postgresql://postgres:5432/electoral
-      FLYWAY_USER: ${DB_USER:?}
+      FLYWAY_USER: electoral
       FLYWAY_PASSWORD: ${DB_PASSWORD:?}
       # Mismos esquemas que spring.flyway.schemas para compartir el historial con la API
-      FLYWAY_SCHEMAS: elections,partidos,padron,voting,results,identity,notifications
+      FLYWAY_SCHEMAS: elections,partidos,identity,messaging
     volumes:
-      - ./src/main/resources/db:/flyway/db:ro
+      - ./electoral-api/src/main/resources/db:/flyway/db:ro
     depends_on:
-      postgres:
-        condition: service_healthy
+      databases:
+        condition: service_completed_successfully
 volumes:
   postgres-data:
   seaweed-data:
+  rabbitmq-data:
 networks:
   default:
     name: electoral-net

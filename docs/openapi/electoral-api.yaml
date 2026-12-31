@@ -1,0 +1,3205 @@
+openapi: 3.1.0
+info:
+  title: Sistema electoral
+  description: "Cuentas, elecciones, centros, mesas, partidos y candidaturas. Las\
+    \ fechas se envían en hora de Guatemala y los errores siguen Problem Details (RFC\
+    \ 9457). Los clientes entran por el Gateway (puerto 8080); esta dirección directa\
+    \ es para desarrollo."
+  version: v1
+servers:
+- url: http://127.0.0.1:8081
+  description: Generated server url
+tags:
+- name: Autenticación
+  description: Registro de ciudadanos e inicio de sesión
+- name: Elecciones
+  description: "Creación, calendario y cambios de estado"
+- name: Centros y mesas
+  description: Estructura de votación por municipio y su ocupación
+- name: Partidos y candidaturas
+  description: "Inscripción, revisión, corrección y consulta"
+- name: Interno
+  description: Reserva de lugares para la SAGA de empadronamiento; sin ruta en el
+    Gateway
+paths:
+  /internal/v1/seat-reservations/{sagaId}:
+    put:
+      tags:
+      - Interno
+      summary: Reservar un lugar
+      description: Solo enrollment-service. Aparta un lugar en una mesa del municipio;
+        repetirla con el mismo id no ocupa otro. Solo en PROGRAMADA y antes del límite
+        de empadronamiento.
+      operationId: reserve
+      parameters:
+      - name: sagaId
+        in: path
+        description: Id de la SAGA de empadronamiento; identifica también la reserva
+        required: true
+        schema:
+          type: string
+          format: uuid
+        example: 0f8c2b1e-6a4d-4c3b-9e57-1d2f3a4b5c6d
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReserveSeatRequest"
+        required: true
+      responses:
+        "200":
+          description: Mesa asignada
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReserveSeatResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: "Fuera de fase o de plazo, o reserva ya liberada"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Municipio sin mesas o sin lugares
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - service: []
+    delete:
+      tags:
+      - Interno
+      summary: Liberar un lugar
+      description: "Solo enrollment-service. Se acepta en cualquier fase, repetida\
+        \ o antes de que llegue la reserva; en ese caso la reserva tardía se rechaza."
+      operationId: release
+      parameters:
+      - name: sagaId
+        in: path
+        description: Id de la SAGA de empadronamiento; identifica también la reserva
+        required: true
+        schema:
+          type: string
+          format: uuid
+        example: 0f8c2b1e-6a4d-4c3b-9e57-1d2f3a4b5c6d
+      responses:
+        "204":
+          description: Lugar libre
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - service: []
+  /api/v1/parties/{partyId}:
+    get:
+      tags:
+      - Partidos y candidaturas
+      summary: Ver partido
+      description: "Público si está APROBADO. El representante, los revisores y el\
+        \ administrador lo ven en cualquier estado y con su historial de revisiones."
+      operationId: get
+      parameters:
+      - name: partyId
+        in: path
+        description: Id del partido
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 12
+      responses:
+        "200":
+          description: Ficha del partido
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetPartyResponse"
+        "404":
+          description: No existe o no es visible para quien consulta
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+      - {}
+    put:
+      tags:
+      - Partidos y candidaturas
+      summary: Corregir partido
+      description: "Solo el representante y solo con la solicitud OBSERVADA. Vuelve\
+        \ a PENDIENTE. Logo y documento son opcionales: si no se envían se conservan."
+      operationId: correct
+      parameters:
+      - name: partyId
+        in: path
+        description: Id del partido
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 12
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CorrectPartyRequest"
+      responses:
+        "200":
+          description: Corrección enviada a revisión
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CorrectPartyResponse"
+        "403":
+          description: No es el representante del partido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: El partido no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: "La solicitud no está OBSERVADA, el plazo venció o el nombre\
+            \ o las siglas están repetidos"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "413":
+          description: Archivo demasiado grande
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: El archivo no es del tipo pedido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: Almacenamiento no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/centers/{centerCode}:
+    put:
+      tags:
+      - Centros y mesas
+      summary: Editar centro
+      description: Solo en CONFIGURACION; no deja sin centro a un municipio con alcaldías
+        activas.
+      operationId: update
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: centerCode
+        in: path
+        description: Código del centro de votación
+        required: true
+        schema:
+          type: string
+        example: C-0101-01
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVotingCenterRequest"
+        required: true
+      responses:
+        "200":
+          description: Centro actualizado
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UpdateVotingCenterResponse"
+        "404":
+          description: La elección o el centro no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La elección ya no está en CONFIGURACION o el municipio se quedaría
+            sin centros con alcaldías activas
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: El municipio no existe en RENAP o no es del departamento
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: RENAP no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+    delete:
+      tags:
+      - Centros y mesas
+      summary: Eliminar centro
+      description: Elimina el centro y sus mesas; solo en CONFIGURACION.
+      operationId: remove
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: centerCode
+        in: path
+        description: Código del centro de votación
+        required: true
+        schema:
+          type: string
+        example: C-0101-01
+      responses:
+        "204":
+          description: Centro eliminado con sus mesas
+        "404":
+          description: La elección o el centro no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La elección ya no está en CONFIGURACION o el municipio se quedaría
+            sin centros con alcaldías activas
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/centers/{centerCode}/tables/{tableCode}:
+    put:
+      tags:
+      - Centros y mesas
+      summary: Cambiar capacidad
+      description: Solo en CONFIGURACION.
+      operationId: resize
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: centerCode
+        in: path
+        description: Código del centro de votación
+        required: true
+        schema:
+          type: string
+        example: C-0101-01
+      - name: tableCode
+        in: path
+        description: Código de la mesa dentro de su centro
+        required: true
+        schema:
+          type: string
+        example: M-01
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResizeVotingTableRequest"
+        required: true
+      responses:
+        "200":
+          description: Capacidad actualizada
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResizeVotingTableResponse"
+        "404":
+          description: "La elección, el centro o la mesa no existe"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La elección ya no está en CONFIGURACION
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+    delete:
+      tags:
+      - Centros y mesas
+      summary: Eliminar mesa
+      description: Solo en CONFIGURACION.
+      operationId: remove_1
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: centerCode
+        in: path
+        description: Código del centro de votación
+        required: true
+        schema:
+          type: string
+        example: C-0101-01
+      - name: tableCode
+        in: path
+        description: Código de la mesa dentro de su centro
+        required: true
+        schema:
+          type: string
+        example: M-01
+      responses:
+        "204":
+          description: Mesa eliminada
+        "404":
+          description: "La elección, el centro o la mesa no existe"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La elección ya no está en CONFIGURACION
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{code}:
+    get:
+      tags:
+      - Elecciones
+      summary: Ver elección
+      description: "Pública: estado y calendario."
+      operationId: get_1
+      parameters:
+      - name: code
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      responses:
+        "200":
+          description: Estado y calendario
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetElectionResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    put:
+      tags:
+      - Elecciones
+      summary: Editar elección
+      description: "Nombre y calendario, solo en CONFIGURACION."
+      operationId: update_1
+      parameters:
+      - name: code
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateElectionRequest"
+        required: true
+      responses:
+        "200":
+          description: Elección actualizada
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UpdateElectionResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La elección ya no está en CONFIGURACION
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Los plazos no respetan el orden del calendario
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/candidacies/{candidacyId}:
+    get:
+      tags:
+      - Partidos y candidaturas
+      summary: Ver candidatura
+      description: "Pública si está APROBADA. El representante, los revisores y el\
+        \ administrador la ven en cualquier estado y con su historial de revisiones."
+      operationId: get_2
+      parameters:
+      - name: candidacyId
+        in: path
+        description: Id de la candidatura
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 31
+      responses:
+        "200":
+          description: Ficha de la candidatura
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetCandidacyResponse"
+        "404":
+          description: No existe o no es visible para quien consulta
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+      - {}
+    put:
+      tags:
+      - Partidos y candidaturas
+      summary: Corregir candidatura
+      description: Solo el representante y solo con la candidatura OBSERVADA. Se vuelve
+        a validar el candidato en RENAP. Fotografía y documento son opcionales.
+      operationId: correct_1
+      parameters:
+      - name: candidacyId
+        in: path
+        description: Id de la candidatura
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 31
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CorrectCandidacyRequest"
+      responses:
+        "200":
+          description: Corrección enviada a revisión
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CorrectCandidacyResponse"
+        "403":
+          description: No es el representante del partido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: La candidatura no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: "La candidatura no está OBSERVADA, el plazo venció o el cargo\
+            \ ya está postulado"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "413":
+          description: Archivo demasiado grande
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: "Candidato no elegible, municipio sin centros o archivo de\
+            \ otro tipo"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: RENAP o almacenamiento no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/parties/{partyId}/reviews:
+    post:
+      tags:
+      - Partidos y candidaturas
+      summary: Revisar partido
+      description: "El revisor aprueba (APPROVE), observa (OBSERVE) o rechaza (REJECT)\
+        \ una solicitud PENDIENTE. Observar y rechazar exigen motivo. Solo en CONFIGURACION."
+      operationId: review
+      parameters:
+      - name: partyId
+        in: path
+        description: Id del partido
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 12
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewPartyRequest"
+        required: true
+      responses:
+        "200":
+          description: Decisión registrada en el historial
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReviewPartyResponse"
+        "404":
+          description: El partido no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La solicitud no está PENDIENTE o la elección ya no se configura
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Falta el motivo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections:
+    get:
+      tags:
+      - Elecciones
+      summary: Listar elecciones
+      description: "Pública: todas las elecciones, de la más reciente a la más antigua."
+      operationId: list
+      responses:
+        "200":
+          description: Elecciones registradas
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ElectionItem"
+    post:
+      tags:
+      - Elecciones
+      summary: Crear elección
+      description: Crea la elección en CONFIGURACION con su calendario (hora de Guatemala).
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateElectionRequest"
+        required: true
+      responses:
+        "201":
+          description: Elección creada en CONFIGURACION
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CreateElectionResponse"
+        "409":
+          description: El código está repetido o ya hay una elección sin publicar
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Los plazos no respetan el orden del calendario
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/parties:
+    get:
+      tags:
+      - Partidos y candidaturas
+      summary: Listar partidos
+      description: Sin token solo aparecen los APROBADOS. Revisores y administrador
+        pueden filtrar por cualquier estado.
+      operationId: list_1
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: status
+        in: query
+        description: Estado; solo revisores y administrador ven otros además de APROBADO
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDIENTE
+          - OBSERVADO
+          - APROBADO
+          - RECHAZADO
+        example: PENDIENTE
+      - name: page
+        in: query
+        description: "Página, desde 0"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: "Elementos por página, de 1 a 100"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: Partidos de la página
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PartyRow"
+        "403":
+          description: Solo revisores y administrador consultan otros estados
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+      - {}
+    post:
+      tags:
+      - Partidos y candidaturas
+      summary: Inscribir partido
+      description: "Un ciudadano inscribe su partido con logo (PNG o JPEG, hasta 2\
+        \ MB) y documento legal (PDF, hasta 5 MB). Queda PENDIENTE. Solo en CONFIGURACION\
+        \ y antes del plazo de inscripción de partidos."
+      operationId: register
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/RegisterPartyRequest"
+      responses:
+        "201":
+          description: Partido inscrito y pendiente de revisión
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RegisterPartyResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: "Fuera de plazo o nombre, siglas o representante repetidos"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "413":
+          description: Archivo demasiado grande
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: El archivo no es del tipo pedido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: Almacenamiento no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/centers:
+    get:
+      tags:
+      - Centros y mesas
+      summary: Ver centros y mesas
+      description: Estructura de la elección con la capacidad de cada mesa.
+      operationId: list_2
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      responses:
+        "200":
+          description: Centros con sus mesas
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CenterResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+    post:
+      tags:
+      - Centros y mesas
+      summary: Registrar centro
+      description: Municipio validado en RENAP; solo en CONFIGURACION.
+      operationId: register_1
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterVotingCenterRequest"
+        required: true
+      responses:
+        "201":
+          description: Centro registrado
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RegisterVotingCenterResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La elección ya no está en CONFIGURACION o el código está repetido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: El municipio no existe en RENAP o no es del departamento
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: RENAP no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/centers/{centerCode}/tables:
+    post:
+      tags:
+      - Centros y mesas
+      summary: Instalar mesa
+      description: Agrega una mesa con su capacidad; solo en CONFIGURACION.
+      operationId: install
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: centerCode
+        in: path
+        description: Código del centro de votación
+        required: true
+        schema:
+          type: string
+        example: C-0101-01
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstallVotingTableRequest"
+        required: true
+      responses:
+        "201":
+          description: Mesa instalada
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/InstallVotingTableResponse"
+        "404":
+          description: La elección o el centro no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La elección ya no está en CONFIGURACION o el código está repetido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/candidacies:
+    get:
+      tags:
+      - Partidos y candidaturas
+      summary: Listar candidaturas
+      description: Sin token solo aparecen las APROBADAS. Revisores y administrador
+        pueden filtrar por cualquier estado.
+      operationId: list_3
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: status
+        in: query
+        description: Estado; solo revisores y administrador ven otros además de APROBADO
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDIENTE
+          - OBSERVADO
+          - APROBADO
+          - RECHAZADO
+        example: APROBADO
+      - name: position
+        in: query
+        description: Cargo
+        required: false
+        schema:
+          type: string
+          enum:
+          - PRESIDENCIA
+          - ALCALDIA
+        example: ALCALDIA
+      - name: municipalityCode
+        in: query
+        description: "Municipio, código RENAP de 4 dígitos"
+        required: false
+        schema:
+          type: string
+          pattern: "[0-9]{4}"
+        example: "0101"
+      - name: page
+        in: query
+        description: "Página, desde 0"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: "Elementos por página, de 1 a 100"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: Candidaturas de la página
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CandidacyRow"
+        "403":
+          description: Solo revisores y administrador consultan otros estados
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+      - {}
+    post:
+      tags:
+      - Partidos y candidaturas
+      summary: Postular candidato
+      description: "El representante de un partido APROBADO postula presidencia o\
+        \ alcaldía (con municipio). El candidato debe existir en RENAP, estar habilitado\
+        \ y ser mayor de edad el día de la jornada. La alcaldía exige centros en el\
+        \ municipio."
+      operationId: register_2
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/RegisterCandidacyRequest"
+      responses:
+        "201":
+          description: Candidatura presentada y pendiente de revisión
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RegisterCandidacyResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Fuera de plazo o cargo ya postulado
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "413":
+          description: Archivo demasiado grande
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: "Partido sin aprobar, candidato no elegible, municipio sin\
+            \ centros o archivo de otro tipo"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: RENAP o almacenamiento no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{code}/transitions:
+    post:
+      tags:
+      - Elecciones
+      summary: Cambiar estado
+      description: "SCHEDULE, OPEN o CLOSE según el calendario. SCHEDULE exige centros\
+        \ con mesas, una presidencial aprobada y una alcaldía aprobada por municipio\
+        \ con centros. La elección pasa a PUBLICADA cuando se publican sus resultados\
+        \ definitivos."
+      operationId: transition
+      parameters:
+      - name: code
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransitionElectionRequest"
+        required: true
+      responses:
+        "200":
+          description: Transición aplicada
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TransitionElectionResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: "La transición no corresponde al estado o al calendario, o\
+            \ faltan condiciones para programar"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/candidacies/{candidacyId}/reviews:
+    post:
+      tags:
+      - Partidos y candidaturas
+      summary: Revisar candidatura
+      description: "El revisor aprueba (APPROVE), observa (OBSERVE) o rechaza (REJECT)\
+        \ una solicitud PENDIENTE. Observar y rechazar exigen motivo. Solo en CONFIGURACION."
+      operationId: review_1
+      parameters:
+      - name: candidacyId
+        in: path
+        description: Id de la candidatura
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 31
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewCandidacyRequest"
+        required: true
+      responses:
+        "200":
+          description: Decisión registrada en el historial
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReviewCandidacyResponse"
+        "404":
+          description: La candidatura no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: La solicitud no está PENDIENTE o la elección ya no se configura
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Falta el motivo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/auth/register:
+    post:
+      tags:
+      - Autenticación
+      summary: Registrar ciudadano
+      description: El CUI debe existir y estar habilitado en RENAP.
+      operationId: register_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterCitizenRequest"
+        required: true
+      responses:
+        "201":
+          description: Cuenta creada
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RegisterCitizenResponse"
+        "409":
+          description: El ciudadano ya tiene una cuenta
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: El CUI no existe en RENAP o no está habilitado
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: RENAP no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Autenticación
+      summary: Iniciar sesión
+      description: Ciudadano con CUI o personal con usuario. Devuelve el accessToken
+        para Authorize.
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: Token de acceso
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Datos inválidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Credenciales incorrectas
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /internal/v1/elections/{electionId}/occupancy:
+    get:
+      tags:
+      - Interno
+      summary: Ocupación de una elección
+      description: "Solo enrollment-service. Lugares totales, ocupados y disponibles\
+        \ con filtros opcionales; un lugar reservado cuenta como ocupado."
+      operationId: get_3
+      parameters:
+      - name: electionId
+        in: path
+        description: Id interno de la elección
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 2
+      - name: departmentCode
+        in: query
+        description: "Departamento, código RENAP de 2 dígitos"
+        required: false
+        schema:
+          type: string
+        example: "01"
+      - name: municipalityCode
+        in: query
+        description: "Municipio, código RENAP de 4 dígitos"
+        required: false
+        schema:
+          type: string
+        example: "0101"
+      - name: centerCode
+        in: query
+        description: Código del centro de votación
+        required: false
+        schema:
+          type: string
+        example: C-0101-01
+      - name: tableCode
+        in: query
+        description: Código de la mesa dentro de su centro
+        required: false
+        schema:
+          type: string
+        example: M-01
+      responses:
+        "200":
+          description: Totales de las mesas que cumplen los filtros
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetOccupancySummaryResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - service: []
+  /api/v1/parties/{partyId}/logo:
+    get:
+      tags:
+      - Partidos y candidaturas
+      summary: Logo del partido
+      description: Público si el partido está APROBADO. Sin permiso responde 404.
+      operationId: download
+      parameters:
+      - name: partyId
+        in: path
+        description: Id del partido
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 12
+      responses:
+        "200":
+          description: Contenido del archivo
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: No existe o no es visible para quien consulta
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: Almacenamiento no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+      - {}
+  /api/v1/parties/{partyId}/legal-document:
+    get:
+      tags:
+      - Partidos y candidaturas
+      summary: Documento legal del partido
+      description: "Solo representante, revisores y administrador. Sin permiso responde\
+        \ 404."
+      operationId: download_1
+      parameters:
+      - name: partyId
+        in: path
+        description: Id del partido
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 12
+      responses:
+        "200":
+          description: Contenido del archivo
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: "Sin token válido: el Gateway lo exige en esta ruta"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: No existe o no es visible para quien consulta
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: Almacenamiento no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/table-occupancy:
+    get:
+      tags:
+      - Centros y mesas
+      summary: Ocupación de mesas
+      description: "Capacidad, ocupados y disponibles por mesa."
+      operationId: list_4
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: municipalityCode
+        in: query
+        description: "Municipio, código RENAP de 4 dígitos"
+        required: false
+        schema:
+          type: string
+        example: "0101"
+      responses:
+        "200":
+          description: Ocupación de cada mesa
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ListTableOccupancyResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/my-requests:
+    get:
+      tags:
+      - Partidos y candidaturas
+      summary: Mis solicitudes
+      description: "El ciudadano ve su partido y sus candidaturas en cualquier estado,\
+        \ cada una con su historial de revisiones."
+      operationId: mine
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      responses:
+        "200":
+          description: Solicitudes del ciudadano
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyRequestsResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/candidacies/{candidacyId}/photo:
+    get:
+      tags:
+      - Partidos y candidaturas
+      summary: Fotografía del candidato
+      description: Pública si la candidatura está APROBADA. Sin permiso responde 404.
+      operationId: download_2
+      parameters:
+      - name: candidacyId
+        in: path
+        description: Id de la candidatura
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 31
+      responses:
+        "200":
+          description: Contenido del archivo
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: No existe o no es visible para quien consulta
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: Almacenamiento no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+      - {}
+  /api/v1/candidacies/{candidacyId}/legal-document:
+    get:
+      tags:
+      - Partidos y candidaturas
+      summary: Documento legal de la candidatura
+      description: "Solo representante, revisores y administrador. Sin permiso responde\
+        \ 404."
+      operationId: download_3
+      parameters:
+      - name: candidacyId
+        in: path
+        description: Id de la candidatura
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 31
+      responses:
+        "200":
+          description: Contenido del archivo
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: "Sin token válido: el Gateway lo exige en esta ruta"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: No existe o no es visible para quien consulta
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: Almacenamiento no disponible
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+components:
+  schemas:
+    ReserveSeatRequest:
+      type: object
+      properties:
+        electionId:
+          type: integer
+          format: int64
+          description: Id interno de la elección
+          example: 2
+        municipalityCode:
+          type: string
+          description: Municipio de residencia según RENAP
+          example: "0901"
+          pattern: "[0-9]{4}"
+      required:
+      - electionId
+      - municipalityCode
+    ReserveSeatResponse:
+      type: object
+      properties:
+        tableId:
+          type: integer
+          format: int64
+          description: Id interno de la mesa
+          example: 14
+        tableCode:
+          type: string
+          description: Código de la mesa dentro de su centro
+          example: M-01
+        centerCode:
+          type: string
+          description: Código del centro de votación
+          example: C-0901-01
+        centerName:
+          type: string
+          description: Nombre del centro
+          example: Escuela de Occidente
+        centerAddress:
+          type: string
+          description: Dirección del centro
+          example: "Zona 1, Quetzaltenango"
+        departmentCode:
+          type: string
+          description: "Departamento, código RENAP de 2 dígitos"
+          example: "09"
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0901"
+    CorrectPartyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Nombre del partido
+          example: Partido Horizonte
+          maxLength: 100
+          minLength: 0
+        acronym:
+          type: string
+          description: Siglas
+          example: HZ
+          maxLength: 10
+          minLength: 0
+        phone:
+          type: string
+          description: "Teléfono de contacto, 8 dígitos"
+          example: "55551235"
+          pattern: "[0-9]{8}"
+        logo:
+          type: string
+          format: binary
+          description: Nuevo logo PNG o JPEG (opcional)
+        legalDocument:
+          type: string
+          format: binary
+          description: Nuevo documento legal en PDF (opcional)
+      required:
+      - acronym
+      - name
+      - phone
+    CorrectPartyResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id del partido
+          example: 12
+        status:
+          type: string
+          description: Estado en que quedó la solicitud
+          example: PENDIENTE
+    UpdateVotingCenterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Nombre del centro
+          example: Escuela Oficial Urbana Mixta
+          maxLength: 120
+          minLength: 0
+        address:
+          type: string
+          description: Dirección del centro
+          example: "5a avenida 10-20, zona 1"
+          maxLength: 200
+          minLength: 0
+        departmentCode:
+          type: string
+          description: "Departamento, código RENAP de 2 dígitos"
+          example: "01"
+          minLength: 1
+          pattern: "\\d{2}"
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0101"
+          minLength: 1
+          pattern: "[0-9]{4}"
+      required:
+      - address
+      - departmentCode
+      - municipalityCode
+      - name
+    UpdateVotingCenterResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: "Código del centro, único en la elección"
+          example: C-0101-01
+        name:
+          type: string
+          description: Nombre del centro
+          example: Escuela Oficial Urbana Mixta
+        address:
+          type: string
+          description: Dirección del centro
+          example: "5a avenida 10-20, zona 1"
+        departmentCode:
+          type: string
+          description: "Departamento, código RENAP de 2 dígitos"
+          example: "01"
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0101"
+    ResizeVotingTableRequest:
+      type: object
+      properties:
+        capacity:
+          type: integer
+          format: int32
+          description: Empadronados que admite la mesa
+          example: 300
+          exclusiveMinimum: 0
+          maximum: 10000
+      required:
+      - capacity
+    ResizeVotingTableResponse:
+      type: object
+      properties:
+        centerCode:
+          type: string
+          description: Código del centro de votación
+          example: C-0101-01
+        code:
+          type: string
+          description: "Código de la mesa, único en su centro"
+          example: M-01
+        capacity:
+          type: integer
+          format: int32
+          description: Empadronados que admite la mesa
+          example: 300
+    UpdateElectionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Nombre de la elección
+          example: Elecciones generales 2027
+          maxLength: 120
+          minLength: 0
+        partyDeadline:
+          type: string
+          format: date-time
+          description: "Límite para inscribir partidos, hora de Guatemala"
+          example: 2027-01-15T18:00:00
+        candidacyDeadline:
+          type: string
+          format: date-time
+          description: Límite para postular; posterior al de partidos
+          example: 2027-02-15T18:00:00
+        enrollmentDeadline:
+          type: string
+          format: date-time
+          description: Límite para empadronarse; posterior al de candidaturas
+          example: 2027-05-31T18:00:00
+        startsAt:
+          type: string
+          format: date-time
+          description: Inicio de la jornada; no antes del límite de empadronamiento
+          example: 2027-06-20T07:00:00
+        closesAt:
+          type: string
+          format: date-time
+          description: Cierre de la jornada; posterior al inicio
+          example: 2027-06-20T18:00:00
+      required:
+      - candidacyDeadline
+      - closesAt
+      - enrollmentDeadline
+      - name
+      - partyDeadline
+      - startsAt
+    UpdateElectionResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Código único de la elección
+          example: GT-2027
+        name:
+          type: string
+          description: Nombre de la elección
+          example: Elecciones generales 2027
+        status:
+          type: string
+          description: "Estado: CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA o PUBLICADA"
+          example: CONFIGURACION
+        partyDeadline:
+          type: string
+          format: date-time
+          description: Límite para inscribir partidos
+          example: 2027-01-15T18:00:00-06:00
+        candidacyDeadline:
+          type: string
+          format: date-time
+          description: Límite para postular candidaturas
+          example: 2027-02-15T18:00:00-06:00
+        enrollmentDeadline:
+          type: string
+          format: date-time
+          description: Límite para empadronarse
+          example: 2027-05-31T18:00:00-06:00
+        startsAt:
+          type: string
+          format: date-time
+          description: Inicio de la jornada
+          example: 2027-06-20T07:00:00-06:00
+        closesAt:
+          type: string
+          format: date-time
+          description: Cierre de la jornada
+          example: 2027-06-20T18:00:00-06:00
+    CorrectCandidacyRequest:
+      type: object
+      properties:
+        candidateCui:
+          type: string
+          description: "CUI del candidato, 13 dígitos"
+          example: "1234567890101"
+          pattern: "[0-9]{13}"
+        position:
+          type: string
+          description: Cargo
+          enum:
+          - PRESIDENCIA
+          - ALCALDIA
+          example: PRESIDENCIA
+        municipalityCode:
+          type: string
+          description: "Municipio RENAP, solo para alcaldía"
+          example: "0101"
+          pattern: "[0-9]{4}"
+        photo:
+          type: string
+          format: binary
+          description: Nueva fotografía PNG o JPEG (opcional)
+        legalDocument:
+          type: string
+          format: binary
+          description: Nuevo documento legal en PDF (opcional)
+      required:
+      - candidateCui
+      - position
+    CorrectCandidacyResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id de la candidatura
+          example: 31
+        status:
+          type: string
+          description: Estado en que quedó la solicitud
+          example: PENDIENTE
+    ReviewPartyRequest:
+      type: object
+      properties:
+        decision:
+          type: string
+          description: Decisión
+          enum:
+          - APPROVE
+          - OBSERVE
+          - REJECT
+          example: OBSERVE
+        reason:
+          type: string
+          description: "Motivo, obligatorio al observar o rechazar"
+          example: El teléfono no responde
+          maxLength: 500
+          minLength: 0
+      required:
+      - decision
+    ReviewPartyResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id del partido
+          example: 12
+        status:
+          type: string
+          description: Estado en que quedó la solicitud
+          example: OBSERVADO
+    CreateElectionRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Código único de la elección
+          example: GT-2027
+          minLength: 1
+          pattern: "[A-Za-z0-9-]{3,20}"
+        name:
+          type: string
+          description: Nombre de la elección
+          example: Elecciones generales 2027
+          maxLength: 120
+          minLength: 0
+        partyDeadline:
+          type: string
+          format: date-time
+          description: "Límite para inscribir partidos, hora de Guatemala"
+          example: 2027-01-15T18:00:00
+        candidacyDeadline:
+          type: string
+          format: date-time
+          description: Límite para postular; posterior al de partidos
+          example: 2027-02-15T18:00:00
+        enrollmentDeadline:
+          type: string
+          format: date-time
+          description: Límite para empadronarse; posterior al de candidaturas
+          example: 2027-05-31T18:00:00
+        startsAt:
+          type: string
+          format: date-time
+          description: Inicio de la jornada; no antes del límite de empadronamiento
+          example: 2027-06-20T07:00:00
+        closesAt:
+          type: string
+          format: date-time
+          description: Cierre de la jornada; posterior al inicio
+          example: 2027-06-20T18:00:00
+      required:
+      - candidacyDeadline
+      - closesAt
+      - code
+      - enrollmentDeadline
+      - name
+      - partyDeadline
+      - startsAt
+    CreateElectionResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Código único de la elección
+          example: GT-2027
+        name:
+          type: string
+          description: Nombre de la elección
+          example: Elecciones generales 2027
+        status:
+          type: string
+          description: "Estado: CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA o PUBLICADA"
+          example: CONFIGURACION
+        partyDeadline:
+          type: string
+          format: date-time
+          description: Límite para inscribir partidos
+          example: 2027-01-15T18:00:00-06:00
+        candidacyDeadline:
+          type: string
+          format: date-time
+          description: Límite para postular candidaturas
+          example: 2027-02-15T18:00:00-06:00
+        enrollmentDeadline:
+          type: string
+          format: date-time
+          description: Límite para empadronarse
+          example: 2027-05-31T18:00:00-06:00
+        startsAt:
+          type: string
+          format: date-time
+          description: Inicio de la jornada
+          example: 2027-06-20T07:00:00-06:00
+        closesAt:
+          type: string
+          format: date-time
+          description: Cierre de la jornada
+          example: 2027-06-20T18:00:00-06:00
+    RegisterPartyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Nombre del partido
+          example: Partido Horizonte
+          maxLength: 100
+          minLength: 0
+        acronym:
+          type: string
+          description: Siglas
+          example: HZ
+          maxLength: 10
+          minLength: 0
+        phone:
+          type: string
+          description: "Teléfono de contacto, 8 dígitos"
+          example: "55551234"
+          pattern: "[0-9]{8}"
+        logo:
+          type: string
+          format: binary
+          description: "Logo PNG o JPEG, hasta 2 MB"
+        legalDocument:
+          type: string
+          format: binary
+          description: "Documento legal en PDF, hasta 5 MB"
+      required:
+      - acronym
+      - legalDocument
+      - logo
+      - name
+      - phone
+    RegisterPartyResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id del partido
+          example: 12
+        status:
+          type: string
+          description: Estado en que quedó la solicitud
+          example: PENDIENTE
+    RegisterVotingCenterRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          description: "Código del centro, único en la elección"
+          example: C-0101-01
+          minLength: 1
+          pattern: "[A-Za-z0-9-]{1,20}"
+        name:
+          type: string
+          description: Nombre del centro
+          example: Escuela Oficial Urbana Mixta
+          maxLength: 120
+          minLength: 0
+        address:
+          type: string
+          description: Dirección del centro
+          example: "5a avenida 10-20, zona 1"
+          maxLength: 200
+          minLength: 0
+        departmentCode:
+          type: string
+          description: "Departamento, código RENAP de 2 dígitos"
+          example: "01"
+          minLength: 1
+          pattern: "\\d{2}"
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0101"
+          minLength: 1
+          pattern: "[0-9]{4}"
+      required:
+      - address
+      - code
+      - departmentCode
+      - municipalityCode
+      - name
+    RegisterVotingCenterResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: "Código del centro, único en la elección"
+          example: C-0101-01
+        name:
+          type: string
+          description: Nombre del centro
+          example: Escuela Oficial Urbana Mixta
+        address:
+          type: string
+          description: Dirección del centro
+          example: "5a avenida 10-20, zona 1"
+        departmentCode:
+          type: string
+          description: "Departamento, código RENAP de 2 dígitos"
+          example: "01"
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0101"
+    InstallVotingTableRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          description: "Código de la mesa, único en su centro"
+          example: M-01
+          minLength: 1
+          pattern: "[A-Za-z0-9-]{1,20}"
+        capacity:
+          type: integer
+          format: int32
+          description: Empadronados que admite la mesa
+          example: 300
+          exclusiveMinimum: 0
+          maximum: 10000
+      required:
+      - capacity
+      - code
+    InstallVotingTableResponse:
+      type: object
+      properties:
+        centerCode:
+          type: string
+          description: Código del centro de votación
+          example: C-0101-01
+        code:
+          type: string
+          description: "Código de la mesa, único en su centro"
+          example: M-01
+        capacity:
+          type: integer
+          format: int32
+          description: Empadronados que admite la mesa
+          example: 300
+    RegisterCandidacyRequest:
+      type: object
+      properties:
+        candidateCui:
+          type: string
+          description: "CUI del candidato, 13 dígitos"
+          example: "1234567890101"
+          pattern: "[0-9]{13}"
+        position:
+          type: string
+          description: Cargo
+          enum:
+          - PRESIDENCIA
+          - ALCALDIA
+          example: ALCALDIA
+        municipalityCode:
+          type: string
+          description: "Municipio RENAP, solo para alcaldía"
+          example: "0101"
+          pattern: "[0-9]{4}"
+        photo:
+          type: string
+          format: binary
+          description: "Fotografía PNG o JPEG, hasta 2 MB"
+        legalDocument:
+          type: string
+          format: binary
+          description: "Documento legal en PDF, hasta 5 MB"
+      required:
+      - candidateCui
+      - legalDocument
+      - photo
+      - position
+    RegisterCandidacyResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id de la candidatura
+          example: 31
+        status:
+          type: string
+          description: Estado en que quedó la solicitud
+          example: PENDIENTE
+    TransitionElectionRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          description: "SCHEDULE programa, OPEN abre y CLOSE cierra"
+          enum:
+          - SCHEDULE
+          - OPEN
+          - CLOSE
+          example: SCHEDULE
+      required:
+      - action
+    TransitionElectionResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Código de la elección
+          example: GT-2027
+        status:
+          type: string
+          description: Estado al que pasó la elección
+          example: PROGRAMADA
+    ReviewCandidacyRequest:
+      type: object
+      properties:
+        decision:
+          type: string
+          description: Decisión
+          enum:
+          - APPROVE
+          - OBSERVE
+          - REJECT
+          example: OBSERVE
+        reason:
+          type: string
+          description: "Motivo, obligatorio al observar o rechazar"
+          example: La fotografía no es legible
+          maxLength: 500
+          minLength: 0
+      required:
+      - decision
+    ReviewCandidacyResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id de la candidatura
+          example: 12
+        status:
+          type: string
+          description: Estado en que quedó la solicitud
+          example: OBSERVADO
+    RegisterCitizenRequest:
+      type: object
+      properties:
+        cui:
+          type: string
+          description: "CUI del ciudadano, 13 dígitos"
+          example: "1234567890101"
+          minLength: 1
+          pattern: "[0-9]{13}"
+        email:
+          type: string
+          format: email
+          description: Correo que recibirá los avisos
+          example: ana@example.com
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          description: De 8 a 72 caracteres
+          example: Secreta123
+          maxLength: 72
+          minLength: 8
+      required:
+      - cui
+      - email
+      - password
+    RegisterCitizenResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id de la cuenta
+          example: 61
+        cui:
+          type: string
+          description: "CUI, 13 dígitos"
+          example: "1234567890101"
+        email:
+          type: string
+          description: Correo de contacto
+          example: ana@example.com
+    LoginRequest:
+      type: object
+      properties:
+        identifier:
+          type: string
+          description: CUI del ciudadano o usuario del personal
+          example: admin
+          minLength: 1
+        password:
+          type: string
+          description: Contraseña de la cuenta
+          example: Secreta123
+          maxLength: 72
+          minLength: 0
+      required:
+      - identifier
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: JWT para el encabezado Authorization
+          example: eyJhbGciOiJIUzI1NiJ9...
+        tokenType:
+          type: string
+          description: Tipo de token
+          example: Bearer
+        expiresIn:
+          type: integer
+          format: int64
+          description: Segundos de validez del token
+          example: 3600
+        role:
+          type: string
+          description: "Rol de la cuenta: CITIZEN, REVIEWER o ADMIN"
+          example: CITIZEN
+    GetOccupancySummaryResponse:
+      type: object
+      properties:
+        capacity:
+          type: integer
+          format: int64
+          description: Lugares en total
+          example: 300
+        occupied:
+          type: integer
+          format: int64
+          description: "Lugares ocupados, incluidas las reservas en curso"
+          example: 42
+        available:
+          type: integer
+          format: int64
+          description: Lugares libres
+          example: 258
+    GetPartyResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id del partido
+          example: 12
+        name:
+          type: string
+          description: Nombre del partido
+          example: Partido Horizonte
+        acronym:
+          type: string
+          description: Siglas del partido
+          example: HZ
+        phone:
+          type: string
+          description: "Teléfono de contacto, 8 dígitos"
+          example: "55551234"
+        status:
+          type: string
+          description: "Estado: PENDIENTE, OBSERVADO, APROBADO o RECHAZADO"
+          example: APROBADO
+        history:
+          type: array
+          description: "Solo para representante, revisores y administrador"
+          items:
+            $ref: "#/components/schemas/PartyHistoryEntry"
+    PartyHistoryEntry:
+      type: object
+      properties:
+        fromStatus:
+          type: string
+          description: Estado anterior; vacío en la presentación de la solicitud
+          example: PENDIENTE
+        toStatus:
+          type: string
+          description: Estado resultante
+          example: OBSERVADO
+        reason:
+          type: string
+          description: Motivo del revisor al observar o rechazar
+          example: El teléfono no responde
+        performedBy:
+          type: integer
+          format: int64
+          description: Cuenta que hizo el cambio
+          example: 3
+        performedAt:
+          type: string
+          format: date-time
+          description: "Momento del cambio, en UTC"
+          example: 2027-01-10T16:30:00Z
+    ElectionItem:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Código único de la elección
+          example: GT-2027
+        name:
+          type: string
+          description: Nombre de la elección
+          example: Elecciones generales 2027
+        status:
+          type: string
+          description: "Estado: CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA o PUBLICADA"
+          example: CONFIGURACION
+        startsAt:
+          type: string
+          format: date-time
+          description: Inicio de la jornada
+          example: 2027-06-20T07:00:00-06:00
+        closesAt:
+          type: string
+          format: date-time
+          description: Cierre de la jornada
+          example: 2027-06-20T18:00:00-06:00
+    ListTableOccupancyResponse:
+      type: object
+      properties:
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0101"
+        centerCode:
+          type: string
+          description: Código del centro de votación
+          example: C-0101-01
+        centerName:
+          type: string
+          description: Nombre del centro
+          example: Escuela Oficial Urbana Mixta
+        tableCode:
+          type: string
+          description: Código de la mesa dentro de su centro
+          example: M-01
+        capacity:
+          type: integer
+          format: int32
+          description: Lugares en total
+          example: 300
+        occupied:
+          type: integer
+          format: int32
+          description: "Lugares ocupados, incluidas las reservas en curso"
+          example: 42
+        available:
+          type: integer
+          format: int32
+          description: Lugares libres
+          example: 258
+    PartyRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id del partido
+          example: 12
+        name:
+          type: string
+          description: Nombre del partido
+          example: Partido Horizonte
+        acronym:
+          type: string
+          description: Siglas del partido
+          example: HZ
+        phone:
+          type: string
+          description: "Teléfono de contacto, 8 dígitos"
+          example: "55551234"
+        status:
+          type: string
+          description: "Estado: PENDIENTE, OBSERVADO, APROBADO o RECHAZADO"
+          example: APROBADO
+    CandidacyRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id de la candidatura
+          example: 31
+        candidateNames:
+          type: string
+          description: Nombre completo del candidato según RENAP
+          example: Ana Lucía Pérez López
+        position:
+          type: string
+          description: "Cargo: PRESIDENCIA o ALCALDIA"
+          example: ALCALDIA
+        municipalityCode:
+          type: string
+          description: Municipio de la alcaldía; vacío para presidencia
+          example: "0101"
+        status:
+          type: string
+          description: "Estado: PENDIENTE, OBSERVADO, APROBADO o RECHAZADO"
+          example: PENDIENTE
+        history:
+          type: array
+          description: "Cambios de estado, del más antiguo al más reciente"
+          items:
+            $ref: "#/components/schemas/RequestHistoryEntry"
+    MyRequestsResponse:
+      type: object
+      properties:
+        parties:
+          type: array
+          description: Partidos inscritos por el ciudadano
+          items:
+            $ref: "#/components/schemas/PartyRequest"
+        candidacies:
+          type: array
+          description: Candidaturas que postuló
+          items:
+            $ref: "#/components/schemas/CandidacyRequest"
+    PartyRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id del partido
+          example: 12
+        name:
+          type: string
+          description: Nombre del partido
+          example: Partido Horizonte
+        acronym:
+          type: string
+          description: Siglas del partido
+          example: HZ
+        status:
+          type: string
+          description: "Estado: PENDIENTE, OBSERVADO, APROBADO o RECHAZADO"
+          example: OBSERVADO
+        history:
+          type: array
+          description: "Cambios de estado, del más antiguo al más reciente"
+          items:
+            $ref: "#/components/schemas/RequestHistoryEntry"
+    RequestHistoryEntry:
+      type: object
+      properties:
+        fromStatus:
+          type: string
+          description: Estado anterior; vacío en la presentación de la solicitud
+          example: PENDIENTE
+        toStatus:
+          type: string
+          description: Estado resultante
+          example: OBSERVADO
+        reason:
+          type: string
+          description: Motivo del revisor al observar o rechazar
+          example: El teléfono no responde
+        performedBy:
+          type: integer
+          format: int64
+          description: Cuenta que hizo el cambio
+          example: 3
+        performedAt:
+          type: string
+          format: date-time
+          description: "Momento del cambio, en UTC"
+          example: 2027-01-10T16:30:00Z
+    CenterResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: "Código del centro, único en la elección"
+          example: C-0101-01
+        name:
+          type: string
+          description: Nombre del centro
+          example: Escuela Oficial Urbana Mixta
+        address:
+          type: string
+          description: Dirección del centro
+          example: "5a avenida 10-20, zona 1"
+        departmentCode:
+          type: string
+          description: "Departamento, código RENAP de 2 dígitos"
+          example: "01"
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0101"
+        capacity:
+          type: integer
+          format: int32
+          description: Suma de la capacidad de sus mesas
+          example: 600
+        tables:
+          type: array
+          description: Mesas del centro
+          items:
+            $ref: "#/components/schemas/TableResponse"
+    TableResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: "Código de la mesa, único en su centro"
+          example: M-01
+        capacity:
+          type: integer
+          format: int32
+          description: Empadronados que admite la mesa
+          example: 300
+    CandidacyRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id de la candidatura
+          example: 31
+        partyId:
+          type: integer
+          format: int64
+          description: Partido que postula
+          example: 12
+        candidateNames:
+          type: string
+          description: Nombre completo del candidato según RENAP
+          example: Ana Lucía Pérez López
+        position:
+          type: string
+          description: "Cargo: PRESIDENCIA o ALCALDIA"
+          example: ALCALDIA
+        municipalityCode:
+          type: string
+          description: Municipio de la alcaldía; vacío para presidencia
+          example: "0101"
+        status:
+          type: string
+          description: "Estado: PENDIENTE, OBSERVADO, APROBADO o RECHAZADO"
+          example: APROBADO
+    GetElectionResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Código único de la elección
+          example: GT-2027
+        name:
+          type: string
+          description: Nombre de la elección
+          example: Elecciones generales 2027
+        status:
+          type: string
+          description: "Estado: CONFIGURACION, PROGRAMADA, ABIERTA, CERRADA o PUBLICADA"
+          example: CONFIGURACION
+        partyDeadline:
+          type: string
+          format: date-time
+          description: Límite para inscribir partidos
+          example: 2027-01-15T18:00:00-06:00
+        candidacyDeadline:
+          type: string
+          format: date-time
+          description: Límite para postular candidaturas
+          example: 2027-02-15T18:00:00-06:00
+        enrollmentDeadline:
+          type: string
+          format: date-time
+          description: Límite para empadronarse
+          example: 2027-05-31T18:00:00-06:00
+        startsAt:
+          type: string
+          format: date-time
+          description: Inicio de la jornada
+          example: 2027-06-20T07:00:00-06:00
+        closesAt:
+          type: string
+          format: date-time
+          description: Cierre de la jornada
+          example: 2027-06-20T18:00:00-06:00
+    CandidacyHistoryEntry:
+      type: object
+      properties:
+        fromStatus:
+          type: string
+          description: Estado anterior; vacío en la presentación de la solicitud
+          example: PENDIENTE
+        toStatus:
+          type: string
+          description: Estado resultante
+          example: APROBADO
+        reason:
+          type: string
+          description: Motivo del revisor al observar o rechazar
+          example: La fotografía no es legible
+        performedBy:
+          type: integer
+          format: int64
+          description: Cuenta que hizo el cambio
+          example: 3
+        performedAt:
+          type: string
+          format: date-time
+          description: "Momento del cambio, en UTC"
+          example: 2027-01-10T16:30:00Z
+    GetCandidacyResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Id de la candidatura
+          example: 31
+        partyId:
+          type: integer
+          format: int64
+          description: Partido que postula
+          example: 12
+        candidateNames:
+          type: string
+          description: Nombre completo del candidato según RENAP
+          example: Ana Lucía Pérez López
+        position:
+          type: string
+          description: "Cargo: PRESIDENCIA o ALCALDIA"
+          example: ALCALDIA
+        municipalityCode:
+          type: string
+          description: Municipio de la alcaldía; vacío para presidencia
+          example: "0101"
+        status:
+          type: string
+          description: "Estado: PENDIENTE, OBSERVADO, APROBADO o RECHAZADO"
+          example: APROBADO
+        history:
+          type: array
+          description: "Solo para representante, revisores y administrador"
+          items:
+            $ref: "#/components/schemas/CandidacyHistoryEntry"
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          description: Identifica la clase de error
+          example: https://electoral.example/problems/conflict
+        title:
+          type: string
+          description: Nombre de la clase de error
+          example: Conflicto
+        status:
+          type: integer
+          format: int32
+          description: Código HTTP
+          example: 409
+        detail:
+          type: string
+          description: "Motivo, en español"
+          example: Los datos entran en conflicto con el estado actual.
+        instance:
+          type: string
+          description: Ruta solicitada
+          example: /api/v1/elections
+        traceId:
+          type: string
+          description: Identifica la petición en los logs
+          example: 4f1c9a7e2b6d4c03
+        errors:
+          type: array
+          description: "Solo en 400: cada campo con formato incorrecto"
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                description: Campo o parámetro
+                example: page
+              message:
+                type: string
+                description: Qué corregir
+                example: La página empieza en 0
+  securitySchemes:
+    service:
+      type: http
+      description: Token de un minuto que firma enrollment-service con su propia clave;
+        no lo usan las personas
+      scheme: bearer
+      bearerFormat: JWT
+    bearer:
+      type: http
+      description: "Pegue el accessToken del login, sin la palabra Bearer"
+      scheme: bearer
+      bearerFormat: JWT

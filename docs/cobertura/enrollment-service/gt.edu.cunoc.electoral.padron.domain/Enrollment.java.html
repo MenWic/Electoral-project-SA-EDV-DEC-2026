@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Enrollment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">enrollment-service</a> &gt; <a href="index.source.html" class="el_package">gt.edu.cunoc.electoral.padron.domain</a> &gt; <span class="el_source">Enrollment.java</span></div><h1>Enrollment.java</h1><pre class="source lang-java linenums">package gt.edu.cunoc.electoral.padron.domain;
+
+import gt.edu.cunoc.electoral.shared.time.GuatemalaTime;
+import gt.edu.cunoc.electoral.shared.values.Cui;
+import gt.edu.cunoc.electoral.shared.values.MunicipalityCode;
+import java.time.Instant;
+import java.time.LocalDate;
+
+// Empadronamiento: no tiene estados. Nace solo si el ciudadano es elegible y recibe un lugar en una mesa
+// Conserva el municipio y la habilitación verificados para toda la elección
+public class Enrollment {
+    private final Long id;
+    private final Long electionId;
+    private final Long citizenAccountId;
+    private final Cui citizenCui;
+    private final MunicipalityCode municipalityCode;
+    private final boolean enabledVerified;
+    private AssignedTable assignedTable;
+    private final Instant enrolledAt;
+
+    public Enrollment(Long id, Long electionId, Long citizenAccountId, Cui citizenCui,
+            MunicipalityCode municipalityCode, boolean enabledVerified, AssignedTable assignedTable,
+<span class="fc" id="L23">            Instant enrolledAt) {</span>
+<span class="fc" id="L24">        this.id = id;</span>
+<span class="fc" id="L25">        this.electionId = electionId;</span>
+<span class="fc" id="L26">        this.citizenAccountId = citizenAccountId;</span>
+<span class="fc" id="L27">        this.citizenCui = citizenCui;</span>
+<span class="fc" id="L28">        this.municipalityCode = municipalityCode;</span>
+<span class="fc" id="L29">        this.enabledVerified = enabledVerified;</span>
+<span class="fc" id="L30">        this.assignedTable = assignedTable;</span>
+<span class="fc" id="L31">        this.enrolledAt = enrolledAt;</span>
+<span class="fc" id="L32">    }</span>
+
+    // Verifica la elegibilidad con los datos de RENAP; la mesa la asigna después electoral-api
+    public static Enrollment request(Long electionId, Long citizenAccountId, Cui citizenCui,
+            MunicipalityCode municipalityCode, boolean enabled, LocalDate birthDate, Instant electionStartsAt,
+            Instant now) {
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (!enabled) {</span>
+<span class="fc" id="L39">            throw new CitizenNotEnabledException();</span>
+        }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (!GuatemalaTime.isAdultOn(birthDate, electionStartsAt)) {</span>
+<span class="fc" id="L42">            throw new UnderageCitizenException();</span>
+        }
+<span class="fc" id="L44">        return new Enrollment(null, electionId, citizenAccountId, citizenCui, municipalityCode, true, null, now);</span>
+    }
+
+    public void assignTo(AssignedTable table) {
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (!table.municipalityCode().equals(municipalityCode)) {</span>
+<span class="fc" id="L49">            throw new IllegalArgumentException(&quot;La mesa no pertenece al municipio de residencia del ciudadano&quot;);</span>
+        }
+<span class="fc" id="L51">        this.assignedTable = table;</span>
+<span class="fc" id="L52">    }</span>
+
+<span class="fc" id="L54">    public Long getId() { return id; }</span>
+<span class="fc" id="L55">    public Long getElectionId() { return electionId; }</span>
+<span class="fc" id="L56">    public Long getCitizenAccountId() { return citizenAccountId; }</span>
+<span class="fc" id="L57">    public Cui getCitizenCui() { return citizenCui; }</span>
+<span class="fc" id="L58">    public MunicipalityCode getMunicipalityCode() { return municipalityCode; }</span>
+<span class="fc" id="L59">    public boolean isEnabledVerified() { return enabledVerified; }</span>
+<span class="fc" id="L60">    public AssignedTable getAssignedTable() { return assignedTable; }</span>
+<span class="fc" id="L61">    public Instant getEnrolledAt() { return enrolledAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

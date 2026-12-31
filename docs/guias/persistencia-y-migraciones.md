@@ -1,16 +1,21 @@
 # Persistencia y migraciones
 
-## 1. Esquemas y propiedad
-- Un esquema por módulo (`elections`, `partidos`, `padron`, `voting`, `results`, `identity`, `notifications`). `civilregistry` no tiene tablas.
+## 1. Bases, esquemas y propiedad
+- **Una base por servicio**, con un usuario que solo puede conectarse a ella y Flyway propio. Pueden compartir el servidor PostgreSQL, nunca la base: separar por esquemas no basta.
+- Dentro de cada base, un esquema por módulo. Al extraer un módulo conserva el nombre de su esquema, así las entidades se mudan sin editar. `civilregistry` no tiene tablas.
+- `outbox_events` y `processed_events` viven en el esquema `messaging` de cada servicio que las usa.
 - Un módulo **solo lee y escribe su esquema**. Entre esquemas viajan ids (`election_id`, `citizen_account_id`), sin FK, JOIN ni `@ManyToOne`.
 - La entidad JPA declara su esquema: `@Table(name = "parties", schema = "partidos")`.
 
 ## 2. Migraciones Flyway
 - Archivo `src/main/resources/db/migration/V<n>__<modulo>_<descripcion>.sql`, por ejemplo `V3__elections_crear_tablas.sql`.
-- Números reservados por bloque: V1 base, V2 identity, V3 elections, V4 partidos, V5 padron, V6 voting, V7 results y notifications. Si una base local ya aplicó un número mayor, se recrea con `docker compose down -v`.
+- Cada servicio numera desde V1 en su propia carpeta. El monolito continúa después de V8. Si una base local ya aplicó un número mayor, se recrea con `docker compose down -v`.
+- La base y el usuario de cada servicio los crea `docker/postgres/create-databases.sh`, que corre en cada arranque de Compose con el administrador de PostgreSQL. Ningún servicio usa el administrador: entraría a las bases de los demás.
 - Una migración aplicada **nunca se edita**: se agrega otra.
-- Comentarios en español al inicio de la migración: qué crea y qué regla del enunciado protege cada restricción.
-- Datos de demostración solo en `db/demo` (perfil `demo`), como migración repetible `R__demo_<tema>.sql` que termina sin hacer nada si sus datos ya existen; ids resueltos por código (nunca fijos) y conteos calculados con `INSERT … SELECT`.
+- Al extraer un módulo, el monolito retira su esquema con una migración nueva, en el mismo bloque: ninguna tabla queda con dos dueños y las papeletas dejan de estar en la base de las cuentas.
+- Comentarios en español al inicio de la migración: qué crea y qué regla del negocio protege cada restricción.
+- Datos de demostración solo en `db/demo` (perfil `demo`), como migración repetible `R__demo_<tema>.sql` que termina sin hacer nada si sus datos ya existen; ids resueltos por código y conteos calculados con `INSERT … SELECT`.
+- Flyway no emite eventos. Si la copia local de otro servicio se alimenta de un evento, la semilla del dueño lo inserta en `messaging.outbox_events`, como las cuentas demo; si no, la semilla de cada servicio incluye sus copias locales. Los ids que cruzan servicios (cuenta, elección, mesa) son los únicos fijos, iguales en todas las semillas; por eso la del monolito exige una base nueva.
 - `ddl-auto=validate`: la entidad debe coincidir con la tabla (tipos, nulos, longitudes).
 
 ## 3. Convenciones de tablas
@@ -90,7 +95,30 @@ return jdbc.sql("""
 ```
 Paginación: `LIMIT :size OFFSET :offset` con `size` ≤ 100 y orden de una lista permitida, desempate por `id`.
 
+Una lista se lee o se guarda sin una consulta por elemento: `WHERE id IN (...)` y agrupar (`histories` en
+`ReviewRecordPersistenceAdapter`), o `NamedParameterJdbcTemplate.batchUpdate` para insertar varias filas
+(`TallyRowJdbcAdapter`), porque `JdbcClient` no envía lotes.
+
 ## 7. Concurrencia
-Las reglas de la regla 12 de `AGENTS.md` no se cambian sin ADR: UPDATE condicional para el cupo, PK compuesta
-para la participación, `FOR SHARE` / `FOR UPDATE` sobre la fila de la elección. Nada de "consultar y luego guardar"
-sin restricción que lo respalde, ni `synchronized`.
+Los mecanismos de la regla 12 de `AGENTS.md` no se cambian sin ADR: una mesa bloqueada para el cupo, PK compuesta para la
+participación y `FOR SHARE` o bloqueo exclusivo sobre la fila de la elección, que en votación es su copia local. Nada de
+"consultar y luego guardar" sin restricción que lo respalde, ni `synchronized`.
+
+**Bloquear antes de cargar.** Dentro de la transacción, la primera lectura de una entidad que se va a cambiar es la que
+la bloquea. Si ya estaba cargada, Hibernate toma el bloqueo pero devuelve el estado anterior, y dos revisores deciden a
+la vez. Si antes hace falta un dato suelto, se pide solo esa columna (`PartyJpaRepository.findElectionIdById`).
+
+### Reservar un lugar
+El porqué está en el [ADR-0014](../adr/0014-cupo-de-la-mesa.md).
+1. Se leen **sin bloquear** las mesas del municipio con lugar, ordenadas por centro y mesa. Se empieza por una posición calculada con el id de la SAGA: así las solicitudes simultáneas se reparten y no compiten todas por la misma mesa.
+2. Por cada mesa, una transacción corta: revalidar la elección con `lockAndCheck`, guardar la reserva con el id de la SAGA, bloquear **esa** mesa `FOR NO KEY UPDATE`, `table.reserve()` y guardar.
+3. Si la mesa se llenó entretanto, la transacción se revierte completa y se prueba la siguiente. Tras probar todas, 422.
+
+- **Una mesa por transacción:** retener dos permitiría que dos solicitudes se esperen entre sí. También por eso reservar y liberar toman primero la fila de la reserva y después la mesa.
+- **`FOR NO KEY UPDATE` y no `FOR UPDATE`:** guardar la reserva ya comparte la fila de la mesa por la clave foránea. Pedir después el bloqueo completo haría que dos reservas simultáneas se esperen entre sí.
+- **Id de la SAGA único:** si la misma solicitud llega dos veces, la segunda no ocupa otro lugar y devuelve la mesa ya asignada. Si encuentra la marca LIBERADA, se rechaza. Antes de responder 422 se busca la reserva por su id: el último lugar pudo ocuparlo esta misma solicitud.
+- Dentro no hay RENAP ni HTTP: el bloqueo dura lo que tarda una escritura.
+
+### Votar y cerrar
+Votar exige la copia local en ABIERTA **y** `now < closesAt`, con esa fila en `FOR SHARE`. Procesar `EleccionCerrada` la toma
+`FOR UPDATE`, así espera a los votos en curso antes de contar.

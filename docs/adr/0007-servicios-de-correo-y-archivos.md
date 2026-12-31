@@ -4,7 +4,7 @@
 |---|---|
 | Fecha | 19-dic-2026 |
 | Estado | **Aceptado** |
-| Detalle | Manual técnico: [D7](../manual/1-problema-y-decisiones.md#d7--qué-servicios-envían-correos-y-guardan-archivos) y [9.8 Correos](../manual/3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-correos) |
+| Detalle | Manual técnico: [Parte V](../manual/5-evolucion-y-decisiones.md#13-las-decisiones-del-proyecto-1-hoy) y [9.8 Correos](../manual/3-sistema-en-funcionamiento.md#98-correos-y-registro-de-notificaciones--08-notificaciones-y-eventos) |
 
 ## Contexto
 El enunciado exige correo y archivos con servicios externos al backend (contenedores locales o proveedores), cada uno detrás de una interfaz propia, sin consola ni respuestas simuladas en la demo, sin archivos en el disco del backend y con un ADR que compare al menos dos alternativas por servicio.

@@ -1,0 +1,708 @@
+openapi: 3.1.0
+info:
+  title: Empadronamiento
+  description: Padrón y empadronamiento. Empadronarse es una SAGA con estado consultable
+    y los errores siguen Problem Details (RFC 9457). El token lo emite electoral-api
+    en POST /api/v1/auth/login. Los clientes entran por el Gateway (puerto 8080);
+    esta dirección directa es para desarrollo.
+  version: v1
+servers:
+- url: http://127.0.0.1:8083
+  description: Generated server url
+tags:
+- name: Padrón
+  description: "Empadronamiento, mesa asignada y reporte"
+- name: Solicitudes de empadronamiento
+  description: Estado y pasos de cada ejecución de la SAGA
+paths:
+  /api/v1/elections/{electionCode}/enrollments:
+    get:
+      tags:
+      - Padrón
+      summary: Reporte del padrón
+      description: "Empadronados y capacidad con filtros por departamento, municipio,\
+        \ centro y mesa. Un lugar reservado cuenta como ocupado. Si no se pudo consultar\
+        \ la ocupación, occupancyKnown es false."
+      operationId: report
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: departmentCode
+        in: query
+        description: "Departamento, código RENAP de 2 dígitos"
+        required: false
+        schema:
+          type: string
+          pattern: "\\d{2}"
+        example: "01"
+      - name: municipalityCode
+        in: query
+        description: "Municipio, código RENAP de 4 dígitos"
+        required: false
+        schema:
+          type: string
+          pattern: "[0-9]{4}"
+        example: "0101"
+      - name: centerCode
+        in: query
+        description: Código del centro de votación
+        required: false
+        schema:
+          type: string
+        example: C-0101-01
+      - name: tableCode
+        in: query
+        description: Código de la mesa dentro de su centro
+        required: false
+        schema:
+          type: string
+        example: M-01
+      - name: page
+        in: query
+        description: "Página, desde 0"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: "Elementos por página, de 1 a 100"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: Totales y empadronados de la página
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetEnrollmentReportResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+    post:
+      tags:
+      - Padrón
+      summary: Empadronarme
+      description: "Asigna una mesa con cupo del municipio de residencia; solo en\
+        \ PROGRAMADA y antes del plazo. Si no se completa, 503 y 504 traen requestId\
+        \ para consultar la solicitud."
+      operationId: enroll
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      responses:
+        "201":
+          description: "Empadronado, con su centro y su mesa"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EnrollCitizenResponse"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: "Ya empadronado, solicitud en curso o fuera de plazo"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Ciudadano no elegible o municipio sin lugares
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "503":
+          description: No se realizó y no quedó ningún lugar ocupado
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "504":
+          description: No se completó y se está deshaciendo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/enrollments/me:
+    get:
+      tags:
+      - Padrón
+      summary: Mi mesa
+      description: Centro y mesa asignados al ciudadano.
+      operationId: get
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      responses:
+        "200":
+          description: Centro y mesa del ciudadano
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetMyEnrollmentResponse"
+        "404":
+          description: La elección no existe o el ciudadano no está empadronado
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/enrollment-requests:
+    get:
+      tags:
+      - Solicitudes de empadronamiento
+      summary: Solicitudes de empadronamiento
+      description: "Ejecuciones de la SAGA con sus pasos y su motivo de fallo, las\
+        \ más recientes primero."
+      operationId: list
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: status
+        in: query
+        description: Estado de la SAGA
+        required: false
+        schema:
+          type: string
+          enum:
+          - INICIADA
+          - COMPLETADA
+          - FALLIDA
+          - COMPENSANDO
+          - COMPENSADA
+        example: COMPENSADA
+      - name: page
+        in: query
+        description: "Página, desde 0"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: "Elementos por página, de 1 a 100"
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: Solicitudes de la página
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EnrollmentRequestRow"
+        "404":
+          description: La elección no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/enrollment-requests/{requestId}:
+    get:
+      tags:
+      - Solicitudes de empadronamiento
+      summary: Consultar una solicitud
+      description: "El ciudadano ve las suyas y el administrador, todas."
+      operationId: get_1
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      - name: requestId
+        in: path
+        description: Id que entregan las respuestas 503 y 504 al empadronarse
+        required: true
+        schema:
+          type: string
+          format: uuid
+        example: 0f8c2b1e-6a4d-4c3b-9e57-1d2f3a4b5c6d
+      responses:
+        "200":
+          description: "Estado, motivo y pasos de la solicitud"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetEnrollmentRequestResponse"
+        "404":
+          description: No existe o es de otro ciudadano
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Formato incorrecto; errors detalla cada campo
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+  /api/v1/elections/{electionCode}/enrollment-requests/me:
+    get:
+      tags:
+      - Solicitudes de empadronamiento
+      summary: Mi última solicitud
+      description: "Estado, pasos y motivo de la solicitud más reciente del ciudadano."
+      operationId: get_2
+      parameters:
+      - name: electionCode
+        in: path
+        description: Código de la elección
+        required: true
+        schema:
+          type: string
+        example: GT-2027
+      responses:
+        "200":
+          description: "Estado, motivo y pasos de la solicitud"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GetMyEnrollmentRequestResponse"
+        "404":
+          description: La elección no existe o el ciudadano no tiene solicitudes
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Sin token válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: El rol no lo permite
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearer: []
+components:
+  schemas:
+    EnrollCitizenResponse:
+      type: object
+      properties:
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0101"
+        centerCode:
+          type: string
+          description: Código del centro de votación
+          example: C-0101-01
+        centerName:
+          type: string
+          description: Nombre del centro
+          example: Escuela Oficial Urbana Mixta
+        centerAddress:
+          type: string
+          description: Dirección del centro
+          example: "5a avenida 10-20, zona 1"
+        tableCode:
+          type: string
+          description: Código de la mesa dentro de su centro
+          example: M-01
+    EnrollmentRow:
+      type: object
+      properties:
+        cui:
+          type: string
+          description: "CUI, 13 dígitos"
+          example: "1234567890101"
+        departmentCode:
+          type: string
+          description: "Departamento, código RENAP de 2 dígitos"
+          example: "01"
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0101"
+        centerCode:
+          type: string
+          description: Código del centro de votación
+          example: C-0101-01
+        tableCode:
+          type: string
+          description: Código de la mesa dentro de su centro
+          example: M-01
+        enrolledAt:
+          type: string
+          format: date-time
+          description: "Momento del empadronamiento, hora de Guatemala"
+          example: 2027-05-20T09:15:02-06:00
+    GetEnrollmentReportResponse:
+      type: object
+      properties:
+        totalEnrolled:
+          type: integer
+          format: int64
+          description: Empadronados que cumplen los filtros
+          example: 42
+        occupancyKnown:
+          type: boolean
+          description: "false: no se pudo consultar y la capacidad va sin valor"
+          example: true
+        totalCapacity:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: Lugares en las mesas filtradas; nulo si no se conoce
+          example: 300
+        totalAvailable:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: Lugares libres; nulo si no se conoce
+          example: 257
+        page:
+          type: integer
+          format: int32
+          description: Página devuelta
+          example: 0
+        size:
+          type: integer
+          format: int32
+          description: Elementos por página
+          example: 20
+        items:
+          type: array
+          description: Empadronados de la página
+          items:
+            $ref: "#/components/schemas/EnrollmentRow"
+    GetMyEnrollmentResponse:
+      type: object
+      properties:
+        municipalityCode:
+          type: string
+          description: "Municipio, código RENAP de 4 dígitos"
+          example: "0101"
+        centerCode:
+          type: string
+          description: Código del centro de votación
+          example: C-0101-01
+        centerName:
+          type: string
+          description: Nombre del centro
+          example: Escuela Oficial Urbana Mixta
+        centerAddress:
+          type: string
+          description: Dirección del centro
+          example: "5a avenida 10-20, zona 1"
+        tableCode:
+          type: string
+          description: Código de la mesa dentro de su centro
+          example: M-01
+        enrolledAt:
+          type: string
+          format: date-time
+          description: "Momento del empadronamiento, hora de Guatemala"
+          example: 2027-05-20T09:15:02-06:00
+    EnrollmentRequestRow:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          description: "Id de la solicitud, el mismo de la SAGA"
+          example: 0f8c2b1e-6a4d-4c3b-9e57-1d2f3a4b5c6d
+        citizenAccountId:
+          type: integer
+          format: int64
+          description: Cuenta del ciudadano; el CUI no se muestra
+          example: 61
+        status:
+          type: string
+          description: "INICIADA, COMPLETADA, FALLIDA, COMPENSANDO o COMPENSADA"
+          example: COMPENSADA
+        failureReason:
+          type:
+          - string
+          - "null"
+          description: Por qué no se completó; nulo si no falló
+          example: La asignación de la mesa no respondió a tiempo.
+        startedAt:
+          type: string
+          format: date-time
+          description: "Inicio de la solicitud, hora de Guatemala"
+          example: 2027-05-20T09:15:00-06:00
+        steps:
+          type: array
+          description: "Pasos cumplidos, en orden"
+          items:
+            $ref: "#/components/schemas/EnrollmentRequestRowStep"
+    EnrollmentRequestRowStep:
+      type: object
+      properties:
+        name:
+          type: string
+          description: "SOLICITUD_ACEPTADA, CIUDADANO_VERIFICADO, RESERVA_INTENTADA,\
+            \ LUGAR_RESERVADO, PADRON_REGISTRADO o LUGAR_LIBERADO"
+          example: LUGAR_RESERVADO
+        occurredAt:
+          type: string
+          format: date-time
+          description: "Momento en que se cumplió el paso, hora de Guatemala"
+          example: 2027-05-20T09:15:01-06:00
+    GetEnrollmentRequestResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          description: "Id de la solicitud, el mismo de la SAGA"
+          example: 0f8c2b1e-6a4d-4c3b-9e57-1d2f3a4b5c6d
+        status:
+          type: string
+          description: "INICIADA, COMPLETADA, FALLIDA, COMPENSANDO o COMPENSADA"
+          example: COMPENSADA
+        failureReason:
+          type:
+          - string
+          - "null"
+          description: Por qué no se completó; nulo si no falló
+          example: La asignación de la mesa no respondió a tiempo.
+        startedAt:
+          type: string
+          format: date-time
+          description: "Inicio de la solicitud, hora de Guatemala"
+          example: 2027-05-20T09:15:00-06:00
+        steps:
+          type: array
+          description: "Pasos cumplidos, en orden"
+          items:
+            $ref: "#/components/schemas/GetEnrollmentRequestStep"
+    GetEnrollmentRequestStep:
+      type: object
+      properties:
+        name:
+          type: string
+          description: "SOLICITUD_ACEPTADA, CIUDADANO_VERIFICADO, RESERVA_INTENTADA,\
+            \ LUGAR_RESERVADO, PADRON_REGISTRADO o LUGAR_LIBERADO"
+          example: LUGAR_RESERVADO
+        occurredAt:
+          type: string
+          format: date-time
+          description: "Momento en que se cumplió el paso, hora de Guatemala"
+          example: 2027-05-20T09:15:01-06:00
+    GetMyEnrollmentRequestResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          description: "Id de la solicitud, el mismo de la SAGA"
+          example: 0f8c2b1e-6a4d-4c3b-9e57-1d2f3a4b5c6d
+        status:
+          type: string
+          description: "INICIADA, COMPLETADA, FALLIDA, COMPENSANDO o COMPENSADA"
+          example: COMPENSADA
+        failureReason:
+          type:
+          - string
+          - "null"
+          description: Por qué no se completó; nulo si no falló
+          example: La asignación de la mesa no respondió a tiempo.
+        startedAt:
+          type: string
+          format: date-time
+          description: "Inicio de la solicitud, hora de Guatemala"
+          example: 2027-05-20T09:15:00-06:00
+        steps:
+          type: array
+          description: "Pasos cumplidos, en orden"
+          items:
+            $ref: "#/components/schemas/GetMyEnrollmentRequestStep"
+    GetMyEnrollmentRequestStep:
+      type: object
+      properties:
+        name:
+          type: string
+          description: "SOLICITUD_ACEPTADA, CIUDADANO_VERIFICADO, RESERVA_INTENTADA,\
+            \ LUGAR_RESERVADO, PADRON_REGISTRADO o LUGAR_LIBERADO"
+          example: LUGAR_RESERVADO
+        occurredAt:
+          type: string
+          format: date-time
+          description: "Momento en que se cumplió el paso, hora de Guatemala"
+          example: 2027-05-20T09:15:01-06:00
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          description: Identifica la clase de error
+          example: https://electoral.example/problems/conflict
+        title:
+          type: string
+          description: Nombre de la clase de error
+          example: Conflicto
+        status:
+          type: integer
+          format: int32
+          description: Código HTTP
+          example: 409
+        detail:
+          type: string
+          description: "Motivo, en español"
+          example: Los datos entran en conflicto con el estado actual.
+        instance:
+          type: string
+          description: Ruta solicitada
+          example: /api/v1/elections/GT-2027/enrollments
+        traceId:
+          type: string
+          description: Identifica la petición en los logs
+          example: 4f1c9a7e2b6d4c03
+        requestId:
+          type: string
+          description: "Solo en 503 y 504 al empadronarse: id para consultar la solicitud"
+          example: 0f8c2b1e-6a4d-4c3b-9e57-1d2f3a4b5c6d
+        errors:
+          type: array
+          description: "Solo en 400: cada campo con formato incorrecto"
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                description: Campo o parámetro
+                example: page
+              message:
+                type: string
+                description: Qué corregir
+                example: La página empieza en 0
+  securitySchemes:
+    bearer:
+      type: http
+      description: "Pegue el accessToken del login, sin la palabra Bearer"
+      scheme: bearer
+      bearerFormat: JWT
